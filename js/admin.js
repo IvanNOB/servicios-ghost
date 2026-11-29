@@ -70,6 +70,7 @@
 
   /* ----------------------------- Toast ---------------------------- */
   function toast(msg, esError) {
+    if(esError)console.warn("[Ghost Admin] Operación no completada",new Date().toISOString());
     var t = document.createElement("div");
     t.className = "toast" + (esError ? " toast--error" : "");
     t.textContent = msg;
@@ -3153,7 +3154,7 @@
             (mostrarRest ? '<small class="muted">' + esc(it.restaurante || "") + "</small>" : "") +
           "</span>" +
         "</div>" +
-        '<div class="ped-prod__val">Valor: <strong>' + (unit > 0 ? esc(money(sub)) : "por confirmar") + "</strong>" +
+        '<div class="ped-prod__val">Valor: <strong>' + (it.precio_por_confirmar ? esc(money(sub))+" + precio por confirmar" : unit > 0 ? esc(money(sub)) : "por confirmar") + "</strong>" +
           (qty > 1 ? ' <span class="muted">(' + qty + " × " + esc(money(unit)) + ")</span>" : "") +
         "</div>" +
         (it.nota ? '<div class="pedido-nota">✏️ ' + esc(it.nota) + "</div>" : "") +
@@ -3175,13 +3176,14 @@
 
     var total = p.total || 0, dom = typeof c.domicilio === "number" ? c.domicilio : null;
     var subRest = soloRest ? items.reduce(function (s, it) { return s + (Number(it.subtotal) || 0); }, 0) : 0;
-    var totales = (soloRest && otros.length
+    var precioPendiente=items.some(it=>it.precio_por_confirmar || !(Number(it.precio_unit)>0));
+    var totales = (precioPendiente?'<p class="muted">Hay precios pendientes. Confirma el valor antes de cobrar.</p>':"") + (soloRest && otros.length
       ? '<div class="ped-tot"><div class="ped-tot__final"><span>Subtotal de ' + esc(items[0] ? items[0].restaurante || soloRest : soloRest) + "</span><span>" + esc(money(subRest)) + "</span></div>" +
         '<div class="muted">También pidió en: ' + esc(otros.join(", ")) + " · pedido completo " + esc(money(total)) + "</div></div>"
       : "") + (soloRest && otros.length ? "" : '<div class="ped-tot">' +
         '<div><span>Total de productos</span><span>' + esc(money(total)) + "</span></div>" +
         '<div><span>Domicilio</span><span>' + (dom == null ? '<em class="muted">por confirmar</em>' : esc(dom > 0 ? money(dom) : "gratis")) + "</span></div>" +
-        '<div class="ped-tot__final"><span>Total a cobrar</span><span>' + esc(money(total + (dom || 0))) + (dom == null ? " + dom." : "") + "</span></div>" +
+        '<div class="ped-tot__final"><span>' + (precioPendiente?"Subtotal conocido":"Total a cobrar") + '</span><span>' + esc(money(total + (dom || 0))) + (dom == null ? " + dom." : "") + "</span></div>" +
       "</div>");
 
     // Personas

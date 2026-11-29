@@ -401,6 +401,7 @@
   // Quita del carrito lo que ya no existe (plato borrado de la carta, etc.)
   // para que el contador y el total nunca muestren productos "fantasma".
   function limpiarHuerfanos() {
+    if(enviandoPedido)return;
     var cambio = false;
     for (var k in cart) {
       var p = parseKey(k);
@@ -433,6 +434,7 @@
   }
   function getQty(restId, itemId) { return cart[cartKey(restId, itemId)] || 0; }
   function setQty(restId, itemId, qty) {
+    if(enviandoPedido)return;
     var key = cartKey(restId, itemId);
     if (qty <= 0) {
       delete cart[key];
@@ -1832,6 +1834,7 @@
   /* --------------------------- Barra carrito ---------------------- */
 
   function refreshCart(sinRepintar) {
+    if(enviandoPedido)return;
     var n = totalProductos();
     var insignia = $("#cartaCount");
     if (insignia) { insignia.textContent = n; insignia.hidden = n === 0; }
@@ -1891,6 +1894,7 @@
   }
 
   function closeSheet() {
+    if(enviandoPedido)return;
     pasoEntrega = false;
     elSheet.hidden = true;
     marcarDestino(vistaActual ? "restaurantes" : "inicio");
@@ -1967,7 +1971,8 @@
   }
 
   // Código del pedido que se está armando (el mismo para copiar y enviar).
-  var codigoActual = null;
+  var codigoActual = null, enviandoPedido = false;
+  ["click","change","submit","keydown"].forEach(t=>document.addEventListener(t,function(e){if(enviandoPedido){e.preventDefault();e.stopImmediatePropagation();}},true));
   function codigoPedido() {
     if (!codigoActual) {
       codigoActual = window.Store && window.Store.nuevoCodigo
@@ -1988,9 +1993,9 @@
     var varios = destinos.length > 1;
     var nombreUno = destinos[0].esGhost ? "nosotros" : destinos[0].nombre;
     var botones = destinos.map(function (d, i) {
-      return '<a class="btn-whatsapp' + (i === 0 ? " btn-whatsapp--enviado" : "") + '" href="' + esc(d.url) + '" target="_blank" rel="noopener" data-wa-destino>' +
+      return '<a class="btn-whatsapp' + "" + '" href="' + esc(d.url) + '" target="_blank" rel="noopener" data-wa-destino>' +
         (varios ? (i + 1) + ". " : "") + "Enviar a " + esc(d.esGhost ? NOMBRE_NEGOCIO : d.nombre) +
-        '<span class="btn-whatsapp__ok" aria-hidden="true">' + (i === 0 ? " ✓" : "") + "</span></a>";
+        '<span class="btn-whatsapp__ok" aria-hidden="true">' + "" + "</span></a>";
     }).join("");
     elSheetBody.innerHTML =
       '<div class="confirm">' +
@@ -1998,9 +2003,9 @@
         '<h3 class="confirm__title">Tu pedido está listo para enviar</h3>' +
         (varios
           ? '<p class="confirm__text">Tu pedido es de varios lugares: <strong>envía un mensaje a cada uno</strong>. ' +
-              "Ya abrimos el primero; cuando lo envíes, vuelve aquí y toca el siguiente.</p>"
-          : '<p class="confirm__text">Abrimos WhatsApp para que confirmes tu pedido con ' + esc(nombreUno) + ". " +
-              "Si no se abrió, toca el botón de abajo.</p>") +
+              "Abre cada enlace, confirma el envío en WhatsApp y vuelve aquí para el siguiente.</p>"
+          : '<p class="confirm__text">Tu pedido quedó registrado. Confirma el mensaje por WhatsApp con ' + esc(nombreUno) + ". " +
+              "Si WhatsApp no se abrió, toca el botón de abajo.</p>") +
         '<div class="confirm__codigo">Tu código: <strong>' + esc(codigo) + "</strong></div>" +
         '<div class="confirm__wa">' + botones + "</div>" +
         '<button type="button" class="btn-copy" data-track-open="' + esc(codigo) + '">📦 Seguir mi pedido</button>' +
@@ -2172,6 +2177,7 @@
     if (!sel || sel.value !== "Transferencia") { el.hidden = true; el.textContent = ""; return; }
     var lista = datosTransferencia();
     el.hidden = false;
+    if(hayPorConfirmar()){el.textContent="Hay productos con precio por confirmar. No transfieras hasta que el restaurante confirme el valor completo.";return;}
     el.innerHTML = lista.length
       ? "🏦 <strong>Transfiere a:</strong><br>" + lista.map(function (x) {
           var tel = telCol(x.texto);
@@ -2183,7 +2189,7 @@
 
   function resumenTotalesHTML(datos) {
     var productos = totalPesos(), empaques=totalEmpaques();
-    var html = '<div class="cart-total"><span>Productos</span><span>' + esc(money(productos-empaques)) + "</span></div>" + (empaques?'<div class="cart-total cart-total--sub"><span>Empaques</span><span>'+esc(money(empaques))+"</span></div>":"");
+    var html = (hayPorConfirmar()?'<p class="cart-note">Algunos precios están pendientes de confirmar. El total mostrado es parcial.</p>':"") + '<div class="cart-total"><span>Productos</span><span>' + esc(money(productos-empaques)) + "</span></div>" + (empaques?'<div class="cart-total cart-total--sub"><span>Empaques</span><span>'+esc(money(empaques))+"</span></div>":"");
     if (!barriosDomicilio().length && !horariosDomicilio().length) {
       return html + (empaques?'<div class="cart-total cart-total--grande"><span>Subtotal sin domicilio</span><span>'+esc(money(productos))+"</span></div>":"") + '<p class="cart-note">Domicilio: se confirma por WhatsApp.</p>';
     }
@@ -2295,6 +2301,7 @@
     refreshCart(true);
   });
   function renderSheet(perfil) {
+    if(enviandoPedido)return;
     var groups = groupedCart();
 
     if (groups.length === 0) {
@@ -2448,7 +2455,7 @@
     function validar(mostrar) {
       var datos = leerFormulario(form);
       var faltan = faltantesEntrega(datos);
-      btnWa.disabled = faltan.length > 0;
+      btnWa.disabled = enviandoPedido || faltan.length > 0;
       // Pista junto a cada teléfono (solo celulares colombianos).
       form.querySelectorAll("[data-tel-hint]").forEach(function (h) {
         var campo = form.querySelector('[name="' + h.getAttribute("data-tel-hint") + '"]');
@@ -2518,39 +2525,38 @@
     validar();
     pintarTransferencia();
 
-    form.addEventListener("submit", function (e) {
+    form.addEventListener("submit", async function (e) {
       e.preventDefault();
-      if (btnWa.disabled) return;
-      if (window.GhostMaintenance && !window.GhostMaintenance.canOrder()) { toast("Modo mantenimiento: no se envían pedidos reales."); return; }
-      var datos = leerFormulario(form);
-      var codigo = codigoPedido();
-
-      // Guardar en la nube ANTES de abrir WhatsApp (si falla, el pedido va igual por WA).
-      guardarPedidoEnNube(datos, codigo);
-      recordarPedido(datos, codigo);
-
-      var destinos = destinosDelPedido(datos, codigo);
-      var url = destinos[0].url;
-      mostrarConfirmacion(destinos, codigo);
-
-      // Vaciar el carrito (la hoja sigue abierta mostrando la confirmación).
-      vaciarCarrito();
-      codigoActual = null;
-      refreshCart();
-      renderRepetir();
-      if (vistaActual) {
-        var y = window.scrollY;
-        abrirCarta(vistaActual);
-        window.scrollTo(0, y);
+      if (btnWa.disabled || enviandoPedido) return;
+      if (!window.GhostMaintenance?.canOrder()) { toast("Tienda no disponible para pedidos reales."); return; }
+      var datos=leerFormulario(form), grupos=groupedCart();
+      if(faltantesEntrega(datos).length){validar(true);return;}
+      if(!grupos.length||grupos.some(g=>!abiertoAhora(g.rest)||g.items.some(x=>x.item.agotado))){toast("Revisa la disponibilidad de los productos.");return;}
+      var etiqueta=btnWa.textContent, codigo, destinos, payload, intento;
+      enviandoPedido=true;btnWa.disabled=true;btnWa.textContent="Guardando pedido…";form.setAttribute("aria-busy","true");
+      try{
+        payload=datosPedidoEnNube(datos);
+        var bytes=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(JSON.stringify(payload)));
+        var huella=Array.from(new Uint8Array(bytes),x=>x.toString(16).padStart(2,"0")).join("");
+        intento=leerLS("ghost_intento_pedido_v1",null);
+        if(intento&&intento.huella!==huella)throw Error("Existe un envío pendiente de verificar ("+intento.codigo+"). Restablece sus datos o consulta con Servicios Ghost antes de crear otro.");
+        codigo=intento?.codigo||codigoPedido();
+        escribirLS("ghost_intento_pedido_v1",{huella:huella,codigo:codigo});
+        destinos=destinosDelPedido(datos,codigo);
+        if(!destinos.length)throw Error("No hay destinatarios para este pedido.");
+        await guardarPedidoEnNube(payload,codigo,huella,!!intento);
+      }catch(err){
+        if(err?.rechazado===true&&!intento){escribirLS("ghost_intento_pedido_v1",null);codigoActual=null;}
+        enviandoPedido=false;form.removeAttribute("aria-busy");btnWa.textContent=etiqueta;validar();
+        toast("Registro no confirmado. Tu carrito sigue guardado. "+(codigo?"Código: "+codigo+". ":"")+(err?.message||"Reintenta con los mismos datos."),9000);
+        return;
       }
+      try{recordarPedido(datos,codigo);mostrarConfirmacion(destinos,codigo);vaciarCarrito();codigoActual=null;escribirLS("ghost_intento_pedido_v1",null);}
+      finally{enviandoPedido=false;}
+      refreshCart();renderRepetir();
+      if(vistaActual){var y=window.scrollY;abrirCarta(vistaActual);window.scrollTo(0,y);}
+      try{window.open(destinos[0].url,"_blank","noopener");}catch(err){}
 
-      // Navegar directo es lo más fiable en móvil (evita el bloqueo de pop-ups).
-      try {
-        var win = window.open(url, "_blank");
-        if (!win) window.location.href = url;
-      } catch (err) {
-        window.location.href = url;
-      }
     });
   }
 
@@ -2565,6 +2571,7 @@
           plato_id: x.item.id,
           plato: x.item.n+(x.empaque?" + "+x.empaque.n:""),
           precio_unit: x.item.p+(x.empaque?.precio||0),
+          precio_por_confirmar: !(x.item.p>0),
           empaque: x.empaque?{id:x.empaque.id,nombre:x.empaque.n.replace(/^Empaque: /,""),precio_unit:x.empaque.precio,cantidad:x.qty}:undefined,
           cantidad: x.qty,
           subtotal: (x.item.p+(x.empaque?.precio||0)) * x.qty,
@@ -2587,7 +2594,7 @@
       var p = parseKey(key);
       var arm = almuerzosArmados[p.itemId];
       if (arm && arm.item && arm.item._almuerzo) continue; // el almuerzo cambia cada día
-      lineas.push({ restId: p.restId, itemId: p.itemId, qty: cart[key], armado: arm ? arm.item : null });
+      lineas.push({ restId: p.restId, itemId: p.itemId, qty: cart[key], armado: arm ? arm.item : null, empaque: empaquesCart[key] || null });
     }
     if (lineas.length) escribirLS(LS_ULTIMO, { fecha: new Date().toISOString(), lineas: lineas });
     var mis = leerLS(LS_MIS_PEDIDOS, []).filter(function (x) { return x.codigo !== codigo; });
@@ -2595,12 +2602,8 @@
     escribirLS(LS_MIS_PEDIDOS, mis.slice(0, 5));
   }
 
-  // Guarda el pedido en Supabase. Silencioso: si falla, va igual por WhatsApp.
-  function guardarPedidoEnNube(datos, codigo) {
-    if (!window.Store || typeof window.Store.crearPedido !== "function") return;
-    if (!window.Store.supabaseDisponible || !window.Store.supabaseDisponible()) return;
-    window.Store.crearPedido({
-      codigo: codigo,
+  function datosPedidoEnNube(datos) {
+    return {
       cliente: {
         nombre: datos.nombre, telefono: datos.telefono, direccion: datos.direccion,
         barrio: datos.barrio, pago: datos.pago, notas: datos.notas,
@@ -2611,7 +2614,15 @@
       },
       items: lineasDelCarrito(),
       total: totalPesos(),
-    }).catch(function (e) { console.warn("No se pudo guardar el pedido en la nube:", e && e.message); });
+    };
+  }
+  async function guardarPedidoEnNube(payload,codigo,huella,reintento){
+    if(!window.Store?.supabaseDisponible?.())throw Object.assign(Error("No hay conexión con la tienda."),{rechazado:true});
+    var timer;
+    try{return await Promise.race([
+      window.Store.crearPedido(Object.assign({},payload,{codigo:codigo,huella:huella,reintento:reintento})),
+      new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error("La conexión tardó demasiado. Reintenta con los mismos datos; no se ha descartado el pedido anterior.")),20000);})
+    ]);}finally{clearTimeout(timer);}
   }
 
   // ¿Algún producto de estos grupos lleva mensaje en vaso o tarjeta?
@@ -2655,6 +2666,7 @@
     var lines = [];
     lines.push(emojiComercio(nombres.join(" ")) + " *" + nombres.join(" · ").toUpperCase() + "*");
     lines.push(linea);
+    lines.push("Código: "+codigo);
     lines.push("");
 
     groups.forEach(function (g) {
@@ -2689,10 +2701,11 @@
       if(dom != null)lines.push("Domicilio: " + (dom > 0 ? money(dom) : "Gratis"));
     }
     var totalPagar = productos + (dom != null ? dom : 0);
-    lines.push("TOTAL A PAGAR: " + money(totalPagar) +
+    lines.push((porConfirmar?"SUBTOTAL CONOCIDO (faltan precios por confirmar): ":"TOTAL A PAGAR: ") + money(totalPagar) +
       (parcial ? " (domicilio por coordinar)" : dom == null ? " (más domicilio)" : ""));
     lines.push("Método de Pago: " + (datos.pago || "Efectivo"));
-    if ((datos.pago || "") === "Transferencia") {
+    if ((datos.pago || "") === "Transferencia" && porConfirmar) lines.push("No transferir hasta confirmar todos los precios.");
+    if ((datos.pago || "") === "Transferencia" && !porConfirmar) {
       var transf = datosTransferencia(groups);
       if (transf.length) {
         lines.push("🏦 *DATOS PARA TRANSFERENCIA:*");
@@ -3518,7 +3531,8 @@
   function repetirPedido() {
     var u = ultimoPedido();
     if (!u) return;
-    var agregados = 0, faltan = 0, cerrados = {};
+    var agregados = 0, faltan = 0, cerrados = {}, empaquesOmitidos=0;
+    function recuperarEmpaque(r,it,l){if(!l.empaque)return;var key=cartKey(r.id,it.id);if(getQty(r.id,it.id)>0&&empaquesCart[key]!==l.empaque){empaquesOmitidos++;return;}if(empaquesCheckout(r,it).some(p=>p.id===l.empaque))empaquesCart[key]=l.empaque;else empaquesOmitidos++;}
     u.lineas.forEach(function (l) {
       var r = findRest(l.restId);
       if (!r) { faltan++; return; }
@@ -3528,12 +3542,14 @@
         var combo = base && !base.agotado ? armarCombo(r, base, l.armado._elec || [], l.armado._adic || [], l.armado._surtido) : null;
         if (!combo) { faltan++; return; }
         almuerzosArmados[combo.id] = { restId: r.id, item: combo };
+        recuperarEmpaque(r,combo,l);
         setQty(r.id, combo.id, getQty(r.id, combo.id) + l.qty);
         agregados += l.qty;
         return;
       }
       var it = findItem(r.id, l.itemId);
       if (!it || it.agotado || tieneOpciones(it)) { faltan++; return; }
+      recuperarEmpaque(r,it,l);
       setQty(r.id, it.id, getQty(r.id, it.id) + l.qty);
       agregados += l.qty;
     });
@@ -3543,7 +3559,7 @@
     var txtCerrados = nombresCerrados.length ? nombresCerrados.join(", ") + (nombresCerrados.length === 1 ? " está cerrado" : " están cerrados") + " ahora" : "";
     if (!agregados) { toast(txtCerrados ? txtCerrados + ". Intenta más tarde ⏰" : "Esos productos ya no están disponibles 😕", 4500); return; }
     toast("Agregamos " + agregados + (agregados === 1 ? " producto" : " productos") +
-      (faltan ? " (" + faltan + " ya no está disponible)" : "") + " ✓" + (txtCerrados ? " · " + txtCerrados : ""), txtCerrados ? 4500 : 2800);
+      (faltan ? " (" + faltan + " ya no está disponible)" : "") + (empaquesOmitidos?" · Revisa empaques":"") + " ✓" + (txtCerrados ? " · " + txtCerrados : ""), txtCerrados ? 4500 : 2800);
     openSheet();
   }
 
@@ -4123,7 +4139,9 @@
   }
   function ghReaction(item,value){
     var key=item.local.id+":"+item.estado.id, all=leerLS("ghost_story_reactions_v1",{})||{};
-    if(value!==undefined){if(all[key]===value)delete all[key];else all[key]=value;var keys=Object.keys(all);if(keys.length>300)keys.slice(0,keys.length-300).forEach(k=>delete all[k]);escribirLS("ghost_story_reactions_v1",all);}
+    if(value!==undefined){if(all[key]===value)delete all[key];else all[key]=value;var keys=Object.keys(all);if(keys.length>300)keys.slice(0,keys.length-300).forEach(k=>delete all[k]);escribirLS("ghost_story_reactions_v1",all);
+      if(window.GhostMaintenance?.canOrder()&&window.Store?.registrarReaccion){var dispositivo=leerLS("ghost_story_device_v1",null);if(!dispositivo){dispositivo=crypto.randomUUID();escribirLS("ghost_story_device_v1",dispositivo);}window.Store.registrarReaccion(item.local.id,item.estado.id,dispositivo,all[key]||null).catch(()=>{});}
+    }
     return all[key]||"";
   }
   function ghStoryClock(ms){

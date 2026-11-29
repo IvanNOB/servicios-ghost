@@ -483,10 +483,10 @@
   // Código corto, fácil de dictar (sin 0/O ni 1/I): GH-7K3QPA
   function nuevoCodigo() {
     var abc = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ", s = "";
-    var rnd = new Uint32Array(6);
+    var rnd = new Uint32Array(10);
     if (window.crypto && window.crypto.getRandomValues) window.crypto.getRandomValues(rnd);
-    else for (var j = 0; j < 6; j++) rnd[j] = Math.floor(Math.random() * 4294967296);
-    for (var i = 0; i < 6; i++) s += abc[rnd[i] % abc.length];
+    else for (var j = 0; j < rnd.length; j++) rnd[j] = Math.floor(Math.random() * 4294967296);
+    for (var i = 0; i < rnd.length; i++) s += abc[rnd[i] % abc.length];
     return "GH-" + s;
   }
 
@@ -504,8 +504,19 @@
       items: pedido.items || [],
       total: pedido.total || 0,
     };
+    // RPC idempotente si está instalada. No usar fallback ante errores de red.
+    if(pedido.huella){
+      var rpc=await sb.rpc("ghost_registrar_pedido",{p_codigo:fila.codigo,p_cliente:fila.cliente,p_items:fila.items,p_total:fila.total,p_huella:pedido.huella});
+      if(!rpc.error){if(rpc.data!==fila.codigo)throw Error("No se pudo verificar el código.");return {codigo:fila.codigo};}
+      if(rpc.error.code!=="PGRST202"){if(["23514","22023","42501"].includes(rpc.error.code))rpc.error.rechazado=true;throw rpc.error;}
+    }
+    if(pedido.reintento)throw Error("El registro anterior no pudo verificarse automáticamente. Consulta el código con Servicios Ghost; no se enviará otro pedido.");
     var res = await sb.from("pedidos").insert(fila);
-    if (res.error) throw res.error;
+    if (res.error) {
+      if(res.error.code==="23505")throw Error("El código ya existe. Consulta su registro con Servicios Ghost antes de reenviar.");
+      if(["23514","22023","42501","22P02","23502"].includes(res.error.code))res.error.rechazado=true;
+      throw res.error;
+    }
     return { codigo: fila.codigo };
   }
 
@@ -699,7 +710,17 @@
   function misVentas(desdeISO) { return rpcAdmin("mis_ventas", { p_desde: desdeISO || null }).then(function (d) { return d || {}; }); }
   function quitarAliado(email) { return rpcAdmin("quitar_aliado", { p_email: email }); }
 
+  async function registrarReaccion(rest,estado,dispositivo,reaccion){
+    var sb=client();if(!sb)return;
+    var res=await sb.rpc("ghost_reaccion_estado",{p_restaurante:rest,p_estado:estado,p_dispositivo:dispositivo,p_reaccion:reaccion});
+    if(res.error)throw res.error;
+  }
+  async function resumenReacciones(rest){
+    return rpcAdmin("ghost_resumen_reacciones",{p_restaurante:rest});
+  }
   window.Store = {
+    registrarReaccion:registrarReaccion,
+    resumenReacciones:resumenReacciones,
     supabaseDisponible: supabaseDisponible,
     listar: listar,
     guardar: guardar,

@@ -6,24 +6,25 @@
    para que la app abra igual y se pueda mirar la carta.
    No toca nada de otros dominios (Supabase, WhatsApp, fuentes).
    ===================================================================== */
-var CACHE = "ghost-v3";
+var CACHE = "ghost-v4";
 var BASICOS = [
   "./",
   "index.html",
   "css/style.css?v=45",
   "css/barra-dbarrio.css?v=9",
-  "css/distribucion.css?v=14",
-  "css/estados.css?v=5",
-  "css/portada.css?v=2",
+  "css/distribucion.css?v=15",
+  "css/estados.css?v=6",
+  "css/portada.css?v=4",
   "assets/inicio/ghost.webp",
   "assets/inicio/hora.webp",
   "js/vendor/supabase-js.js?v=2.118.0",
   "js/data.js?v=45",
   "js/supabase-config.js?v=45",
   "js/logo.js?v=45",
-  "js/store.js?v=49",
+  "js/store.js?v=55",
   "js/visitas.js?v=45",
-  "js/app.js?v=68",
+  "js/mantenimiento.js?v=1",
+  "js/app.js?v=83",
   "js/barra-dbarrio.js?v=9",
   "js/hielo-dbarrio.js?v=1",
   "assets/logo-sm.png",
@@ -43,7 +44,7 @@ self.addEventListener("install", function (e) {
 self.addEventListener("activate", function (e) {
   e.waitUntil(
     caches.keys().then(function (claves) {
-      return Promise.all(claves.filter(function (k) { return k !== CACHE; }).map(function (k) { return caches.delete(k); }));
+      return Promise.all(claves.filter(function (k) { return k.startsWith("ghost-") && k !== CACHE; }).map(function (k) { return caches.delete(k); }));
     }).then(function () { return self.clients.claim(); })
   );
 });
