@@ -193,7 +193,7 @@
     cambiarTab(inicioPanel());
     mostrar("panel");
     await recargarLista();
-    if (!esAliado()) { cargarVitrinaPrincipal(); revisarSql(); }
+    if (!esAliado()) { cargarVitrinaPrincipal(); revisarSql(); if(tabActual()==="resumen") cargarOperacion("resumen",$("#tabResumen")); }
     else if (perfil.restaurante_id === "atemporal") cambiarTab("especial");
     iniciarAvisos();
   }
@@ -203,6 +203,7 @@
     var aliado = esAliado();
     var at = aliado && perfil.restaurante_id === "atemporal";
     document.body.classList.toggle("at-panel", !!at);
+    document.body.classList.toggle("ghost-admin-general", perfil?.rol === "admin");
     var marca = document.querySelector("#logoPanel img"); if (marca) marca.src = "assets/inicio/ghost.webp";
     document.querySelectorAll(".at-nav-extra,.at-brand-header,.at-sidebar-footer,.at-header-title").forEach(function(el){el.hidden = !at;});
     var packTab = document.querySelector("[data-tab=empaques]"); if(packTab) packTab.hidden = aliado && !at;
@@ -214,6 +215,7 @@
     var tabR = document.querySelector("[data-tab=restaurantes]"); if (tabR) tabR.querySelector("span").textContent = at ? "Inicio · Mi negocio" : aliado ? "Mi negocio" : "Establecimientos";
     var titR = document.querySelector("#tabRestaurantes .panel__title"); if (titR) titR.textContent = aliado ? "Mi negocio" : "Establecimientos";
     ["#btnNuevo", "#btnNuevoLugarAlm"].forEach(function (s) { var el = $(s); if (el) el.hidden = aliado; });
+    if (perfil?.rol === "admin") configurarAdminGeneral();
   }
 
   async function recargarLista() {
@@ -2337,7 +2339,7 @@
 
     // Pestañas
     var tab = t.closest("[data-tab]");
-    if (tab) { cambiarTab(tab.getAttribute("data-tab")); window.scrollTo(0, 0); return; }
+    if (tab) { if(perfil?.rol==="admin" && tab.dataset.tab==="vitrina") gaVitrinaVista="portada"; cambiarTab(tab.getAttribute("data-tab")); window.scrollTo(0, 0); return; }
 
     // Pedidos: refrescar
     if (t.closest("#btnRefrescarPedidos")) { recargarPedidos(); return; }
@@ -2686,7 +2688,7 @@
     if (!elEditorSheet.hidden) return "editor";
     return null;
   }
-  function inicioPanel() { return esAliado() && perfil.restaurante_id === "atemporal" ? "especial" : "restaurantes"; }
+  function inicioPanel() { return perfil?.rol === "admin" ? "resumen" : esAliado() && perfil.restaurante_id === "atemporal" ? "especial" : "restaurantes"; }
   function tabActual() {
     var t = document.querySelector(".tab.tab--active");
     return t ? t.getAttribute("data-tab") : inicioPanel();
@@ -2740,10 +2742,11 @@
       var el = document.getElementById(paneles[k]);
       if (el) el.hidden = k !== cual;
     });
+    if (perfil?.rol === "admin") { document.body.classList.remove("ga-menu-open"); var menu=$("#gaMenu"); if(menu)menu.setAttribute("aria-expanded","false"); if(cual==="vitrina") seleccionarVitrinaGeneral(); }
     if (cual === "especial" && restPorId("atemporal")) pintarEspecialAliado();
     if (cual === "empaques") pintarEmpaques();
     if (cual === "almuerzos") pintarAlmuerzos();
-    if (["resumen","repartos","clientes"].includes(cual)) cargarOperacion(cual, $("#"+paneles[cual]));
+    if (["resumen","repartos","clientes"].includes(cual) && !(cual==="resumen" && elVistaPanel.hidden)) cargarOperacion(cual, $("#"+paneles[cual]));
     if (cual === "ventas") cargarVentas();
     if (cual === "visitas") cargarVisitas();
     if (cual === "ajustes") pintarAjustes();
@@ -3492,8 +3495,80 @@
     }
   }
 
+  /* Administración general: navegación agrupada y resumen con datos reales. */
+  var gaVitrinaVista="portada", gaResumenVersion=0;
+  function configurarAdminGeneral(){
+    var nav=$(".panel-nav__principal");if(!nav||nav.dataset.gaOrganizado)return;
+    nav.dataset.gaOrganizado="1";
+    var grupos=[
+      ["Operación",[["resumen","Resumen","⌂"],["pedidos","Pedidos","▤"],["repartos","Repartos","⇢"]]],
+      ["Negocios",[["restaurantes","Establecimientos","▦"],["almuerzos","Corrientazos y menús","♨"],["empaques","Empaques · Atemporal","▣"]]],
+      ["Tienda",[["vitrina","Gestionar tienda","▧"],["@estado","Estados e historias","◉"],["@promo","Promociones","☆"]]],
+      ["Análisis",[["ventas","Ventas","▥"],["clientes","Clientes","♙"],["visitas","Visitas","◎"]]],
+      ["Administración",[["ajustes","Configuración","⚙"]]]
+    ];
+    grupos.forEach(function(grupo){
+      var box=document.createElement("div");box.className="ga-nav-group";
+      var title=document.createElement("p");title.textContent=grupo[0];box.appendChild(title);
+      grupo[1].forEach(function(item){var key=item[0],sel=key[0]==="@"?'[data-acceso="'+key.slice(1)+'"]':'[data-tab="'+key+'"]';var btn=nav.querySelector(sel);if(!btn)return;btn.querySelector("span").textContent=item[1];btn.querySelector("i").textContent=item[2];box.appendChild(btn);});
+      nav.appendChild(box);
+    });
+    // Mantener el acceso existente desde la ficha del establecimiento y los accesos rápidos.
+    var disp=nav.querySelector('[data-acceso="disp"]');if(disp)disp.classList.add("ga-redundante");
+    var right=$("#headerRight"),bar=document.createElement("div");bar.className="ga-header-tools";
+    bar.innerHTML='<span class="ga-store-state" id="gaStoreState">Comprobando tienda…</span><button type="button" class="ga-maint" data-ga-vitrina="mantenimiento">⚒ <span>Mantenimiento</span><i id="gaMaintSwitch" aria-hidden="true"></i></button><a class="ga-view-store" href="index.html" target="_blank" rel="noopener">Ver tienda ↗</a>';
+    right.prepend(bar);
+    var title=document.createElement("div");title.className="ga-header-title";title.innerHTML='<strong>Panel de operación</strong><small>Administrador general</small>';$("#logoPanel").after(title);
+    var menu=document.createElement("button");menu.type="button";menu.id="gaMenu";menu.className="ga-menu-btn";menu.textContent="☰";menu.setAttribute("aria-label","Abrir menú");menu.setAttribute("aria-expanded","false");$("#logoPanel").before(menu);
+    menu.addEventListener("click",function(){var abierto=document.body.classList.toggle("ga-menu-open");menu.setAttribute("aria-expanded",String(abierto));});
+    var dock=document.createElement("nav");dock.className="ga-mobile-dock";dock.setAttribute("aria-label","Accesos rápidos");dock.innerHTML='<button data-tab-ir="resumen">⌂<small>Resumen</small></button><button data-tab-ir="pedidos">▤<small>Pedidos</small></button><button data-tab-ir="restaurantes">▦<small>Negocios</small></button><button type="button" data-ga-menu>☰<small>Más</small></button>';elVistaPanel.appendChild(dock);
+  }
+  function actualizarEstadoAdmin(c){
+    var el=$("#gaStoreState"),sw=$("#gaMaintSwitch");if(!el)return;
+    var activo=c?.activo===true;el.textContent=activo?"● En mantenimiento":"● Tienda abierta";el.classList.toggle("ga-maint-on",activo);if(sw)sw.classList.toggle("is-on",activo);
+  }
+  function seleccionarVitrinaGeneral(){
+    if(perfil?.rol!=="admin")return;var cont=$("#vitrinaPrincipal");if(!cont||!$("#ajVitrina"))return;
+    var vistas=[["portada","Gestionar portada","ajVitrina"],["especial","Especial de la semana","ajEspecialAtemporal"],["mantenimiento","Mantenimiento","ajMantenimiento"]];
+    var tabs=cont.querySelector(".ga-subnav");
+    if(!tabs){tabs=document.createElement("div");tabs.className="ga-subnav";cont.prepend(tabs);}
+    tabs.innerHTML=vistas.map(function(v){return '<button type="button" data-ga-vitrina="'+v[0]+'" aria-pressed="'+(v[0]===gaVitrinaVista)+'">'+v[1]+'</button>';}).join("");
+    vistas.forEach(function(v){var el=document.getElementById(v[2]);if(el)el.hidden=v[0]!==gaVitrinaVista;});
+  }
+  document.addEventListener("click",function(e){
+    if(perfil?.rol!=="admin")return;
+    var v=e.target.closest("[data-ga-vitrina]");
+    if(v){gaVitrinaVista=v.dataset.gaVitrina;cambiarTab("vitrina");seleccionarVitrinaGeneral();window.scrollTo(0,0);return;}
+    if(e.target.closest("[data-ga-menu]")){var menu=$("#gaMenu");if(menu)menu.click();return;}
+    var f=e.target.closest("[data-ga-settings]");if(f){cambiarTab("ajustes");return;}
+  });
+  function resumenAdminHTML(lista){
+    var v=calcularVentas(lista), activos=lista.filter(p=>!["cancelado","entregado"].includes(p.estado)), recibidos=activos.filter(p=>p.estado==="recibido"), reparto=activos.filter(p=>["listo","en-camino"].includes(p.estado));
+    var locales=restaurantes.filter(r=>r.visible!==false), abiertos=locales.filter(r=>r.abierto!==false), agotados=locales.reduce((n,r)=>n+(r.carta||[]).reduce((m,sec)=>m+(sec.items||[]).filter(it=>it.agotado).length,0),0), sinPrecio=locales.reduce((n,r)=>n+contarSinPrecio(r),0);
+    var dia=new Intl.DateTimeFormat("es-CO",{dateStyle:"full",timeZone:"America/Bogota"}).format(new Date());
+    var kpis=[["▤","Pedidos de hoy",v.pedidos,"No cancelados","pedidos"],["◷","En curso",activos.length,"Pendientes de finalizar","pedidos"],["▦","Establecimientos habilitados",abiertos.length+" / "+locales.length,"Publicados y habilitados","restaurantes"],["⇢","Pedidos para reparto",reparto.length,"Listos o en camino hoy","repartos"]];
+    function link(t,tab){return '<button type="button" class="ga-link" data-tab-ir="'+tab+'">'+t+' ↗</button>';}
+    function card(ico,title,tab,html){return '<section class="ga-card"><header><h3><i>'+ico+'</i> '+title+'</h3>'+link("Ver todos",tab)+'</header>'+html+'</section>';}
+    var rows=lista.slice().sort((a,b)=>new Date(b.creado_en)-new Date(a.creado_en)).slice(0,6).map(function(p){var nombres=Array.from(new Set((p.items||[]).map(it=>it.restaurante||it.restaurante_id).filter(Boolean)));return '<tr><td><b>'+esc(p.codigo||"—")+'</b><small>'+esc(haceCuanto(p.creado_en)||"")+'</small></td><td>'+esc(nombres.join(", ")||"—")+'</td><td>'+esc(p.cliente?.nombre||"—")+'</td><td>'+esc(money(Number(p.total)||0))+'</td><td><span class="ga-status ga-status-'+esc(p.estado)+'">'+esc(ESTADO_LABEL[p.estado]||p.estado)+'</span></td></tr>';}).join("");
+    var tabla=rows?'<div class="ga-table-wrap"><table class="ga-table"><thead><tr><th>Pedido</th><th>Establecimiento</th><th>Cliente</th><th>Total productos</th><th>Estado</th></tr></thead><tbody>'+rows+'</tbody></table></div>':'<p class="ga-empty">Todavía no hay pedidos de hoy.</p>';
+    var avisos=[["Pedidos nuevos",recibidos.length,"pedidos"],["Productos agotados",agotados,"restaurantes"],["Productos sin precio",sinPrecio,"restaurantes"]].filter(a=>a[1]);
+    var alertas=avisos.length?avisos.map(a=>'<button class="ga-alert" data-tab-ir="'+a[2]+'"><span>! &nbsp;'+esc(a[0])+'</span><b>'+a[1]+' ›</b></button>').join(""):'<p class="ga-empty">Sin alertas de operación.</p>';
+    var localesHTML=locales.length?locales.slice().sort((a,b)=>(b.abierto!==false)-(a.abierto!==false)).slice(0,6).map(r=>'<div class="ga-local"><span>'+ (r.logo?'<img loading="lazy" src="'+esc(r.logo)+'" alt="">':'<i>▦</i>')+'<b>'+esc(r.nombre)+'</b></span><small class="'+(r.abierto!==false?"ga-on":"ga-off")+'">'+(r.abierto!==false?"Habilitado":"Cerrado")+'</small></div>').join(""):'<p class="ga-empty">No hay establecimientos publicados.</p>';
+    var repHTML=reparto.length?reparto.slice(0,4).map(p=>'<div class="ga-local"><b>'+esc(p.codigo||"Pedido")+'</b><small>'+esc(ESTADO_LABEL[p.estado])+'</small></div>').join(""):'<p class="ga-empty">No hay pedidos de hoy listos ni en camino.</p>';
+    var acciones=[["▤","Gestionar pedidos","data-tab-ir","pedidos"],["⇢","Gestionar repartos","data-tab-ir","repartos"],["◇","Productos y precios","data-acceso","disp"],["◉","Publicar estado","data-acceso","estado"],["☆","Crear promoción","data-acceso","promo"],["⚙","Configuración","data-tab-ir","ajustes"]];
+    return '<div class="ga-overview"><div class="ga-overview-heading"><div><h1>Resumen de operación</h1><p>'+esc(dia)+'</p></div><button type="button" class="btn-copy" data-tab-ir="resumen">↻ Actualizar</button></div><div class="ga-kpis">'+kpis.map(k=>'<button type="button" class="ga-kpi" data-tab-ir="'+k[4]+'"><i>'+k[0]+'</i><span><small>'+k[1]+'</small><strong>'+esc(k[2])+'</strong><em>'+k[3]+'</em></span></button>').join("")+'</div><div class="ga-overview-grid"><div class="ga-col">'+card("▤","Pedidos recientes","pedidos",tabla)+card("⚡","Acciones rápidas","restaurantes",'<div class="ga-actions">'+acciones.map(a=>'<button type="button" '+a[2]+'="'+a[3]+'"><i>'+a[0]+'</i>'+a[1]+'</button>').join("")+'</div>')+card("▥","Ventas del día","ventas",'<div class="ga-sales"><strong>'+esc(money(v.ventas))+'</strong><span>'+v.entregados+' pedidos entregados · '+v.pendientes+' pendientes</span></div>')+'</div><div class="ga-col">'+card("⚠","Atención requerida","pedidos",alertas)+card("⇢","Repartos de hoy","repartos",repHTML)+card("▦","Establecimientos","restaurantes",localesHTML)+'</div></div></div>';
+  }
   async function cargarOperacion(tipo, panel) {
     if (perfil?.rol !== "admin") return;
+    if(tipo==="resumen"){
+      var version=++gaResumenVersion;
+      panel.innerHTML='<h2 class="panel__title">Resumen de operación</h2><p role="status">Consultando pedidos…</p>';
+      try{
+        var hoy=await Store.listarPedidos("todos",desdeRango("hoy"),"codigo,estado,total,creado_en,items,cliente");
+        if(version===gaResumenVersion&&!panel.hidden&&perfil?.rol==="admin")panel.innerHTML=resumenAdminHTML(hoy);
+      }catch(e){if(version===gaResumenVersion&&!panel.hidden)panel.innerHTML='<h2>Resumen de operación</h2><p>No se pudieron cargar los datos.</p><button class="btn-copy" data-tab-ir="resumen">Reintentar</button>';}
+      return;
+    }
     var titulo = {resumen:"Resumen de operación",repartos:"Pedidos para reparto",clientes:"Clientes de los últimos 7 días"}[tipo];
     var cabecera = '<h2 class="panel__title">' + titulo + '</h2>';
     panel.innerHTML = cabecera + '<p role="status">Consultando pedidos…</p>';
@@ -3954,6 +4029,7 @@
     }
     panel.innerHTML = mantenimientoAdminHTML(ajustes.vitrina?.mantenimiento || {}) + especialAtemporalAdminHTML(Object.assign({}, ajustes.vitrina?.especialAtemporal || {}, restPorId("atemporal")?.promo?.especialAtemporal || {}, {activo: ajustes.vitrina?.especialAtemporal?.activo !== false && restPorId("atemporal")?.promo?.especialAtemporal?.activo !== false})) + vitrinaHTML(ajustes.vitrina || {});
     conectarEspecial();
+    if(perfil?.rol==="admin"){ actualizarEstadoAdmin(ajustes.vitrina?.mantenimiento); seleccionarVitrinaGeneral(); }
   }
 
   function mantenimientoAdminHTML(c) {
@@ -4483,6 +4559,7 @@
         }
         var tabP = $("#tabPedidos");
         if (tabP && !tabP.hidden) recargarPedidos();
+        if(perfil?.rol==="admin" && tabActual()==="resumen")cargarOperacion("resumen",$("#tabResumen"));
       }
     }
     avisos.vistos = ids;
