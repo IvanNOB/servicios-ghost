@@ -277,7 +277,10 @@
       return estado && /^https:\/\//i.test(estado.foto || "") && Number.isFinite(Date.parse(estado.hasta));
     }).map(function (estado) {
       return { id: estado.id || estado.hasta + "|" + estado.foto, foto: estado.foto,
-        texto: String(estado.texto || "").trim().slice(0, 120), hasta: estado.hasta };
+        texto: String(estado.texto || "").trim().slice(0, 150), hasta: estado.hasta,
+        desde: Number.isFinite(Date.parse(estado.desde)) ? estado.desde : "",
+        creado: Number.isFinite(Date.parse(estado.creado)) ? estado.creado : "",
+        portada: estado.portada !== false, duracion: Math.max(3,Math.min(30,Number(estado.duracion)||5)) };
     });
     var e = p.especialAtemporal;
     var especial = e && typeof e === "object" ? {activo:e.activo !== false,recomendaciones:e.recomendaciones !== false,banner:e.banner !== false,titulo:String(e.titulo || "").slice(0,70),mensaje:String(e.mensaje || "").slice(0,140),portada:String(e.portada || "").slice(0,160),fotoPersonalizada:/^https:\/\//i.test(e.fotoPersonalizada || "") ? String(e.fotoPersonalizada).slice(0,2048) : "",productos:Array.isArray(e.productos) ? e.productos.filter(function(id){return typeof id === "string";}).slice(0,3) : null} : null;
@@ -295,7 +298,7 @@
     return Array.isArray(promo?.estados) ? promo.estados : promo?.estado ? [promo.estado] : [];
   }
   function estadosActivos(promo) {
-    return listaEstados(normalizarPromo(promo)).filter(function (estado) { return Date.parse(estado.hasta) > Date.now(); });
+    return listaEstados(normalizarPromo(promo)).filter(function (estado) { return Date.parse(estado.hasta) > Date.now() && (!estado.desde || Date.parse(estado.desde) <= Date.now()); });
   }
 
   async function actualizarPromoParcial(id, cambios) {
