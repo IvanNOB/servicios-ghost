@@ -189,7 +189,22 @@ body.panel-activo.at-panel .panel-nav{border:1px solid #453a25;border-radius:12p
 body.panel-activo.at-panel .panel-nav .tab{width:auto;white-space:nowrap}
 body.panel-activo.at-panel .admin-main{margin:0 auto;width:100%}
 }
-</style><style>#ajEspecialAtemporal .at-upload{display:grid;gap:8px;padding:12px;border:1px solid #65502b;border-radius:12px;background:#17140f}#ajEspecialAtemporal .at-upload input[type=file]{width:100%;min-width:0;font-size:.85rem}#ajEspecialAtemporal .at-upload input::file-selector-button{border:0;border-radius:8px;background:#eac052;color:#17100a;font-weight:700;padding:8px;margin-right:8px}#ajEspecialAtemporal .at-upload small{color:#d7c7a6}</style></head>
+</style><style>#ajEspecialAtemporal .at-upload{display:grid;gap:8px;padding:12px;border:1px solid #65502b;border-radius:12px;background:#17140f}#ajEspecialAtemporal .at-upload input[type=file]{width:100%;min-width:0;font-size:.85rem}#ajEspecialAtemporal .at-upload input::file-selector-button{border:0;border-radius:8px;background:#eac052;color:#17100a;font-weight:700;padding:8px;margin-right:8px}#ajEspecialAtemporal .at-upload small{color:#d7c7a6}</style><style>
+#atEmpaquesAdmin{padding:18px;border:1px solid #a47d32;border-radius:18px;background:#131210}
+#atEmpaquesAdmin .at-pack-table{display:grid;margin:16px 0;border:1px solid #534329;border-radius:12px;overflow:hidden}
+#atEmpaquesAdmin .at-pack-row{display:grid;grid-template-columns:minmax(0,2fr) minmax(90px,1fr) minmax(95px,1fr) auto;gap:12px;align-items:center;padding:10px;border-bottom:1px solid #3a3428}
+#atEmpaquesAdmin .at-pack-head{background:#252016;color:#eed9a6}
+#atEmpaquesAdmin .at-pack-item{display:flex;gap:10px;align-items:center;min-width:0}
+#atEmpaquesAdmin .at-pack-item img{width:65px;height:65px;object-fit:contain;background:#201b15;border-radius:9px}
+#atEmpaquesAdmin .at-pack-item small{display:block;color:#bbb;font-size:.8rem}
+#atEmpaquesAdmin .at-pack-price{color:#f4ca57}
+#atEmpaquesAdmin input{accent-color:#e9bc50}
+#atEmpaquesAdmin .at-pack-settings{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#atEmpaquesAdmin .at-pack-settings section{display:grid;gap:10px}
+#atEmpaquesAdmin .at-pack-assign{display:grid;gap:8px;max-height:250px;overflow:auto;padding:10px 0}
+#atEmpaquesAdmin .inline-actions{justify-content:flex-end;margin-top:12px}
+@media(max-width:650px){#atEmpaquesAdmin{padding:10px}#atEmpaquesAdmin .at-pack-row{grid-template-columns:minmax(0,1fr) auto;gap:8px}#atEmpaquesAdmin .at-pack-head{display:none}#atEmpaquesAdmin .at-pack-settings{grid-template-columns:1fr}}
+</style></head>
 <body class="admin">
   <header class="admin-header">
     <a class="logo" href="admin.html" id="logoPanel" aria-label="Inicio del panel">
@@ -243,6 +258,7 @@ body.panel-activo.at-panel .admin-main{margin:0 auto;width:100%}
       <nav class="panel-nav" aria-label="Secciones del panel">
         <div class="panel-nav__principal">
 <button type="button" class="tab" data-tab="resumen" data-solo-admin><i aria-hidden="true">⌂</i><span>Resumen</span></button>
+<button type="button" class="tab" data-tab="empaques" hidden><i aria-hidden="true">▣</i><span>Empaques</span></button>
 <button type="button" class="tab" data-tab="especial" hidden><i aria-hidden="true">★</i><span>Especial de la semana</span></button>
 <button type="button" class="tab" data-tab="vitrina" data-solo-admin><i aria-hidden="true">▦</i><span>Vitrina</span></button>
 <button type="button" class="tab" data-tab="pedidos"><i aria-hidden="true">☷</i><span>Pedidos en tiempo real</span> <span class="tab__badge" id="badgePedidos" hidden>0</span></button>
@@ -264,7 +280,8 @@ body.panel-activo.at-panel .admin-main{margin:0 auto;width:100%}
       <section class="tab-panel" id="tabResumen" hidden></section>
       <section class="tab-panel" id="tabRepartos" hidden></section>
       <section class="tab-panel" id="tabClientes" hidden></section>
-      <section id="tabEspecial" class="tab-panel" hidden></section>
+      <section id="tabEmpaques" class="tab-panel" hidden></section>
+<section id="tabEspecial" class="tab-panel" hidden></section>
       <div id="tabVitrina" class="tab-panel" hidden>
         <div id="vitrinaPrincipal"></div>
       </div>
