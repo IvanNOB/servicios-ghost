@@ -151,8 +151,30 @@
 #vistaCarta .dish[data-rest="atemporal"] .at-pack-grid label:has([data-pack-none]:checked) small{background:#f4c343;color:#17100a}
 #vistaCarta .dish[data-rest="atemporal"] .at-pack-note{font-size:.73rem;line-height:1.4}
 @media(max-width:420px){#vistaCarta .dish[data-rest="atemporal"] .at-chantilly-grid label{gap:5px;padding-inline:5px 17px}#vistaCarta .dish[data-rest="atemporal"] .at-chantilly-grid label svg{width:22px}#vistaCarta .dish[data-rest="atemporal"] .at-pack-grid b{font-size:.7rem}}
+</style><style>
+#ghostMaintenance[hidden],#ghostMaintenancePreview[hidden],#ghostMaintenance button[hidden]{display:none!important}
+html:not([data-ghost-maintenance]) body>:not(#ghostMaintenance):not(script):not(style),html:is([data-ghost-maintenance="checking"],[data-ghost-maintenance="blocked"],[data-ghost-maintenance="error"]) body>:not(#ghostMaintenance):not(script):not(style){display:none!important}
+#ghostMaintenance{position:fixed;inset:0;z-index:2147483647;overflow:auto;display:grid;place-items:center;padding:22px;background:radial-gradient(ellipse at 50% 0,#392a0d,#10100e 45%,#090909);color:#fff;box-sizing:border-box}
+#ghostMaintenance .gm-card{width:min(100%,540px);box-sizing:border-box;padding:clamp(22px,5vw,48px);display:grid;justify-items:center;gap:16px;text-align:center;border:1px solid #9b7836;border-radius:24px;background:#14120f;box-shadow:0 12px 70px #0008}
+#ghostMaintenance img{object-fit:contain}#ghostMaintenance .gm-brand{font-weight:900;letter-spacing:.08em;font-size:1.35rem}#ghostMaintenance .gm-brand b,#ghostMaintenance .gm-kicker{color:#f4c74e}
+#ghostMaintenance .gm-kicker{font-size:.85rem}#ghostMaintenance h1{font-size:clamp(1.6rem,5vw,2.4rem);line-height:1.12;margin:0}
+#ghostMaintenance p{color:#d1c9ba;line-height:1.6;margin:0;overflow-wrap:anywhere}
+#ghostMaintenance small{color:#9e9688;font-size:.78rem}
+#ghostMaintenance .gm-actions{display:grid;gap:12px;width:100%;margin:6px 0}
+#ghostMaintenance button,#ghostMaintenance a{font:inherit;min-height:44px;display:grid;place-items:center;border:1px solid #a88738;border-radius:12px;padding:9px;color:#f5cf68;text-decoration:none;background:#19150e;cursor:pointer}
+#ghostMaintenance button{background:#efc341;color:#19130a;font-weight:800}
+#ghostMaintenancePreview{background:#eec046;color:#1a1305;padding:9px 12px;text-align:center;font-size:.8rem;font-weight:800;position:relative;z-index:5}
+#ghostMaintenancePreview a{color:inherit;text-decoration:underline;margin-left:8px}
 </style></head>
 <body>
+<section id="ghostMaintenance" role="status" aria-live="polite">
+  <div class="gm-card"><img src="assets/logo-sm.png" alt="Servicios Ghost" width="96" height="96"><span class="gm-brand">SERVICIOS <b>GHOST</b></span>
+    <span class="gm-kicker">✦ Actualización de la plataforma</span>
+    <h1 data-maint-title>Preparando Servicios Ghost</h1><p data-maint-message>Estamos comprobando la disponibilidad de la tienda.</p>
+    <div class="gm-actions"><button type="button" data-maint-retry hidden>Volver a intentar</button><a href="admin.html">Acceso de administradores y restaurantes</a></div>
+    <small>Cartagena del Chairá · Servicios Ghost</small>
+  </div></section>
+<div id="ghostMaintenancePreview" hidden>⚒ Vista de prueba · Mantenimiento activo · Pedidos reales deshabilitados <a href="admin.html">Volver al panel</a></div>
   <svg class="sg-sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
     <symbol id="sg-inicio" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7M5 9v12h5v-7h4v7h5V9"/></symbol>
     <symbol id="sg-restaurantes" viewBox="0 0 24 24"><path d="M5 3v5a3 3 0 0 0 6 0V3M8 3v18M18 21v-8h-3c0-6 1.5-9 4-10v18"/></symbol>
@@ -447,6 +469,7 @@
   <script defer src="js/logo.js?v=45"></script>
   <script defer src="js/store.js?v=53"></script>
   <script defer src="js/visitas.js?v=45"></script>
-  <script defer src="js/app.js?v=77" onerror="document.documentElement.dataset.arranque='error'"></script>
+  <script defer src="js/mantenimiento.js?v=1"></script>
+  <script defer src="js/app.js?v=78" onerror="document.documentElement.dataset.arranque='error'"></script>
 </body>
 </html>
