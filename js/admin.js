@@ -205,6 +205,7 @@
     document.body.classList.toggle("at-panel", !!at);
     var marca = document.querySelector("#logoPanel img"); if (marca) marca.src = "assets/inicio/ghost.webp";
     document.querySelectorAll(".at-nav-extra,.at-brand-header,.at-sidebar-footer,.at-header-title").forEach(function(el){el.hidden = !at;});
+    var packTab = document.querySelector("[data-tab=empaques]"); if(packTab) packTab.hidden = aliado && !at;
     var especialTab = document.querySelector("[data-tab=especial]"); if (especialTab) especialTab.hidden = !aliado || perfil.restaurante_id !== "atemporal";
     document.body.classList.toggle("modo-aliado", aliado);
     document.querySelectorAll("[data-solo-admin]").forEach(function (el) { el.hidden = aliado && el.getAttribute("data-tab") !== "pedidos"; });
@@ -2419,6 +2420,7 @@
     }
     if (aj) {
       var accion = aj.getAttribute("data-aj");
+      if (accion === "guardar-empaques") { guardarEmpaques(aj); return; }
       if (accion === "guardar-especial-atemporal") { if (!esAliado() || perfil.restaurante_id === "atemporal") guardarEspecialAtemporal(aj); return; }
       if (accion === "restablecer-especial-atemporal") { if (esAliado()) pintarEspecialAliado(); else cargarVitrinaPrincipal(); return; }
       if (!esAliado() && (accion === "guardar-vitrina" || accion === "apagar-vitrina")) {
@@ -2731,13 +2733,14 @@
       else t.removeAttribute("aria-current");
     });
     $("#nombreSeccion").textContent = activo.querySelector("span").textContent;
-    var paneles = { resumen:"tabResumen", repartos:"tabRepartos", clientes:"tabClientes", vitrina: "tabVitrina", especial: "tabEspecial", restaurantes: "tabRestaurantes", almuerzos: "tabAlmuerzos", pedidos: "tabPedidos",
+    var paneles = { resumen:"tabResumen", repartos:"tabRepartos", clientes:"tabClientes", vitrina: "tabVitrina", especial: "tabEspecial", empaques:"tabEmpaques", restaurantes: "tabRestaurantes", almuerzos: "tabAlmuerzos", pedidos: "tabPedidos",
       ventas: "tabVentas", visitas: "tabVisitas", ajustes: "tabAjustes" };
     Object.keys(paneles).forEach(function (k) {
       var el = document.getElementById(paneles[k]);
       if (el) el.hidden = k !== cual;
     });
     if (cual === "especial" && restPorId("atemporal")) pintarEspecialAliado();
+    if (cual === "empaques") pintarEmpaques();
     if (cual === "almuerzos") pintarAlmuerzos();
     if (["resumen","repartos","clientes"].includes(cual)) cargarOperacion(cual, $("#"+paneles[cual]));
     if (cual === "ventas") cargarVentas();
@@ -4043,6 +4046,31 @@
       }
       toast("Especial de Atemporal guardado ✓");
     } catch(ex){toast(mensajeErrorGuardar(ex),true);} finally {boton.disabled=false;}
+  }
+
+  function pintarEmpaques() {
+    if (esAliado() && perfil.restaurante_id !== "atemporal") return;
+    var r = restPorId("atemporal"), panel = $("#tabEmpaques");
+    if (!r) {panel.textContent="No se encontró Atemporal Coffee.";return;}
+    var c = r.promo?.empaques || {};
+    var secciones = r.carta || [];
+    var items = secciones.flatMap(sec=>(sec.items||[]).map(it=>Object.assign({},it,{sec:sec.sec})));
+    var esPack = it=>/empaque|portavaso|porta vaso|bolsa|aislante|bowl|vaso de cart[oó]n|vaso to go/i.test(it.n+" "+it.sec);
+    var candidatos = items.filter(it=>esPack(it)||(c.ids||[]).includes(it.id));
+    var productos = items.filter(it=>!esPack(it)&&!(c.ids||[]).includes(it.id));
+    panel.innerHTML = '<section id="atEmpaquesAdmin"><div class="panel__row"><div><h2 class="panel__title">▣ Gestión de Empaques – Atemporal Coffee</h2><p class="muted">Administra los empaques existentes de tu carta y su costo adicional.</p></div><button class="btn-primary" data-editar="atemporal">+ Nuevo empaque / editar carta</button></div><label class="vit-on"><input type="checkbox" id="packActivo" '+(c.activo?'checked':'')+'> Habilitar selección de empaques</label><div class="at-pack-table"><div class="at-pack-row at-pack-head"><b>Empaque</b><b>Precio adicional</b><b>Estado</b><b>Acciones</b></div>'+
+      candidatos.map(it=>'<div class="at-pack-row"><div class="at-pack-item">'+(it.foto?'<img src="'+esc(it.foto)+'" alt="" loading="lazy">':'<span>▣</span>')+'<div><strong>'+esc(it.n)+'</strong><small>'+esc(it.d||"")+'</small></div></div><b class="at-pack-price">'+(it.p?'+ '+money(it.p):'Sin costo')+'</b><label><input type="checkbox" data-pack-id value="'+esc(it.id)+'" '+((c.ids||[]).includes(it.id)?'checked':'')+' '+(it.agotado?'disabled':'')+'> '+(it.agotado?'Agotado':'Mostrar')+'</label><button class="btn-copy btn-sm" data-ali-disp="atemporal">Editar</button></div>').join("")+
+      '</div><div class="at-pack-settings"><section class="aj-card"><h3>Mensaje al cliente</h3><textarea class="field__input" id="packMensaje" maxlength="160" rows="4" placeholder="El valor del empaque se cobra por separado y puede variar según la presentación seleccionada.">'+esc(c.mensaje||"")+'</textarea></section><section class="aj-card"><h3>Asignación</h3><label><input type="radio" name="packScope" value="all" '+(!Array.isArray(c.productos)?'checked':'')+'> En todo el menú</label><label><input type="radio" name="packScope" value="selected" '+(Array.isArray(c.productos)?'checked':'')+'> En productos seleccionados</label><details><summary>Seleccionar productos</summary><div class="at-pack-assign">'+productos.map(it=>'<label><input type="checkbox" data-pack-product value="'+esc(it.id)+'" '+((c.productos||[]).includes(it.id)?'checked':'')+'> '+esc(it.n)+'</label>').join("")+'</div></details></section></div><div class="inline-actions"><button type="button" class="btn-primary" data-aj="guardar-empaques">Guardar cambios</button></div></section>';
+  }
+  async function guardarEmpaques(boton) {
+    if (esAliado() && perfil.restaurante_id !== "atemporal") return;
+    var r=restPorId("atemporal");if(!r)return;
+    var ids=Array.from(document.querySelectorAll("[data-pack-id]:checked"),el=>el.value);
+    var productos=document.querySelector('[name=packScope]:checked').value==="all"?null:Array.from(document.querySelectorAll("[data-pack-product]:checked"),el=>el.value);
+    var c={activo:$("#packActivo").checked,ids:ids,productos:productos,mensaje:$("#packMensaje").value.trim()};
+    if(c.activo&&!ids.length){toast("Selecciona al menos un empaque",true);return;}
+    boton.disabled=true;
+    try{var promo=await window.Store.actualizarPromoParcial(r.id,{empaques:c});reemplazarEnMemoria(Object.assign({},r,{promo:promo}));toast("Empaques guardados ✓");}catch(ex){toast(mensajeErrorGuardar(ex),true);}finally{boton.disabled=false;}
   }
 
   function ordenVitrina(v) {
