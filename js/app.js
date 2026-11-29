@@ -1197,6 +1197,16 @@
     for (var gi = 0; gi < gruposOpc.length; gi++) {
       var g = gruposOpc[gi];
       var ops = Array.isArray(g.opciones) ? g.opciones : [];
+      if (r.id === "atemporal" && /\bpaninis?\b/.test(norm(it.n)) && norm(g.nombre).trim() === "tamano" && ops.length >= 2) {
+        var primerTamano = ops.findIndex(function(op){return !op.agotado;});
+        faltanOpciones = faltanOpciones || primerTamano < 0;
+        html += '<fieldset class="at-chantilly at-ginger at-panini"' + (sePuedePedir?"":" disabled") + '><legend>'+esc(g.nombre)+'</legend><div class="at-chantilly-grid">' +
+          ops.map(function(op,oi){
+            var extra=Number(op.precio)||0;
+            return '<label><input type="radio" data-opc="'+gi+'" name="at-panini-'+esc(it.id)+'-'+gi+'" value="'+esc(op.n)+'"'+(oi===primerTamano?' checked':'')+(op.agotado?' disabled':'')+'><span><b>'+esc(op.n)+'</b><small>'+esc(op.agotado?"Agotado":precioTxt(it.p+extra))+'</small></span></label>';
+          }).join("")+'</div></fieldset>';
+        continue;
+      }
       if (r.id === "atemporal" && ops.length === 2 && ops.some(function(op){return /^gingers?$/.test(norm(op.n).trim());}) && ops.some(function(op){return /^bretana$/.test(norm(op.n).trim());})) {
         var primeraBebida = ops.findIndex(function(op){return !op.agotado;});
         faltanOpciones = faltanOpciones || primeraBebida < 0;
