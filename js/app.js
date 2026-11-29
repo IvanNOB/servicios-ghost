@@ -2164,7 +2164,7 @@
     var productos = totalPesos(), empaques=totalEmpaques();
     var html = '<div class="cart-total"><span>Productos</span><span>' + esc(money(productos-empaques)) + "</span></div>" + (empaques?'<div class="cart-total cart-total--sub"><span>Empaques</span><span>'+esc(money(empaques))+"</span></div>":"");
     if (!barriosDomicilio().length && !horariosDomicilio().length) {
-      return html + '<p class="cart-note">Domicilio: se confirma por WhatsApp.</p>';
+      return html + (empaques?'<div class="cart-total cart-total--grande"><span>Subtotal sin domicilio</span><span>'+esc(money(productos))+"</span></div>":"") + '<p class="cart-note">Domicilio: se confirma por WhatsApp.</p>';
     }
     if (datos && datos.domicilio != null) {
       var etiqueta = datos.barrio ? "Domicilio (" + esc(datos.barrio) + ")" : "Domicilio (horario actual)";
@@ -2174,6 +2174,7 @@
         esc(money(productos + datos.domicilio) + (hayPorConfirmar() ? " + por confirmar" : "")) + "</span></div>";
       if (groupedCart().length > 1) html += '<p class="cart-note">Pides de varios restaurantes: el domicilio puede variar, te confirmamos por WhatsApp.</p>';
     } else {
+      if(empaques)html+='<div class="cart-total cart-total--grande"><span>Subtotal sin domicilio</span><span>'+esc(money(productos))+"</span></div>";
       html += '<p class="cart-note">' + (datos && datos.barrio
         ? "Domicilio a " + esc(datos.barrio) + ": se confirma por WhatsApp."
         : "Domicilio: se confirma por WhatsApp.") + "</p>";
@@ -2269,6 +2270,7 @@
     if(resumen)resumen.textContent=pack?pack.n.replace(/^Empaque: /,"")+" · "+money(pack.precio*cart[key]):"Sin empaque adicional";
     var form=document.getElementById("pedidoForm"), totales=document.getElementById("resumenTotales");
     if(form&&totales)totales.innerHTML=resumenTotalesHTML(leerFormulario(form));
+    document.querySelectorAll("[data-pack-line-total]").forEach(function(el){if(el.dataset.packLineTotal===key)el.textContent=it.p>0?money((it.p+(pack?.precio||0))*cart[key]):"—";});
     refreshCart(true);
   });
   function renderSheet(perfil) {
@@ -2298,7 +2300,7 @@
             "</div>" +
             '<div class="cart-line__right">' +
               stepperHTML(g.rest.id, item, qty) +
-              '<span class="cart-line__sub">' + esc(item.p > 0 ? money((item.p+(g.items[i].empaque?.precio||0)) * qty) : "—") + "</span>" +
+              '<span class="cart-line__sub" data-pack-line-total="'+esc(kNota)+'">' + esc(item.p > 0 ? money((item.p+(g.items[i].empaque?.precio||0)) * qty) : "—") + "</span>" +
             "</div>" +
             '<div data-editor-origen class="cart-nota"><details class="personalizar cart-nota" data-editor-key="' + esc(kNota) + '">' +
               '<summary><strong data-editor-producto hidden>' + esc(item.n) + ' · </strong><span data-editor-resumen>' + esc(resumenPersonalizacion(kNota)) + '</span> <b data-editor-accion>' + (resumenPersonalizacion(kNota) ? "Editar" : "Personalizar") + '</b></summary>' +
@@ -2659,11 +2661,11 @@
     lines.push("💰 *RESUMEN DE PAGO:*");
     var dom = parcial ? null : datos.domicilio;
     // Si el domicilio está confirmado se detalla; si falta, solo el total.
-    if (dom != null) {
-      var importeEmpaques=groups.reduce(function(total,g){return total+g.items.reduce(function(n,x){return n+(x.empaque?.precio||0)*x.qty;},0);},0);
-      if(importeEmpaques)lines.push("Empaques: "+money(importeEmpaques));
+    var importeEmpaques=groups.reduce(function(total,g){return total+g.items.reduce(function(n,x){return n+(x.empaque?.precio||0)*x.qty;},0);},0);
+    if (dom != null || importeEmpaques) {
       lines.push("Total Productos: " + money(productos-importeEmpaques) + (porConfirmar ? " (+ precios por confirmar)" : ""));
-      lines.push("Domicilio: " + (dom > 0 ? money(dom) : "Gratis"));
+      if(importeEmpaques)lines.push("Empaques: "+money(importeEmpaques));
+      if(dom != null)lines.push("Domicilio: " + (dom > 0 ? money(dom) : "Gratis"));
     }
     var totalPagar = productos + (dom != null ? dom : 0);
     lines.push("TOTAL A PAGAR: " + money(totalPagar) +
