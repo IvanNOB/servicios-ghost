@@ -303,6 +303,13 @@ body.panel-activo.at-panel .admin-main{margin:0 auto;width:100%}
 #atEmpaquesAdmin .pack-empty-detail{padding:24px 8px;color:#c3bbaa;text-align:center}
 @media(max-width:850px){#atEmpaquesAdmin .at-pack-settings,#atEmpaquesAdmin .pack-workspace{grid-template-columns:1fr}#atEmpaquesAdmin .pack-browser-list{max-height:235px}}
 @media(max-width:450px){#atEmpaquesAdmin .pack-scope-options{grid-template-columns:1fr}#atEmpaquesAdmin .pack-exclusive{padding:10px}#atEmpaquesAdmin #packIndividualGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style><style>
+#atEmpaquesAdmin .pack-product-browser .pack-bulk{display:flex;gap:6px;flex-wrap:wrap}
+#atEmpaquesAdmin .pack-bulk button[hidden]{display:none!important}
+#atEmpaquesAdmin .pack-browser-product.pack-general-included small:after{content:" · Incluido en general";color:#efc75d}
+#atEmpaquesAdmin #packIndividualGrid .pack-product:has(input:indeterminate){border-color:#9a804a;background:#211c13}
+#atEmpaquesAdmin #packIndividualGrid input:indeterminate{accent-color:#c7a54e}
+#atEmpaquesAdmin #packCantidad{font-size:.8rem;line-height:1.4}
 </style></head>
 <body class="admin">
   <header class="admin-header">
