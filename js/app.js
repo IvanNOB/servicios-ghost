@@ -334,6 +334,7 @@
     guardarTarjetas();
   }
   var LS_ARMADOS = "ghost_armados_v1";
+  var empaquesCart = leerLS("ghost_empaques_checkout_v1", {}) || {};
   var cart = loadCart();          // { "restId::itemId": qty }
   almuerzosArmados = loadArmados();
   var filtroCategoria = "todos";
@@ -375,6 +376,8 @@
     try {
       localStorage.setItem(LS_KEY, JSON.stringify(cart));
       guardarNotas();
+      Object.keys(empaquesCart).forEach(function(k){if(!cart[k]) delete empaquesCart[k];});
+      escribirLS("ghost_empaques_checkout_v1",empaquesCart);
       // Las combinaciones (salsa, tamaño, almuerzo armado) se guardan aparte:
       // sin ellas, al recargar la página el carrito no sabría qué eran.
       var usados = {};
@@ -407,7 +410,7 @@
       if (r && arm && arm._base) {
         // Combo (salsa, tamaño…): se rehace con los precios y agotados de HOY.
         var base = findItem(r.id, arm._base);
-        var nuevo = base && !base.agotado && armable(r, base) ? armarCombo(r, base, arm._elec || [], arm._adic || [], arm._surtido) : null;
+        var nuevo = base && !base.agotado ? armarCombo(r, base, arm._elec || [], arm._adic || [], arm._surtido) : null;
         if (!nuevo) vencido = true;
         else if (nuevo.p !== arm.p || nuevo.n !== arm.n) { almuerzosArmados[p.itemId].item = nuevo; cambio = true; }
       }
@@ -450,6 +453,7 @@
     cart = {};
     notasCart = {};
     tarjetasCart = {};
+    empaquesCart = {};
     almuerzosArmados = {};
     saveCart();
   }
@@ -465,12 +469,25 @@
     return t;
   }
 
+  function empaquesCheckout(r,it) {
+    if (!r || !it || (it._adic||[]).some(function(n){return /^Empaque: /.test(n);})) return [];
+    var base=it._base?findItem(r.id,it._base):it;
+    return base?empaquesDe(r,base):[];
+  }
+  function empaqueElegido(r,it) {
+    var key=cartKey(r.id,it.id), id=empaquesCart[key];
+    return empaquesCheckout(r,it).find(function(p){return p.id===id;})||null;
+  }
+  function totalEmpaques(){
+    var total=0;Object.keys(cart).forEach(function(key){var p=parseKey(key),r=findRest(p.restId),it=findItem(p.restId,p.itemId),pack=empaqueElegidoSeguro(r,it);if(pack)total+=pack.precio*cart[key];});return total;
+  }
+  function empaqueElegidoSeguro(r,it){return r&&it?empaqueElegido(r,it):null;}
   function totalPesos() {
     var total = 0;
     for (var key in cart) {
       var p = parseKey(key);
       var it = findItem(p.restId, p.itemId);
-      if (it && findRest(p.restId)) total += it.p * cart[key];
+      if (it && findRest(p.restId)) total += (it.p + (empaqueElegidoSeguro(findRest(p.restId),it)?.precio||0)) * cart[key];
     }
     return total;
   }
@@ -499,8 +516,9 @@
       }
       if (!g) { g = { rest: r, items: [], subtotal: 0 }; groups.push(g); }
       var qty = cart[key];
-      g.items.push({ item: it, qty: qty });
-      g.subtotal += it.p * qty;
+      var pack=empaqueElegido(r,it);
+      g.items.push({ item: it, qty: qty, empaque:pack });
+      g.subtotal += (it.p+(pack?.precio||0)) * qty;
     }
     return groups;
   }
@@ -1160,7 +1178,7 @@
     return [];
   }
   // ¿El cliente arma el plato antes de agregarlo (opciones o adiciones)?
-  function armable(r, it) { return tieneOpciones(it) || adicionesDe(r, it).length > 0; }
+  function armable(r, it) { return tieneOpciones(it) || adicionesDe(r, it).some(function(a){return !empaquesDe(r,it).some(function(p){return p.n===a.n;});}); }
 
   // ¿Alguna opción de este grupo cambia el precio del plato?
   function grupoTienePrecios(g) {
@@ -1222,10 +1240,7 @@
     // Adiciones (opcionales, se pueden marcar varias): cada una suma su precio.
     var adic = selectorTarjetas && !sePuedePedir ? [] : adicionesDe(r, it);
     var empaques = empaquesDe(r,it);
-    if (empaques.length && sePuedePedir) {
-      html += '<fieldset class="at-pack"><legend><span aria-hidden="true">▣</span> Elige tu empaque</legend><p>Personaliza tu pedido con una mejor presentación.</p><div class="at-pack-grid"><label><input type="radio" name="pack-'+esc(it.id)+'" checked data-pack-none><span class="at-pack-empty" aria-hidden="true">⊘</span><b>Sin empaque adicional</b><small>Sin costo</small></label>' + empaques.map(function(a){return '<label><input type="radio" name="pack-'+esc(it.id)+'" data-adic data-precio="'+a.precio+'" value="'+esc(a.n)+'">'+(a.foto?'<img src="'+esc(a.foto)+'" alt="" loading="lazy">':'<span class="at-pack-empty">▣</span>')+'<b>'+esc(a.n.replace(/^Empaque: /,""))+'</b><small>'+ (a.precio ? "+ "+money(a.precio) : "Sin costo")+'</small></label>';}).join("")+'</div><p class="at-pack-note">ⓘ '+esc(r.promo.empaques.mensaje || "El valor del empaque se cobra por separado y puede variar según la presentación seleccionada.")+'</p><strong class="at-pack-total" data-pack-total>Total del pedido: '+esc(money(montoInicial))+'</strong></fieldset>';
-      adic = adic.filter(a=>!empaques.some(p=>p.n===a.n));
-    }
+    adic = adic.filter(function(a){return !empaques.some(function(p){return p.n===a.n;});});
     if (adic.length) {
       html += '<details class="dish-adic" data-adic-box>' +
         '<summary>➕ Agregar adiciones <span class="dish-adic__n" data-adic-n></span></summary>' +
@@ -1795,7 +1810,7 @@
 
   /* --------------------------- Barra carrito ---------------------- */
 
-  function refreshCart() {
+  function refreshCart(sinRepintar) {
     var n = totalProductos();
     var insignia = $("#cartaCount");
     if (insignia) { insignia.textContent = n; insignia.hidden = n === 0; }
@@ -1816,7 +1831,7 @@
     }
     actualizarFab();
     // No repintar si la hoja está mostrando la confirmación de envío.
-    if (!elSheet.hidden && !_mostrandoConfirmacion) renderSheet();
+    if (!sinRepintar && !elSheet.hidden && !_mostrandoConfirmacion) renderSheet();
   }
 
   // Tras cambiar una cantidad, repinta SOLO el control del plato afectado,
@@ -2146,8 +2161,8 @@
   }
 
   function resumenTotalesHTML(datos) {
-    var productos = totalPesos();
-    var html = '<div class="cart-total"><span>Productos</span><span>' + esc(money(productos)) + "</span></div>";
+    var productos = totalPesos(), empaques=totalEmpaques();
+    var html = '<div class="cart-total"><span>Productos</span><span>' + esc(money(productos-empaques)) + "</span></div>" + (empaques?'<div class="cart-total cart-total--sub"><span>Empaques</span><span>'+esc(money(empaques))+"</span></div>":"");
     if (!barriosDomicilio().length && !horariosDomicilio().length) {
       return html + '<p class="cart-note">Domicilio: se confirma por WhatsApp.</p>';
     }
@@ -2229,6 +2244,33 @@
     });
   }
 
+  function empaquesCheckoutHTML(groups) {
+    var html="";
+    groups.forEach(function(g){
+      var filas="";
+      g.items.forEach(function(x){
+        var ops=empaquesCheckout(g.rest,x.item);if(!ops.length)return;
+        var key=cartKey(g.rest.id,x.item.id), pack=x.empaque;
+        filas+='<details class="checkout-pack-line"><summary><span><b>'+esc(x.item.n)+'</b><small>'+x.qty+' '+(x.qty===1?"unidad":"unidades")+' · <span data-checkout-pack-resumen="'+esc(key)+'">'+esc(pack?pack.n.replace(/^Empaque: /,"")+" · "+money(pack.precio*x.qty):"Sin empaque adicional")+'</span></small></span><span class="checkout-pack-chevron">⌄</span></summary><div class="checkout-pack-options"><label><input type="radio" name="checkout-pack-'+esc(key)+'" data-checkout-pack="'+esc(key)+'" value=""'+(!pack?" checked":"")+'><span class="checkout-pack-icon">⊘</span><span><b>Sin empaque adicional</b><small>Sin costo</small></span></label>'+
+          ops.map(function(p){return '<label><input type="radio" name="checkout-pack-'+esc(key)+'" data-checkout-pack="'+esc(key)+'" value="'+esc(p.id)+'"'+(pack&&pack.id===p.id?" checked":"")+'>'+(p.foto?'<img src="'+esc(p.foto)+'" alt="" loading="lazy">':'<span class="checkout-pack-icon">▣</span>')+'<span><b>'+esc(p.n.replace(/^Empaque: /,""))+'</b><small>'+esc(p.precio?"+ "+money(p.precio)+" c/u":"Sin costo")+'</small></span></label>';}).join("")+'</div></details>';
+      });
+      if(filas)html+='<div class="checkout-pack-group"><h4>'+esc(g.rest.nombre)+'</h4>'+filas+'<p>'+esc(g.rest.promo?.empaques?.mensaje||"El empaque se cobra por separado según la presentación seleccionada.")+'</p></div>';
+    });
+    return html?'<section class="checkout-packs"><h3>▣ Elige tus empaques</h3><p>Opcional. Selecciona la presentación de cada producto. La opción elegida se aplica a todas las unidades de esa línea.</p>'+html+'</section>':"";
+  }
+  document.addEventListener("change",function(e){
+    var t=e.target;if(!t.matches?.("[data-checkout-pack]"))return;
+    var key=t.dataset.checkoutPack, p=parseKey(key),r=findRest(p.restId),it=findItem(p.restId,p.itemId);
+    if(!cart[key]||!r||!it)return;
+    var pack=empaquesCheckout(r,it).find(function(x){return x.id===t.value;});
+    if(pack)empaquesCart[key]=pack.id;else delete empaquesCart[key];
+    saveCart();
+    var resumen=t.closest(".checkout-pack-line").querySelector("[data-checkout-pack-resumen]");
+    if(resumen)resumen.textContent=pack?pack.n.replace(/^Empaque: /,"")+" · "+money(pack.precio*cart[key]):"Sin empaque adicional";
+    var form=document.getElementById("pedidoForm"), totales=document.getElementById("resumenTotales");
+    if(form&&totales)totales.innerHTML=resumenTotalesHTML(leerFormulario(form));
+    refreshCart(true);
+  });
   function renderSheet(perfil) {
     var groups = groupedCart();
 
@@ -2256,7 +2298,7 @@
             "</div>" +
             '<div class="cart-line__right">' +
               stepperHTML(g.rest.id, item, qty) +
-              '<span class="cart-line__sub">' + esc(item.p > 0 ? money(item.p * qty) : "—") + "</span>" +
+              '<span class="cart-line__sub">' + esc(item.p > 0 ? money((item.p+(g.items[i].empaque?.precio||0)) * qty) : "—") + "</span>" +
             "</div>" +
             '<div data-editor-origen class="cart-nota"><details class="personalizar cart-nota" data-editor-key="' + esc(kNota) + '">' +
               '<summary><strong data-editor-producto hidden>' + esc(item.n) + ' · </strong><span data-editor-resumen>' + esc(resumenPersonalizacion(kNota)) + '</span> <b data-editor-accion>' + (resumenPersonalizacion(kNota) ? "Editar" : "Personalizar") + '</b></summary>' +
@@ -2305,6 +2347,7 @@
             '<label class="pay__option"><input type="radio" name="modo" value="regalo"' + (modoEntrega === "regalo" ? " checked" : "") + " /> 🎁 Es un regalo</label>" +
           "</div>" +
         "</div>" +
+        empaquesCheckoutHTML(groups) +
         '<h3 class="form__heading" data-modo-titulo>' + (modoEntrega === "regalo" ? "Tus datos (quien compra)" : "Tus datos de entrega") + "</h3>" +
         (c.nombre ? '<p class="form__hint form__hint--ok">✓ Revisa tus datos de entrega guardados.</p>' : "") +
         '<div class="field">' +
@@ -2497,10 +2540,11 @@
           restaurante_id: g.rest.id,
           restaurante: g.rest.nombre,
           plato_id: x.item.id,
-          plato: x.item.n,
-          precio_unit: x.item.p,
+          plato: x.item.n+(x.empaque?" + "+x.empaque.n:""),
+          precio_unit: x.item.p+(x.empaque?.precio||0),
+          empaque: x.empaque?{id:x.empaque.id,nombre:x.empaque.n.replace(/^Empaque: /,""),precio_unit:x.empaque.precio,cantidad:x.qty}:undefined,
           cantidad: x.qty,
-          subtotal: x.item.p * x.qty,
+          subtotal: (x.item.p+(x.empaque?.precio||0)) * x.qty,
           nota: notaDe(cartKey(g.rest.id, x.item.id)) || undefined,
           tarjeta: (function (l) { return l.length ? l : undefined; })(tarjetasDe(cartKey(g.rest.id, x.item.id))),
         });
@@ -2595,6 +2639,7 @@
       g.items.forEach(function (x) {
         var item = x.item, qty = x.qty;
         lines.push("*" + String(item.n || "").toUpperCase() + "* ×" + qty);
+        if(x.empaque)lines.push("Empaque: "+x.empaque.n.replace(/^Empaque: /,"")+" ×"+qty+" · "+money(x.empaque.precio*qty));
         var notaLinea = notaDe(cartKey(g.rest.id, item.id));
         if (notaLinea) lines.push("_Nota: " + notaLinea + "_");
         tarjetasDe(cartKey(g.rest.id, item.id)).forEach(function (t) {
@@ -2615,7 +2660,9 @@
     var dom = parcial ? null : datos.domicilio;
     // Si el domicilio está confirmado se detalla; si falta, solo el total.
     if (dom != null) {
-      lines.push("Total Productos: " + money(productos) + (porConfirmar ? " (+ precios por confirmar)" : ""));
+      var importeEmpaques=groups.reduce(function(total,g){return total+g.items.reduce(function(n,x){return n+(x.empaque?.precio||0)*x.qty;},0);},0);
+      if(importeEmpaques)lines.push("Empaques: "+money(importeEmpaques));
+      lines.push("Total Productos: " + money(productos-importeEmpaques) + (porConfirmar ? " (+ precios por confirmar)" : ""));
       lines.push("Domicilio: " + (dom > 0 ? money(dom) : "Gratis"));
     }
     var totalPagar = productos + (dom != null ? dom : 0);
@@ -3455,7 +3502,7 @@
       if (!abiertoAhora(r)) { cerrados[r.nombre] = true; return; }
       if (l.armado) {
         var base = l.armado._base ? findItem(r.id, l.armado._base) : null;
-        var combo = base && !base.agotado && armable(r, base) ? armarCombo(r, base, l.armado._elec || [], l.armado._adic || [], l.armado._surtido) : null;
+        var combo = base && !base.agotado ? armarCombo(r, base, l.armado._elec || [], l.armado._adic || [], l.armado._surtido) : null;
         if (!combo) { faltan++; return; }
         almuerzosArmados[combo.id] = { restId: r.id, item: combo };
         setQty(r.id, combo.id, getQty(r.id, combo.id) + l.qty);
