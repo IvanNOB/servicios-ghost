@@ -2004,141 +2004,23 @@
   }
 
   function abrirEstado(id) {
-    var local = restPorId(id);
-    if (!local) return;
-    var estados = window.Store.estadosActivos(local.promo);
-
+    var local=restPorId(id);
+    if(!local || (esAliado()&&perfil.restaurante_id!==id))return;
     liberarFotoEstado();
-    var fotosCarta = [{url:local.logo, nombre:"Portada del local"}];
-    (local.carta || []).forEach(function (seccion) {
-      (seccion.items || []).forEach(function (plato) {
-        if (!plato.agotado) fotosCarta.push({url:plato.foto, nombre:plato.n});
-      });
+    if(!window.GhostHistoriasAdmin){toast("No se pudo cargar el editor de estados. Recarga la página.",true);return;}
+    abrirAli("Estados e historias · "+local.nombre,'<div id="ghStoryEditor"></div>');
+    window.GhostHistoriasAdmin.mount($("#ghStoryEditor"),{
+      local:local, toast:toast,
+      upload:function(file){return esVideoArchivoEstado(file)?window.Store.subirFoto(file,esAliado()?"aliados/"+id+"/estados":"estados"):subirFotoComprimida(file,"estados",1440);},
+      save:async function(transform){local.promo=await window.Store.actualizarPromoParcial(id,function(promo){return {estados:transform((Array.isArray(promo?.estados)?promo.estados:promo?.estado?[promo.estado]:[]).filter(x=>Date.parse(x.hasta)>Date.now()))};});return local.promo;},
+      close:cerrarAli,
+      draftKey:"ghost-historias:"+id+":"+String(perfil?.id||$("#adminUser").textContent||"")
     });
-    fotosCarta = fotosCarta.filter(function (foto) { return /^(https:\/\/|assets\/)/.test(foto.url || ""); });
-    abrirAli("Mi estado · " + local.nombre,
-      (estados.length ? '<div class="estados-activos"><h3>Publicados · ' + estados.length + '</h3>' + estados.map(function (estado) {
-        return '<div class="estados-activos__fila">' +
-          (/\.(mp4|webm)(?:[?#]|$)/i.test(estado.foto) ? '<video src="' + esc(estado.foto) + '" muted preload="metadata"></video>' :
-            '<img src="' + esc(estado.foto) + '" alt="" loading="lazy">') +
-          '<span><strong>' + esc(estado.texto || "Estado") + '</strong><small>' + tiempoEstado(estado) + '</small></span>' +
-          '<button type="button" class="btn-copy btn-sm" data-estado-quitar="' + esc(id) +
-          '" data-estado-id="' + esc(estado.id) + '" aria-label="Retirar ' + esc(estado.texto || "estado") + '">Retirar</button></div>';
-      }).join("") + '</div>' : "") +
-      '<h3 class="estado-nuevo-titulo">Nuevo estado</h3><div class="estado-editor">' +
-      '<div class="estado-editor__preview" id="estadoPreview">' +
-        '<img id="estadoVistaFoto" alt="Vista previa" hidden>' +
-        '<video id="estadoVistaVideo" controls playsinline preload="metadata" hidden></video>' +
-        '<span class="estado-editor__sello" id="estadoSello">Vista previa</span>' +
-        '<span class="estado-editor__vacio" id="estadoVacio">Tu imagen o video aparecerá aquí</span>' +
-        '<span class="estado-editor__caption" id="estadoVistaTexto"></span></div>' +
-      '<div class="estado-editor__form">' +
-        '<label class="estado-editor__archivo" for="estadoFoto">+ ' + "Elegir foto o video" + '</label>' +
-        '<input type="file" id="estadoFoto" accept="image/*,video/mp4,video/webm" class="estado-editor__input" aria-describedby="estadoArchivo">' +
-        (fotosCarta.length ? '<input type="hidden" id="estadoFotoCarta">' +
-          '<details class="estado-galeria"><summary>Fotos de la carta</summary>' +
-          '<input type="search" id="estadoBuscarFoto" class="field__input" placeholder="Buscar producto…" aria-label="Buscar foto por producto">' +
-          '<div class="estado-galeria__grid" id="estadoGaleria">' +
-          fotosCarta.map(function (foto, i) {
-            return '<button type="button" data-foto-carta="' + i + '" aria-pressed="false">' +
-              '<img src="' + esc(foto.url) + '" alt="" loading="lazy" decoding="async"><span>' +
-              esc(foto.nombre) + '</span></button>';
-          }).join("") + '</div><p id="estadoSinFotos" class="muted" hidden>No encontramos fotos con ese nombre.</p></details>' : "") +
-        '<small id="estadoArchivo" class="muted" aria-live="polite">El estado se mostrará durante 24 horas.</small>' +
-        '<div class="field"><label for="estadoTexto">Descripción (opcional)</label>' +
-        '<textarea class="field__input" id="estadoTexto" maxlength="120" rows="2" placeholder="Ej. Recién preparados para hoy"></textarea>' +
-        '<small id="estadoContador" class="muted">0 / 120</small></div>' +
-        '<button class="btn-primary" type="button" data-estado-publicar="' + esc(id) + '" disabled>Publicar estado</button>' +
-      '</div></div>');
-    var entrada = $("#estadoFoto");
-    var imagen = $("#estadoVistaFoto");
-    var texto = $("#estadoTexto");
-    var selectorCarta = $("#estadoFotoCarta");
-    function actualizarTexto() {
-      $("#estadoContador").textContent = texto.value.length + " / 120";
-      $("#estadoVistaTexto").textContent = (fotoEstadoTemporal || selectorCarta?.value) ? texto.value : "";
-    }
-    texto.addEventListener("input", actualizarTexto);
-    var galeria = $("#estadoGaleria");
-    entrada.addEventListener("change", function () {
-      if (selectorCarta) selectorCarta.value = "";
-      galeria?.querySelector('[aria-pressed="true"]')?.setAttribute("aria-pressed", "false");
-      actualizarFoto();
-    });
-    galeria?.addEventListener("click", function (e) {
-      var boton = e.target.closest("[data-foto-carta]");
-      if (!boton) return;
-      var foto = fotosCarta[Number(boton.dataset.fotoCarta)];
-      galeria.querySelector('[aria-pressed="true"]')?.setAttribute("aria-pressed", "false");
-      boton.setAttribute("aria-pressed", "true");
-      selectorCarta.value = foto.url;
-      entrada.value = "";
-      actualizarFoto();
-    });
-    $("#estadoBuscarFoto")?.addEventListener("input", function (e) {
-      var consulta = textoBusquedaAdmin(e.target.value);
-      var visibles = 0;
-      galeria.querySelectorAll("[data-foto-carta]").forEach(function (boton) {
-        boton.hidden = !textoBusquedaAdmin(boton.textContent).includes(consulta);
-        if (!boton.hidden) visibles++;
-      });
-      $("#estadoSinFotos").hidden = visibles > 0;
-    });
-    function actualizarFoto() {
-      var archivo = entrada.files[0];
-      liberarFotoEstado();
-      if (archivo?.type.startsWith("image/") || esVideoArchivoEstado(archivo)) fotoEstadoTemporal = URL.createObjectURL(archivo);
-      var nueva = fotoEstadoTemporal || selectorCarta?.value;
-      var origen = nueva;
-      var video = $("#estadoVistaVideo");
-      var mostrarVideo = !!fotoEstadoTemporal && esVideoArchivoEstado(archivo);
-      video.pause();
-      if (origen && mostrarVideo) video.src = origen;
-      else video.removeAttribute("src");
-      video.hidden = !origen || !mostrarVideo;
-      if (origen && !mostrarVideo) imagen.src = origen;
-      else imagen.removeAttribute("src");
-      imagen.hidden = !origen || mostrarVideo;
-      $("#estadoVacio").hidden = !!origen;
-      $("#estadoSello").textContent = "Vista previa";
-      $("#estadoArchivo").textContent = fotoEstadoTemporal ? archivo.name : selectorCarta?.value ? "Foto seleccionada · visible durante 24 horas" : "El estado se mostrará durante 24 horas.";
-      elAliBody.querySelector("[data-estado-publicar]").disabled = !nueva;
-      actualizarTexto();
-    }
   }
-
   async function guardarEstado(boton, quitar) {
-    var id = boton.getAttribute(quitar ? "data-estado-quitar" : "data-estado-publicar");
-    var local = restPorId(id);
-    if (!local) return;
-    var foto = $("#estadoFoto")?.files[0];
-    var fotoCarta = $("#estadoFotoCarta")?.value;
-    if (!quitar && !fotoCarta && (!foto?.type.startsWith("image/") && !esVideoArchivoEstado(foto))) { toast("Elige una imagen o un video MP4 o WebM", true); return; }
-    var texto = $("#estadoTexto")?.value || "";
-    var controles = Array.from(elAliBody.querySelectorAll("button"));
-    var etiqueta = boton.textContent;
-    boton.textContent = quitar ? "Retirando…" : "Publicando…";
-    var previos = controles.map(function (control) { return control.disabled; });
-    controles.forEach(function (control) { control.disabled = true; });
-    try {
-      var estado = quitar ? null : {
-        id: crypto.randomUUID(),
-        foto: fotoCarta ? new URL(fotoCarta, location.href).href : (esVideoArchivoEstado(foto) ? await window.Store.subirFoto(foto, "estados") : await subirFotoComprimida(foto, "estados", 1440)),
-        texto: texto,
-        hasta: new Date(Date.now() + 86400000).toISOString()
-      };
-      local.promo = await window.Store.actualizarPromoParcial(id, function (promo) {
-        var activos = window.Store.estadosActivos(promo);
-        return {estados: quitar ? activos.filter(function (item) { return item.id !== boton.dataset.estadoId; }) : activos.concat(estado)};
-      });
-      toast(quitar ? "Estado retirado" : "Estado publicado por 24 horas");
-      if (boton.isConnected) abrirEstado(id);
-      else pintarLista();
-    } catch (error) {
-      toast(mensajeErrorGuardar(error), true);
-      boton.textContent = etiqueta;
-      controles.forEach(function (control, i) { control.disabled = previos[i]; });
-    }
+    // Compatibilidad con controles antiguos; el nuevo editor gestiona la publicación.
+    if(quitar){var id=boton.dataset.estadoQuitar,local=restPorId(id);if(!local||(esAliado()&&perfil.restaurante_id!==id))return;
+      try{local.promo=await window.Store.actualizarPromoParcial(id,p=>({estados:(p?.estados|| (p?.estado?[p.estado]:[])).filter(x=>x.id!==boton.dataset.estadoId)}));abrirEstado(id);}catch(e){toast(mensajeErrorGuardar(e),true);}}
   }
 
   /* ---- Mis ventas ---- */
