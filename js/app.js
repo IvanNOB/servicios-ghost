@@ -1171,7 +1171,7 @@
   function opcionesPlatoHTML(r, it, selectorTarjetas, sePuedePedir) {
     var html = '<div class="dish-opc' + (selectorTarjetas ? " opciones-tarjetas" : "") + '" data-rest="' + esc(r.id) + '" data-item="' + esc(it.id) + '">';
     var gruposOpc = it.opciones || [];
-    var montoInicial = it.p + (selectorTarjetas ? gruposOpc.reduce(function (total, grupo) {
+    var montoInicial = it.p + ((selectorTarjetas || r.id === "atemporal") ? gruposOpc.reduce(function (total, grupo) {
       var primera = (grupo.opciones || []).find(function (op) { return !op.agotado; });
       return total + (Number(primera?.precio) || 0);
     },0) : 0);
@@ -1179,6 +1179,17 @@
     for (var gi = 0; gi < gruposOpc.length; gi++) {
       var g = gruposOpc[gi];
       var ops = Array.isArray(g.opciones) ? g.opciones : [];
+      if (r.id === "atemporal" && norm(g.nombre) === "chantilly" && ops.length === 2 && ops.some(function(op){return /^sin\s+chantilly/i.test(op.n);}) && ops.some(function(op){return /^con\s+chantilly/i.test(op.n);})) {
+        var primeraChantilly = ops.findIndex(function(op){return !op.agotado;});
+        faltanOpciones = faltanOpciones || primeraChantilly < 0;
+        html += '<fieldset class="at-chantilly"><legend><span aria-hidden="true">♧</span> Chantilly <small>(opcional)</small></legend><div class="at-chantilly-grid">' +
+          ops.map(function(op,oi){
+            var sin = /^sin\s+chantilly/i.test(op.n), extra = Number(op.precio)||0;
+            var icono = sin ? '<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="12"/><path d="M7.5 24.5l17-17"/></svg>' : '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3c-1 4 7 6 5 10 5 1 5 6 2 8 6 2 6 8 0 8H9c-7 0-7-6-1-8-3-3-1-7 4-8-3-3 4-7 4-10Z" fill="#fff0d5" stroke="#d4ab65"/><path d="M12 13c3 2 6 2 9 0M8 21c5 2 10 2 15 0" stroke="#b9915b"/></svg>';
+            return '<label><input type="radio" data-opc="'+gi+'" name="at-chantilly-'+esc(it.id)+'-'+gi+'" value="'+esc(op.n)+'"'+(oi===primeraChantilly?' checked':'')+(op.agotado?' disabled':'')+'>'+icono+'<span><b>'+esc(op.n)+'</b><small>'+esc(op.agotado?"Agotado":extra?money(it.p+extra):"Sin costo adicional")+'</small></span></label>';
+          }).join("")+'</div></fieldset>';
+        continue;
+      }
       if (selectorTarjetas) {
         var esTamano = norm(g.nombre) === "tamano";
         var primeraDisponible = ops.findIndex(function (op) { return !op.agotado; });
@@ -1212,7 +1223,7 @@
     var adic = selectorTarjetas && !sePuedePedir ? [] : adicionesDe(r, it);
     var empaques = empaquesDe(r,it);
     if (empaques.length && sePuedePedir) {
-      html += '<fieldset class="at-pack"><legend>▣ Elige tu empaque</legend><p>Personaliza tu pedido con una mejor presentación.</p><div class="at-pack-grid"><label><input type="radio" name="pack-'+esc(it.id)+'" checked data-pack-none><span class="at-pack-empty">✓</span><b>Sin empaque adicional</b><small>Sin costo</small></label>' + empaques.map(function(a){return '<label><input type="radio" name="pack-'+esc(it.id)+'" data-adic data-precio="'+a.precio+'" value="'+esc(a.n)+'">'+(a.foto?'<img src="'+esc(a.foto)+'" alt="" loading="lazy">':'<span class="at-pack-empty">▣</span>')+'<b>'+esc(a.n.replace(/^Empaque: /,""))+'</b><small>'+ (a.precio ? "+ "+money(a.precio) : "Sin costo")+'</small></label>';}).join("")+'</div><p class="at-pack-note">ⓘ '+esc(r.promo.empaques.mensaje || "El valor del empaque se cobra por separado y puede variar según la presentación seleccionada.")+'</p><strong class="at-pack-total" data-pack-total>Total del pedido: '+esc(money(it.p))+'</strong></fieldset>';
+      html += '<fieldset class="at-pack"><legend><span aria-hidden="true">▣</span> Elige tu empaque</legend><p>Personaliza tu pedido con una mejor presentación.</p><div class="at-pack-grid"><label><input type="radio" name="pack-'+esc(it.id)+'" checked data-pack-none><span class="at-pack-empty" aria-hidden="true">⊘</span><b>Sin empaque adicional</b><small>Sin costo</small></label>' + empaques.map(function(a){return '<label><input type="radio" name="pack-'+esc(it.id)+'" data-adic data-precio="'+a.precio+'" value="'+esc(a.n)+'">'+(a.foto?'<img src="'+esc(a.foto)+'" alt="" loading="lazy">':'<span class="at-pack-empty">▣</span>')+'<b>'+esc(a.n.replace(/^Empaque: /,""))+'</b><small>'+ (a.precio ? "+ "+money(a.precio) : "Sin costo")+'</small></label>';}).join("")+'</div><p class="at-pack-note">ⓘ '+esc(r.promo.empaques.mensaje || "El valor del empaque se cobra por separado y puede variar según la presentación seleccionada.")+'</p><strong class="at-pack-total" data-pack-total>Total del pedido: '+esc(money(montoInicial))+'</strong></fieldset>';
       adic = adic.filter(a=>!empaques.some(p=>p.n===a.n));
     }
     if (adic.length) {
@@ -1228,8 +1239,8 @@
     }
     html += '<button type="button" class="add-btn dish-opc__add" data-opc-add ' +
       'data-rest="' + esc(r.id) + '" data-item="' + esc(it.id) + '"' +
-      (selectorTarjetas && (!sePuedePedir || faltanOpciones) ? ' disabled' : '') + '>' +
-      (selectorTarjetas ? !sePuedePedir || faltanOpciones ? 'Producto no disponible' : 'Agregar · ' + esc(precioTxt(montoInicial)) : 'Agregar') + '</button>';
+      ((selectorTarjetas || r.id === "atemporal") && (!sePuedePedir || faltanOpciones) ? ' disabled' : '') + '>' +
+      ((selectorTarjetas || (r.id === "atemporal" && (empaques.length || /at-chantilly/.test(html)))) ? !sePuedePedir || faltanOpciones ? 'Producto no disponible' : 'Agregar · ' + esc(precioTxt(montoInicial)) : 'Agregar') + '</button>';
     return html + "</div>";
   }
 
@@ -1512,7 +1523,7 @@
     if (n) n.textContent = marcadas.length ? "(" + marcadas.length + ")" : "";
     var selectorTarjetas = cont.classList.contains("opciones-tarjetas");
     if (btn.disabled) return;
-    if (!marcadas.length && !selectorTarjetas && !cont.querySelector("[data-pack-total]")) { btn.textContent = "Agregar"; return; }
+    if (!marcadas.length && !selectorTarjetas && !cont.querySelector("[data-pack-total], .at-chantilly")) { btn.textContent = "Agregar"; return; }
     var total = it.p;
     cont.querySelectorAll("select[data-opc], input[data-opc]:checked").forEach(function (sel) {
       var g = (it.opciones || [])[Number(sel.getAttribute("data-opc"))] || {};
