@@ -282,7 +282,7 @@
     var e = p.especialAtemporal;
     var especial = e && typeof e === "object" ? {activo:e.activo !== false,recomendaciones:e.recomendaciones !== false,banner:e.banner !== false,titulo:String(e.titulo || "").slice(0,70),mensaje:String(e.mensaje || "").slice(0,140),portada:String(e.portada || "").slice(0,160),fotoPersonalizada:/^https:\/\//i.test(e.fotoPersonalizada || "") ? String(e.fotoPersonalizada).slice(0,2048) : "",productos:Array.isArray(e.productos) ? e.productos.filter(function(id){return typeof id === "string";}).slice(0,3) : null} : null;
     var ep = p.empaques;
-    var empaques = ep && typeof ep === "object" ? {activo:ep.activo === true,mensaje:String(ep.mensaje || "").slice(0,160),ids:Array.isArray(ep.ids)?ep.ids.filter(x=>typeof x==="string"):[],productos:Array.isArray(ep.productos)?ep.productos.filter(x=>typeof x==="string"):null} : null;
+    var empaques = ep && typeof ep === "object" ? {activo:ep.activo === true,mensaje:String(ep.mensaje || "").slice(0,160),ids:Array.isArray(ep.ids)?ep.ids.filter(x=>typeof x==="string"):[],productos:Array.isArray(ep.productos)?ep.productos.filter(x=>typeof x==="string"):null,porProducto:Object.fromEntries(Object.entries(ep.porProducto || {}).filter(([k,v])=>Array.isArray(v)).map(([k,v])=>[k,v.filter(x=>typeof x==="string")]))} : null;
     if (!texto && !estados.length && !especial && !empaques) return null;
     var promo = { texto: texto, hasta: /^\d{4}-\d{2}-\d{2}$/.test(p.hasta || "") ? p.hasta : "" };
     if (estados.length) promo.estados = estados;
