@@ -3496,7 +3496,7 @@
   }
 
   /* Administración general: navegación agrupada y resumen con datos reales. */
-  var gaVitrinaVista="portada", gaResumenVersion=0;
+  var gaVitrinaVista="portada", gaAjustesVista="general", gaResumenVersion=0;
   function configurarAdminGeneral(){
     var nav=$(".panel-nav__principal");if(!nav||nav.dataset.gaOrganizado)return;
     nav.dataset.gaOrganizado="1";
@@ -3540,8 +3540,17 @@
     var v=e.target.closest("[data-ga-vitrina]");
     if(v){gaVitrinaVista=v.dataset.gaVitrina;cambiarTab("vitrina");seleccionarVitrinaGeneral();window.scrollTo(0,0);return;}
     if(e.target.closest("[data-ga-menu]")){var menu=$("#gaMenu");if(menu)menu.click();return;}
-    var f=e.target.closest("[data-ga-settings]");if(f){cambiarTab("ajustes");return;}
+    var f=e.target.closest("[data-ga-settings]");if(f){gaAjustesVista=f.dataset.gaSettings; if(tabActual()!=="ajustes")cambiarTab("ajustes");else seleccionarAjustesGeneral();return;}
   });
+  function seleccionarAjustesGeneral(){
+    if(perfil?.rol!=="admin")return;
+    var cont=$("#contAjustes");if(!cont||!$("#ajBarrios"))return;
+    var vistas=[["general","Portada del enlace",$("#ajPortada")],["tarifas","Tarifas y comisión",$("#ajBarrios").closest(".aj-card"),$("#ajComision")?.closest(".aj-card")],["promos","Promociones de inicio",$("#ajPromos")?.closest(".aj-card")],["permisos","Permisos y aliados",$("#ajAliados")?.closest(".aj-card")]];
+    var tabs=cont.querySelector(".ga-subnav");
+    if(!tabs){tabs=document.createElement("div");tabs.className="ga-subnav";cont.prepend(tabs);}
+    tabs.innerHTML=vistas.map(v=>'<button type="button" data-ga-settings="'+v[0]+'" aria-pressed="'+(v[0]===gaAjustesVista)+'">'+v[1]+'</button>').join("");
+    vistas.forEach(v=>v.slice(2).forEach(el=>{if(el)el.hidden=v[0]!==gaAjustesVista;}));
+  }
   function resumenAdminHTML(lista){
     var v=calcularVentas(lista), activos=lista.filter(p=>!["cancelado","entregado"].includes(p.estado)), recibidos=activos.filter(p=>p.estado==="recibido"), reparto=activos.filter(p=>["listo","en-camino"].includes(p.estado));
     var locales=restaurantes.filter(r=>r.visible!==false), abiertos=locales.filter(r=>r.abierto!==false), agotados=locales.reduce((n,r)=>n+(r.carta||[]).reduce((m,sec)=>m+(sec.items||[]).filter(it=>it.agotado).length,0),0), sinPrecio=locales.reduce((n,r)=>n+contarSinPrecio(r),0);
@@ -3893,6 +3902,7 @@
         "</div>" +
         '<div id="ajAliados" class="aj-aliados"><p class="muted">Cargando aliados…</p></div>' +
       "</section>";
+    seleccionarAjustesGeneral();
   }
 
   // Pasa lo escrito en pantalla a ajLocal (para no perderlo al repintar).
