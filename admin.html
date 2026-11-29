@@ -237,6 +237,27 @@ body.panel-activo.at-panel .admin-main{margin:0 auto;width:100%}
 #atEmpaquesAdmin .at-pack-counter{text-align:right;color:#c4bca9;font-size:.78rem}
 #atEmpaquesAdmin .at-pack-settings label{display:flex;align-items:center;gap:8px}
 @media(max-width:850px){#atEmpaquesAdmin .at-pack-row{grid-template-columns:minmax(0,1fr) auto;gap:8px}#atEmpaquesAdmin .at-pack-head{display:none}#atEmpaquesAdmin .at-pack-settings{grid-template-columns:1fr}#atEmpaquesAdmin .at-pack-item img{width:50px;height:48px}#atEmpaquesAdmin .at-pack-table{max-height:480px}#atEmpaquesAdmin{padding:10px}}
+</style><style>
+#atEmpaquesAdmin #packSelector[hidden],#atEmpaquesAdmin .pack-product[hidden],#atEmpaquesAdmin #packSinResultados[hidden]{display:none!important}
+#atEmpaquesAdmin #packSelector summary{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:750;border-radius:12px;background:#211a0d}
+#atEmpaquesAdmin #packCantidad{font-size:.78rem;color:#eac76e}
+#atEmpaquesAdmin .pack-picker-tools{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin:12px 0 4px}
+#atEmpaquesAdmin .pack-picker-tools .field__input{width:100%;min-width:0;background:#111;border:1px solid #51442d;border-radius:10px;font-size:.85rem;padding:9px}
+#atEmpaquesAdmin .pack-bulk{grid-column:1/-1;display:flex;align-items:center;flex-wrap:wrap;gap:7px}
+#atEmpaquesAdmin .pack-bulk button{font-size:.76rem;padding:7px 9px;border:1px solid #66502c;border-radius:8px}
+#atEmpaquesAdmin .pack-bulk label{font-size:.78rem}
+#atEmpaquesAdmin .at-pack-assign{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-height:350px;overflow:auto;padding:4px;scrollbar-width:thin;scrollbar-color:#a18340 #171410}
+#atEmpaquesAdmin .pack-product{position:relative;display:flex;align-items:center;gap:9px;min-width:0;min-height:88px;padding:8px;border:1px solid #3d3528;border-radius:12px;background:#161411;cursor:pointer;transition:border-color .15s,background .15s}
+#atEmpaquesAdmin .pack-product:has(input:checked){border-color:#f5c94e;background:#2a2110;box-shadow:inset 0 0 0 1px #f5c94e44}
+#atEmpaquesAdmin .pack-product input{position:absolute;top:7px;right:7px;width:17px;height:17px;margin:0;accent-color:#f5c94e}
+#atEmpaquesAdmin .pack-product img,#atEmpaquesAdmin .pack-placeholder{width:57px;height:65px;flex:none;object-fit:contain;border-radius:8px;background:#211d16}
+#atEmpaquesAdmin .pack-placeholder{display:grid;place-items:center;color:#edc76b;font-size:1.5rem}
+#atEmpaquesAdmin .pack-product-info{display:grid;gap:4px;min-width:0;padding-right:12px}
+#atEmpaquesAdmin .pack-product-info strong{font-size:.8rem;line-height:1.25;overflow-wrap:anywhere}
+#atEmpaquesAdmin .pack-product-info small{font-size:.68rem;color:#aaa;overflow-wrap:anywhere}
+#atEmpaquesAdmin .pack-product-info b{font-size:.8rem;color:#f7cb57}
+@media(max-width:1100px){#atEmpaquesAdmin .at-pack-assign{grid-template-columns:1fr}}
+@media(max-width:650px){#atEmpaquesAdmin .pack-picker-tools{grid-template-columns:1fr}#atEmpaquesAdmin .at-pack-assign{max-height:390px}}
 </style></head>
 <body class="admin">
   <header class="admin-header">
