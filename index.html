@@ -108,7 +108,21 @@
     @media(max-width:350px){#especialAtemporal .at-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#especialAtemporal .at-hero{padding:12px}}
     @media(min-width:760px){#especialAtemporal .at-hero{min-height:320px}#especialAtemporal .at-actions{max-width:480px}#especialAtemporal .at-photo{aspect-ratio:4/3}#especialAtemporal .at-info{padding:14px}#especialAtemporal .at-desc{font-size:.9rem}}
   </style>
-</head>
+<style>
+#vistaCarta .at-pack{grid-column:1/-1;min-width:0;border:1px solid #a98439;border-radius:14px;padding:12px;margin:8px 0;background:#12110f}
+#vistaCarta .at-pack legend{padding:0 5px;color:#f6ce65;font-weight:800}
+#vistaCarta .at-pack p{margin:4px 0 10px;font-size:.8rem;color:#d9d0bf}
+#vistaCarta .at-pack-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+#vistaCarta .at-pack-grid label{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;padding:7px 4px;text-align:center;border:1px solid #514737;border-radius:10px;background:#191714;cursor:pointer}
+#vistaCarta .at-pack-grid label:has(input:checked){border-color:#ffd25c;box-shadow:0 0 0 1px #ffd25c}
+#vistaCarta .at-pack-grid input{position:absolute;top:5px;right:5px;accent-color:#e9bc50}
+#vistaCarta .at-pack-grid img,#vistaCarta .at-pack-empty{width:100%;aspect-ratio:1;object-fit:contain;border-radius:7px;background:#211d16}
+#vistaCarta .at-pack-empty{display:grid;place-items:center;font-size:1.8rem;color:#f0c65e}
+#vistaCarta .at-pack-grid b{font-size:.76rem;line-height:1.2;overflow-wrap:anywhere}
+#vistaCarta .at-pack-grid small{color:#ffcf55;font-weight:800;border:1px solid #806328;border-radius:99px;padding:3px 6px;margin-top:auto}
+#vistaCarta .at-pack .at-pack-note{margin-top:12px;padding:8px;border:1px solid #6a542c;border-radius:8px}
+#vistaCarta .at-pack-total{display:block;color:#fff;font-size:1rem}
+</style></head>
 <body>
   <svg class="sg-sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
     <symbol id="sg-inicio" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7M5 9v12h5v-7h4v7h5V9"/></symbol>
@@ -402,8 +416,8 @@
   <script defer src="js/data.js?v=45"></script>
   <script defer src="js/supabase-config.js?v=45"></script>
   <script defer src="js/logo.js?v=45"></script>
-  <script defer src="js/store.js?v=51"></script>
+  <script defer src="js/store.js?v=52"></script>
   <script defer src="js/visitas.js?v=45"></script>
-  <script defer src="js/app.js?v=74" onerror="document.documentElement.dataset.arranque='error'"></script>
+  <script defer src="js/app.js?v=75" onerror="document.documentElement.dataset.arranque='error'"></script>
 </body>
 </html>

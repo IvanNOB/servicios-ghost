@@ -1139,13 +1139,18 @@
   }
 
   // Adiciones de la sección donde está el plato (queso extra, tocineta…).
+  function empaquesDe(r,it) {
+    var c = r?.promo?.empaques;
+    if(r?.id !== "atemporal" || !c?.activo || c.ids.includes(it.id) || (Array.isArray(c.productos) && !c.productos.includes(it.id))) return [];
+    return (r.carta || []).flatMap(s=>s.items || []).filter(p=>c.ids.includes(p.id) && !p.agotado && Number(p.p)>=0).map(p=>({n:"Empaque: "+p.n,precio:Number(p.p),foto:p.foto,id:p.id,d:p.d}));
+  }
   function adicionesDe(r, it, conAgotadas) {
     var carta = (r && r.carta) || [];
     for (var s = 0; s < carta.length; s++) {
       var items = carta[s].items || [];
       for (var i = 0; i < items.length; i++) {
         if (items[i].id === it.id) {
-          return (carta[s].adiciones || []).filter(function (a) { return a && a.n && (conAgotadas || !a.agotado); });
+          return (carta[s].adiciones || []).filter(function (a) { return a && a.n && (conAgotadas || !a.agotado); }).concat(empaquesDe(r,it));
         }
       }
     }
@@ -1202,6 +1207,11 @@
     }
     // Adiciones (opcionales, se pueden marcar varias): cada una suma su precio.
     var adic = selectorTarjetas && !sePuedePedir ? [] : adicionesDe(r, it);
+    var empaques = empaquesDe(r,it);
+    if (empaques.length && sePuedePedir) {
+      html += '<fieldset class="at-pack"><legend>▣ Elige tu empaque</legend><p>Personaliza tu pedido con una mejor presentación.</p><div class="at-pack-grid"><label><input type="radio" name="pack-'+esc(it.id)+'" checked data-pack-none><span class="at-pack-empty">✓</span><b>Sin empaque adicional</b><small>Sin costo</small></label>' + empaques.map(function(a){return '<label><input type="radio" name="pack-'+esc(it.id)+'" data-adic data-precio="'+a.precio+'" value="'+esc(a.n)+'">'+(a.foto?'<img src="'+esc(a.foto)+'" alt="" loading="lazy">':'<span class="at-pack-empty">▣</span>')+'<b>'+esc(a.n.replace(/^Empaque: /,""))+'</b><small>'+ (a.precio ? "+ "+money(a.precio) : "Sin costo")+'</small></label>';}).join("")+'</div><p class="at-pack-note">ⓘ '+esc(r.promo.empaques.mensaje || "El valor del empaque se cobra por separado y puede variar según la presentación seleccionada.")+'</p><strong class="at-pack-total" data-pack-total>Total del pedido: '+esc(money(it.p))+'</strong></fieldset>';
+      adic = adic.filter(a=>!empaques.some(p=>p.n===a.n));
+    }
     if (adic.length) {
       html += '<details class="dish-adic" data-adic-box>' +
         '<summary>➕ Agregar adiciones <span class="dish-adic__n" data-adic-n></span></summary>' +
@@ -1466,6 +1476,7 @@
     repintarPlato(r.id, it.id);
     // Listo para el siguiente: sin adiciones marcadas.
     cont.querySelectorAll("[data-adic]:checked").forEach(function (c) { c.checked = false; });
+    var sinPack = cont.querySelector("[data-pack-none]"); if(sinPack) sinPack.checked = true;
     var caja = cont.querySelector("[data-adic-box]");
     if (caja) caja.open = false;
     actualizarTotalPlato(cont);
@@ -1498,7 +1509,7 @@
     if (n) n.textContent = marcadas.length ? "(" + marcadas.length + ")" : "";
     var selectorTarjetas = cont.classList.contains("opciones-tarjetas");
     if (btn.disabled) return;
-    if (!marcadas.length && !selectorTarjetas) { btn.textContent = "Agregar"; return; }
+    if (!marcadas.length && !selectorTarjetas && !cont.querySelector("[data-pack-total]")) { btn.textContent = "Agregar"; return; }
     var total = it.p;
     cont.querySelectorAll("select[data-opc], input[data-opc]:checked").forEach(function (sel) {
       var g = (it.opciones || [])[Number(sel.getAttribute("data-opc"))] || {};
@@ -1516,12 +1527,13 @@
       });
     }
     marcadas.forEach(function (c) { total += Number(c.getAttribute("data-precio")) || 0; });
+    var packTotal = cont.querySelector("[data-pack-total]"); if(packTotal) packTotal.textContent = "Total del pedido: "+money(total);
     btn.textContent = "Agregar · " + (selectorTarjetas ? precioTxt(total) : money(total));
   }
   document.addEventListener("change", function (e) {
     var t = e.target;
     if (!t || !t.closest) return;
-    if (t.hasAttribute("data-adic") || t.hasAttribute("data-opc")) actualizarTotalPlato(t.closest(".dish-opc"));
+    if (t.hasAttribute("data-adic") || t.hasAttribute("data-opc") || t.hasAttribute("data-pack-none")) actualizarTotalPlato(t.closest(".dish-opc"));
   });
 
   // slug sencillo para construir ids de combinación.
