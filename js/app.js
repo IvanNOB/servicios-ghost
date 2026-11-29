@@ -2455,6 +2455,7 @@
     form.addEventListener("submit", function (e) {
       e.preventDefault();
       if (btnWa.disabled) return;
+      if (window.GhostMaintenance && !window.GhostMaintenance.canOrder()) { toast("Modo mantenimiento: no se envían pedidos reales."); return; }
       var datos = leerFormulario(form);
       var codigo = codigoPedido();
 

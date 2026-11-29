@@ -2421,6 +2421,7 @@
     if (aj) {
       var accion = aj.getAttribute("data-aj");
       if (accion === "guardar-empaques") { guardarEmpaques(aj); return; }
+      if (accion === "activar-mantenimiento" || accion === "desactivar-mantenimiento") { guardarMantenimiento(aj,accion === "activar-mantenimiento"); return; }
       if (accion === "guardar-especial-atemporal") { if (!esAliado() || perfil.restaurante_id === "atemporal") guardarEspecialAtemporal(aj); return; }
       if (accion === "restablecer-especial-atemporal") { if (esAliado()) pintarEspecialAliado(); else cargarVitrinaPrincipal(); return; }
       if (!esAliado() && (accion === "guardar-vitrina" || accion === "apagar-vitrina")) {
@@ -3951,8 +3952,29 @@
       panel.textContent = "No se pudo cargar la vitrina. Recarga el panel para volver a intentar.";
       return;
     }
-    panel.innerHTML = especialAtemporalAdminHTML(Object.assign({}, ajustes.vitrina?.especialAtemporal || {}, restPorId("atemporal")?.promo?.especialAtemporal || {}, {activo: ajustes.vitrina?.especialAtemporal?.activo !== false && restPorId("atemporal")?.promo?.especialAtemporal?.activo !== false})) + vitrinaHTML(ajustes.vitrina || {});
+    panel.innerHTML = mantenimientoAdminHTML(ajustes.vitrina?.mantenimiento || {}) + especialAtemporalAdminHTML(Object.assign({}, ajustes.vitrina?.especialAtemporal || {}, restPorId("atemporal")?.promo?.especialAtemporal || {}, {activo: ajustes.vitrina?.especialAtemporal?.activo !== false && restPorId("atemporal")?.promo?.especialAtemporal?.activo !== false})) + vitrinaHTML(ajustes.vitrina || {});
     conectarEspecial();
+  }
+
+  function mantenimientoAdminHTML(c) {
+    return '<section class="aj-card" id="ajMantenimiento"><h2 class="panel__title">⚒ Modo mantenimiento de la tienda</h2><p class="muted">Suspende temporalmente el acceso de clientes. Tú y los restaurantes con sesión podrán revisar los cambios. No se enviarán pedidos reales desde la tienda mientras esté activo.</p><p id="ajMantEstado" role="status" class="mant-estado">'+(c.activo?"● Mantenimiento activo":"● Tienda abierta")+'</p><label class="vit-campo">Mensaje al cliente<textarea id="ajMantMensaje" class="field__input" maxlength="220" rows="2" placeholder="Estamos realizando algunas modificaciones. Volveremos pronto.">'+esc(c.mensaje||"")+'</textarea></label><div class="inline-actions"><button type="button" class="btn-primary" data-aj="activar-mantenimiento" '+(c.activo?"disabled":"")+'>Activar mantenimiento</button><button type="button" class="btn-copy" data-aj="desactivar-mantenimiento" '+(!c.activo?"disabled":"")+'>Reabrir tienda</button><a class="btn-copy" href="index.html" target="_blank" rel="noopener">Ver tienda / vista de prueba ↗</a></div></section>';
+  }
+  async function guardarMantenimiento(boton,activo){
+    if(perfil?.rol!=="admin"||perfil.legado)return;
+    if(activo&&!confirm("¿Activar mantenimiento? Los clientes no podrán hacer pedidos hasta que reabras la tienda."))return;
+    boton.disabled=true;
+    try{
+      var actual=await window.Store.leerAjustes(true);
+      if(!actual)throw Error("No se pudo leer la configuración actual.");
+      var cfg={activo:activo,mensaje:$("#ajMantMensaje").value.trim().slice(0,220)};
+      await window.Store.guardarAjuste("vitrina",Object.assign({},actual.vitrina||{},{mantenimiento:cfg}));
+      var respuesta=await fetch(SUPABASE_URL+"/rest/v1/ajustes?select=valor&clave=eq.vitrina",{headers:{apikey:SUPABASE_ANON_KEY,Authorization:"Bearer "+SUPABASE_ANON_KEY},cache:"no-store"});
+      if(!respuesta.ok)throw Error("Guardado, pero no se pudo verificar la lectura pública.");
+      var filas=await respuesta.json();
+      if(filas[0]?.valor?.mantenimiento?.activo!==activo)throw Error("Guardado, pero el estado público no coincide. Revisa las políticas de Supabase.");
+      toast(activo?"Mantenimiento activo ✓":"Tienda abierta ✓");
+    }catch(e){toast(e.message||"No se pudo guardar mantenimiento",true);}
+    finally{boton.disabled=false;cargarVitrinaPrincipal();}
   }
 
   async function pintarEspecialAliado() {
@@ -4197,8 +4219,11 @@
   }
   async function guardarVitrina(el, apagar) {
     var cartas = Array.from(document.querySelectorAll("#vitCartas [data-vit-id]"));
+    var actualVitrina = await window.Store.leerAjustes(true);
+    if (!actualVitrina) { toast("No se pudo leer la configuración actual",true); return; }
     var g = {
-      especialAtemporal: cacheAjustes().vitrina?.especialAtemporal || {},
+      mantenimiento: actualVitrina.vitrina?.mantenimiento || {},
+      especialAtemporal: actualVitrina.vitrina?.especialAtemporal || {},
       activo: !apagar && $("#ajVitOn").checked,
       gestionarCartas: true,
       ids: cartas.filter(function (campo) { return campo.checked; }).map(function (campo) { return campo.value; }),
