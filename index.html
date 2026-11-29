@@ -75,7 +75,7 @@
   <link rel="stylesheet" href="css/style.css?v=45">
   <link rel="stylesheet" href="css/barra-dbarrio.css?v=9">
   <link rel="stylesheet" href="css/distribucion.css?v=15">
-  <link rel="stylesheet" href="css/estados.css?v=5">
+  <link rel="stylesheet" href="css/estados.css?v=6">
   <link rel="stylesheet" href="css/portada.css?v=4">
   <style>
     #especialAtemporal[hidden]{display:none!important}
@@ -293,19 +293,19 @@ html:not([data-ghost-maintenance]) body>:not(#ghostMaintenance):not(script):not(
         <button type="button" data-destino="promos" aria-label="Promociones"><svg class="sg-icon" aria-hidden="true"><use href="#sg-promos"/></svg><span class="sg-label-largo">Promociones</span><span class="sg-label-corto" aria-hidden="true">Promos</span></button>
       </nav>
         <section id="estadosLocales" aria-label="Novedades y locales" hidden>
-          <div id="estadosLista"></div>
-          <div id="estadoVisor" role="region" aria-labelledby="estadoLocal" hidden>
+          <div id="estadosLista"></div><article id="ghStoryFeatured" hidden aria-label="Historia destacada"></article>
+          <div id="estadoVisor" role="dialog" aria-modal="true" aria-labelledby="estadoLocal" hidden>
             <div id="estadoProgreso" class="estado-visor__progreso" aria-hidden="true"></div>
-            <div class="estado-visor__cabecera"><strong id="estadoLocal"></strong><button type="button" data-estado-cerrar aria-label="Cerrar estado">×</button></div>
+            <div class="estado-visor__cabecera"><img id="ghStoryLogo" alt="" hidden><span><strong id="estadoLocal"></strong><small id="ghStoryTime"></small></span><button type="button" data-estado-cerrar aria-label="Cerrar estado">×</button></div>
             <div class="estado-visor__medio">
             <img id="estadoImagen" alt="">
             <video id="estadoVideo" controls playsinline preload="none" hidden></video>
             </div>
             <div class="estado-visor__pie">
-              <p id="estadoDescripcion"></p>
+              <p id="estadoDescripcion"></p><div class="gh-reactions" aria-label="Reacción guardada en este dispositivo"><button type="button" data-gh-reaction="❤️" aria-label="Me encanta" aria-pressed="false">❤️</button><button type="button" data-gh-reaction="👍" aria-label="Me gusta" aria-pressed="false">👍</button><button type="button" data-gh-reaction="🔥" aria-label="Genial" aria-pressed="false">🔥</button><button type="button" data-gh-reaction="👏" aria-label="Bravo" aria-pressed="false">👏</button><button type="button" data-gh-reaction="😍" aria-label="Me fascina" aria-pressed="false">😍</button></div>
               <div class="estado-visor__navegar">
                 <button type="button" data-estado-paso="-1" aria-label="Anterior">‹</button>
-                <button type="button" data-estado-carta>Ver carta</button>
+                <div class="gh-story-cta"><button type="button" data-estado-carta>Ir a la carta</button><button type="button" data-estado-carta>Pedir ahora</button></div>
                 <button type="button" data-estado-paso="1" aria-label="Siguiente">›</button>
               </div>
               <span id="estadoPosicion" class="sr-only" aria-live="polite"></span>
@@ -501,9 +501,9 @@ html:not([data-ghost-maintenance]) body>:not(#ghostMaintenance):not(script):not(
   <script defer src="js/data.js?v=45"></script>
   <script defer src="js/supabase-config.js?v=45"></script>
   <script defer src="js/logo.js?v=45"></script>
-  <script defer src="js/store.js?v=53"></script>
+  <script defer src="js/store.js?v=54"></script>
   <script defer src="js/visitas.js?v=45"></script>
   <script defer src="js/mantenimiento.js?v=1"></script>
-  <script defer src="js/app.js?v=81" onerror="document.documentElement.dataset.arranque='error'"></script>
+  <script defer src="js/app.js?v=82" onerror="document.documentElement.dataset.arranque='error'"></script>
 </body>
 </html>
