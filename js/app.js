@@ -4199,6 +4199,7 @@
     $("#ghStoryTime").textContent=estado.creado?fechaRelativa(estado.creado):"Historia del establecimiento";
     var logo=$("#ghStoryLogo");logo.hidden=!local.logo;if(local.logo)logo.src=local.logo;
     ghSeen(item,true);
+    $("#estadosLista").querySelectorAll("[data-estado-local]").forEach(b=>{var seen=estadosVisibles.filter(x=>x.local.id===b.dataset.estadoLocal).every(x=>ghSeen(x));b.classList.toggle("gh-seen",seen);b.classList.toggle("gh-unseen",!seen);});
     visorEstado.querySelectorAll("[data-gh-reaction]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.ghReaction===ghReaction(item))));
     var imagen = $("#estadoImagen");
     var video = $("#estadoVideo");
@@ -4227,7 +4228,7 @@
         return i<indice ? "<span class=estado-paso-activo></span>" : i===indice?"<span><i class=gh-current></i></span>":"<span></span>";
       }).join("");
       clearTimeout(ghStoryTimer);
-      if(esVideo){video.currentTime=0;video.play().catch(()=>{});ghStoryPaused=false;}
+      if(esVideo){try{video.currentTime=0;}catch(e){}video.play().catch(()=>{});ghStoryPaused=false;}
       else ghStoryClock((estado.duracion||5)*1000);
       visorEstado.querySelector("[data-estado-cerrar]").focus({preventScroll:true});
       if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
