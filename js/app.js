@@ -1141,8 +1141,11 @@
   // Adiciones de la sección donde está el plato (queso extra, tocineta…).
   function empaquesDe(r,it) {
     var c = r?.promo?.empaques;
-    if(r?.id !== "atemporal" || !c?.activo || c.ids.includes(it.id) || (Array.isArray(c.productos) && !c.productos.includes(it.id))) return [];
-    return (r.carta || []).flatMap(s=>s.items || []).filter(p=>c.ids.includes(p.id) && !p.agotado && Number(p.p)>=0).map(p=>({n:"Empaque: "+p.n,precio:Number(p.p),foto:p.foto,id:p.id,d:p.d}));
+    if(r?.id !== "atemporal" || !c?.activo || c.ids.includes(it.id)) return [];
+    var propia = Object.prototype.hasOwnProperty.call(c.porProducto || {},it.id);
+    if(!propia && Array.isArray(c.productos) && !c.productos.includes(it.id)) return [];
+    var permitidos = propia ? c.porProducto[it.id] : c.ids;
+    return (r.carta || []).flatMap(s=>s.items || []).filter(p=>c.ids.includes(p.id) && permitidos.includes(p.id) && !p.agotado && Number(p.p)>=0).map(p=>({n:"Empaque: "+p.n,precio:Number(p.p),foto:p.foto,id:p.id,d:p.d}));
   }
   function adicionesDe(r, it, conAgotadas) {
     var carta = (r && r.carta) || [];
