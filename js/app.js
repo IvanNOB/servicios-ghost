@@ -2618,7 +2618,11 @@
   }
   async function guardarPedidoEnNube(payload,codigo,huella,reintento){
     if(!window.Store?.supabaseDisponible?.())throw Object.assign(Error("No hay conexión con la tienda."),{rechazado:true});
-    return window.Store.crearPedido(Object.assign({},payload,{codigo:codigo,huella:huella,reintento:reintento}));
+    var timer;
+    try{return await Promise.race([
+      window.Store.crearPedido(Object.assign({},payload,{codigo:codigo,huella:huella,reintento:reintento})),
+      new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error("La conexión tardó demasiado. Reintenta con los mismos datos; no se ha descartado el pedido anterior.")),20000);})
+    ]);}finally{clearTimeout(timer);}
   }
 
   // ¿Algún producto de estos grupos lleva mensaje en vaso o tarjeta?
