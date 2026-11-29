@@ -122,6 +122,35 @@
 #vistaCarta .at-pack-grid small{color:#ffcf55;font-weight:800;border:1px solid #806328;border-radius:99px;padding:3px 6px;margin-top:auto}
 #vistaCarta .at-pack .at-pack-note{margin-top:12px;padding:8px;border:1px solid #6a542c;border-radius:8px}
 #vistaCarta .at-pack-total{display:block;color:#fff;font-size:1rem}
+</style><style>
+/* Opciones Atemporal: tarjetas compactas, conservando la carta y sus fotos. */
+#vistaCarta .dish[data-rest="atemporal"] .at-chantilly,
+#vistaCarta .dish[data-rest="atemporal"] .at-pack{flex:0 0 100%;box-sizing:border-box;width:100%;min-width:0;margin:5px 0;padding:10px;border:1px solid #705b35;border-radius:13px;background:linear-gradient(145deg,#1c1913,#141311 65%)}
+#vistaCarta .dish[data-rest="atemporal"] .at-chantilly legend{color:#f8f4eb;font-weight:750;font-size:.95rem;padding:0 6px}
+#vistaCarta .dish[data-rest="atemporal"] .at-chantilly legend span{color:#f7cc55}
+#vistaCarta .dish[data-rest="atemporal"] .at-chantilly legend small{font-weight:400;color:#c9c5bd;font-size:.75rem}
+#vistaCarta .dish[data-rest="atemporal"] .at-chantilly-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#vistaCarta .dish[data-rest="atemporal"] .at-chantilly-grid label{position:relative;display:flex;align-items:center;gap:7px;min-width:0;min-height:60px;padding:8px 19px 8px 7px;border:1px solid #655a48;border-radius:11px;background:#151413;cursor:pointer}
+#vistaCarta .dish[data-rest="atemporal"] .at-chantilly-grid label svg{width:clamp(23px,4vw,36px);height:auto;flex:none;fill:none;stroke:#deb76c;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#vistaCarta .dish[data-rest="atemporal"] .at-chantilly-grid label span{display:grid;gap:4px;min-width:0}
+#vistaCarta .dish[data-rest="atemporal"] .at-chantilly-grid b{font-size:.8rem;line-height:1.2;overflow-wrap:anywhere}
+#vistaCarta .dish[data-rest="atemporal"] .at-chantilly-grid small{font-size:.72rem;color:#f6ce65;line-height:1.2}
+#vistaCarta .dish[data-rest="atemporal"] :is(.at-chantilly-grid,.at-pack-grid) input{appearance:none;position:absolute;top:6px;right:6px;width:15px;height:15px;margin:0;border:1.5px solid #aaa49a;border-radius:50%;background:#151413;display:grid;place-items:center;cursor:pointer}
+#vistaCarta .dish[data-rest="atemporal"] :is(.at-chantilly-grid,.at-pack-grid) input:checked{background:#ffcf42;border-color:#ffcf42;color:#15100a}
+#vistaCarta .dish[data-rest="atemporal"] :is(.at-chantilly-grid,.at-pack-grid) input:checked:after{content:"✓";font-size:11px;font-weight:900;line-height:1}
+#vistaCarta .dish[data-rest="atemporal"] :is(.at-chantilly-grid,.at-pack-grid) input:focus-visible{outline:2px solid #fff;outline-offset:2px}
+#vistaCarta .dish[data-rest="atemporal"] :is(.at-chantilly-grid,.at-pack-grid) label:has(input:checked){border-color:#ffd24d;background:linear-gradient(140deg,#34270f,#1b1710 75%);box-shadow:0 0 0 1px #ffd24d,0 0 7px #e2a62038}
+#vistaCarta .dish[data-rest="atemporal"] .at-chantilly-grid label:has(input:disabled){opacity:.45;cursor:not-allowed}
+#vistaCarta .dish[data-rest="atemporal"] .at-pack legend{color:#f5c94b;font-size:.95rem}
+#vistaCarta .dish[data-rest="atemporal"] .at-pack-grid{gap:7px}
+#vistaCarta .dish[data-rest="atemporal"] .at-pack-grid label{padding:7px 5px;min-height:0;gap:6px}
+#vistaCarta .dish[data-rest="atemporal"] .at-pack-grid img,#vistaCarta .dish[data-rest="atemporal"] .at-pack-grid .at-pack-empty{height:clamp(55px,8vw,82px);aspect-ratio:auto;width:100%;object-fit:contain;background:#211e18}
+#vistaCarta .dish[data-rest="atemporal"] .at-pack-grid img{background:#fff}
+#vistaCarta .dish[data-rest="atemporal"] .at-pack-grid .at-pack-empty{font-size:2.3rem}
+#vistaCarta .dish[data-rest="atemporal"] .at-pack-grid small{font-size:.72rem;white-space:nowrap;padding:3px 5px}
+#vistaCarta .dish[data-rest="atemporal"] .at-pack-grid label:has([data-pack-none]:checked) small{background:#f4c343;color:#17100a}
+#vistaCarta .dish[data-rest="atemporal"] .at-pack-note{font-size:.73rem;line-height:1.4}
+@media(max-width:420px){#vistaCarta .dish[data-rest="atemporal"] .at-chantilly-grid label{gap:5px;padding-inline:5px 17px}#vistaCarta .dish[data-rest="atemporal"] .at-chantilly-grid label svg{width:22px}#vistaCarta .dish[data-rest="atemporal"] .at-pack-grid b{font-size:.7rem}}
 </style></head>
 <body>
   <svg class="sg-sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -418,6 +447,6 @@
   <script defer src="js/logo.js?v=45"></script>
   <script defer src="js/store.js?v=53"></script>
   <script defer src="js/visitas.js?v=45"></script>
-  <script defer src="js/app.js?v=76" onerror="document.documentElement.dataset.arranque='error'"></script>
+  <script defer src="js/app.js?v=77" onerror="document.documentElement.dataset.arranque='error'"></script>
 </body>
 </html>
