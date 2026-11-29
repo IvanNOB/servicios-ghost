@@ -1197,6 +1197,17 @@
     for (var gi = 0; gi < gruposOpc.length; gi++) {
       var g = gruposOpc[gi];
       var ops = Array.isArray(g.opciones) ? g.opciones : [];
+      if (r.id === "atemporal" && ops.length === 2 && ops.some(function(op){return /^gingers?$/.test(norm(op.n).trim());}) && ops.some(function(op){return /^bretana$/.test(norm(op.n).trim());})) {
+        var primeraBebida = ops.findIndex(function(op){return !op.agotado;});
+        faltanOpciones = faltanOpciones || primeraBebida < 0;
+        var precioBebida = grupoTienePrecios(g);
+        html += '<fieldset class="at-chantilly at-ginger"' + (sePuedePedir?"":" disabled") + '><legend>¿Ginger o Bretaña?</legend><div class="at-chantilly-grid">' +
+          ops.map(function(op,oi){
+            var extra=Number(op.precio)||0;
+            return '<label><input type="radio" data-opc="'+gi+'" name="at-ginger-'+esc(it.id)+'-'+gi+'" value="'+esc(op.n)+'"'+(oi===primeraBebida?' checked':'')+(op.agotado?' disabled':'')+'><span><b>'+esc(op.n)+'</b>'+(op.agotado?'<small>Agotado</small>':precioBebida?'<small>'+esc(money(it.p+extra))+'</small>':'')+'</span></label>';
+          }).join("")+'</div></fieldset>';
+        continue;
+      }
       if (r.id === "atemporal" && norm(g.nombre) === "chantilly" && ops.length === 2 && ops.some(function(op){return /^sin\s+chantilly/i.test(op.n);}) && ops.some(function(op){return /^con\s+chantilly/i.test(op.n);})) {
         var primeraChantilly = ops.findIndex(function(op){return !op.agotado;});
         faltanOpciones = faltanOpciones || primeraChantilly < 0;
