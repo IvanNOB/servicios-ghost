@@ -510,6 +510,7 @@
       if(!rpc.error){if(rpc.data!==fila.codigo)throw Error("No se pudo verificar el código.");return {codigo:fila.codigo};}
       if(rpc.error.code!=="PGRST202"){if(["23514","22023","42501"].includes(rpc.error.code))rpc.error.rechazado=true;throw rpc.error;}
     }
+    if(pedido.reintento)throw Error("El registro anterior no pudo verificarse automáticamente. Consulta el código con Servicios Ghost; no se enviará otro pedido.");
     var res = await sb.from("pedidos").insert(fila);
     if (res.error) {
       if(res.error.code==="23505")throw Error("El código ya existe. Consulta su registro con Servicios Ghost antes de reenviar.");
@@ -709,7 +710,17 @@
   function misVentas(desdeISO) { return rpcAdmin("mis_ventas", { p_desde: desdeISO || null }).then(function (d) { return d || {}; }); }
   function quitarAliado(email) { return rpcAdmin("quitar_aliado", { p_email: email }); }
 
+  async function registrarReaccion(rest,estado,dispositivo,reaccion){
+    var sb=client();if(!sb)return;
+    var res=await sb.rpc("ghost_reaccion_estado",{p_restaurante:rest,p_estado:estado,p_dispositivo:dispositivo,p_reaccion:reaccion});
+    if(res.error)throw res.error;
+  }
+  async function resumenReacciones(rest){
+    return rpcAdmin("ghost_resumen_reacciones",{p_restaurante:rest});
+  }
   window.Store = {
+    registrarReaccion:registrarReaccion,
+    resumenReacciones:resumenReacciones,
     supabaseDisponible: supabaseDisponible,
     listar: listar,
     guardar: guardar,
