@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://servicioghost.es/sitemap.xml
