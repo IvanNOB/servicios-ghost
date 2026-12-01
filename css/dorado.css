@@ -5,6 +5,7 @@
   --dorado-fondo: linear-gradient(175deg,#ffea9b 0%,#f6ca58 48%,#c98b20 100%);
   --dorado-panel: linear-gradient(155deg,#242424,#111 75%);
   --dorado-borde: #68645d;
+  --foto-fondo: #151413;
   --dorado-brillo: inset 0 0 19px #edb94052,0 0 12px #efad3428;
   --font-title: "DM Sans",system-ui,sans-serif;
 }
@@ -42,15 +43,25 @@ body .header .header__cart,body:has(#vistaInicio:not([hidden])) .header .header_
 #estadosLista button strong { font-size:.71rem; }
 #ghStoryFeatured { margin-block:10px; }
 #especialAtemporal .at-hero,#vistaCarta .at-hero {
-  position:relative;isolation:isolate;min-height:130px;padding:11px 45% 11px 12px;margin:0 0 10px;
+  position:relative;isolation:isolate;min-height:130px;padding:11px 12px;margin:0 0 10px;
   border:1px solid #d5b575;border-radius:15px;overflow:hidden;
   background:radial-gradient(ellipse at 0 0,#81591e,transparent 34%),radial-gradient(ellipse at 45% 140%,#886026,transparent 55%),#111;
   box-shadow:inset 0 0 16px #e9b45039;
 }
-#especialAtemporal .at-hero::before,#especialAtemporal .at-hero::after,#vistaCarta .at-hero::before,#vistaCarta .at-hero::after { content:none; }
+:is(#especialAtemporal,#vistaCarta) .at-hero:has(.at-hero-photo) {
+  --ancho-foto-destacada: 42%;
+  min-height:clamp(148px,24vw,190px);
+  padding-inline-end:calc(var(--ancho-foto-destacada) + 19px);
+}
 .at-hero .at-hero-photo {
-  position:absolute;inset:0 0 0 auto;width:46%;height:100%;object-fit:cover;
-  clip-path:polygon(20% 0,100% 0,100% 100%,0 100%);z-index:-1;border-radius:0;
+  position:absolute;inset:0 0 0 auto;width:var(--ancho-foto-destacada);height:100%;
+  object-fit:contain;object-position:center;padding:4px;
+  background:var(--foto-fondo);z-index:-1;
+}
+:is(#especialAtemporal,#vistaCarta) .at-hero:has(.at-hero-photo)::after {
+  content:"";position:absolute;inset:0 var(--ancho-foto-destacada) 0 auto;width:14px;
+  background:var(--dorado-fondo);clip-path:polygon(100% 0,100% 100%,0 100%);
+  pointer-events:none;
 }
 .at-hero .at-brand { display:flex;align-items:center;gap:8px;margin:4px 0; }
 .at-hero .at-logo { width:42px;height:42px;border-radius:50%;object-fit:contain; }
@@ -80,11 +91,15 @@ body .header .header__cart,body:has(#vistaInicio:not([hidden])) .header .header_
   text-align:left;opacity:1;
 }
 #vistaInicio #gridRestaurantes .card:has(.card__plato) { grid-template-columns:minmax(75px,35%) 43px minmax(0,1fr);padding-left:0; }
-.card__plato { display:block;width:100%;height:100%;min-height:68px;max-height:105px;object-fit:cover; }
+.card__plato {
+  display:block;width:100%;height:100%;min-height:82px;max-height:118px;
+  object-fit:contain;object-position:center;background:var(--foto-fondo);
+}
 #gridRestaurantes .card__cover {
   width:100%;height:auto;aspect-ratio:1;overflow:hidden;border-radius:50%;border:1px solid #a7a29b;padding:2px;background:#171716;
 }
 #gridRestaurantes .card__cover img { object-fit:contain; }
+#gridRestaurantes .card__cover > .card__foto { padding:15%; }
 #gridRestaurantes .card__body { display:block;text-align:left;padding:6px 0;min-width:0;position:relative;padding-right:24px; }
 #gridRestaurantes .card__name { white-space:normal;font-size:.92rem;line-height:1.08;color:white; }
 #gridRestaurantes .card__info { font-size:.72rem;color:#e0dfdc;margin:2px 0;line-height:1.2; }
@@ -127,8 +142,14 @@ body .header .header__cart,body:has(#vistaInicio:not([hidden])) .header .header_
   grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr auto;grid-template-areas:"foto" "info" "pie";
   gap:5px;overflow:hidden;background:var(--dorado-panel);border:1px solid var(--dorado-borde);border-radius:13px;padding:0 0 7px;
 }
-#vistaCarta .carta-grupo .dish > .dish__foto { display:block;width:100%;height:auto;aspect-ratio:2.14;object-fit:cover;border-radius:0; }
-#vistaCarta .carta-grupo .dish > .producto-ilustrado { object-fit:contain; }
+#vistaCarta .carta-grupo .dishes > .dish:not(.vaso-dbarrio) > .dish__foto {
+  display:block;align-self:start;width:100%;height:auto;max-height:280px;aspect-ratio:1;
+  object-fit:contain;object-position:center;border:0;border-radius:0;
+  background:var(--foto-fondo);
+}
+#vistaCarta .carta-grupo .dishes > .dish .producto-ilustrado__logo {
+  object-fit:contain;padding:5%;
+}
 #vistaCarta .carta-grupo .dish > .dish__info { padding:0 8px; }
 #vistaCarta .carta-grupo .dish__name { font-size:clamp(.88rem,3.35vw,1.16rem);line-height:1.12; }
 #vistaCarta .carta-grupo .dish__desc { margin-top:3px;font-size:.74rem;line-height:1.19; }
@@ -142,7 +163,10 @@ body .header .header__cart,body:has(#vistaInicio:not([hidden])) .header .header_
 #productoDetalle::backdrop { background:#000b; }
 #productoDetalle .sg-dialog-head { position:sticky;top:-10px;background:#111;z-index:2; }
 #productoDetalle .sg-dialog-head b { color:var(--dorado); }
-.detalle-foto { width:100%;object-fit:cover;aspect-ratio:2.5;border:1px solid var(--dorado-borde);border-radius:14px; }
+.detalle-foto {
+  display:block;width:100%;height:auto;max-height:min(42svh,320px);object-fit:contain;
+  border:1px solid var(--dorado-borde);border-radius:14px;background:var(--foto-fondo);
+}
 #productoDetalleTitulo { font-size:clamp(1.4rem,5vw,2rem);line-height:1.05;margin:9px 0 4px; }
 .detalle-desc { color:#e6e4df;margin:0;line-height:1.27; }
 .detalle-precio { display:flex;justify-content:space-between;align-items:center;gap:8px;margin-block:9px; }
@@ -168,7 +192,7 @@ body .header .header__cart,body:has(#vistaInicio:not([hidden])) .header .header_
 #sheet .cart-group { background:none;border:0;padding:0;margin-bottom:9px; }
 #sheet .cart-group__name { color:#e7ddc5;padding:0 0 4px;font-size:.78rem; }
 #sheet .cart-line { position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;padding:7px;margin:0 0 6px;min-height:70px;border:1px solid var(--dorado-borde);border-radius:13px;background:var(--dorado-panel); }
-.cart-line .sg-mini-pedido { float:left;width:clamp(47px,19vw,104px);aspect-ratio:1.2;margin:0 7px 3px 0; }
+.cart-line .sg-mini-pedido { float:left;width:clamp(47px,19vw,104px);aspect-ratio:1;margin:0 7px 3px 0;object-fit:contain;background:var(--foto-fondo); }
 .cart-line__desc { margin:3px 0;font-size:.73rem;color:#e4e3e2;line-height:1.2; }
 .cart-line .cart-line__name { line-height:1.1;overflow-wrap:anywhere; }
 .cart-line__right { align-items:end;gap:4px; }
@@ -192,7 +216,7 @@ body .header .header__cart,body:has(#vistaInicio:not([hidden])) .header .header_
 .confirm-resumen { margin-block:8px;text-align:left; }
 .confirm-resumen ul { margin:0;padding:0;list-style:none; }
 .confirm-resumen li { display:flex;gap:8px;align-items:center;border-bottom:1px solid #494949;padding:5px 0; }
-.confirm-resumen li img { width:54px;aspect-ratio:1.6;object-fit:cover;border-radius:6px; }
+.confirm-resumen li img { flex:none;width:54px;aspect-ratio:1;object-fit:contain;border-radius:6px;background:var(--foto-fondo); }
 .confirm-resumen li strong { margin-left:auto;color:var(--dorado); }
 .confirm-datos { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-bottom:8px;text-align:left;font-size:.8rem; }
 .confirm-datos b { display:block; }
@@ -230,10 +254,6 @@ body .header .header__cart,body:has(#vistaInicio:not([hidden])) .header .header_
 #vistaInicio #restaurantes .locales__resumen { display:none; }
 #especialAtemporal .at-recomendaciones { margin-block:2px 10px; }
 #especialAtemporal .at-recomendaciones summary { color:var(--dorado-claro);font-size:.78rem;cursor:pointer; }
-#especialAtemporal .at-hero:has(.at-hero-photo)::after,#vistaCarta .at-hero:has(.at-hero-photo)::after {
-  content:"";position:absolute;inset:0 0 0 auto;width:47%;z-index:-2;background:var(--dorado-fondo);
-  clip-path:polygon(20% 0,100% 0,100% 100%,0 100%);
-}
 .cart-bar__left { min-width:0; }
 .confirm__codigo span { display:block;font-size:.75rem; }
 .confirm .confirm-inicio { margin-top:8px; }
@@ -244,19 +264,20 @@ body .header .header__cart,body:has(#vistaInicio:not([hidden])) .header .header_
   .sg-dock button { font-size:.59rem;letter-spacing:-.02em; }
   #vistaInicio #gridRestaurantes { grid-template-columns:1fr; }
 }
+@media (max-width:420px) {
+  .sg-dock .sg-label-largo { display:none; }
+  .sg-dock .sg-label-corto { display:block; }
+}
 
 body:has(#vistaCarta:not([hidden])) #cartBar:not([hidden]) { display:flex; }
-#vistaCarta .carta-grupo .dishes > .dish:not(.vaso-dbarrio) > .dish__foto { aspect-ratio:2.15;border-radius:0; }
 #vistaCarta .carta-grupo .dishes > .dish .dish__action .add-btn { width:auto;min-height:30px;padding:3px 7px;font-size:.73rem; }
 #vistaCarta .carta-grupo .dishes > .dish .dish__desc { font-size:.75rem;line-height:1.22; }
 #vistaCarta .carta-grupo .dishes > .dish .dish__price { color:var(--dorado);font-size:.91rem; }
 #restaurantes .bloque__head::after { content:none; }
 #especialAtemporal { --at-gold:var(--dorado); }
 #especialAtemporal .at-cta { cursor:pointer;background:var(--dorado-fondo);border:1px solid var(--dorado-claro);color:#161005;border-radius:22px;font-weight:750; }
-.at-hero .at-hero-photo { object-position:center 47%; }
 .at-hero .at-brand > div { min-width:0; }
 .at-hero .at-logo { flex:none; }
-#productoDetalle .detalle-foto { display:block; }
 #productoDetalle .dish-adic__precio { color:var(--dorado-claro); }
 @media (max-width:420px) {
   #vistaCarta .carta-rest-head .rest-head__meta { font-size:.73rem; }
@@ -264,7 +285,7 @@ body:has(#vistaCarta:not([hidden])) #cartBar:not([hidden]) { display:flex; }
 }
 #especialAtemporal .at-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 #especialAtemporal .at-product{min-width:0;display:flex;flex-direction:column;border:1px solid #514237;border-radius:15px;overflow:hidden;background:linear-gradient(155deg,#30241a,#171514 75%)}
-#especialAtemporal .at-photo{display:block;width:100%;aspect-ratio:1;object-fit:cover;background:#281c14}
+#especialAtemporal .at-photo{display:block;width:100%;aspect-ratio:1;object-fit:contain;background:var(--foto-fondo)}
 #especialAtemporal .at-placeholder{display:grid;place-items:center;font-size:2rem}
 #especialAtemporal .at-info{padding:10px;display:flex;flex-direction:column;gap:6px;flex:1;min-width:0}
 #especialAtemporal .at-info strong{font-size:clamp(.82rem,2.8vw,1.05rem);line-height:1.2;overflow-wrap:anywhere}
@@ -289,7 +310,7 @@ body:has(#vistaCarta:not([hidden])) #cartBar:not([hidden]) { display:flex; }
   #sheet .sheet__body,#trackSheet .sheet__body { padding:10px 12px 14px; }
 }
 #sheet .entrega-opciones label { overflow:hidden;align-content:start;padding:0 8px 8px;grid-template-columns:auto minmax(0,1fr);align-items:center; }
-.entrega-opciones .entrega-foto { grid-column:1/-1;width:calc(100% + 16px);max-width:none;margin-inline:-8px;aspect-ratio:1.45;object-fit:cover; }
+.entrega-opciones .entrega-foto { grid-column:1/-1;width:calc(100% + 16px);max-width:none;margin-inline:-8px;aspect-ratio:329/247;object-fit:contain; }
 .entrega-opciones label .sg-icon { width:27px;height:27px;grid-row:2/4; }
 .entrega-opciones label span { grid-column:2; }
 .entrega-opciones label input { width:23px;height:23px;margin:0;box-shadow:0 0 0 5px #111;border-radius:50%;background:#111; }
@@ -299,8 +320,8 @@ body:has(#vistaCarta:not([hidden])) #cartBar:not([hidden]) { display:flex; }
 .confirm__hero .confirm__codigo { margin:6px 0; }
 .confirm-local { display:flex;align-items:center;gap:10px;overflow:hidden;border-radius:13px;border:1px solid var(--dorado-borde);background:var(--dorado-panel);box-shadow:var(--dorado-brillo);padding:7px; }
 .confirm-local small { display:block;color:#dedbd3; }
-.confirm-local__logo { width:46px;aspect-ratio:1;object-fit:cover;border-radius:50%; }
-.confirm-local__foto { width:37%;height:67px;object-fit:cover;border-radius:9px;margin-left:auto; }
+.confirm-local__logo { flex:none;width:46px;aspect-ratio:1;object-fit:contain;padding:6px;border-radius:50%; }
+.confirm-local__foto { flex:none;width:37%;height:72px;object-fit:contain;border-radius:9px;margin-left:auto;background:var(--foto-fondo); }
 .confirm-seguimiento { margin-block:9px;text-align:left; }
 .confirm-seguimiento .track-card { background:none;border:0;padding:0; }
 .confirm-seguimiento h3,.confirm-resumen h3 { margin:0 0 7px; }
@@ -317,10 +338,32 @@ body:has(#vistaCarta:not([hidden])) #cartBar:not([hidden]) { display:flex; }
   #vistaInicio #gridRestaurantes { grid-template-columns:repeat(3,minmax(0,1fr));gap:10px; }
   #vistaInicio #gridRestaurantes .card:has(.card__plato) { grid-template-columns:30% 43px minmax(0,1fr); }
 }
-.entrega-opciones .entrega-foto { aspect-ratio:329/247; }
 #sheet .entrega-opciones label input {
   appearance:none;right:9.4%;top:4px;transform:translateX(50%);width:25px;height:25px;
   display:grid;place-content:center;border:1.5px solid #eee;border-radius:50%;background:#111;box-shadow:0 0 0 5px #111;cursor:pointer;
 }
 #sheet .entrega-opciones label input:checked { background:var(--dorado-fondo);border-color:var(--dorado-claro); }
 #sheet .entrega-opciones label input:checked::before { content:"✓";color:#1c1407;font-size:16px;font-weight:850; }
+
+
+/* Fotos secundarias de la tienda: las proporciones del marco conservan la cuadrícula. */
+:is(.sg-plato__foto,.sg-fila__foto,.sg-categorias,.sg-detalle__foto) > img,
+:is(img.pop__img,img.res__img,.recomendado-card__foto,.alm-card__foto,.almuerzo__foto) {
+  object-fit:contain;
+  object-position:center;
+  background:var(--foto-fondo);
+}
+.recomendados-lista .recomendado-card__ilustracion .producto-ilustrado__logo {
+  object-fit:contain;
+  padding:5%;
+}
+#estadosLista .estado-medio :is(img,video) {
+  object-fit:contain;
+  padding:12%;
+}
+/* Las muestras de sabores mantienen la foto completa en el selector. */
+.barra .vaso-dbarrio__sabores .barra-sabor span {
+  aspect-ratio:1;
+  background-position:center;
+  background-size:contain;
+}

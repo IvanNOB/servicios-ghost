@@ -846,10 +846,10 @@
       var r = lista[i];
       // Respeta la portada que el negocio configuró. Si falta, usa una foto de su carta.
       var foto = productosDisponibles(r).find(function (it) { return it.foto; });
-      var cover = r.logo
+      var cover = r.logo && r.logoPos
         ? LogoGhost.recuadro(r, "card__cover", { mosaico: true, sinLazy: i < 2 })
         : '<div class="card__cover card__cover--fondo">' +
-          (foto ? '<img class="card__foto" src="' + esc(foto.foto) + '" alt="" loading="lazy" decoding="async" />'
+          (r.logo ? '<img class="card__foto" src="' + esc(r.logo) + '" alt="" ' + (i < 2 ? "" : 'loading="lazy" ') + 'decoding="async" />'
             : '<span class="card__initials">' + esc(iniciales(r.nombre)) + "</span>") + "</div>";
 
       var estado = estadoApertura(r);
