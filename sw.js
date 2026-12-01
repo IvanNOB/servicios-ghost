@@ -6,7 +6,7 @@
    para que la app abra igual y se pueda mirar la carta.
    No toca nada de otros dominios (Supabase, WhatsApp, fuentes).
    ===================================================================== */
-var CACHE = "ghost-v16";
+var CACHE = "ghost-v17";
 var BASICOS = [
   "./",
   "index.html",
