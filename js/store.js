@@ -515,6 +515,7 @@
       var err = ultimo.error;
       var red = status === 0 || [408,429,500,502,503,504,520,522,524].includes(status) ||
         (!err.code && (err.name === "AbortError" || /failed to fetch|networkerror|network request failed|load failed|aborted|fetch failed/i.test(err.message || "")));
+      if (intento > 0 && err.code === "PGRST202") return {error: new Error("No se pudo verificar el envío anterior."), status: 0};
       if (!red || intento === 1) return ultimo;
       await new Promise(function (resolve) { setTimeout(resolve, 700); });
     }
