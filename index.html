@@ -77,37 +77,7 @@
   <link rel="stylesheet" href="css/distribucion.css?v=15">
   <link rel="stylesheet" href="css/estados.css?v=6">
   <link rel="stylesheet" href="css/portada.css?v=4">
-  <style>
-    #especialAtemporal[hidden]{display:none!important}
-    #especialAtemporal{margin:18px 0;color:#f7f2e9;min-width:0;--at-gold:#e9bc50}
-    #especialAtemporal .at-hero{position:relative;isolation:isolate;overflow:hidden;min-height:260px;border:1px solid #9d783b;border-radius:22px;background:radial-gradient(ellipse at 85% 20%,#6c4024,#1a120e 55%,#100d0b);padding:clamp(16px,4vw,32px);display:flex;flex-direction:column;justify-content:space-between;gap:22px}
-    #especialAtemporal .at-hero-photo{position:absolute;z-index:-2;inset:0 0 0 auto;width:65%;height:100%;object-fit:cover;object-position:center}
-    #especialAtemporal .at-hero:after{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(90deg,#100c09 0%,#100c09ed 28%,#100c0980 60%,#100c0920 100%),linear-gradient(0deg,#100c09 0%,transparent 45%)}
-    #especialAtemporal .at-tag{align-self:flex-start;background:var(--at-gold);color:#17100a;border-radius:999px;padding:7px 13px;font-weight:800;font-size:.85rem}
-    #especialAtemporal .at-brand{display:flex;align-items:center;gap:12px;max-width:72%}
-    #especialAtemporal .at-logo{width:clamp(48px,15vw,86px);aspect-ratio:1;object-fit:contain;border:1px solid var(--at-gold);border-radius:50%;background:#080808;flex:none}
-    #especialAtemporal .at-name{font-size:clamp(1.35rem,5vw,2.6rem);line-height:1.05;font-weight:900;letter-spacing:.025em;margin:0;text-transform:uppercase}
-    #especialAtemporal .at-sub{margin:6px 0;color:#eee3d5;font-size:.85rem}
-    #especialAtemporal .at-slogan{margin:0;color:var(--at-gold);font-size:clamp(1.05rem,4vw,1.8rem);font-weight:800;max-width:65%;line-height:1.25}
-    #especialAtemporal .at-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-    #especialAtemporal button{font:inherit;cursor:pointer;min-height:44px;overflow-wrap:anywhere}
-    #especialAtemporal .at-cta{border:1px solid var(--at-gold);border-radius:999px;background:var(--at-gold);color:#14100a;font-weight:800;padding:9px 12px;line-height:1.2}
-    #especialAtemporal .at-outline{background:#140f0c;color:var(--at-gold)}
-    #especialAtemporal .at-heading{display:flex;align-items:center;gap:10px;font-size:clamp(1rem,3.8vw,1.4rem);margin:20px 0 12px;font-weight:800}
-    #especialAtemporal .at-heading:after{content:"";height:1px;flex:1;background:linear-gradient(90deg,#c99b47,transparent)}
-    #especialAtemporal .at-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-    #especialAtemporal .at-product{min-width:0;display:flex;flex-direction:column;border:1px solid #514237;border-radius:15px;overflow:hidden;background:linear-gradient(155deg,#30241a,#171514 75%)}
-    #especialAtemporal .at-photo{display:block;width:100%;aspect-ratio:1;object-fit:cover;background:#281c14}
-    #especialAtemporal .at-placeholder{display:grid;place-items:center;font-size:2rem}
-    #especialAtemporal .at-info{padding:10px;display:flex;flex-direction:column;gap:6px;flex:1;min-width:0}
-    #especialAtemporal .at-info strong{font-size:clamp(.82rem,2.8vw,1.05rem);line-height:1.2;overflow-wrap:anywhere}
-    #especialAtemporal .at-desc{color:#cfc4b7;font-size:.78rem;line-height:1.3;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin:0}
-    #especialAtemporal .at-price{color:var(--at-gold);font-weight:900;margin-top:auto;font-size:clamp(.9rem,3.3vw,1.2rem)}
-    #especialAtemporal .at-info button{font-size:.78rem;padding:7px 3px}
-    #especialAtemporal button:focus-visible{outline:2px solid #fff;outline-offset:2px}
-    @media(max-width:350px){#especialAtemporal .at-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#especialAtemporal .at-hero{padding:12px}}
-    @media(min-width:760px){#especialAtemporal .at-hero{min-height:320px}#especialAtemporal .at-actions{max-width:480px}#especialAtemporal .at-photo{aspect-ratio:4/3}#especialAtemporal .at-info{padding:14px}#especialAtemporal .at-desc{font-size:.9rem}}
-  </style>
+  <link rel="stylesheet" href="css/dorado.css?v=1">
 <style>
 #vistaCarta .at-pack{grid-column:1/-1;min-width:0;border:1px solid #a98439;border-radius:14px;padding:12px;margin:8px 0;background:#12110f}
 #vistaCarta .at-pack legend{padding:0 5px;color:#f6ce65;font-weight:800}
@@ -225,6 +195,11 @@ html:not([data-ghost-maintenance]) body>:not(#ghostMaintenance):not(script):not(
     <symbol id="sg-mas" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
     <symbol id="sg-menu" viewBox="0 0 24 24"><path d="M3 5h18M3 12h18M3 19h18"/></symbol>
     <symbol id="sg-estrella" viewBox="0 0 24 24"><path d="m12 2 3 6.4 7 1-5 5 1.3 7-6.3-3.4-6.3 3.4L7 14.4l-5-5 7-1z"/></symbol>
+    <symbol id="sg-categorias" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+    <symbol id="sg-bolsa" viewBox="0 0 24 24"><rect x="4" y="7" width="16" height="14" rx="2"/><path d="M8 10V6a4 4 0 0 1 8 0v4"/></symbol>
+    <symbol id="sg-campana" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 8-3 8-3 10h18c0-2-3-2-3-10M10 21h4"/></symbol>
+    <symbol id="sg-envio" viewBox="0 0 24 24"><path d="M5 5h11v12H5M16 9h4l3 5v3h-3M2 8h7M1 12h7"/><circle cx="7" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></symbol>
+    <symbol id="sg-local" viewBox="0 0 24 24"><path d="M3 10l2-6h14l2 6M3 10h18v3H3zm2 3v8h14v-8M10 21v-5h4v5"/></symbol>
     <symbol id="sg-atras" viewBox="0 0 24 24"><path d="m14 5-7 7 7 7"/></symbol>
   </svg>
 
@@ -240,7 +215,7 @@ html:not([data-ghost-maintenance]) body>:not(#ghostMaintenance):not(script):not(
 
         </span>
         <span class="logo__text">
-          <span class="logo__name"><span>SERVICIOS</span> <b>GHOST</b></span>
+          <span class="logo__name"><span>Servicios</span> <b>Ghost</b></span>
           <span class="logo__tag">Cartagena del Chairá</span>
         </span>
       </a>
@@ -256,7 +231,8 @@ html:not([data-ghost-maintenance]) body>:not(#ghostMaintenance):not(script):not(
         <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
         <span class="header__cart-text">Mi pedido</span><span class="header__importe" id="pedidoInicioTotal"></span><span id="cartaCount" class="carta-count" aria-hidden="true" hidden></span>
       </button>
-      <button class="sg-menu" data-destino="mas" aria-label="Más opciones"><svg class="sg-icon" aria-hidden="true"><use href="#sg-menu"/></svg></button>
+      <button class="sg-menu sg-alertas" data-destino="promos" aria-label="Promociones"><svg class="sg-icon" aria-hidden="true"><use href="#sg-campana"/></svg></button>
+      <button class="sg-menu sg-perfil" data-destino="cuenta" aria-label="Mi cuenta"><svg class="sg-icon" aria-hidden="true"><use href="#sg-cuenta"/></svg></button>
     </div>
   </header>
 
@@ -279,20 +255,9 @@ html:not([data-ghost-maintenance]) body>:not(#ghostMaintenance):not(script):not(
             <input type="search" id="buscador" class="search__input" placeholder="Buscar restaurante, plato o producto…" aria-label="Buscar restaurante, plato o producto…" autocomplete="off" enterkeyhint="search" />
             <button type="button" class="search__limpiar" id="buscadorLimpiar" hidden aria-label="Borrar búsqueda">✕</button>
           </div>
-          <button type="button" class="directorio__filtro" id="filtrosBoton" aria-expanded="false" aria-controls="chips">
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 7h8m4 0h6M3 17h3m4 0h11"/><circle cx="13" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>
-            Filtros
-          </button>
-          <nav class="chips" id="chips" aria-label="Filtrar por categoría" hidden></nav>
         </div>
-<nav class="sg-tabs" aria-label="Explorar">
-        <button type="button" data-destino="inicio"><svg class="sg-icon" aria-hidden="true"><use href="#sg-inicio"/></svg><span>Inicio</span></button>
-        <button type="button" data-destino="restaurantes" aria-label="Restaurantes"><svg class="sg-icon" aria-hidden="true"><use href="#sg-restaurantes"/></svg><span class="sg-label-largo">Restaurantes</span><span class="sg-label-corto" aria-hidden="true">Locales</span></button>
-        <button type="button" data-destino="menus" aria-label="Desayunos y almuerzos"><svg class="sg-icon" aria-hidden="true"><use href="#sg-menus"/></svg><span class="sg-label-largo">Desayunos y almuerzos</span><span class="sg-label-corto" aria-hidden="true">Menú del día</span></button>
-        <button type="button" data-destino="ofertas"><svg class="sg-icon" aria-hidden="true"><use href="#sg-ofertas"/></svg><span>Ofertas</span></button>
-        <button type="button" data-destino="promos" aria-label="Promociones"><svg class="sg-icon" aria-hidden="true"><use href="#sg-promos"/></svg><span class="sg-label-largo">Promociones</span><span class="sg-label-corto" aria-hidden="true">Promos</span></button>
-      </nav>
         <section id="estadosLocales" aria-label="Novedades y locales" hidden>
+          <div class="sg-seccion"><div><h2>Estados</h2><p>Novedades de los establecimientos</p></div><button type="button" class="sg-enlace" data-ver-estados>Ver todos →</button></div>
           <div id="estadosLista"></div><article id="ghStoryFeatured" hidden aria-label="Historia destacada"></article>
           <div id="estadoVisor" role="dialog" aria-modal="true" aria-labelledby="estadoLocal" hidden>
             <div id="estadoProgreso" class="estado-visor__progreso" aria-hidden="true"></div>
@@ -315,21 +280,13 @@ html:not([data-ghost-maintenance]) body>:not(#ghostMaintenance):not(script):not(
 
       <section id="especialAtemporal" aria-label="Especial de la semana: Atemporal Coffee" hidden data-portada></section>
 
-      <section id="almuerzos" class="bloque bloque--compacto" aria-labelledby="tituloDia">
-        <div class="bloque__head"><h2 id="tituloDia" class="bloque__title"></h2><button class="sg-enlace" data-destino="todosDia">Ver todos</button></div>
-        <div id="gridAlmuerzos" class="sg-platos" aria-live="polite"></div>
+      <section id="categoriasInicio" aria-labelledby="tituloCategorias">
+        <div class="sg-seccion"><div><h2 id="tituloCategorias">Categorías</h2><p>Explora por tipo de comida</p></div></div>
+        <nav class="chips" id="chips" aria-label="Filtrar por categoría"></nav>
       </section>
-      <section id="recomendado" class="bloque bloque--compacto" aria-labelledby="tituloRecomendados" hidden data-portada>
-        <div class="bloque__head">
-          <h2 class="bloque__title" id="tituloRecomendados"><svg class="sg-icon" aria-hidden="true"><use href="#sg-estrella"/></svg>Recomendados</h2>
-        </div>
-        <p class="recomendados__aviso" id="recomendadosAviso" hidden>Por ahora los locales están cerrados. Puedes mirar sus cartas y consultar cuándo abren.</p>
-        <div class="recomendados-grid" id="gridRecomendados"></div>
-      </section>
-
       <section id="restaurantes" class="bloque bloque--compacto" aria-labelledby="tituloRestaurantes">
         <div class="bloque__head directorio__head">
-          <h2 class="bloque__title" id="tituloRestaurantes"><svg class="sg-icon" aria-hidden="true"><use href="#sg-restaurantes"/></svg>Restaurantes</h2>
+          <h2 class="bloque__title" id="tituloRestaurantes">Establecimientos</h2><button type="button" class="sg-enlace" data-destino="locales">Ver todos →</button>
           <span class="locales__resumen" id="resumenAbiertos" hidden></span>
         </div>
         <div class="directorio__seleccion" id="filtrosResumen" hidden>
@@ -348,14 +305,26 @@ html:not([data-ghost-maintenance]) body>:not(#ghostMaintenance):not(script):not(
         </p>
       </section>
 
-      <!-- Promociones -->
-      <div class="promos" id="promos" aria-label="Promociones" data-portada></div>
-
       <!-- ======================== LO MÁS PEDIDO ======================== -->
-      <details id="populares" class="bloque bloque--compacto populares-inicio" hidden data-portada>
+      <details open id="populares" class="bloque bloque--compacto populares-inicio" hidden data-portada>
         <summary><h2 class="bloque__title">Lo más pedido</h2></summary>
         <div class="pop-grid" id="gridPopulares"></div>
       </details>
+
+      <!-- Promociones -->
+      <section id="almuerzos" class="bloque bloque--compacto" aria-labelledby="tituloDia">
+        <div class="bloque__head"><h2 id="tituloDia" class="bloque__title"></h2><button class="sg-enlace" data-destino="todosDia">Ver todos</button></div>
+        <div id="gridAlmuerzos" class="sg-platos" aria-live="polite"></div>
+      </section>
+      <section id="recomendado" class="bloque bloque--compacto" aria-labelledby="tituloRecomendados" hidden data-portada>
+        <div class="bloque__head">
+          <h2 class="bloque__title" id="tituloRecomendados"><svg class="sg-icon" aria-hidden="true"><use href="#sg-estrella"/></svg>Recomendados</h2>
+        </div>
+        <p class="recomendados__aviso" id="recomendadosAviso" hidden>Por ahora los locales están cerrados. Puedes mirar sus cartas y consultar cuándo abren.</p>
+        <div class="recomendados-grid" id="gridRecomendados"></div>
+      </section>
+
+      <div class="promos" id="promos" aria-label="Promociones" data-portada></div>
 
       <!-- ===================== CÓMO FUNCIONA ===================== -->
       <details id="como-funciona" class="bloque ayuda-inicio">
@@ -395,14 +364,15 @@ html:not([data-ghost-maintenance]) body>:not(#ghostMaintenance):not(script):not(
     </section>
 
     <!-- Vista: carta de un restaurante -->
+    <dialog id="productoDetalle" aria-labelledby="productoDetalleTitulo"></dialog>
     <section id="vistaCarta" class="vista" hidden></section>
   </main>
 
 <nav class="sg-dock" aria-label="Navegación principal">
         <button type="button" data-destino="inicio"><svg class="sg-icon" aria-hidden="true"><use href="#sg-inicio"/></svg><span>Inicio</span></button>
-        <button type="button" data-destino="buscar"><svg class="sg-icon" aria-hidden="true"><use href="#sg-buscar"/></svg><span>Buscar</span></button>
-        <button type="button" data-destino="pedido"><svg class="sg-icon" aria-hidden="true"><use href="#sg-pedido"/></svg><span>Pedidos</span></button>
-        <button type="button" data-destino="favoritos"><svg class="sg-icon" aria-hidden="true"><use href="#sg-favoritos"/></svg><span>Favoritos</span></button>
+        <button type="button" data-destino="restaurantes"><svg class="sg-icon" aria-hidden="true"><use href="#sg-restaurantes"/></svg><span>Establecimientos</span></button>
+        <button type="button" data-destino="categorias"><svg class="sg-icon" aria-hidden="true"><use href="#sg-categorias"/></svg><span>Categorías</span></button>
+        <button type="button" data-destino="pedido"><svg class="sg-icon" aria-hidden="true"><use href="#sg-bolsa"/></svg><span>Pedidos</span></button>
         <button type="button" data-destino="cuenta"><svg class="sg-icon" aria-hidden="true"><use href="#sg-cuenta"/></svg><span>Mi cuenta</span></button>
       </nav>
   <dialog id="explorador" aria-labelledby="explorarTitulo">
@@ -413,15 +383,16 @@ html:not([data-ghost-maintenance]) body>:not(#ghostMaintenance):not(script):not(
   <button type="button" class="cart-bar" id="cartBar" hidden>
     <span class="cart-bar__left">
       <span class="cart-bar__badge" id="cartBarCount">0</span>
-      Ver pedido<span class="cart-bar__prod"> · <span id="cartBarProductos">0 productos</span></span>
+      <span class="pedido-bar-nombre"><strong>Tu pedido</strong><span class="cart-bar__prod" id="cartBarProductos">0 productos</span></span>
     </span>
-    <span class="cart-bar__total" id="cartBarTotal"></span>
+    <span class="cart-bar__total" id="cartBarTotal"></span><span class="pedido-bar-cta">Ver pedido →</span>
   </button>
 
   <!-- ===================== HOJA INFERIOR (CARRITO) =================== -->
   <div class="sheet" id="sheet" hidden>
     <div class="sheet__backdrop" data-sheet-backdrop></div>
     <div class="sheet__panel" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+      <div class="pedido-marca"><img src="assets/inicio/ghost.webp" alt="" width="41" height="35"><span>Servicios <b>Ghost</b></span></div>
       <div class="sheet__head">
         <h2 class="sheet__title" id="sheetTitle">Tu pedido</h2>
         <button type="button" class="icon-btn" data-sheet-close aria-label="Cerrar el pedido">
@@ -496,6 +467,6 @@ html:not([data-ghost-maintenance]) body>:not(#ghostMaintenance):not(script):not(
   <script defer src="js/store.js?v=55"></script>
   <script defer src="js/visitas.js?v=45"></script>
   <script defer src="js/mantenimiento.js?v=1"></script>
-  <script defer src="js/app.js?v=83" onerror="document.documentElement.dataset.arranque='error'"></script>
+  <script defer src="js/app.js?v=84" onerror="document.documentElement.dataset.arranque='error'"></script>
 </body>
 </html>

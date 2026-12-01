@@ -638,7 +638,7 @@
     elChips.innerHTML = cats.map(function (k) {
       var n = k === "todos" ? 0 : DATA.filter(function (r) { return cumpleFiltro(r, k); }).length;
       return '<button type="button" class="chip" data-chip="' + esc(k) + '" aria-pressed="' + (k === filtroCategoria) + '">' +
-        esc(etiquetaFiltro(k)) + (n ? ' <span class="chip__n">' + n + "</span>" : "") + "</button>";
+        iconoInicio(k === "todos" ? "menus" : /rapida|hamburg/.test(k) ? "rapida" : "restaurantes") + esc(etiquetaFiltro(k)) + (n ? ' <span class="chip__n">' + n + "</span>" : "") + "</button>";
     }).join("");
   }
 
@@ -744,7 +744,7 @@
       '<div><h2 class="at-name">Atemporal Coffee</h2><p class="at-sub">' + esc(r.cat || "Café y bebidas") + '</p></div></div>' +
       '<p class="at-slogan">' + esc(config.mensaje || (ginger ? "Refresca tu semana con nuestros Iced Ginger" : "Sabor que cambia tu rutina")) + '</p>' +
       '<div class="at-actions"><button type="button" class="at-cta at-outline"' + destino + '>Ver carta</button><button type="button" class="at-cta"' + destino + '>' + (abiertoAhora(r) ? "Pedir ahora" : "Consultar carta") + '</button></div></div>' +
-      '<h3 class="at-heading">✦ Recomendaciones Atemporal</h3><div class="at-grid">' +
+      '<details class="at-recomendaciones"><summary>Recomendaciones Atemporal</summary><div class="at-grid">' +
       elegidos.map(function (it) {
         return '<article class="at-product">' +
           (it.foto ? '<img class="at-photo" src="' + esc(fotoMiniatura(it.foto)) + '" alt="' + esc(it.n) + '" loading="lazy" decoding="async">' : '<span class="at-photo at-placeholder" aria-hidden="true">☕</span>') +
@@ -752,9 +752,10 @@
           (it.d ? '<p class="at-desc">' + esc(it.d) + '</p>' : '') +
           '<span class="at-price">' + esc((tieneOpciones(it) ? "Desde " : "") + money(it.p)) + '</span>' +
           '<button type="button" class="at-cta"' + destino + ' data-ir-item="' + esc(it.id) + '">' + (abiertoAhora(r) ? "Pedir ahora" : "Ver producto") + '</button></div></article>';
-      }).join("") + '</div>';
-    if (config.recomendaciones === false || !elegidos.length) html = html.split('<h3 class="at-heading">')[0];
-    if (config.banner === false) html = html.includes('<h3 class="at-heading">') ? html.slice(html.indexOf('<h3 class="at-heading">')) : "";
+      }).join("") + '</div></details>';
+    var recomendaciones = html.indexOf('<details class="at-recomendaciones">');
+    if (config.recomendaciones === false || !elegidos.length) html = html.slice(0, recomendaciones);
+    if (config.banner === false) html = (config.recomendaciones === false || !elegidos.length) ? "" : html.slice(recomendaciones);
     if (!html) { zona.hidden = true; return; }
     if (zona._atHTML !== html) { zona.innerHTML = html; zona._atHTML = html; }
     zona.hidden = false;
@@ -839,11 +840,12 @@
     }
     elSinResultados.hidden = true;
 
+    if (!enModoFiltro()) lista = lista.slice(0, 3);
     var html = "";
     for (var i = 0; i < lista.length; i++) {
       var r = lista[i];
       // Respeta la portada que el negocio configuró. Si falta, usa una foto de su carta.
-      var foto = !r.logo && productosDisponibles(r).find(function (it) { return it.foto; });
+      var foto = productosDisponibles(r).find(function (it) { return it.foto; });
       var cover = r.logo
         ? LogoGhost.recuadro(r, "card__cover", { mosaico: true, sinLazy: i < 2 })
         : '<div class="card__cover card__cover--fondo">' +
@@ -856,13 +858,13 @@
         '<button type="button" class="card' + (estado.abierto ? "" : " card--cerrado") + '" data-rest="' + esc(r.id) +
         '" title="' + esc(r.nombre + " · " + r.cat + " · " + r.tiempo) + '"' +
         ' aria-label="Ver la carta de ' + esc(r.nombre + ". " + estado.texto + (estado.detalle ? ". " + estado.detalle : "")) + '">' +
-          cover +
+          (foto ? '<img class="card__plato" src="' + esc(fotoMiniatura(foto.foto)) + '" alt="" loading="lazy" decoding="async">' : '') + cover +
           '<div class="card__body">' +
             '<div class="card__name">' + esc(r.nombre) + "</div>" +
             '<div class="card__info">' + [r.cat, r.tiempo].filter(Boolean).map(esc).join(" · ") + "</div>" +
             (promoVigente(r) ? '<div class="card__promo">' + esc(r.promo.texto) + "</div>" : "") +
             (menuHoy ? '<div class="card__horario">' + menuHoy + "</div>" : "") +
-            '<div class="card__meta">' + estadoHTML(r, false) + '<span class="card__ver">Ver carta</span></div>' +
+            '<div class="card__meta">' + estadoHTML(r, false) + '<span class="card__ver" aria-hidden="true">→</span></div>' +
             (!estado.abierto && estado.detalle ? '<div class="card__horario">' + esc(estado.detalle) + "</div>" : "") +
           "</div>" +
         "</button>";
@@ -900,7 +902,7 @@
     var abiertos = _buscaCarta.rest === restId && !_buscaCarta.q && elVistaCarta.querySelector(".carta-grupo")
       ? Array.from(elVistaCarta.querySelectorAll(".carta-grupo[open]"), function (grupo) { return grupo.id; })
       : null;
-    var secciones = "";
+    var secciones = "", filtrosCarta = "";
     for (var s = 0; s < r.carta.length; s++) {
       var sec = r.carta[s];
       var productosVaso = r.id === "granizados-dbarrio" && sec.sec === "Granizados"
@@ -911,6 +913,7 @@
       for (var i = 0; i < sec.items.length; i++) {
         if (productosVaso.indexOf(sec.items[i]) === -1) platos += dishHTML(r, sec.items[i], sec.sec, abierto ? (s === 0 && i < 2 ? "eager" : "lazy") : "plegado");
       }
+      filtrosCarta += '<button type="button" class="chip" data-categoria-carta="' + s + '">' + iconoCategoriaCarta(sec.sec) + esc(sec.sec) + '</button>';
       secciones +=
         '<details class="section carta-grupo" id="sec-' + s + '" data-sec="' + s + '"' + (abierto ? " open" : "") + '>' +
           '<summary class="section__title carta-grupo__titulo">' +
@@ -919,13 +922,13 @@
         '</details>';
     }
     if (_buscaCarta.rest !== r.id) _buscaCarta = { rest: r.id, q: "", abiertos: null };
+    var buscaCartaHTML = '<div class="carta-nav" id="cartaNav"><div class="carta-nav__buscar">' +
+      iconoInicio("buscar") + '<input type="search" id="buscaCarta" placeholder="Buscar en ' + esc(r.nombre) +
+      '…" aria-label="Buscar en toda la carta" autocomplete="off" enterkeyhint="search" value="' + esc(_buscaCarta.q) + '"></div></div>';
     if (secciones) secciones =
-      '<div class="carta-nav" id="cartaNav">' +
-        '<div class="carta-nav__buscar">' +
-          '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>' +
-          '<input type="search" id="buscaCarta" placeholder="Buscar productos…" aria-label="Buscar en toda la carta" autocomplete="off" enterkeyhint="search" value="' + esc(_buscaCarta.q) + '" />' +
-        '</div>' +
-      '</div><h2 class="carta-categorias">Categorías</h2>' + secciones +
+      '<div class="sg-seccion"><div><h2 class="carta-categorias">Categorías</h2><p>Explora nuestro menú</p></div></div>' +
+      '<nav class="chips carta-chips" aria-label="Categorías de la carta"><button type="button" class="chip" data-categoria-carta="todas" aria-pressed="true">Todas</button>' +
+      filtrosCarta + '</nav>' + secciones +
       '<p class="empty" id="cartaVacia" role="status" hidden>No encontramos ese producto. <button type="button" class="btn-link" data-limpiar-carta>Ver toda la carta</button></p>';
 
     elVistaCarta.innerHTML =
@@ -937,7 +940,7 @@
             (r.visible === false ? "Aún no está publicado: tus clientes todavía no lo ven. Se publica desde tu panel." : "Así lo ven tus clientes.") + "</span>" +
             '<button type="button" class="btn-primary-sm" data-volver-panel>← Volver a mi panel</button></div>'
         : "") +
-      '<div class="rest-head carta-rest-head">' +
+      (secciones ? buscaCartaHTML : '') + '<div class="rest-head carta-rest-head">' +
         (r.logo ? '<img class="carta-rest-logo" src="' + esc(r.logo) + '" alt="" width="128" height="96" decoding="async" />' : "") +
         "<div>" +
           '<h1 class="rest-head__name">' + esc(r.nombre) + "</h1>" + botonFavorito(r) +
@@ -949,6 +952,7 @@
         "</div>" +
       "</div>" +
       (promoVigente(r) ? '<div class="promo-carta">🔥 <strong>' + esc(r.promo.texto) + "</strong>" + (r.promo.hasta ? ' <span class="muted">· hasta el ' + esc(r.promo.hasta.slice(8, 10) + "/" + r.promo.hasta.slice(5, 7)) + "</span>" : "") + "</div>" : "") +
+      (r.id === "atemporal" && !$("#especialAtemporal").hidden ? $("#especialAtemporal").querySelector(".at-hero")?.outerHTML || "" : "") +
       almuerzoBloque + secciones;
 
     $("#estadoVideo")?.pause();
@@ -1061,41 +1065,9 @@
       /arroz chino/.test(norm(it.n + " " + seccion));
     var estiloCompacto = arrozChino || r.id === "zz-chicken-wings";
     var imagenClase = (estiloCompacto ? " dish--compacto" : "") + (it.foto ? " dish--foto" : " dish--foto dish--ilustrado");
-    var qty = getQty(r.id, it.id);
     var agotadoClase = it.agotado ? " dish--agotado" : "";
     var etiqueta = it.agotado ? ' <span class="agotado-tag">Agotado</span>' : "";
-    var alitas = r.id === "zz-chicken-wings" && /^zz-al-\d+$/.test(it.id);
-    var selectorTarjetas = Array.isArray(it.opciones) && (
-      alitas ? it.opciones.some(function (grupo) { return norm(grupo.nombre) === "salsa"; }) :
-      (arrozChino || opcionesEnTarjetas(r.id)) && it.opciones.some(function (grupo) { return norm(grupo.nombre) === "tamano"; })
-    );
     var sePuedePedir = !it.agotado && abiertoAhora(r);
-    var grupoCarta = selectorTarjetas && r.carta.find(function (grupo) { return grupo.sec === seccion; });
-    var opcionesEnVentana = selectorTarjetas && (alitas || (grupoCarta && grupoCarta.items.length > 1));
-
-    // Plato con opciones a elegir (ej. salsa de las alitas) o con adiciones.
-    if (selectorTarjetas || (armable(r, it) && sePuedePedir)) {
-      // "desde $X" si algún grupo cambia el precio (hay tamaños/variantes).
-      var variaPrecio = (it.opciones || []).some(grupoTienePrecios);
-      var precioMostrar = it.p > 0 ? (variaPrecio ? "desde " : "") + money(it.p) : precioTxt(0);
-      return (
-        '<div class="dish dish--opciones' + (selectorTarjetas ? ' dish--opciones-tarjetas' : '') + imagenClase + '" data-dish data-rest="' + esc(r.id) + '" data-item="' + esc(it.id) + '">' +
-          fotoHTML(it, r, seccion, carga) +
-          '<div class="dish__info">' +
-            msgHTML(it) +
-            '<div class="dish__name">' + esc(it.n) + etiqueta + "</div>" +
-            (it.d ? '<div class="dish__desc">' + esc(it.d) + "</div>" : "") +
-            (selectorTarjetas && !opcionesEnVentana ? "" : '<div class="dish__price">' + esc(precioMostrar) + "</div>") +
-          "</div>" +
-          (opcionesEnVentana ? '<button type="button" class="carta-elegir" data-abrir-tamanos aria-haspopup="dialog">' + (alitas ? "Elegir salsa" : "Elegir tamaño") + '</button>' +
-            '<dialog class="carta-tamanos" aria-label="' + esc(it.n) + '">' +
-            '<div class="carta-tamanos__cabecera"><strong>' + esc(it.n) + '</strong>' +
-            '<button type="button" data-cerrar-tamanos aria-label="Cerrar opciones" autofocus>×</button></div>' : '') +
-          opcionesPlatoHTML(r, it, selectorTarjetas, sePuedePedir) +
-          (opcionesEnVentana ? '</dialog>' : '') +
-        "</div>"
-      );
-    }
     return (
       '<div class="dish' + agotadoClase + imagenClase + '" data-dish data-rest="' + esc(r.id) + '" data-item="' + esc(it.id) + '">' +
         fotoHTML(it, r, seccion, carga) +
@@ -1106,7 +1078,7 @@
         "</div>" +
         '<div class="dish__pie">' +
           '<div class="dish__price' + (it.p > 0 ? "" : " dish__price--confirmar") + '">' + esc((it.p > 0 && tieneOpciones(it) ? "desde " : "") + precioTxt(it.p)) + "</div>" +
-          '<div class="dish__action">' + controlHTML(r, it, qty) + "</div>" +
+          (sePuedePedir ? '<div class="dish__action"><button type="button" class="add-btn" data-producto-detalle data-rest="' + esc(r.id) + '" data-item="' + esc(it.id) + '" aria-haspopup="dialog">Agregar +</button></div>' : '<div class="dish__action"><span class="muted">' + (it.agotado ? "Agotado" : "Cerrado") + '</span></div>') +
         "</div>" +
       "</div>"
     );
@@ -1203,16 +1175,28 @@
     }
     return [];
   }
-  // ¿El cliente arma el plato antes de agregarlo (opciones o adiciones)?
-  function armable(r, it) { return tieneOpciones(it) || adicionesDe(r, it).some(function(a){return !empaquesDe(r,it).some(function(p){return p.n===a.n;});}); }
-
   // ¿Alguna opción de este grupo cambia el precio del plato?
   function grupoTienePrecios(g) {
     return (g.opciones || []).some(function (op) { return Number(op.precio) > 0; });
   }
 
   // Selector de opciones + botón "Agregar" para un plato (ej. salsa o tamaño).
-  function opcionesPlatoHTML(r, it, selectorTarjetas, sePuedePedir) {
+  var detalleProducto = $("#productoDetalle");
+  function abrirProducto(restId, itemId) {
+    var r = findRest(restId), it = r && findItem(restId, itemId);
+    if (!it || it.agotado || !abiertoAhora(r)) return;
+    detalleProducto.innerHTML = '<div class="sg-dialog-head"><button type="button" class="sg-iconbtn" data-producto-cerrar aria-label="Volver">' +
+      iconoInicio("atras") + '</button><span>Servicios <b>Ghost</b></span></div>' +
+      (it.foto ? '<img class="detalle-foto" src="' + esc(it.foto) + '" alt="" decoding="async">' : '') +
+      '<h2 id="productoDetalleTitulo">' + esc(it.n) + '</h2>' +
+      (it.d ? '<p class="detalle-desc">' + esc(it.d) + '</p>' : '') +
+      '<div class="detalle-precio"><strong>' + esc(precioTxt(it.p)) + '</strong><div class="detalle-cantidad"><span class="sr-only">Cantidad</span><span class="detalle-stepper"><button type="button" data-detalle-qty="-1" aria-label="Quitar uno">−</button><input data-producto-cantidad type="number" min="1" max="99" value="1" inputmode="numeric" aria-label="Cantidad"><button type="button" data-detalle-qty="1" aria-label="Agregar uno">+</button></span></div></div>' +
+      opcionesPlatoHTML(r, it, true, true, true);
+    detalleProducto.showModal();
+    actualizarTotalPlato(detalleProducto.querySelector(".dish-opc"));
+  }
+
+  function opcionesPlatoHTML(r, it, selectorTarjetas, sePuedePedir, detalle) {
     var html = '<div class="dish-opc' + (selectorTarjetas ? " opciones-tarjetas" : "") + '" data-rest="' + esc(r.id) + '" data-item="' + esc(it.id) + '">';
     var gruposOpc = it.opciones || [];
     var montoInicial = it.p + ((selectorTarjetas || r.id === "atemporal") ? gruposOpc.reduce(function (total, grupo) {
@@ -1298,6 +1282,16 @@
             '<span class="dish-adic__precio">' + (a.precio > 0 ? "+ " + esc(money(a.precio)) : "Gratis") + "</span></label>";
         }).join("") +
         "</div></details>";
+    }
+    if (detalle) {
+      var packs = empaquesCheckout(r, it);
+      if (packs.length) html += '<fieldset class="detalle-empaque"><legend>Empaque</legend><div class="checkout-pack-options">' +
+        [{id:"",n:"Sin empaque adicional",precio:0}].concat(packs).map(function (pack) {
+          return '<label><input type="radio" name="detalle-empaque" value="' + esc(pack.id) + '"' + (pack.id ? "" : " checked") + '>' +
+            (pack.foto ? '<img src="' + esc(fotoMiniatura(pack.foto)) + '" alt="" loading="lazy">' : iconoInicio("bolsa")) +
+            '<span><b>' + esc(pack.n.replace(/^Empaque: /, "")) + '</b><small>' + esc(pack.precio ? "+ " + money(pack.precio) : "Sin costo") + '</small></span></label>';
+        }).join("") + '</div></fieldset>';
+      html += '<label class="detalle-nota">Notas del pedido <small>(opcional)</small><input class="field__input" data-producto-nota maxlength="120" placeholder="Ej. Sin cebolla, salsa aparte…"></label>';
     }
     html += '<button type="button" class="add-btn dish-opc__add" data-opc-add ' +
       'data-rest="' + esc(r.id) + '" data-item="' + esc(it.id) + '"' +
@@ -1530,8 +1524,8 @@
   function agregarPlatoConOpciones(restId, itemId) {
     var r = findRest(restId);
     var it = r ? findItem(restId, itemId) : null;
-    if (!r || !it || it.agotado || !abiertoAhora(r) || !armable(r, it)) return;
-    var cont = elVistaCarta.querySelector('.dish-opc[data-item="' + cssId(itemId) + '"]');
+    if (!r || !it || it.agotado || !abiertoAhora(r)) return;
+    var cont = detalleProducto?.open ? detalleProducto.querySelector('.dish-opc') : elVistaCarta.querySelector('.dish-opc[data-item="' + cssId(itemId) + '"]');
     if (!cont) return;
 
     var elecciones = [];
@@ -1539,15 +1533,23 @@
       elecciones[Number(sel.getAttribute("data-opc"))] = sel.value;
     });
     var adic = [].map.call(cont.querySelectorAll("[data-adic]:checked"), function (c) { return c.value; });
-    if (!tieneOpciones(it) && !adic.length) {
-      // Sin opciones ni adiciones marcadas: el plato tal cual.
-      setQty(r.id, it.id, getQty(r.id, it.id) + 1);
-    } else {
-      var combo = armarCombo(r, it, elecciones, adic);
-      if (!combo) return;
-      almuerzosArmados[combo.id] = { restId: r.id, item: combo };
-      setQty(r.id, combo.id, getQty(r.id, combo.id) + 1);
+    var combo = tieneOpciones(it) || adic.length ? armarCombo(r, it, elecciones, adic) : it;
+    if (!combo) return;
+    var detalle = cont.closest("#productoDetalle");
+    var cantidad = detalle ? Math.max(1, Math.min(99, Math.trunc(Number(detalle.querySelector("[data-producto-cantidad]").value) || 1))) : 1;
+    var clave = cartKey(r.id, combo.id);
+    var nota = cont.querySelector("[data-producto-nota]")?.value.trim();
+    var empaque = cont.querySelector('[name="detalle-empaque"]:checked');
+    if (cart[clave] && ((nota && nota !== notaDe(clave)) || (empaque && empaque.value !== (empaquesCart[clave] || "")))) {
+      toast("Ya tienes este producto en el carrito. Edita su nota o empaque desde Tu pedido.");
+      return;
     }
+    if (combo !== it) almuerzosArmados[combo.id] = { restId: r.id, item: combo };
+    if (empaque?.value) empaquesCart[clave] = empaque.value;
+    if (nota) notasCart[clave] = nota;
+    setQty(r.id, combo.id, getQty(r.id, combo.id) + cantidad);
+    guardarNotas();
+    if (detalle) { detalle.close(); toast(it.n + " agregado al pedido"); }
     refreshCart();
     repintarPlato(r.id, it.id);
     // Listo para el siguiente: sin adiciones marcadas.
@@ -1557,12 +1559,6 @@
     if (caja) caja.open = false;
     actualizarTotalPlato(cont);
 
-    var ventanaTamanos = cont.closest("dialog.carta-tamanos");
-    if (ventanaTamanos?.open) {
-      ventanaTamanos.close();
-      toast(it.n + " agregado al pedido");
-      return;
-    }
     // Feedback breve en el botón.
     var btn = cont.querySelector("[data-opc-add]");
     if (btn) {
@@ -1604,12 +1600,21 @@
     }
     marcadas.forEach(function (c) { total += Number(c.getAttribute("data-precio")) || 0; });
     var packTotal = cont.querySelector("[data-pack-total]"); if(packTotal) packTotal.textContent = "Total del pedido: "+money(total);
-    btn.textContent = "Agregar · " + (selectorTarjetas ? precioTxt(total) : money(total));
+    if (cont.closest("#productoDetalle")) {
+      var cantidad = Math.max(1, Math.min(99, Math.trunc(Number($("#productoDetalle [data-producto-cantidad]").value) || 1)));
+      var empaque = cont.querySelector('[name="detalle-empaque"]:checked');
+      if (empaque?.value) total += empaquesCheckout(r, it).find(function (p) { return p.id === empaque.value; })?.precio || 0;
+      btn.textContent = "Agregar al pedido · " + precioTxt(total * cantidad) + " →";
+    } else btn.textContent = "Agregar · " + (selectorTarjetas ? precioTxt(total) : money(total));
   }
   document.addEventListener("change", function (e) {
     var t = e.target;
     if (!t || !t.closest) return;
-    if (t.hasAttribute("data-adic") || t.hasAttribute("data-opc") || t.hasAttribute("data-pack-none")) actualizarTotalPlato(t.closest(".dish-opc"));
+    if (t.matches("[data-adic],[data-opc],[data-pack-none],[name=detalle-empaque]")) actualizarTotalPlato(t.closest(".dish-opc"));
+  });
+
+  detalleProducto.addEventListener("input", function (e) {
+    if (e.target.matches("[data-producto-cantidad]")) actualizarTotalPlato(detalleProducto.querySelector(".dish-opc"));
   });
 
   // slug sencillo para construir ids de combinación.
@@ -1895,7 +1900,7 @@
     var nodo = elVistaCarta.querySelector('[data-dish][data-item="' + cssId(itemId) + '"]');
     if (nodo) {
       var slot = nodo.querySelector(".dish__action");
-      if (slot) slot.innerHTML = controlHTML(r, it, qty);
+      if (slot && !slot.querySelector("[data-producto-detalle]")) slot.innerHTML = controlHTML(r, it, qty);
       // Platos con opciones no tienen stepper propio; su selector no se toca.
     }
   }
@@ -1907,7 +1912,9 @@
 
   /* ----------------------- Hoja inferior (sheet) ------------------ */
 
+  var navegacion = $(".sg-dock");
   function openSheet() {
+    $("#sheet .sheet__panel").append(navegacion);
     try { renderSheet(); } catch (e) {
       elSheetBody.innerHTML =
         '<p class="cart-empty">Hubo un problema al mostrar el pedido. Toca la X para cerrar.</p>';
@@ -1920,6 +1927,7 @@
   function closeSheet() {
     if(enviandoPedido)return;
     pasoEntrega = false;
+    $("#explorador").before(navegacion);
     elSheet.hidden = true;
     marcarDestino(vistaActual ? "restaurantes" : "inicio");
     document.body.classList.remove("no-scroll");
@@ -2010,7 +2018,7 @@
   }
 
   // Pantalla de confirmación tras enviar el pedido (dentro de la hoja).
-  function mostrarConfirmacion(destinos, codigo) {
+  function mostrarConfirmacion(destinos, codigo, datos) {
     _mostrandoConfirmacion = true;
     $("#sheetTitle").textContent = "Confirmación";
     if (typeof destinos === "string") destinos = [{ url: destinos, nombre: NOMBRE_NEGOCIO, esGhost: true }];
@@ -2021,20 +2029,50 @@
         (varios ? (i + 1) + ". " : "") + "Enviar a " + esc(d.esGhost ? NOMBRE_NEGOCIO : d.nombre) +
         '<span class="btn-whatsapp__ok" aria-hidden="true">' + "" + "</span></a>";
     }).join("");
+    var grupos = groupedCart();
+    var compras = grupos.flatMap(function (grupo) {
+      return grupo.items.map(function (x) {
+        var foto = x.item.foto ? '<img alt="" src="' + esc(fotoMiniatura(x.item.foto)) + '">' : '';
+        var importe = x.item.p > 0 ? money((x.item.p + (x.empaque?.precio || 0)) * x.qty) : "Por confirmar";
+        return '<li>' + foto + '<span>' + esc(x.item.n) + '<br><small>' + esc(grupo.rest.nombre) + '</small></span><span>×' + x.qty +
+          '</span><strong>' + esc(importe) + '</strong></li>';
+      });
+    }).join("");
+    var local = grupos.length === 1 ? grupos[0].rest : null;
+    var fotoLocal = local && grupos[0].items.find(function (x) { return x.item.foto; })?.item.foto;
+    var portadaLocal = local ? '<div class="confirm-local">' +
+      (local.logo ? '<img class="confirm-local__logo" src="' + esc(local.logo) + '" alt="">' : '') +
+      '<span><strong>' + esc(local.nombre) + '</strong><small>' + esc(local.cat || "") + '</small></span>' +
+      (fotoLocal ? '<img class="confirm-local__foto" src="' + esc(fotoMiniatura(fotoLocal)) + '" alt="">' : '') + '</div>' : '';
+    var ubicacionEntrega = datos.recoger ? "Para recoger" : datos.modo === "regalo"
+      ? datos.destinatario.referencia || "Por coordinar con quien recibe" : [datos.direccion, datos.barrio].filter(Boolean).join(" · ") || "Ubicación compartida";
     elSheetBody.innerHTML =
       '<div class="confirm">' +
-        '<img class="sg-mascota" src="assets/inicio/confirmado.webp" alt="">' +
-        '<h3 class="confirm__title">Tu pedido está listo para enviar</h3>' +
-        (varios
-          ? '<p class="confirm__text">Tu pedido es de varios lugares: <strong>envía un mensaje a cada uno</strong>. ' +
-              "Abre cada enlace, confirma el envío en WhatsApp y vuelve aquí para el siguiente.</p>"
-          : '<p class="confirm__text">Tu pedido quedó registrado. Confirma el mensaje por WhatsApp con ' + esc(nombreUno) + ". " +
-              "Si WhatsApp no se abrió, toca el botón de abajo.</p>") +
-        '<div class="confirm__codigo">Tu código: <strong>' + esc(codigo) + "</strong></div>" +
-        '<div class="confirm__wa">' + botones + "</div>" +
-        '<button type="button" class="btn-copy" data-track-open="' + esc(codigo) + '">📦 Seguir mi pedido</button>' +
-        '<button type="button" class="btn-link" data-sheet-close>Seguir viendo</button>' +
-      "</div>";
+        '<div class="confirm__hero"><img class="sg-mascota" src="assets/inicio/confirmado.webp" alt=""><div>' +
+        '<h3 class="confirm__title">¡Pedido registrado!</h3>' +
+        '<p class="confirm__text">' + (varios
+          ? 'Confirma el envío por WhatsApp con cada restaurante.'
+          : 'Confirma el pedido por WhatsApp con ' + esc(nombreUno) + '.') + '</p>' +
+        '<div class="confirm__codigo"><span>Código de pedido</span> <strong>' + esc(codigo) + '</strong>' +
+          '<button type="button" class="btn-link" data-copiar-codigo="' + esc(codigo) + '">Copiar</button></div></div></div>' +
+        portadaLocal + '<section class="confirm-seguimiento"><h3>Seguimiento de tu pedido</h3><div id="confirmPasos"></div></section>' +
+        '<section class="confirm-resumen"><h3>Resumen de compra</h3><ul>' + compras + '</ul><div id="resumenTotales">' + resumenTotalesHTML(datos) + '</div></section>' +
+        '<div class="confirm-datos"><div>' + iconoInicio("envio") + '<b>Entrega</b>' + esc(ubicacionEntrega) +
+        '</div><div><b>Método de pago</b>' + esc(datos.pago) + '</div></div>' +
+        '<div class="confirm__wa">' + botones + '</div>' +
+        '<button type="button" class="btn-copy" data-track-open="' + esc(codigo) + '">Seguir mi pedido →</button>' +
+        '<button type="button" class="btn confirm-inicio" data-confirm-inicio>Volver al inicio</button>' +
+      '</div>';
+    elSheetBody.scrollTop = 0;
+    var pasos = $("#confirmPasos");
+    pintarPasosConfirmacion(pasos, "recibido");
+    window.Store?.estadoPedido(codigo).then(function (pedido) {
+      if (pasos.isConnected && pedido && pedido.estado !== "cancelado") pintarPasosConfirmacion(pasos, pedido.estado);
+    }).catch(function () { /* el botón de seguimiento permite volver a consultar */ });
+  }
+  function pintarPasosConfirmacion(destino, estado) {
+    if (!destino) return;
+    destino.innerHTML = '<div class="track-card"><ol class="tpasos">' + pasosPedidoHTML(estado) + '</ol></div>';
   }
 
   function avisosCerrados(groups) {
@@ -2151,7 +2189,7 @@
       if (!d.nombre) f.push("el nombre de quien recibe");
       if (!d.telefono) f.push("el teléfono de quien recibe");
       else if (!telCol(d.telefono)) f.push("un celular colombiano válido de quien recibe (10 dígitos y empieza por 3)");
-    } else if (!datos.barrio && !datos.direccion && !datos.ubicacion) {
+    } else if (!datos.recoger && !datos.barrio && !datos.direccion && !datos.ubicacion) {
       f.push("tu barrio o la dirección de entrega");
     }
     return f;
@@ -2164,18 +2202,19 @@
     var barrio = v("barrio");
     if (barrio === BARRIO_OTRO) barrio = v("barrio_otro");
     var regalo = v("modo") === "regalo";
-    if (regalo) barrio = "";  // a quien recibe no se le pide barrio: el domicilio se confirma
+    var recoger = v("entrega") === "recoger";
+    if (regalo || recoger) barrio = "";  // a quien recibe no se le pide barrio: el domicilio se confirma
     var tarifa = tarifaDomicilio(barrio);
     return {
       modo: regalo ? "regalo" : "personal",
       nombre: v("nombre"), telefono: telCol(v("telefono")) || v("telefono"),
-      direccion: regalo ? "" : v("direccion"), barrio: barrio,
+      recoger: recoger, direccion: regalo || recoger ? "" : v("direccion"), barrio: barrio,
       pago: v("pago") || "Efectivo", notas: v("notas"),
-      domicilio: tarifa, // número, o null si se confirma por WhatsApp
-      ubicacion: regalo ? null : ubicacionVigente(),
+      domicilio: recoger ? 0 : tarifa, // número, o null si se confirma por WhatsApp
+      ubicacion: regalo || recoger ? null : ubicacionVigente(),
       destinatario: regalo ? {
         nombre: v("r_nombre"), telefono: telCol(v("r_telefono")) || v("r_telefono"),
-        referencia: v("r_referencia"),
+        referencia: recoger ? "" : v("r_referencia"),
       } : null,
     };
   }
@@ -2197,7 +2236,7 @@
   function pintarTransferencia() {
     var el = document.getElementById("datosTransferencia");
     if (!el) return;
-    var sel = el.form ? el.form.querySelector('input[name="pago"]:checked') : null;
+    var sel = el.closest("form")?.querySelector('input[name="pago"]:checked');
     if (!sel || sel.value !== "Transferencia") { el.hidden = true; el.textContent = ""; return; }
     var lista = datosTransferencia();
     el.hidden = false;
@@ -2213,7 +2252,8 @@
 
   function resumenTotalesHTML(datos) {
     var productos = totalPesos(), empaques=totalEmpaques();
-    var html = (hayPorConfirmar()?'<p class="cart-note">Algunos precios están pendientes de confirmar. El total mostrado es parcial.</p>':"") + '<div class="cart-total"><span>Productos</span><span>' + esc(money(productos-empaques)) + "</span></div>" + (empaques?'<div class="cart-total cart-total--sub"><span>Empaques</span><span>'+esc(money(empaques))+"</span></div>":"");
+    var html = '<h3>Resumen del pedido</h3>' + (hayPorConfirmar()?'<p class="cart-note">Algunos precios están pendientes de confirmar. El total mostrado es parcial.</p>':"") + '<div class="cart-total"><span>Productos</span><span>' + esc(money(productos-empaques)) + "</span></div>" + (empaques?'<div class="cart-total cart-total--sub"><span>Empaques</span><span>'+esc(money(empaques))+"</span></div>":"");
+    if (datos?.recoger) return html + '<div class="cart-total"><span>Para recoger</span><span>Sin domicilio</span></div><div class="cart-total cart-total--grande"><span>Total a pagar</span><span>' + esc(money(productos)) + '</span></div>';
     if (!barriosDomicilio().length && !horariosDomicilio().length) {
       return html + (empaques?'<div class="cart-total cart-total--grande"><span>Subtotal sin domicilio</span><span>'+esc(money(productos))+"</span></div>":"") + '<p class="cart-note">Domicilio: se confirma por WhatsApp.</p>';
     }
@@ -2278,9 +2318,11 @@
     var bolsa = elSheetBody.querySelector("[data-bolsa]");
     if (!bolsa) return;
     var form = elSheetBody.querySelector("#pedidoForm");
-    $("#sheetTitle").textContent = pasoEntrega ? "Datos de entrega" : "Mi pedido";
+    $("#sheetTitle").textContent = pasoEntrega ? "Selecciona tu pedido" : "Tu pedido";
     bolsa.hidden = pasoEntrega;
     form.hidden = !pasoEntrega;
+    var nota = elSheetBody.querySelector("[data-nota-entrega]");
+    if (nota) (pasoEntrega ? form : bolsa).insertBefore(nota, pasoEntrega ? form.querySelector(".actions") : bolsa.querySelector("[data-vaciar-pedido]"));
     var totales = document.getElementById("resumenTotales");
     if (totales) {
       if (pasoEntrega) form.insertBefore(totales, form.querySelector(".actions"));
@@ -2348,9 +2390,10 @@
           '<div class="cart-line">' +
             '<div class="cart-line__info">' + (item.foto ? '<img class="sg-mini-pedido" alt="" src="' + esc(fotoMiniatura(item.foto)) + '">' : '') +
               '<div class="cart-line__name">' + esc(item.n) + "</div>" +
-              '<div class="cart-line__price">' + esc(item.p > 0 ? money(item.p) + " c/u" : precioTxt(0)) + "</div>" +
+              (item.d ? '<p class="cart-line__desc">' + esc(item.d) + '</p>' : '') +
+              '<div class="cart-line__price">'  + esc(item.p > 0 ? money(item.p) + " c/u" : precioTxt(0)) + "</div>" +
             "</div>" +
-            '<div class="cart-line__right">' +
+            '<div class="cart-line__right"><button type="button" class="cart-line__quitar" data-quitar-linea="' + esc(kNota) + '" aria-label="Quitar ' + esc(item.n) + '">×</button>' +
               stepperHTML(g.rest.id, item, qty) +
               '<span class="cart-line__sub" data-pack-line-total="'+esc(kNota)+'">' + esc(item.p > 0 ? money((item.p+(g.items[i].empaque?.precio||0)) * qty) : "—") + "</span>" +
             "</div>" +
@@ -2382,27 +2425,29 @@
     var vBarrio = previo && previo.barrio ? previo.barrio : (c.barrio || "");
     var vNotas = previo ? previo.notas : "";
     var vPago = previo ? previo.pago : (c.pago || "Efectivo");
-    var datosPrevios = { barrio: vBarrio, domicilio: tarifaDomicilio(vBarrio) };
+    var datosPrevios = previo || { barrio: vBarrio, domicilio: tarifaDomicilio(vBarrio) };
 
     elSheetBody.innerHTML =
-      '<section data-bolsa>' + gruposHTML +
-      avisosCerrados(groups) +
+      '<section data-bolsa><div class="pedido-cantidad">' + iconoInicio("pedido") + totalProductos() + ' productos</div>' + gruposHTML +
+      avisosCerrados(groups) + empaquesCheckoutHTML(groups) +
       '<div id="resumenTotales">' + resumenTotalesHTML(datosPrevios) + "</div>" +
       (hayPorConfirmar()
         ? '<p class="cart-note">Algunos productos tienen precio a confirmar: te lo decimos por WhatsApp.</p>' : "") +
       '<button type="button" class="btn-link cart-vaciar" data-vaciar-pedido>🗑️ Vaciar todo el pedido</button>' +
-      '<button class="btn btn--primary" type="button" data-bolsa-paso>Continuar a entrega</button></section>' +
+      '<button class="btn btn--primary" type="button" data-bolsa-paso>Finalizar pedido →</button></section>' +
       '<form class="form" id="pedidoForm" novalidate><button type="button" class="btn-link" data-bolsa-paso>Volver al pedido</button>'  +
+        '<p class="entrega-subtitulo">Elige cómo quieres recibir tu pedido</p><fieldset class="entrega-opciones"><legend class="sr-only">Entrega</legend>' +
+          '<label><input type="radio" name="entrega" value="domicilio"' + (previo?.recoger ? "" : " checked") + '><img class="entrega-foto" src="assets/inicio/entrega-domicilio.webp" alt="" loading="lazy">' + iconoInicio("envio") + '<b>Domicilio</b><span>Te lo llevamos a tu dirección</span></label>' +
+          '<label><input type="radio" name="entrega" value="recoger"' + (previo?.recoger ? " checked" : "") + '><img class="entrega-foto" src="assets/inicio/entrega-recoger.webp" alt="" loading="lazy">' + iconoInicio("local") + '<b>Para recoger</b><span>Recoge en el establecimiento</span></label></fieldset>' +
         // ¿Para quién es? (antes de los datos de entrega)
         '<div class="field">' +
-          '<span class="field__label">¿Para quién es el pedido?</span>' +
+          '<span class="field__label">Tipo de pedido</span>' +
           '<div class="pay modo">' +
-            '<label class="pay__option"><input type="radio" name="modo" value="personal"' + (modoEntrega === "regalo" ? "" : " checked") + " /> 🙋 Consumo personal</label>" +
-            '<label class="pay__option"><input type="radio" name="modo" value="regalo"' + (modoEntrega === "regalo" ? " checked" : "") + " /> 🎁 Es un regalo</label>" +
+            '<label class="pay__option"><input type="radio" name="modo" value="personal"' + (modoEntrega === "regalo" ? "" : " checked") + " /> Personal</label>" +
+            '<label class="pay__option"><input type="radio" name="modo" value="regalo"' + (modoEntrega === "regalo" ? " checked" : "") + " /> Regalo</label>" +
           "</div>" +
         "</div>" +
-        empaquesCheckoutHTML(groups) +
-        '<h3 class="form__heading" data-modo-titulo>' + (modoEntrega === "regalo" ? "Tus datos (quien compra)" : "Tus datos de entrega") + "</h3>" +
+        '<h3 class="form__heading" data-modo-titulo>' + (modoEntrega === "regalo" ? "Tus datos (quien compra)" : "Datos de entrega") + "</h3>" +
         (c.nombre ? '<p class="form__hint form__hint--ok">✓ Revisa tus datos de entrega guardados.</p>' : "") +
         '<div class="field">' +
           '<label class="field__label" for="fNombre" data-modo-lbl-nombre>' + (modoEntrega === "regalo" ? "Tu nombre *" : "Nombre *") + "</label>" +
@@ -2424,7 +2469,7 @@
         "</div>" +
         // Regalo: datos de quien recibe
         '<div class="modo-sec regalo-box" data-modo-sec="regalo"' + (modoEntrega === "regalo" ? "" : " hidden") + ">" +
-          '<h3 class="form__heading">🎁 ¿Quién recibe el regalo?</h3>' +
+          '<h3 class="form__heading">¿Quién recibe el regalo?</h3>' +
           '<div class="field">' +
             '<label class="field__label" for="fRNombre">Nombre de quien recibe *</label>' +
             '<input class="field__input" id="fRNombre" name="r_nombre" type="text" maxlength="80" placeholder="Ej: María Gómez" autocomplete="off" value="' + esc(destPrevio ? destPrevio.nombre : "") + '" />' +
@@ -2434,7 +2479,7 @@
             '<input class="field__input" id="fRTelefono" name="r_telefono" type="tel" inputmode="numeric" maxlength="20" placeholder="Ej: 310 987 6543" autocomplete="off" value="' + esc(destPrevio ? destPrevio.telefono : "") + '" />' +
             '<small class="muted" data-tel-hint="r_telefono" hidden></small>' +
           "</div>" +
-          '<div class="field">' +
+          '<div class="field" data-referencia-regalo>' +
             '<label class="field__label" for="fRReferencia">Dirección o referencia del lugar de entrega <span class="muted">(opcional)</span></label>' +
             '<input class="field__input" id="fRReferencia" name="r_referencia" type="text" maxlength="160" placeholder="Ej: Hospital, entrada principal · Yamaha · Supergiros de la calle principal" autocomplete="off" value="' + esc(destPrevio ? destPrevio.referencia : "") + '" />' +
             '<small class="muted">Lo mínimo para que el domiciliario encuentre el lugar. Si no la sabes, escribe un punto de referencia.</small>' +
@@ -2442,9 +2487,9 @@
           '<div data-editor-regalo></div>' +
           '<p class="form__hint">📲 Si no sabes la dirección exacta, escribe un punto de referencia (un negocio, una esquina). Le escribiremos por WhatsApp a quien recibe para confirmar. El pago y las dudas del pedido se hablan contigo.</p>' +
         "</div>" +
-        '<div class="field">' +
-          '<label class="field__label" for="fNotas">Observaciones de entrega (opcional)</label>' +
-          '<input class="field__input" id="fNotas" name="notas" type="text" maxlength="200" placeholder="Ej: escribir a quien recibe para confirmar la dirección" value="' + esc(vNotas) + '" />' +
+        '<div class="field" data-nota-entrega>' +
+          '<label class="field__label" for="fNotas">Notas del pedido (opcional)</label>' +
+          '<input class="field__input" id="fNotas" form="pedidoForm" name="notas" type="text" maxlength="200" placeholder="Ej: escribir a quien recibe para confirmar la dirección" value="' + esc(vNotas) + '" />' +
         "</div>" +
         '<div class="field">' +
           '<span class="field__label">Forma de pago</span>' +
@@ -2454,6 +2499,7 @@
           "</div>" +
           '<div class="cart-note cart-note--transferencia" id="datosTransferencia" hidden></div>' +
         "</div>" +
+        (groups.length === 1 && groups[0].rest.tiempo ? '<p class="pedido-tiempo">' + iconoInicio("reloj") + '<span>Tiempo estimado <b>' + esc(groups[0].rest.tiempo) + '</b></span></p>' : '') +
         '<div class="actions">' +
           '<button type="submit" class="btn-whatsapp" id="btnWhatsapp" disabled><span aria-hidden="true">🟢</span> Enviar pedido por WhatsApp</button>' +
           '<button type="button" class="btn-copy" data-copy>Copiar el pedido</button>' +
@@ -2502,11 +2548,13 @@
       var m = form.querySelector('input[name="modo"]:checked');
       modoEntrega = m && m.value === "regalo" ? "regalo" : "personal";
       var regalo = modoEntrega === "regalo";
+      var recoger = form.elements.entrega.value === "recoger";
       form.querySelectorAll("[data-modo-sec]").forEach(function (el) {
-        el.hidden = el.getAttribute("data-modo-sec") !== modoEntrega;
+        el.hidden = el.getAttribute("data-modo-sec") !== modoEntrega || (recoger && !regalo);
       });
+      form.querySelector("[data-referencia-regalo]").hidden = recoger;
       var t = form.querySelector("[data-modo-titulo]");
-      if (t) t.textContent = regalo ? "Tus datos (quien compra)" : "Tus datos de entrega";
+      if (t) t.textContent = regalo ? "Tus datos (quien compra)" : recoger ? "Datos para recoger" : "Dirección de entrega";
       var ln = form.querySelector("[data-modo-lbl-nombre]");
       if (ln) ln.textContent = regalo ? "Tu nombre *" : "Nombre *";
       var lt = form.querySelector("[data-modo-lbl-tel]");
@@ -2537,7 +2585,7 @@
       actualizarTotales();
     });
     form.addEventListener("change", function (e) {
-      if (e.target && e.target.name === "modo") {
+      if (e.target && ["modo","entrega"].includes(e.target.name)) {
         aplicarModo();
         validar(true);
         if (modoEntrega === "regalo") { var rn = $("#fRNombre"); if (rn && !rn.value) rn.focus(); }
@@ -2546,6 +2594,7 @@
       actualizarTotales();
     });
     aplicarModo();
+    actualizarTotales();
     validar();
     pintarTransferencia();
 
@@ -2575,7 +2624,7 @@
         toast("Registro no confirmado. Tu carrito sigue guardado. "+(codigo?"Código: "+codigo+". ":"")+(err?.message||"Reintenta con los mismos datos."),9000);
         return;
       }
-      try{recordarPedido(datos,codigo);mostrarConfirmacion(destinos,codigo);vaciarCarrito();codigoActual=null;escribirLS("ghost_intento_pedido_v1",null);}
+      try{recordarPedido(datos,codigo);mostrarConfirmacion(destinos,codigo,datos);vaciarCarrito();codigoActual=null;escribirLS("ghost_intento_pedido_v1",null);}
       finally{enviandoPedido=false;}
       refreshCart();renderRepetir();
       if(vistaActual){var y=window.scrollY;abrirCarta(vistaActual);window.scrollTo(0,y);}
@@ -2611,8 +2660,8 @@
   function recordarPedido(datos, codigo) {
     var previo = leerLS(LS_CLIENTE, {});
     escribirLS(LS_CLIENTE, { nombre: datos.nombre, telefono: datos.telefono,
-      direccion: datos.modo === "regalo" ? previo.direccion || "" : datos.direccion,
-      barrio: datos.modo === "regalo" ? previo.barrio || "" : datos.barrio, pago: datos.pago });
+      direccion: datos.recoger || datos.modo === "regalo" ? previo.direccion || "" : datos.direccion,
+      barrio: datos.recoger || datos.modo === "regalo" ? previo.barrio || "" : datos.barrio, pago: datos.pago });
     var lineas = [];
     for (var key in cart) {
       var p = parseKey(key);
@@ -2630,7 +2679,8 @@
     return {
       cliente: {
         nombre: datos.nombre, telefono: datos.telefono, direccion: datos.direccion,
-        barrio: datos.barrio, pago: datos.pago, notas: datos.notas,
+        barrio: datos.barrio, pago: datos.pago, notas: datos.recoger ? ["Para recoger en el establecimiento", datos.notas].filter(Boolean).join(" · ") : datos.notas,
+        entrega: datos.recoger ? "recoger" : undefined,
         domicilio: datos.domicilio, // null = se confirma por WhatsApp
         ubicacion: datos.ubicacion ? { lat: datos.ubicacion.lat, lng: datos.ubicacion.lng, precision: datos.ubicacion.acc } : undefined,
         modo: datos.modo,
@@ -2716,17 +2766,17 @@
 
     lines.push(linea);
     lines.push("💰 *RESUMEN DE PAGO:*");
-    var dom = parcial ? null : datos.domicilio;
+    var dom = parcial && !datos.recoger ? null : datos.domicilio;
     // Si el domicilio está confirmado se detalla; si falta, solo el total.
     var importeEmpaques=groups.reduce(function(total,g){return total+g.items.reduce(function(n,x){return n+(x.empaque?.precio||0)*x.qty;},0);},0);
     if (dom != null || importeEmpaques) {
       lines.push("Total Productos: " + money(productos-importeEmpaques) + (porConfirmar ? " (+ precios por confirmar)" : ""));
       if(importeEmpaques)lines.push("Empaques: "+money(importeEmpaques));
-      if(dom != null)lines.push("Domicilio: " + (dom > 0 ? money(dom) : "Gratis"));
+      if(dom != null && !datos.recoger)lines.push("Domicilio: " + (dom > 0 ? money(dom) : "Gratis"));
     }
     var totalPagar = productos + (dom != null ? dom : 0);
     lines.push((porConfirmar?"SUBTOTAL CONOCIDO (faltan precios por confirmar): ":"TOTAL A PAGAR: ") + money(totalPagar) +
-      (parcial ? " (domicilio por coordinar)" : dom == null ? " (más domicilio)" : ""));
+      (datos.recoger ? "" : parcial ? " (domicilio por coordinar)" : dom == null ? " (más domicilio)" : ""));
     lines.push("Método de Pago: " + (datos.pago || "Efectivo"));
     if ((datos.pago || "") === "Transferencia" && porConfirmar) lines.push("No transferir hasta confirmar todos los precios.");
     if ((datos.pago || "") === "Transferencia" && !porConfirmar) {
@@ -2742,10 +2792,10 @@
     }
     lines.push("");
     lines.push((regalo ? "🎁 " : "🙋 ") + "*TIPO DE PEDIDO:* " + (regalo ? "REGALO" : "CONSUMO PERSONAL"));
-    lines.push("📍 *ENTREGAR A:*");
+    lines.push(datos.recoger ? "📍 *PARA RECOGER EN EL ESTABLECIMIENTO*" : "📍 *ENTREGAR A:*");
     lines.push("Nombre: " + (nombre || "—"));
     lines.push("Teléfono: " + (telefono || ""));
-    lines.push("📌 *UBICACIÓN:* " + (lugar || (regalo ? "Por confirmar con quien recibe" : "Por confirmar")));
+    if (!datos.recoger) lines.push("📌 *UBICACIÓN:* " + (lugar || (regalo ? "Por confirmar con quien recibe" : "Por confirmar")));
     if (datos.notas) lines.push("📝 *OBSERVACIONES:* " + datos.notas);
     return lines.join("\n");
   }
@@ -2805,6 +2855,9 @@
 
     // --- Cerrar la hoja (X o fondo oscuro) ---
     // --- Seguimiento de pedido ---
+    var copiarCodigo = t.closest("[data-copiar-codigo]");
+    if (copiarCodigo && navigator.clipboard) { navigator.clipboard.writeText(copiarCodigo.dataset.copiarCodigo).then(function () { toast("Código copiado"); }).catch(function () { toast("Selecciona el código para copiarlo."); }); return; }
+    if (t.closest("[data-confirm-inicio]")) { closeSheet(); irAInicio(); return; }
     var trOpen = t.closest("[data-track-open]");
     if (trOpen) { e.preventDefault(); if (!elSheet.hidden) closeSheet(); abrirSeguimiento(trOpen.getAttribute("data-track-open") || ""); return; }
     if (t.closest("[data-track-close]")) { e.preventDefault(); cerrarSeguimiento(); return; }
@@ -2833,23 +2886,16 @@
     if (t.closest("#logoHome")) { e.preventDefault(); if (!elSheet.hidden) closeSheet(); irADestino("inicio"); return; }
 
     // --- Chips de categoría ---
-    if (t.closest("#filtrosBoton")) {
-      elChips.hidden = !elChips.hidden;
-      $("#filtrosBoton").setAttribute("aria-expanded", String(!elChips.hidden));
-      return;
-    }
     if (t.closest("[data-quitar-categoria]")) {
       aplicarFiltro("todos");
-      $("#filtrosBoton").focus();
+      elChips.querySelector("[aria-pressed=\"true\"]")?.focus({preventScroll:true});
       return;
     }
     if (t.closest("[data-limpiar-filtros]")) { limpiarFiltros(); elBuscador.focus(); return; }
     var chip = t.closest("[data-chip]");
     if (chip) {
-      elChips.hidden = true;
-      $("#filtrosBoton").setAttribute("aria-expanded", "false");
-      $("#filtrosBoton").focus();
       aplicarFiltro(chip.getAttribute("data-chip"));
+      elChips.querySelector('[aria-pressed="true"]')?.focus({preventScroll:true});
       return;
     }
 
@@ -2870,6 +2916,13 @@
     }
 
     // --- Agregar / sumar / restar ---
+    var quitarLinea = t.closest("[data-quitar-linea]");
+    if (quitarLinea) {
+      var linea = parseKey(quitarLinea.dataset.quitarLinea);
+      setQty(linea.restId, linea.itemId, 0);
+      refreshCart();
+      return;
+    }
     var btn = t.closest("[data-add],[data-inc],[data-dec]");
     if (btn) {
       var restId = btn.getAttribute("data-rest");
@@ -2920,14 +2973,27 @@
       terminarVasoDbarrio(listoVaso.closest("[data-vaso-dbarrio]"));
       return;
     }
-    var abrirTamanos = t.closest("[data-abrir-tamanos]");
-    if (abrirTamanos) {
-      var ventana = abrirTamanos.closest("[data-dish]").querySelector(".carta-tamanos");
-      if (!ventana.open) ventana.showModal();
+    var producto = t.closest("[data-producto-detalle]");
+    if (producto) { abrirProducto(producto.dataset.rest, producto.dataset.item); return; }
+    var cantidadDetalle = t.closest("[data-detalle-qty]");
+    if (cantidadDetalle) {
+      var cantidad = detalleProducto.querySelector("[data-producto-cantidad]");
+      cantidad.value = Math.max(1, Math.min(99, (Number(cantidad.value) || 1) + Number(cantidadDetalle.dataset.detalleQty)));
+      actualizarTotalPlato(detalleProducto.querySelector(".dish-opc"));
       return;
     }
-    if (t.closest("[data-cerrar-tamanos]") || t.matches("dialog.carta-tamanos")) {
-      t.closest("dialog.carta-tamanos").close();
+    if (t.closest("[data-producto-cerrar]") || t === detalleProducto) { detalleProducto.close(); return; }
+    var categoriaCarta = t.closest("[data-categoria-carta]");
+    if (categoriaCarta) {
+      if (_buscaCarta.q) { $("#buscaCarta").value = ""; filtrarCarta(""); }
+      var todas = categoriaCarta.dataset.categoriaCarta === "todas";
+      elVistaCarta.querySelectorAll("[data-categoria-carta]").forEach(function (b) { b.setAttribute("aria-pressed", String(b === categoriaCarta)); });
+      elVistaCarta.querySelectorAll(".carta-grupo").forEach(function (g) { g.open = todas || g.dataset.sec === categoriaCarta.dataset.categoriaCarta; });
+      return;
+    }
+    if (t.closest("[data-ver-estados]")) {
+      if (estadosVisibles.length) mostrarEstado(0);
+      else $("#estadosLista").scrollBy({left:$("#estadosLista").clientWidth,behavior:"smooth"});
       return;
     }
     var opcAdd = t.closest("[data-opc-add]");
@@ -3263,6 +3329,10 @@
             '<strong>' + cat[0] + '</strong><small>' + cat[1] + '</small></button>';
         }).join("") + '</div>';
         break;
+      case "locales":
+        titulo = "Establecimientos";
+        html = DATA.map(function (r) { return filaLocal(r); }).join("");
+        break;
       case "lista":
         var k = paso.categoria;
         titulo = categoriasDia[k]?.[0] || franjas[k].titulo;
@@ -3321,7 +3391,11 @@
           [['nombre','Nombre','name'],['telefono','WhatsApp','tel'],['barrio','Barrio','address-level3'],['direccion','Dirección','street-address']].map(function (f) {
             return '<label>' + f[1] + '<input class="field__input" name="' + f[0] + '" autocomplete="' + f[2] + '" maxlength="160" ' +
               (f[0] === "telefono" ? 'type="tel" ' : '') + 'value="' + esc(cliente[f[0]] || "") + '"></label>';
-          }).join("") + '<button type="submit" class="sg-primario">Guardar datos</button></form><button type="button" class="sg-secundario" data-abrir-seguimiento>Mis pedidos y seguimiento</button>';
+          }).join("") + '<button type="submit" class="sg-primario">Guardar datos</button></form><button type="button" class="sg-secundario" data-abrir-seguimiento>Mis pedidos y seguimiento</button>' +
+          '<button type="button" class="sg-secundario" data-destino="favoritos">Mis favoritos</button>' +
+          '<button type="button" class="sg-secundario" data-destino="menus">Desayunos y almuerzos</button>' +
+          '<button type="button" class="sg-secundario" data-destino="ofertas">Ofertas de los locales</button>' +
+          '<button type="button" class="sg-secundario" data-mas-acciones>Más acciones</button>';
         break;
       case "mas":
         titulo = "Servicios Ghost";
@@ -3352,15 +3426,20 @@
     $("#explorarTitulo").focus({preventScroll:true});
   }
   function irADestino(destino) {
+    if (!elSheet.hidden) {
+      if (enviandoPedido || destino === "pedido") return;
+      closeSheet();
+    }
     if (dialogoExplorar.open) dialogoExplorar.close();
     if (destino === "pedido") { openSheet(); return; }
     if (destino === "todosDia") { explorar({vista:"lista", categoria:franjaActual()}); return; }
-    if (["inicio","restaurantes","buscar"].includes(destino)) {
+    if (["inicio","restaurantes","buscar","categorias"].includes(destino)) {
       irAInicio();
       limpiarFiltros();
       marcarDestino(destino);
-      if (destino === "restaurantes") irASeccionInicio("restaurantes");
+      if (destino === "restaurantes") explorar({vista:"locales"});
       if (destino === "buscar") elBuscador.focus();
+      if (destino === "categorias") irASeccionInicio("categoriasInicio");
     } else explorar({vista:destino});
   }
   dialogoExplorar.addEventListener("close", function () {
@@ -3682,16 +3761,21 @@
     catch (e) { return ""; }
   }
 
+  function pasosPedidoHTML(estado) {
+    var idx = PASOS.findIndex(function (paso) { return paso.e === estado; });
+    var iconos = ["bolsa", "menus", "local", "envio", "inicio"];
+    return PASOS.map(function (paso, i) {
+      var clase = i < idx ? "tpaso--hecho" : i === idx ? "tpaso--actual" : "tpaso--off";
+      return '<li class="tpaso ' + clase + '"><span class="tpaso__punto" aria-hidden="true">' + iconoInicio(iconos[i]) +
+        '</span><div><strong>' + esc(paso.t) + '</strong></div></li>';
+    }).join("");
+  }
+
   function lineaDeTiempo(p) {
     var cancelado = p.estado === "cancelado";
-    var idx = -1;
-    for (var i = 0; i < PASOS.length; i++) if (PASOS[i].e === p.estado) idx = i;
+    var idx = PASOS.findIndex(function (paso) { return paso.e === p.estado; });
     var items = Array.isArray(p.items) ? p.items : [];
-    var pasos = PASOS.map(function (s, i) {
-      var clase = cancelado ? "tpaso--off" : i < idx ? "tpaso--hecho" : i === idx ? "tpaso--actual" : "tpaso--off";
-      return '<li class="tpaso ' + clase + '"><span class="tpaso__punto"></span><div><strong>' + esc(s.t) +
-        "</strong>" + (i === idx && !cancelado ? "<span>" + esc(s.d) + "</span>" : "") + "</div></li>";
-    }).join("");
+    var pasos = pasosPedidoHTML(p.estado);
     var entregado = p.estado === "entregado";
     var calificar = entregado ? '<div class="sg-entregado"><img class="sg-mascota" src="assets/inicio/entregado.webp" alt="">' +
       '<h3>¡Pedido entregado!</h3><p>¿Cómo estuvo el servicio?</p><div class="sg-estrellas" aria-label="Calificar servicio por WhatsApp">' +

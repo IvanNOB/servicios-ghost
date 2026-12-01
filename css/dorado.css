@@ -1,0 +1,326 @@
+/* Lenguaje visual compartido por la tienda pública. */
+:root {
+  --dorado: #f6cd60;
+  --dorado-claro: #ffe98e;
+  --dorado-fondo: linear-gradient(175deg,#ffea9b 0%,#f6ca58 48%,#c98b20 100%);
+  --dorado-panel: linear-gradient(155deg,#242424,#111 75%);
+  --dorado-borde: #68645d;
+  --dorado-brillo: inset 0 0 19px #edb94052,0 0 12px #efad3428;
+  --font-title: "DM Sans",system-ui,sans-serif;
+}
+body { background:#0e0e0f;color:#f8f7f4; }
+[hidden] { display:none!important; }
+.header { background:#111112;border-bottom:0; }
+.header__inner { max-width:1060px;min-height:60px; }
+.logo__tag { display:none; }
+.logo__name { text-transform:none;font-size:.93rem; }
+.logo__name b { color:var(--dorado); }
+body:has(#vistaCarta:not([hidden])) .header .sg-menu,
+.header .sg-menu { display:grid;border:0;background:transparent;color:#fff;width:39px;height:39px; }
+.header .sg-perfil { border:1px solid var(--dorado);color:var(--dorado);width:34px;height:34px;border-radius:50%; }
+body:has(#vistaCarta:not([hidden])) .header .sg-perfil { width:34px;height:34px;border:1px solid var(--dorado);color:var(--dorado); }
+body .header .header__cart,body:has(#vistaInicio:not([hidden])) .header .header__cart { margin-left:auto;background:transparent;color:var(--dorado);padding-inline:7px;border:0;box-shadow:none; }
+.header__cart .header__importe,.header__cart .header__cart-text { display:none!important; }
+.main { max-width:1060px;padding-bottom:145px; }
+#vistaInicio .inicio:has(#repetirBox[hidden]) { display:none; }
+#vistaInicio .directorio__buscar { margin:0 0 9px; }
+#vistaInicio .directorio__filtro { display:none; }
+#vistaInicio .directorio__buscar .search__input,
+#vistaCarta .carta-nav__buscar input {
+  border:1px solid #817e77;border-radius:30px;background:linear-gradient(115deg,#383838,#2b2b2b);
+  min-height:42px;color:white;
+}
+.search__input::placeholder,.carta-nav__buscar input::placeholder { color:#e0e0e0;opacity:1; }
+.sg-seccion { display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 8px; }
+.sg-seccion h2,#vistaInicio .bloque__title,.carta-categorias { font:800 clamp(1.2rem,4.5vw,1.85rem)/1.05 var(--font-title);margin:0;letter-spacing:-.02em; }
+.sg-seccion p { margin:3px 0 0;font-size:.82rem;color:#e4e4e3; }
+.sg-seccion .sg-enlace,.bloque__head .sg-enlace { flex:none;color:var(--dorado);white-space:nowrap; }
+#vistaInicio #estadosLocales { padding:4px 0 7px; }
+#estadosLista { gap:10px; }
+#estadosLista button { flex-basis:56px; }
+#estadosLista button .estado-medio { width:51px;height:51px;box-shadow:0 0 0 1px #dbaf56;background:#121212; }
+#estadosLista button strong { font-size:.71rem; }
+#ghStoryFeatured { margin-block:10px; }
+#especialAtemporal .at-hero,#vistaCarta .at-hero {
+  position:relative;isolation:isolate;min-height:130px;padding:11px 45% 11px 12px;margin:0 0 10px;
+  border:1px solid #d5b575;border-radius:15px;overflow:hidden;
+  background:radial-gradient(ellipse at 0 0,#81591e,transparent 34%),radial-gradient(ellipse at 45% 140%,#886026,transparent 55%),#111;
+  box-shadow:inset 0 0 16px #e9b45039;
+}
+#especialAtemporal .at-hero::before,#especialAtemporal .at-hero::after,#vistaCarta .at-hero::before,#vistaCarta .at-hero::after { content:none; }
+.at-hero .at-hero-photo {
+  position:absolute;inset:0 0 0 auto;width:46%;height:100%;object-fit:cover;
+  clip-path:polygon(20% 0,100% 0,100% 100%,0 100%);z-index:-1;border-radius:0;
+}
+.at-hero .at-brand { display:flex;align-items:center;gap:8px;margin:4px 0; }
+.at-hero .at-logo { width:42px;height:42px;border-radius:50%;object-fit:contain; }
+.at-hero .at-name { font-size:clamp(.96rem,3.5vw,1.65rem);line-height:1.02;margin:0; }
+.at-hero .at-tag { font-size:.66rem;color:var(--dorado-claro);padding:0;background:none;border:0; }
+.at-hero .at-sub,.at-hero .at-slogan { font-size:.75rem;line-height:1.2;margin:4px 0; }
+.at-hero .at-outline { display:none; }
+.at-hero .at-actions { margin-top:6px; }
+.at-hero .at-cta,.pedido-bar-cta,.pedido-cantidad { color:#1b1305;background:var(--dorado-fondo);border:1px solid var(--dorado-claro);border-radius:32px;font-weight:800; }
+.at-hero .at-cta { padding:5px 10px;min-height:28px;font-size:.78rem; }
+.at-heading { margin-block:8px 5px; }
+#especialAtemporal .at-grid { margin-bottom:14px; }
+#categoriasInicio { margin-block:8px 12px; }
+#vistaInicio .chips,.carta-chips {
+  display:flex;flex-wrap:nowrap;gap:7px;overflow:auto;padding:2px 0 5px;scrollbar-width:thin;
+}
+#vistaInicio .chips .chip,.carta-chips .chip {
+  display:flex;align-items:center;gap:5px;flex:none;border-radius:28px;min-height:35px;padding:5px 11px;
+  background:var(--dorado-panel);border:1px solid var(--dorado-borde);color:#fff;font-size:.76rem;
+}
+#vistaInicio .chips .chip[aria-pressed="true"],.carta-chips .chip[aria-pressed="true"] { background:var(--dorado-fondo);color:#171006;border-color:var(--dorado-claro); }
+.chip__n { display:none; }
+#gridRestaurantes.grid { grid-template-columns:1fr;gap:7px; }
+#vistaInicio #gridRestaurantes .card {
+  display:grid;grid-template-columns:49px minmax(0,1fr);align-items:center;gap:8px;min-height:68px;
+  overflow:hidden;padding:0 8px;border:1px solid var(--dorado-borde);border-radius:13px;background:var(--dorado-panel);
+  text-align:left;opacity:1;
+}
+#vistaInicio #gridRestaurantes .card:has(.card__plato) { grid-template-columns:minmax(75px,35%) 43px minmax(0,1fr);padding-left:0; }
+.card__plato { display:block;width:100%;height:100%;min-height:68px;max-height:105px;object-fit:cover; }
+#gridRestaurantes .card__cover {
+  width:100%;height:auto;aspect-ratio:1;overflow:hidden;border-radius:50%;border:1px solid #a7a29b;padding:2px;background:#171716;
+}
+#gridRestaurantes .card__cover img { object-fit:contain; }
+#gridRestaurantes .card__body { display:block;text-align:left;padding:6px 0;min-width:0;position:relative;padding-right:24px; }
+#gridRestaurantes .card__name { white-space:normal;font-size:.92rem;line-height:1.08;color:white; }
+#gridRestaurantes .card__info { font-size:.72rem;color:#e0dfdc;margin:2px 0;line-height:1.2; }
+#gridRestaurantes .card__ver { position:absolute;right:0;top:50%;translate:0 -50%;border:1px solid var(--dorado);border-radius:8px;color:var(--dorado);padding:1px 5px;background:none; }
+#gridRestaurantes .card__promo { color:var(--dorado);font-size:.72rem; }
+#gridRestaurantes .card__horario,#gridRestaurantes .state { font-size:.66rem; }
+#vistaInicio .bloque { margin-block:9px 13px; }
+#vistaInicio .bloque__head { margin-bottom:8px; }
+#populares .pop-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.sg-dock {
+  display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:fixed;inset:auto 0 0;z-index:28;
+  background:#111112;border-top:1px solid #615e57;padding:4px max(5px,calc((100% - 1060px)/2)) calc(5px + env(safe-area-inset-bottom,0px));
+}
+.sg-dock button { display:grid;place-items:center;align-content:center;gap:4px;position:relative;min-width:0;min-height:53px;border:0;border-radius:0;background:none;font-size:clamp(.58rem,2.2vw,.78rem); }
+.sg-dock .sg-icon,.sg-dock [data-destino="pedido"] .sg-icon { box-sizing:border-box;width:22px;height:22px;margin:0;padding:0;border:0;background:none;color:inherit; }
+.sg-dock [aria-current="page"] { background:none;color:var(--dorado-claro); }
+.sg-dock [aria-current="page"]::before { content:"";height:3px;width:35px;border-radius:3px;background:var(--dorado-fondo);position:absolute;bottom:0; }
+.sg-dock [data-cantidad]:not([data-cantidad=""])::after { top:0; }
+#cartBar {
+  bottom:calc(68px + env(safe-area-inset-bottom,0px));inset-inline:12px;margin-inline:auto;max-width:670px;width:calc(100% - 24px);
+  border:1px solid #d2b160;border-radius:19px;background:var(--dorado-panel);color:#fff;box-shadow:var(--dorado-brillo);padding:7px 10px;
+}
+#cartBar .cart-bar__badge { background:var(--dorado-fondo);color:#201503; }
+#cartBar .cart-bar__left { gap:6px; }
+.pedido-bar-nombre { display:grid;gap:1px;text-align:left;line-height:1.1; }
+#cartBar .cart-bar__prod { color:#ddd;font-size:.72rem;display:inline; }
+#cartBar .cart-bar__total { margin-left:auto;color:var(--dorado);font-size:.94rem; }
+.pedido-bar-cta { flex:none;padding:5px 9px;font-size:.71rem; }
+#vistaCarta .carta-nav { position:static;background:none;margin:0 0 9px;padding:0; }
+#vistaCarta .carta-nav__buscar { max-width:none; }
+#vistaCarta .rest-head { display:flex;align-items:center;gap:12px;background:none;border:0;padding:4px 0;margin:0 0 10px; }
+#vistaCarta .carta-rest-logo { flex:none;width:clamp(60px,14vw,96px);height:auto;aspect-ratio:1;object-fit:contain;border:2px solid var(--dorado);border-radius:50%;padding:4px;background:#121212; }
+#vistaCarta .rest-head__name { margin:0;font-size:clamp(1.28rem,4.6vw,2.25rem); }
+#vistaCarta .rest-head__desc { margin:2px 0;font-size:.85rem; }
+.carta-chips { margin-bottom:7px; }
+#vistaCarta .carta-grupo.section { background:none;border:0;margin-bottom:8px; }
+#vistaCarta .carta-grupo__titulo { border:1px solid var(--dorado-borde);border-radius:13px;background:var(--dorado-panel);font-size:.92rem;margin-bottom:6px; }
+#vistaCarta .carta-grupo > .dishes { grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:0;border:0; }
+#vistaCarta .carta-grupo .dishes > .dish:not(.vaso-dbarrio) {
+  grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr auto;grid-template-areas:"foto" "info" "pie";
+  gap:5px;overflow:hidden;background:var(--dorado-panel);border:1px solid var(--dorado-borde);border-radius:13px;padding:0 0 7px;
+}
+#vistaCarta .carta-grupo .dish > .dish__foto { display:block;width:100%;height:auto;aspect-ratio:2.14;object-fit:cover;border-radius:0; }
+#vistaCarta .carta-grupo .dish > .producto-ilustrado { object-fit:contain; }
+#vistaCarta .carta-grupo .dish > .dish__info { padding:0 8px; }
+#vistaCarta .carta-grupo .dish__name { font-size:clamp(.88rem,3.35vw,1.16rem);line-height:1.12; }
+#vistaCarta .carta-grupo .dish__desc { margin-top:3px;font-size:.74rem;line-height:1.19; }
+#vistaCarta .carta-grupo .dish .dish__pie { display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px;padding:0 7px; }
+#vistaCarta .dish__price,.detalle-precio strong,.cart-line__price,.cart-line__sub { color:var(--dorado);font-weight:800; }
+#vistaCarta .dish__action .add-btn,.cart-line__quitar,.stepper .stepper__btn {
+  border:1px solid var(--dorado);background:#161616;color:var(--dorado-claro);border-radius:10px;min-height:30px;padding:3px 7px;font-size:.72rem;
+}
+#productoDetalle,#explorador { color:#fff;border:1px solid var(--dorado-borde);background:#111;border-radius:17px; }
+#productoDetalle { width:min(100% - 18px, 590px);max-height:calc(100dvh - 20px);padding:10px 12px 16px;overflow:auto; }
+#productoDetalle::backdrop { background:#000b; }
+#productoDetalle .sg-dialog-head { position:sticky;top:-10px;background:#111;z-index:2; }
+#productoDetalle .sg-dialog-head b { color:var(--dorado); }
+.detalle-foto { width:100%;object-fit:cover;aspect-ratio:2.5;border:1px solid var(--dorado-borde);border-radius:14px; }
+#productoDetalleTitulo { font-size:clamp(1.4rem,5vw,2rem);line-height:1.05;margin:9px 0 4px; }
+.detalle-desc { color:#e6e4df;margin:0;line-height:1.27; }
+.detalle-precio { display:flex;justify-content:space-between;align-items:center;gap:8px;margin-block:9px; }
+.detalle-precio strong { font-size:1.45rem; }
+.detalle-precio input { width:58px;margin-left:4px;border:1px solid var(--dorado);border-radius:9px;background:#161616;color:white;padding:5px; }
+#productoDetalle .dish-opc { display:grid;gap:9px;margin:0; }
+#productoDetalle fieldset { margin:0;padding:0;border:0;min-width:0; }
+#productoDetalle legend,.detalle-nota { font-weight:800;margin-block:5px; }
+#productoDetalle .opciones-tarjetas__opciones,.checkout-pack-options { grid-template-columns:repeat(2,minmax(0,1fr)); }
+#productoDetalle .opciones-tarjetas__opciones label span,.checkout-pack-options label,.entrega-opciones label,.pay .pay__option { border:1px solid var(--dorado-borde);background:var(--dorado-panel);color:white;border-radius:13px; }
+#productoDetalle .opciones-tarjetas__opciones input:checked + span,.checkout-pack-options label:has(input:checked),.entrega-opciones label:has(input:checked),.pay .pay__option:has(input:checked) { border:1px solid var(--dorado);box-shadow:var(--dorado-brillo);color:var(--dorado-claro); }
+#productoDetalle .dish-adic,.checkout-pack-line { border:1px solid var(--dorado-borde);border-radius:12px;background:var(--dorado-panel); }
+.detalle-nota small { font-weight:400; }
+.detalle-nota input { display:block;width:100%;margin-top:4px; }
+#productoDetalle .dish-opc__add,[data-bolsa-paso].btn,#sheet .btn-whatsapp,#trackSheet .track-form .btn,
+#sheet .confirm-inicio {
+  min-height:43px;width:100%;background:var(--dorado-fondo);color:#1c1407;border:1px solid var(--dorado-claro);border-radius:29px;font-weight:850;text-align:center;
+}
+#sheet .sheet__panel,#trackSheet .sheet__panel,#menuSheet .sheet__panel { background:#111112;border:1px solid var(--dorado-borde); }
+#sheet .sheet__head,#trackSheet .sheet__head { background:#111112;border-color:#534c40; }
+#sheet .sheet__title,#trackSheet .sheet__title { color:#fff; }
+.pedido-cantidad { display:flex;width:max-content;align-items:center;gap:6px;margin:0 0 7px auto;padding:3px 8px;font-size:.8rem; }
+#sheet .cart-group { background:none;border:0;padding:0;margin-bottom:9px; }
+#sheet .cart-group__name { color:#e7ddc5;padding:0 0 4px;font-size:.78rem; }
+#sheet .cart-line { position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;padding:7px;margin:0 0 6px;min-height:70px;border:1px solid var(--dorado-borde);border-radius:13px;background:var(--dorado-panel); }
+.cart-line .sg-mini-pedido { float:left;width:clamp(47px,19vw,104px);aspect-ratio:1.2;margin:0 7px 3px 0; }
+.cart-line__desc { margin:3px 0;font-size:.73rem;color:#e4e3e2;line-height:1.2; }
+.cart-line .cart-line__name { line-height:1.1;overflow-wrap:anywhere; }
+.cart-line__right { align-items:end;gap:4px; }
+.cart-line__quitar { min-height:24px;min-width:25px; }
+.cart-line [data-editor-origen] { grid-column:1/-1; }
+#resumenTotales { margin-block:10px;border:1px solid #b89651;border-radius:14px;padding:10px;background:var(--dorado-panel);box-shadow:var(--dorado-brillo); }
+#resumenTotales h3 { margin:0 0 6px;font-size:1.1rem; }
+#resumenTotales .cart-total--grande span:last-child { color:var(--dorado-claro); }
+#sheet .field__input,#sheet select,#productoDetalle .field__input,#trackSheet .field__input { background:var(--dorado-panel);border:1px solid var(--dorado-borde);color:white;border-radius:11px;min-height:40px; }
+.entrega-subtitulo { margin:3px 0 7px;color:#e3e2df; }
+.entrega-opciones { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;border:0;padding:0;margin:0 0 10px;min-width:0; }
+.entrega-opciones label { position:relative;display:grid;gap:4px;align-content:start;padding:12px 8px;min-width:0;cursor:pointer; }
+.entrega-opciones label .sg-icon { width:36px;height:36px;color:var(--dorado); }
+.entrega-opciones label input { position:absolute;right:8px;top:8px;accent-color:var(--dorado); }
+.entrega-opciones label span { color:#ddd;font-size:.76rem; }
+.confirm__hero { display:grid;grid-template-columns:minmax(68px,30%) minmax(0,1fr);align-items:center;gap:10px;text-align:left; }
+.confirm__hero .sg-mascota { width:100%;height:auto; }
+.confirm__hero .confirm__title { color:var(--dorado-claro);font-size:clamp(1.35rem,5.7vw,2rem); }
+.confirm__codigo,.confirm-resumen,.confirm-datos>div { background:var(--dorado-panel);border:1px solid var(--dorado-borde);border-radius:13px;padding:9px; }
+.confirm__codigo { border-color:var(--dorado); }
+.confirm-resumen { margin-block:8px;text-align:left; }
+.confirm-resumen ul { margin:0;padding:0;list-style:none; }
+.confirm-resumen li { display:flex;gap:8px;align-items:center;border-bottom:1px solid #494949;padding:5px 0; }
+.confirm-resumen li img { width:54px;aspect-ratio:1.6;object-fit:cover;border-radius:6px; }
+.confirm-resumen li strong { margin-left:auto;color:var(--dorado); }
+.confirm-datos { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-bottom:8px;text-align:left;font-size:.8rem; }
+.confirm-datos b { display:block; }
+.track-card { background:var(--dorado-panel);border-color:var(--dorado-borde); }
+.track-card .tpasos { display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:0;margin:12px 0;padding:0; }
+.track-card .tpaso { display:grid;justify-items:center;text-align:center;gap:5px;padding:0;font-size:.67rem; }
+.track-card .tpaso::before,.track-card .tpaso::after { content:none; }
+.track-card .tpaso__punto { border:1px solid #777;width:27px;height:27px;border-radius:50%;display:grid;place-items:center;position:static;background:#151515; }
+.track-card .tpaso--actual .tpaso__punto,.track-card .tpaso--hecho .tpaso__punto { border-color:var(--dorado);color:#151007;background:var(--dorado-fondo); }
+.track-card .tpaso div span { font-size:.64rem; }
+@media (min-width:740px) {
+  #gridRestaurantes.grid { grid-template-columns:repeat(2,minmax(0,1fr));gap:10px; }
+  #vistaCarta { max-width:880px;margin-inline:auto; }
+  #vistaCarta .carta-grupo .dishes > .dish:not(.vaso-dbarrio) { border-radius:16px; }
+  #vistaCarta .carta-grupo .dish__desc { font-size:.9rem; }
+  .at-hero .at-tag { font-size:.83rem; }
+  #especialAtemporal .at-hero,#vistaCarta .at-hero { min-height:160px;padding-left:18px; }
+  #estadosLista button { flex-basis:73px; }
+  #estadosLista button .estado-medio { width:66px;height:66px; }
+}
+
+/* Encabezado de la carta y proporciones del inicio en pantallas estrechas. */
+:is(html[data-arranque="carta"] body,body:has(#vistaCarta:not([hidden]))) .header__inner {
+  display:flex;justify-content:flex-start;gap:8px;max-width:1060px;
+}
+:is(html[data-arranque="carta"] body,body:has(#vistaCarta:not([hidden]))) .carta-volver {
+  width:35px;height:35px;flex:none;border:1px solid var(--dorado);border-radius:50%;background:transparent;color:var(--dorado);
+}
+#vistaCarta .rest-head { flex-direction:row;text-align:left; }
+#vistaCarta .rest-head__meta { justify-content:flex-start;gap:6px; }
+#vistaCarta .carta-rest-logo { margin:0; }
+#vistaCarta .carta-rest-head>div { padding-right:38px; }
+#vistaCarta .carta-rest-head .sg-favorito { width:35px;height:35px;border-color:var(--dorado);background:#151515; }
+#vistaInicio .bloque { padding-block:6px; }
+#vistaInicio #restaurantes .locales__resumen { display:none; }
+#especialAtemporal .at-recomendaciones { margin-block:2px 10px; }
+#especialAtemporal .at-recomendaciones summary { color:var(--dorado-claro);font-size:.78rem;cursor:pointer; }
+#especialAtemporal .at-hero:has(.at-hero-photo)::after,#vistaCarta .at-hero:has(.at-hero-photo)::after {
+  content:"";position:absolute;inset:0 0 0 auto;width:47%;z-index:-2;background:var(--dorado-fondo);
+  clip-path:polygon(20% 0,100% 0,100% 100%,0 100%);
+}
+.cart-bar__left { min-width:0; }
+.confirm__codigo span { display:block;font-size:.75rem; }
+.confirm .confirm-inicio { margin-top:8px; }
+.confirm-datos .sg-icon { float:left;margin:1px 6px 2px 0;color:var(--dorado); }
+.pedido-tiempo { display:flex;align-items:center;gap:8px;margin:0;padding:8px;border:1px solid var(--dorado-borde);border-radius:12px;background:var(--dorado-panel); }
+.pedido-tiempo .sg-icon,.pedido-tiempo b { color:var(--dorado); }
+@media (max-width:500px) {
+  .sg-dock button { font-size:.59rem;letter-spacing:-.02em; }
+  #vistaInicio #gridRestaurantes { grid-template-columns:1fr; }
+}
+
+body:has(#vistaCarta:not([hidden])) #cartBar:not([hidden]) { display:flex; }
+#vistaCarta .carta-grupo .dishes > .dish:not(.vaso-dbarrio) > .dish__foto { aspect-ratio:2.15;border-radius:0; }
+#vistaCarta .carta-grupo .dishes > .dish .dish__action .add-btn { width:auto;min-height:30px;padding:3px 7px;font-size:.73rem; }
+#vistaCarta .carta-grupo .dishes > .dish .dish__desc { font-size:.75rem;line-height:1.22; }
+#vistaCarta .carta-grupo .dishes > .dish .dish__price { color:var(--dorado);font-size:.91rem; }
+#restaurantes .bloque__head::after { content:none; }
+#especialAtemporal { --at-gold:var(--dorado); }
+#especialAtemporal .at-cta { cursor:pointer;background:var(--dorado-fondo);border:1px solid var(--dorado-claro);color:#161005;border-radius:22px;font-weight:750; }
+.at-hero .at-hero-photo { object-position:center 47%; }
+.at-hero .at-brand > div { min-width:0; }
+.at-hero .at-logo { flex:none; }
+#productoDetalle .detalle-foto { display:block; }
+#productoDetalle .dish-adic__precio { color:var(--dorado-claro); }
+@media (max-width:420px) {
+  #vistaCarta .carta-rest-head .rest-head__meta { font-size:.73rem; }
+  #productoDetalle:has(.detalle-foto) { width:100%;max-height:100dvh;border:0;border-radius:0;margin:auto; }
+}
+#especialAtemporal .at-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#especialAtemporal .at-product{min-width:0;display:flex;flex-direction:column;border:1px solid #514237;border-radius:15px;overflow:hidden;background:linear-gradient(155deg,#30241a,#171514 75%)}
+#especialAtemporal .at-photo{display:block;width:100%;aspect-ratio:1;object-fit:cover;background:#281c14}
+#especialAtemporal .at-placeholder{display:grid;place-items:center;font-size:2rem}
+#especialAtemporal .at-info{padding:10px;display:flex;flex-direction:column;gap:6px;flex:1;min-width:0}
+#especialAtemporal .at-info strong{font-size:clamp(.82rem,2.8vw,1.05rem);line-height:1.2;overflow-wrap:anywhere}
+#especialAtemporal .at-desc{color:#cfc4b7;font-size:.78rem;line-height:1.3;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin:0}
+#especialAtemporal .at-price{color:var(--at-gold);font-weight:900;margin-top:auto;font-size:clamp(.9rem,3.3vw,1.2rem)}
+#especialAtemporal .at-info button{font-size:.78rem;padding:7px 3px}
+.detalle-stepper { display:flex;align-items:center;border:1px solid var(--dorado-borde);border-radius:18px;padding:3px; }
+.detalle-stepper button { width:28px;height:28px;border-radius:9px;border:1px solid var(--dorado);background:#111;color:var(--dorado);font-size:1.1rem; }
+.detalle-stepper input { width:37px;border:0;margin:0;text-align:center;appearance:textfield;-moz-appearance:textfield;background:none;font-weight:800; }
+.detalle-stepper input::-webkit-inner-spin-button { display:none; }
+#sheet .sg-dock { position:relative;inset:auto;z-index:auto;padding-inline:3px;flex:none; }
+#sheet .pedido-marca { display:flex;align-items:center;gap:6px;padding:8px 14px 2px;font-size:.95rem;font-weight:800; }
+#sheet .pedido-marca img { object-fit:contain;mix-blend-mode:screen; }
+#sheet .pedido-marca b { color:var(--dorado); }
+#sheet [data-sheet-close] { color:var(--dorado);background:none;border:1px solid var(--dorado);border-radius:11px; }
+#sheet .sheet__title { font-size:clamp(1.25rem,5.4vw,1.64rem); }
+#sheet .pay.modo .pay__option:has(input:checked) { background:var(--dorado-fondo);color:#171005; }
+#sheet .entrega-opciones input,#sheet .pay input { accent-color:#d5a742; }
+@media(max-width:600px) {
+  #sheet .sheet__panel,#trackSheet .sheet__panel { height:100dvh;max-height:100dvh;border:0;border-radius:0; }
+  #sheet .sheet__head,#trackSheet .sheet__head { padding:9px 13px; }
+  #sheet .sheet__body,#trackSheet .sheet__body { padding:10px 12px 14px; }
+}
+#sheet .entrega-opciones label { overflow:hidden;align-content:start;padding:0 8px 8px;grid-template-columns:auto minmax(0,1fr);align-items:center; }
+.entrega-opciones .entrega-foto { grid-column:1/-1;width:calc(100% + 16px);max-width:none;margin-inline:-8px;aspect-ratio:1.45;object-fit:cover; }
+.entrega-opciones label .sg-icon { width:27px;height:27px;grid-row:2/4; }
+.entrega-opciones label span { grid-column:2; }
+.entrega-opciones label input { width:23px;height:23px;margin:0;box-shadow:0 0 0 5px #111;border-radius:50%;background:#111; }
+#sheet .sheet__head [data-sheet-close] { background:none;border:1px solid var(--dorado);color:var(--dorado);border-radius:11px; }
+#sheet .confirm { width:100%;display:block;margin:0; }
+.confirm__hero .confirm__text { margin:3px 0;font-size:.83rem; }
+.confirm__hero .confirm__codigo { margin:6px 0; }
+.confirm-local { display:flex;align-items:center;gap:10px;overflow:hidden;border-radius:13px;border:1px solid var(--dorado-borde);background:var(--dorado-panel);box-shadow:var(--dorado-brillo);padding:7px; }
+.confirm-local small { display:block;color:#dedbd3; }
+.confirm-local__logo { width:46px;aspect-ratio:1;object-fit:cover;border-radius:50%; }
+.confirm-local__foto { width:37%;height:67px;object-fit:cover;border-radius:9px;margin-left:auto; }
+.confirm-seguimiento { margin-block:9px;text-align:left; }
+.confirm-seguimiento .track-card { background:none;border:0;padding:0; }
+.confirm-seguimiento h3,.confirm-resumen h3 { margin:0 0 7px; }
+.track-card .tpaso { grid-template-rows:27px auto;position:relative; }
+.track-card .tpaso:not(:last-child)::after {
+  content:"";display:block;position:absolute;left:calc(50% + 15px);top:13px;width:calc(100% - 30px);height:1px;border:0;background:#716f69;
+}
+.track-card .tpaso.tpaso--hecho::after { background:var(--dorado); }
+#sheet #resumenTotales .cart-total { gap:10px; }
+#sheet [data-bolsa-paso].btn,#sheet .btn-whatsapp,#sheet .confirm-inicio,#trackSheet .track-form .btn {
+  background:var(--dorado-fondo);border-radius:29px;color:#171005;
+}
+@media(min-width:740px) {
+  #vistaInicio #gridRestaurantes { grid-template-columns:repeat(3,minmax(0,1fr));gap:10px; }
+  #vistaInicio #gridRestaurantes .card:has(.card__plato) { grid-template-columns:30% 43px minmax(0,1fr); }
+}
+.entrega-opciones .entrega-foto { aspect-ratio:329/247; }
+#sheet .entrega-opciones label input {
+  appearance:none;right:9.4%;top:4px;transform:translateX(50%);width:25px;height:25px;
+  display:grid;place-content:center;border:1.5px solid #eee;border-radius:50%;background:#111;box-shadow:0 0 0 5px #111;cursor:pointer;
+}
+#sheet .entrega-opciones label input:checked { background:var(--dorado-fondo);border-color:var(--dorado-claro); }
+#sheet .entrega-opciones label input:checked::before { content:"✓";color:#1c1407;font-size:16px;font-weight:850; }
