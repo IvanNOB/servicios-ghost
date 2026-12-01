@@ -840,7 +840,7 @@
     }
     elSinResultados.hidden = true;
 
-    if (!enModoFiltro()) lista = lista.slice(0, 3);
+    if (!enModoFiltro()) lista = lista.slice(0, 4);
     var html = "";
     for (var i = 0; i < lista.length; i++) {
       var r = lista[i];
@@ -848,7 +848,7 @@
       var disponibles = productosDisponibles(r);
       var platoFoto = disponibles.find(function (it) { return it.foto; }) ||
         disponibles.find(function (it) { return fotoPlatoPortada(r, it); });
-      var foto = platoFoto && fotoPlatoPortada(r, platoFoto);
+      var foto = (platoFoto && fotoPlatoPortada(r, platoFoto)) || r.logo || "";
       var cover = r.logo && r.logoPos
         ? LogoGhost.recuadro(r, "card__cover", { mosaico: true, sinLazy: i < 2 })
         : '<div class="card__cover card__cover--fondo">' +

@@ -486,3 +486,68 @@ body:has(#vistaCarta:not([hidden])) #cartBar:not([hidden]) { display:flex; }
   #vistaInicio #gridRestaurantes .card {grid-template-columns:23% 35px minmax(0,1fr);gap:6px}
   #vistaInicio #gridRestaurantes .card__body {padding-right:28px}
 }
+
+/* Portada móvil premium: mosaico de locales, imágenes grandes y lectura cómoda. */
+@media(max-width:739px) {
+  #vistaInicio #estadosLocales {padding:4px 0 8px}
+  #estadosLista {gap:10px;padding:4px 2px 5px;scrollbar-width:none}
+  #estadosLista::-webkit-scrollbar,#vistaInicio .chips::-webkit-scrollbar,.carta-chips::-webkit-scrollbar {display:none}
+  #estadosLista button {flex:0 0 70px;gap:6px}
+  #estadosLista button .estado-medio {width:65px;height:65px;flex:none;border:2px solid #c4a25e;box-shadow:0 0 0 1px #8a703c}
+  #estadosLista .gh-seen .estado-medio {border-color:#777;box-shadow:none}
+  #estadosLista .gh-unseen .estado-medio {border-color:var(--dorado);box-shadow:0 0 0 2px #d1a53840}
+  #estadosLista .estado-medio:not(.sg-novedades) :is(img,video) {
+    position:absolute;inset:0;display:block;width:100%;height:100%;max-width:none;
+    object-fit:cover;object-position:center;padding:0;
+  }
+  #estadosLista button strong {font-size:.76rem;line-height:1.2;min-height:2.4em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  #vistaInicio .chips,.carta-chips {scrollbar-width:none;padding-bottom:2px}
+  #vistaInicio .chips .chip,.carta-chips .chip {min-height:36px;font-size:.82rem}
+  #vistaInicio #categoriasInicio {margin-block:8px 14px}
+  #vistaInicio #especialAtemporal .at-hero:has(.at-hero-photo) {
+    --ancho-foto-destacada:42%;min-height:154px;
+    padding:10px calc(var(--ancho-foto-destacada) + 12px) 10px 12px;
+  }
+  #vistaInicio #especialAtemporal .at-hero .at-hero-photo {padding:0;object-fit:cover;object-position:center;background:#161616}
+  #vistaInicio #especialAtemporal .at-hero::after {width:8px}
+  #vistaInicio #especialAtemporal .at-brand {gap:7px;margin:5px 0}
+  #vistaInicio #especialAtemporal .at-logo {width:36px;height:36px;object-fit:cover;object-position:center}
+  #vistaInicio #especialAtemporal .at-name {font-size:1.02rem;line-height:1.12}
+  #vistaInicio #especialAtemporal .at-tag {font-size:.73rem}
+  #vistaInicio #especialAtemporal .at-slogan {font-size:.8rem;line-height:1.25}
+  #vistaInicio #especialAtemporal .at-cta {min-height:32px;padding:5px 12px;font-size:.8rem}
+  #especialAtemporal .at-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+  #vistaInicio #gridRestaurantes {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:stretch}
+  #vistaInicio #gridRestaurantes .card:has(.card__plato) {
+    display:grid;position:relative;grid-template-columns:minmax(0,1fr);
+    grid-template-rows:auto 1fr;gap:0;min-width:0;min-height:0;padding:0;align-items:stretch;
+    border-radius:15px;border-color:#77654b;
+  }
+  #vistaInicio #gridRestaurantes .card__plato {
+    grid-column:1;grid-row:1;width:100%;height:auto;aspect-ratio:4/3;align-self:start;
+    min-height:0;max-height:none;border-radius:0;overflow:hidden;
+  }
+  #vistaInicio #gridRestaurantes .card__plato > img {object-fit:cover}
+  #vistaInicio #gridRestaurantes .card__cover {
+    position:absolute;top:7px;left:7px;grid-column:1;grid-row:1;z-index:2;
+    width:50px;height:50px;max-width:none;border:2px solid #e3c675;
+    background:#141414;box-shadow:0 2px 9px #000a;
+  }
+  #vistaInicio #gridRestaurantes .card__cover > .card__foto {object-fit:cover;padding:0}
+  #vistaInicio #gridRestaurantes .card__body {
+    grid-column:1;grid-row:2;display:flex;flex-direction:column;gap:4px;
+    align-self:stretch;min-width:0;padding:9px 9px 10px;
+  }
+  #vistaInicio #gridRestaurantes .card__name {font-size:.97rem;line-height:1.2;min-height:2.4em;overflow-wrap:anywhere}
+  #vistaInicio #gridRestaurantes .card__info {font-size:.76rem;line-height:1.22;margin:0}
+  #vistaInicio #gridRestaurantes .card__meta {margin-top:auto;min-height:28px;padding-top:3px;flex-wrap:nowrap}
+  #vistaInicio #gridRestaurantes .card__ver {position:static;translate:none;flex:none;width:25px;min-height:25px;display:grid;place-items:center}
+  #vistaInicio #gridRestaurantes .state {padding:0;font-size:.72rem}
+  #populares .pop__img,#vistaInicio #almuerzos .sg-plato__foto > img,
+  #vistaInicio .recomendados-fotos .recomendado-card__portada > img,
+  #especialAtemporal .at-photo {object-fit:cover;object-position:center}
+  #vistaCarta .carta-grupo .dishes > .dish:not(.vaso-dbarrio) > img.dish__foto {object-fit:cover;object-position:center}
+}
+@media(min-width:1000px) {
+  #vistaInicio #gridRestaurantes {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
