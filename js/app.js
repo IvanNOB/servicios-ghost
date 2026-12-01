@@ -3903,7 +3903,15 @@
       if (findRest(id)) { if (vistaActual !== id) abrirCarta(id); }
     }
   }
-  function enlaceNegocio(id) { return location.origin + location.pathname + "#r=" + encodeURIComponent(id); }
+  // Los robots de redes sociales no leen el fragmento #r. Estas páginas
+  // tienen una portada Open Graph individual y abren la carta original.
+  var CARTAS_COMPARTIBLES = new Set(["antojo-house","atemporal","barril-de-migue","cakes-and-coffee","chino-doradito-la-pista","chino-el-fenix","cr7-club","croasan-bloom","delicias-de-wily","doble-capricho","donatello","dulcessa","establo","fruti-delicias-chaira","granizados-dbarrio","kaitse-coffee","la-arepazo","lucarnes","obleas-y-mas","que-chingon","que-fresas","ricuras-de-nana","tricarne","zz-chicken-wings"]);
+  function enlaceNegocio(id) {
+    if (CARTAS_COMPARTIBLES.has(id)) {
+      return new URL("cartas/" + encodeURIComponent(id) + ".html", location.href).href;
+    }
+    return location.origin + location.pathname + "#r=" + encodeURIComponent(id);
+  }
   async function compartirNegocio(id) {
     var r = findRest(id);
     if (!r) return;
