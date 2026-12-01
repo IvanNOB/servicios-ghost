@@ -87,105 +87,8 @@
   <link rel="stylesheet" href="css/distribucion.css?v=15">
   <link rel="stylesheet" href="css/estados.css?v=6">
   <link rel="stylesheet" href="css/portada.css?v=4">
-  <link rel="stylesheet" href="css/dorado.css?v=10">
-<style>
-#vistaCarta .at-pack{grid-column:1/-1;min-width:0;border:1px solid #a98439;border-radius:14px;padding:12px;margin:8px 0;background:#12110f}
-#vistaCarta .at-pack legend{padding:0 5px;color:#f6ce65;font-weight:800}
-#vistaCarta .at-pack p{margin:4px 0 10px;font-size:.8rem;color:#d9d0bf}
-#vistaCarta .at-pack-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
-#vistaCarta .at-pack-grid label{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;padding:7px 4px;text-align:center;border:1px solid #514737;border-radius:10px;background:#191714;cursor:pointer}
-#vistaCarta .at-pack-grid label:has(input:checked){border-color:#ffd25c;box-shadow:0 0 0 1px #ffd25c}
-#vistaCarta .at-pack-grid input{position:absolute;top:5px;right:5px;accent-color:#e9bc50}
-#vistaCarta .at-pack-grid img,#vistaCarta .at-pack-empty{width:100%;aspect-ratio:1;object-fit:contain;border-radius:7px;background:#211d16}
-#vistaCarta .at-pack-empty{display:grid;place-items:center;font-size:1.8rem;color:#f0c65e}
-#vistaCarta .at-pack-grid b{font-size:.76rem;line-height:1.2;overflow-wrap:anywhere}
-#vistaCarta .at-pack-grid small{color:#ffcf55;font-weight:800;border:1px solid #806328;border-radius:99px;padding:3px 6px;margin-top:auto}
-#vistaCarta .at-pack .at-pack-note{margin-top:12px;padding:8px;border:1px solid #6a542c;border-radius:8px}
-#vistaCarta .at-pack-total{display:block;color:#fff;font-size:1rem}
-</style><style>
-/* Opciones Atemporal: tarjetas compactas, conservando la carta y sus fotos. */
-#vistaCarta .dish[data-rest="atemporal"] .at-chantilly,
-#vistaCarta .dish[data-rest="atemporal"] .at-pack{flex:0 0 100%;box-sizing:border-box;width:100%;min-width:0;margin:5px 0;padding:10px;border:1px solid #705b35;border-radius:13px;background:linear-gradient(145deg,#1c1913,#141311 65%)}
-#vistaCarta .dish[data-rest="atemporal"] .at-chantilly legend{color:#f8f4eb;font-weight:750;font-size:.95rem;padding:0 6px}
-#vistaCarta .dish[data-rest="atemporal"] .at-chantilly legend span{color:#f7cc55}
-#vistaCarta .dish[data-rest="atemporal"] .at-chantilly legend small{font-weight:400;color:#c9c5bd;font-size:.75rem}
-#vistaCarta .dish[data-rest="atemporal"] .at-chantilly-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-#vistaCarta .dish[data-rest="atemporal"] .at-chantilly-grid label{position:relative;display:flex;align-items:center;gap:7px;min-width:0;min-height:60px;padding:8px 19px 8px 7px;border:1px solid #655a48;border-radius:11px;background:#151413;cursor:pointer}
-#vistaCarta .dish[data-rest="atemporal"] .at-chantilly-grid label svg{width:clamp(23px,4vw,36px);height:auto;flex:none;fill:none;stroke:#deb76c;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-#vistaCarta .dish[data-rest="atemporal"] .at-chantilly-grid label span{display:grid;gap:4px;min-width:0}
-#vistaCarta .dish[data-rest="atemporal"] .at-chantilly-grid b{font-size:.8rem;line-height:1.2;overflow-wrap:anywhere}
-#vistaCarta .dish[data-rest="atemporal"] .at-chantilly-grid small{font-size:.72rem;color:#f6ce65;line-height:1.2}
-#vistaCarta .dish[data-rest="atemporal"] :is(.at-chantilly-grid,.at-pack-grid) input{appearance:none;position:absolute;top:6px;right:6px;width:15px;height:15px;margin:0;border:1.5px solid #aaa49a;border-radius:50%;background:#151413;display:grid;place-items:center;cursor:pointer}
-#vistaCarta .dish[data-rest="atemporal"] :is(.at-chantilly-grid,.at-pack-grid) input:checked{background:#ffcf42;border-color:#ffcf42;color:#15100a}
-#vistaCarta .dish[data-rest="atemporal"] :is(.at-chantilly-grid,.at-pack-grid) input:checked:after{content:"✓";font-size:11px;font-weight:900;line-height:1}
-#vistaCarta .dish[data-rest="atemporal"] :is(.at-chantilly-grid,.at-pack-grid) input:focus-visible{outline:2px solid #fff;outline-offset:2px}
-#vistaCarta .dish[data-rest="atemporal"] :is(.at-chantilly-grid,.at-pack-grid) label:has(input:checked){border-color:#ffd24d;background:linear-gradient(140deg,#34270f,#1b1710 75%);box-shadow:0 0 0 1px #ffd24d,0 0 7px #e2a62038}
-#vistaCarta .dish[data-rest="atemporal"] .at-chantilly-grid label:has(input:disabled){opacity:.45;cursor:not-allowed}
-#vistaCarta .dish[data-rest="atemporal"] .at-pack legend{color:#f5c94b;font-size:.95rem}
-#vistaCarta .dish[data-rest="atemporal"] .at-pack-grid{gap:7px}
-#vistaCarta .dish[data-rest="atemporal"] .at-pack-grid label{padding:7px 5px;min-height:0;gap:6px}
-#vistaCarta .dish[data-rest="atemporal"] .at-pack-grid img,#vistaCarta .dish[data-rest="atemporal"] .at-pack-grid .at-pack-empty{height:clamp(55px,8vw,82px);aspect-ratio:auto;width:100%;object-fit:contain;background:#211e18}
-#vistaCarta .dish[data-rest="atemporal"] .at-pack-grid img{background:#fff}
-#vistaCarta .dish[data-rest="atemporal"] .at-pack-grid .at-pack-empty{font-size:2.3rem}
-#vistaCarta .dish[data-rest="atemporal"] .at-pack-grid small{font-size:.72rem;white-space:nowrap;padding:3px 5px}
-#vistaCarta .dish[data-rest="atemporal"] .at-pack-grid label:has([data-pack-none]:checked) small{background:#f4c343;color:#17100a}
-#vistaCarta .dish[data-rest="atemporal"] .at-pack-note{font-size:.73rem;line-height:1.4}
-@media(max-width:420px){#vistaCarta .dish[data-rest="atemporal"] .at-chantilly-grid label{gap:5px;padding-inline:5px 17px}#vistaCarta .dish[data-rest="atemporal"] .at-chantilly-grid label svg{width:22px}#vistaCarta .dish[data-rest="atemporal"] .at-pack-grid b{font-size:.7rem}}
-</style><style>
-#ghostMaintenance[hidden],#ghostMaintenancePreview[hidden],#ghostMaintenance [hidden]{display:none!important}
-html:not([data-ghost-maintenance]) body>:not(#ghostLoading):not(#ghostMaintenance):not(script):not(style),html:is([data-ghost-maintenance="checking"],[data-ghost-maintenance="blocked"],[data-ghost-maintenance="error"]) body>:not(#ghostLoading):not(#ghostMaintenance):not(script):not(style){display:none!important}
-#ghostLoading{display:none;position:fixed;inset:0;place-content:center;justify-items:center;gap:12px;background:#101010;color:#f6cd60;font:600 14px system-ui,sans-serif}
-html:not([data-ghost-maintenance]) #ghostLoading,html[data-ghost-maintenance="checking"] #ghostLoading{display:grid}
-#ghostLoading img{width:64px;height:64px;object-fit:contain}
-#ghostLoading .gm-spinner{width:24px;height:24px;border:2px solid #51432b;border-top-color:#f6cd60;border-radius:50%;animation:gm-spin .8s linear infinite}
-@keyframes gm-spin{to{transform:rotate(360deg)}}
-@media(prefers-reduced-motion:reduce){#ghostLoading .gm-spinner{animation:none}}
-#ghostMaintenance{position:fixed;inset:0;z-index:2147483647;overflow:auto;display:grid;place-items:center;padding:22px;background:radial-gradient(ellipse at 50% 0,#392a0d,#10100e 45%,#090909);color:#fff;box-sizing:border-box}
-#ghostMaintenance .gm-card{width:min(100%,540px);box-sizing:border-box;padding:clamp(22px,5vw,48px);display:grid;justify-items:center;gap:16px;text-align:center;border:1px solid #9b7836;border-radius:24px;background:#14120f;box-shadow:0 12px 70px #0008}
-#ghostMaintenance img{object-fit:contain}#ghostMaintenance .gm-brand{font-weight:900;letter-spacing:.08em;font-size:1.35rem}#ghostMaintenance .gm-brand b,#ghostMaintenance .gm-kicker{color:#f4c74e}
-#ghostMaintenance .gm-kicker{font-size:.85rem}#ghostMaintenance h1{font-size:clamp(1.6rem,5vw,2.4rem);line-height:1.12;margin:0}
-#ghostMaintenance p{color:#d1c9ba;line-height:1.6;margin:0;overflow-wrap:anywhere}
-#ghostMaintenance small{color:#9e9688;font-size:.78rem}
-#ghostMaintenance .gm-actions{display:grid;gap:12px;width:100%;margin:6px 0}
-#ghostMaintenance button,#ghostMaintenance a{font:inherit;min-height:44px;display:grid;place-items:center;border:1px solid #a88738;border-radius:12px;padding:9px;color:#f5cf68;text-decoration:none;background:#19150e;cursor:pointer}
-#ghostMaintenance button{background:#efc341;color:#19130a;font-weight:800}
-#ghostMaintenancePreview{background:#eec046;color:#1a1305;padding:9px 12px;text-align:center;font-size:.8rem;font-weight:800;position:relative;z-index:5}
-#ghostMaintenancePreview a{color:inherit;text-decoration:underline;margin-left:8px}
-</style><style>
-.checkout-packs{display:grid;gap:9px;padding:12px;border:1px solid #786038;border-radius:14px;background:#171510;min-width:0}
-.checkout-packs h3,.checkout-packs h4,.checkout-packs p{margin:0}
-.checkout-packs h3{color:#f4ca54;font-size:1rem}
-.checkout-packs p{color:#d0c7b7;font-size:.78rem;line-height:1.45}
-.checkout-pack-group{display:grid;gap:8px;min-width:0}
-.checkout-pack-group h4{font-size:.87rem;color:#efcf83}
-.checkout-pack-line{border:1px solid #504638;border-radius:10px;background:#151514;min-width:0}
-.checkout-pack-line summary{display:flex;justify-content:space-between;align-items:center;gap:10px;list-style:none;cursor:pointer;padding:10px}
-.checkout-pack-line summary::-webkit-details-marker{display:none}
-.checkout-pack-line summary b,.checkout-pack-line summary small{display:block}
-.checkout-pack-line summary b{font-size:.86rem}
-.checkout-pack-line summary small{font-size:.76rem;color:#e0bc65;margin-top:4px}
-.checkout-pack-chevron{color:#ffce4d;font-size:1.2rem}
-.checkout-pack-line[open] .checkout-pack-chevron{transform:rotate(180deg)}
-.checkout-pack-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding:0 8px 8px}
-.checkout-pack-options label{position:relative;display:flex;gap:7px;align-items:center;min-height:64px;padding:7px 18px 7px 6px;border:1px solid #544936;border-radius:9px;background:#1c1914;cursor:pointer;min-width:0}
-.checkout-pack-options label:has(input:checked){border-color:#f6c646;background:#2d2413;box-shadow:0 0 0 1px #f6c646}
-.checkout-pack-options input{position:absolute;right:5px;top:5px;accent-color:#f6c646;width:14px;height:14px;margin:0}
-.checkout-pack-options img,.checkout-pack-icon{width:43px;height:43px;object-fit:contain;flex:none;border-radius:6px;background:#fff}
-.checkout-pack-icon{display:grid;place-items:center;background:#302719;color:#eac56b;font-size:1.4rem}
-.checkout-pack-options b,.checkout-pack-options small{display:block;font-size:.72rem;overflow-wrap:anywhere;line-height:1.25}
-.checkout-pack-options small{color:#f6cc61;margin-top:4px}
-@media(max-width:390px){.checkout-pack-options{grid-template-columns:1fr}.checkout-pack-options label{min-height:52px}}
-</style><style>
-#vistaCarta .dish[data-rest="atemporal"] .at-ginger{padding:7px 9px;margin:3px 0;background:#171614}
-#vistaCarta .dish[data-rest="atemporal"] .at-ginger legend{font-size:.84rem;font-weight:600;color:#d9d4ca}
-#vistaCarta .dish[data-rest="atemporal"] .at-ginger .at-chantilly-grid label{min-height:44px;padding:7px 22px 7px 9px;justify-content:center;text-align:center}
-#vistaCarta .dish[data-rest="atemporal"] .at-ginger .at-chantilly-grid b{font-size:.88rem}
-#vistaCarta .dish[data-rest="atemporal"]:has(.at-ginger) .dish-opc__add{flex:1 0 100%;width:100%;margin-left:0;box-sizing:border-box}
-</style><style>
-#vistaCarta .dish[data-rest="atemporal"] .at-panini .at-chantilly-grid label{min-height:50px}
-#vistaCarta .dish[data-rest="atemporal"] .at-panini .at-chantilly-grid small{font-weight:700;color:#e8bd45;font-size:.78rem}
-#vistaCarta .dish[data-rest="atemporal"] .at-panini .at-chantilly-grid label span{text-align:center}
-</style></head>
+  <link rel="stylesheet" href="css/dorado.css?v=11">
+</head>
 <body>
 <div id="ghostLoading" role="status" aria-live="polite"><img src="assets/logo-sm.png" alt="Servicios Ghost" width="64" height="64"><span class="gm-spinner" aria-hidden="true"></span><span>Cargando tienda…</span></div>
 <section id="ghostMaintenance" role="status" aria-live="polite" hidden>
@@ -269,12 +172,12 @@ html:not([data-ghost-maintenance]) #ghostLoading,html[data-ghost-maintenance="ch
         <div class="directorio__buscar" id="buscadorFijo" role="search" aria-label="Locales y platos">
           <div class="search__box">
             <svg class="search__icon" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
-            <input type="search" id="buscador" class="search__input" placeholder="Buscar restaurante, plato o producto…" aria-label="Buscar restaurante, plato o producto…" autocomplete="off" enterkeyhint="search" />
+            <input type="search" id="buscador" class="search__input" placeholder="Buscar restaurantes, platos o bebidas…" aria-label="Buscar restaurantes, platos o bebidas…" autocomplete="off" enterkeyhint="search" />
             <button type="button" class="search__limpiar" id="buscadorLimpiar" hidden aria-label="Borrar búsqueda">✕</button>
           </div>
         </div>
         <section id="estadosLocales" aria-label="Novedades y locales" hidden>
-          <div class="sg-seccion"><div><h2>Estados</h2><p>Novedades de los establecimientos</p></div><button type="button" class="sg-enlace" data-ver-estados>Ver todos →</button></div>
+          <div class="sg-seccion"><div><h2>Estados</h2><p>Novedades de tus establecimientos favoritos</p></div><button type="button" class="sg-enlace" data-ver-estados>Ver todos →</button></div>
           <div id="estadosLista"></div><article id="ghStoryFeatured" hidden aria-label="Historia destacada"></article>
           <div id="estadoVisor" role="dialog" aria-modal="true" aria-labelledby="estadoLocal" hidden>
             <div id="estadoProgreso" class="estado-visor__progreso" aria-hidden="true"></div>
@@ -306,6 +209,7 @@ html:not([data-ghost-maintenance]) #ghostLoading,html[data-ghost-maintenance="ch
           <h2 class="bloque__title" id="tituloRestaurantes">Establecimientos</h2><button type="button" class="sg-enlace" data-destino="locales">Ver todos →</button>
           <span class="locales__resumen" id="resumenAbiertos" hidden></span>
         </div>
+        <p class="locales-subtitulo">Restaurantes disponibles en Servicios Ghost</p>
         <div class="directorio__seleccion" id="filtrosResumen" hidden>
           <span id="filtroActual"></span>
           <button type="button" class="btn-link" id="btnQuitarFiltros" data-quitar-categoria>Quitar filtro</button>
@@ -411,11 +315,13 @@ html:not([data-ghost-maintenance]) #ghostLoading,html[data-ghost-maintenance="ch
   <div class="sheet" id="sheet" hidden>
     <div class="sheet__backdrop" data-sheet-backdrop></div>
     <div class="sheet__panel" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
-      <div class="pedido-marca"><img src="assets/inicio/ghost.webp" alt="" width="41" height="35"><span>Servicios <b>Ghost</b></span></div>
+      <div class="pedido-marca"><img src="assets/inicio/ghost.webp" alt="" width="41" height="35"><span>Servicios <b>Ghost</b></span><button class="sg-menu sg-alertas" data-destino="promos" aria-label="Promociones"><svg class="sg-icon" aria-hidden="true"><use href="#sg-campana"/></svg></button>
+      <button class="sg-menu sg-perfil" data-destino="cuenta" aria-label="Mi cuenta"><svg class="sg-icon" aria-hidden="true"><use href="#sg-cuenta"/></svg></button></div>
+      <button type="button" class="pedido-buscar" data-destino="buscar"><svg class="sg-icon" aria-hidden="true"><use href="#sg-buscar"/></svg>Buscar restaurantes, platos o bebidas…</button>
       <div class="sheet__head">
-        <h2 class="sheet__title" id="sheetTitle">Tu pedido</h2>
-        <button type="button" class="icon-btn" data-sheet-close aria-label="Cerrar el pedido">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        <h2 class="sheet__title" id="sheetTitle" tabindex="-1">Tu pedido</h2>
+        <button type="button" class="icon-btn" data-sheet-close aria-label="Volver">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m11 5-7 7 7 7M4 12h16"/></svg>
         </button>
       </div>
       <div class="sheet__body" id="sheetBody"><!-- contenido dinámico --></div>
@@ -486,6 +392,6 @@ html:not([data-ghost-maintenance]) #ghostLoading,html[data-ghost-maintenance="ch
   <script defer src="js/store.js?v=55"></script>
   <script defer src="js/visitas.js?v=45"></script>
   <script defer src="js/mantenimiento.js?v=2"></script>
-  <script defer src="js/app.js?v=92" onerror="document.documentElement.dataset.arranque='error'"></script>
+  <script defer src="js/app.js?v=93" onerror="document.documentElement.dataset.arranque='error'"></script>
 </body>
 </html>

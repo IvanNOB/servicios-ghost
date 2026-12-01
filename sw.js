@@ -6,7 +6,7 @@
    para que la app abra igual y se pueda mirar la carta.
    No toca nada de otros dominios (Supabase, WhatsApp, fuentes).
    ===================================================================== */
-var CACHE = "ghost-v17";
+var CACHE = "ghost-v18";
 var BASICOS = [
   "./",
   "index.html",
@@ -15,8 +15,9 @@ var BASICOS = [
   "css/distribucion.css?v=15",
   "css/estados.css?v=6",
   "css/portada.css?v=4",
-  "css/dorado.css?v=10",
+  "css/dorado.css?v=11",
   "assets/inicio/ghost.webp",
+  "assets/inicio/confirmacion-ghost.webp",
   "assets/inicio/entrega-domicilio.webp",
   "assets/inicio/entrega-recoger.webp",
   "assets/inicio/hora.webp",
@@ -27,7 +28,7 @@ var BASICOS = [
   "js/store.js?v=55",
   "js/visitas.js?v=45",
   "js/mantenimiento.js?v=2",
-  "js/app.js?v=92",
+  "js/app.js?v=93",
   "js/barra-dbarrio.js?v=9",
   "js/hielo-dbarrio.js?v=1",
   "assets/logo-sm.png",
@@ -61,6 +62,17 @@ self.addEventListener("fetch", function (e) {
   var recursoInterfaz = /\.(js|css)$/.test(url.pathname);
   var clave = url.origin + url.pathname;
   if (recursoInterfaz && url.searchParams.has("v")) clave += "?v=" + encodeURIComponent(url.searchParams.get("v"));
+  // Las revisiones del manifiesto ya se precargaron al instalar esta versión.
+  if (recursoInterfaz && BASICOS.includes(url.pathname.slice(1) + url.search)) {
+    e.respondWith(caches.open(CACHE).then(async function (cache) {
+      var guardado = await cache.match(clave);
+      if (guardado) return guardado;
+      var respuesta = await fetch(req);
+      if (respuesta.ok) await cache.put(clave,respuesta.clone()).catch(function () {});
+      return respuesta;
+    }));
+    return;
+  }
   var opciones = req.mode === "navigate" || recursoInterfaz ? {cache:"no-cache"} : undefined;
   e.respondWith(
     fetch(req, opciones).then(function (res) {

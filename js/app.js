@@ -298,7 +298,12 @@
   function findItem(restId, itemId) {
     // Primero en los almuerzos armados dinámicamente.
     if (almuerzosArmados[itemId] && almuerzosArmados[itemId].restId === restId) {
-      return almuerzosArmados[itemId].item;
+      var armado = almuerzosArmados[itemId].item;
+      if (armado._base && armado._base !== itemId && !armado.foto) {
+        var base = findRest(restId)?.carta.flatMap(function (sec) { return sec.items; }).find(function (it) { return it.id === armado._base; });
+        if (base?.foto) return Object.assign({},armado,{foto:base.foto});
+      }
+      return armado;
     }
     var r = findRest(restId);
     if (!r) return null;
@@ -737,13 +742,15 @@
     var portada = config.fotoPersonalizada && /^https:\/\//i.test(config.fotoPersonalizada) ? {foto:config.fotoPersonalizada} : items.find(function (it) { return it.id === config.portada && it.foto; }) || elegidos.find(function (it) { return it.foto; }) || items.find(function (it) { return it.foto; });
     var ginger = items.some(function (it) { return /ginger/i.test(it.n); });
     var destino = ' data-ir-rest="' + esc(r.id) + '"';
+    var itemDestacado = items.find(function (it) { return it.id === config.portada; }) || elegidos[0];
+    var accionDestacada = destino + (itemDestacado ? ' data-ir-item="' + esc(itemDestacado.id) + '"' : '');
     var html = '<div class="at-hero">' +
       (portada ? '<img class="at-hero-photo" src="' + esc(portada.foto) + '" alt="" loading="lazy" decoding="async">' : '') +
-      '<span class="at-tag">🔥 ' + esc(config.titulo || "Especial de la semana") + '</span><div class="at-brand">' +
+      '<span class="at-tag">' + esc(config.titulo || "Especial de la semana") + '</span><div class="at-brand">' +
       (r.logo ? '<img class="at-logo" src="' + esc(r.logo) + '" alt="" loading="lazy" decoding="async">' : '') +
       '<div><h2 class="at-name">Atemporal Coffee</h2><p class="at-sub">' + esc(r.cat || "Café y bebidas") + '</p></div></div>' +
       '<p class="at-slogan">' + esc(config.mensaje || (ginger ? "Refresca tu semana con nuestros Iced Ginger" : "Sabor que cambia tu rutina")) + '</p>' +
-      '<div class="at-actions"><button type="button" class="at-cta at-outline"' + destino + '>Ver carta</button><button type="button" class="at-cta"' + destino + '>' + (abiertoAhora(r) ? "Pedir ahora" : "Consultar carta") + '</button></div></div>' +
+      '<div class="at-actions"><button type="button" class="at-cta at-outline"' + destino + '>Ver carta</button><button type="button" class="at-cta"' + accionDestacada + '>' + (abiertoAhora(r) ? "Pedir ahora" : "Consultar carta") + '</button></div></div>' +
       '<details class="at-recomendaciones"><summary>Recomendaciones Atemporal</summary><div class="at-grid">' +
       elegidos.map(function (it) {
         return '<article class="at-product">' +
@@ -761,23 +768,13 @@
     zona.hidden = false;
   }
 
-  // En la carta, la marca ocupa el espacio visual del banner. La portada
-  // de inicio conserva la foto del producto destacado configurado en el panel.
   function especialAtemporalCarta(r) {
-    if (r.id !== "atemporal" || $("#especialAtemporal").hidden) return "";
-    var original = $("#especialAtemporal").querySelector(".at-hero");
-    if (!original) return "";
+    if (r.id !== "atemporal") return "";
+    var zona = $("#especialAtemporal");
+    var original = zona.querySelector(".at-hero");
+    if (zona.hidden || !original) return "";
     var banner = original.cloneNode(true);
-    if (r.logo) {
-      banner.querySelector(".at-hero-photo")?.remove();
-      banner.querySelector(".at-logo")?.remove();
-      var logo = document.createElement("img");
-      logo.className = "at-hero-logo";
-      logo.src = r.logo;
-      logo.alt = r.nombre;
-      logo.decoding = "async";
-      banner.prepend(logo);
-    }
+    banner.querySelector(".at-outline")?.remove();
     return banner.outerHTML;
   }
 
@@ -860,7 +857,7 @@
     }
     elSinResultados.hidden = true;
 
-    if (!enModoFiltro()) lista = lista.slice(0, 4);
+    if (!enModoFiltro()) lista = lista.slice(0, 3);
     var html = "";
     for (var i = 0; i < lista.length; i++) {
       var r = lista[i];
@@ -925,6 +922,15 @@
     var abiertos = _buscaCarta.rest === restId && !_buscaCarta.q && elVistaCarta.querySelector(".carta-grupo")
       ? Array.from(elVistaCarta.querySelectorAll(".carta-grupo[open]"), function (grupo) { return grupo.id; })
       : null;
+    if (_buscaCarta.rest !== r.id) _buscaCarta = {rest:r.id, q:"", abiertos:null, categoria:"todas"};
+    var categorias = [{id:"todas", nombre:"Todas"}].concat(r.carta.map(function (sec, i) {
+      return {id:String(i), nombre:sec.sec};
+    }));
+    var filtrosCarta = '<h2 class="carta-categorias">Categorías</h2><p class="carta-ayuda">Explora nuestro menú</p>' +
+      '<nav class="carta-chips" aria-label="Categorías de la carta">' + categorias.map(function (cat) {
+        return '<button type="button" class="chip" data-categoria-carta="' + cat.id + '" aria-pressed="' +
+          (cat.id === _buscaCarta.categoria) + '">' + iconoCategoriaCarta(cat.nombre) + esc(cat.nombre) + '</button>';
+      }).join("") + '</nav>';
     var secciones = "";
     for (var s = 0; s < r.carta.length; s++) {
       var sec = r.carta[s];
@@ -943,7 +949,7 @@
           '</summary><div class="dishes">' + platos + '</div>' +
         '</details>';
     }
-    if (_buscaCarta.rest !== r.id) _buscaCarta = { rest: r.id, q: "", abiertos: null };
+
     var buscaCartaHTML = '<div class="carta-nav" id="cartaNav"><div class="carta-nav__buscar">' +
       iconoInicio("buscar") + '<input type="search" id="buscaCarta" placeholder="Buscar en ' + esc(r.nombre) +
       '…" aria-label="Buscar en toda la carta" autocomplete="off" enterkeyhint="search" value="' + esc(_buscaCarta.q) + '"></div></div>';
@@ -973,7 +979,7 @@
       "</div>" +
       (promoVigente(r) ? '<div class="promo-carta">🔥 <strong>' + esc(r.promo.texto) + "</strong>" + (r.promo.hasta ? ' <span class="muted">· hasta el ' + esc(r.promo.hasta.slice(8, 10) + "/" + r.promo.hasta.slice(5, 7)) + "</span>" : "") + "</div>" : "") +
       especialAtemporalCarta(r) +
-      almuerzoBloque + secciones;
+      almuerzoBloque + (secciones ? filtrosCarta : "") + secciones;
 
     $("#estadoVideo")?.pause();
     elVistaInicio.hidden = true;
@@ -1016,7 +1022,7 @@
 
     }
     window.scrollTo(0, 0);
-    if (_buscaCarta.q) filtrarCarta();
+    if (_buscaCarta.q || _buscaCarta.categoria !== "todas") filtrarCarta();
   }
 
   /* ---------------- Carta: buscador e índice de secciones ---------------- */
@@ -1065,7 +1071,7 @@
         d.hidden = !ok;
         if (ok) n++;
       });
-      grupo.hidden = !!t && n === 0;
+      grupo.hidden = t ? n === 0 : _buscaCarta.categoria !== "todas" && grupo.dataset.sec !== _buscaCarta.categoria;
       if (t) grupo.open = n > 0;
       else if (_buscaCarta.abiertos) grupo.open = _buscaCarta.abiertos.includes(grupo.id);
       visibles += n;
@@ -1206,7 +1212,7 @@
     var r = findRest(restId), it = r && findItem(restId, itemId);
     if (!it || it.agotado || !abiertoAhora(r)) return;
     detalleProducto.innerHTML = '<div class="sg-dialog-head"><button type="button" class="sg-iconbtn" data-producto-cerrar aria-label="Volver">' +
-      iconoInicio("atras") + '</button><span>Servicios <b>Ghost</b></span></div>' +
+      iconoInicio("atras") + '</button><img src="assets/inicio/ghost.webp" alt="" width="43" height="36"><span>Servicios <b>Ghost</b></span></div>' +
       (it.foto ? '<img class="detalle-foto" src="' + esc(it.foto) + '" alt="" decoding="async">' : '') +
       '<h2 id="productoDetalleTitulo">' + esc(it.n) + '</h2>' +
       (it.d ? '<p class="detalle-desc">' + esc(it.d) + '</p>' : '') +
@@ -1359,6 +1365,7 @@
       d: it.d || "",
       p: it.p + extra,
       _combo: true,
+      foto: it.foto || "",
       _base: it.id,
       _surtido: mezcla,
       _elec: valores,
@@ -1569,7 +1576,7 @@
     if (nota) notasCart[clave] = nota;
     setQty(r.id, combo.id, getQty(r.id, combo.id) + cantidad);
     guardarNotas();
-    if (detalle) { detalle.close(); toast(it.n + " agregado al pedido"); }
+    if (detalle) { detalle.close(); toast(it.n + " agregado al pedido", 2800, "toast-app--producto"); }
     refreshCart();
     repintarPlato(r.id, it.id);
     // Listo para el siguiente: sin adiciones marcadas.
@@ -1624,6 +1631,7 @@
       var cantidad = Math.max(1, Math.min(99, Math.trunc(Number($("#productoDetalle [data-producto-cantidad]").value) || 1)));
       var empaque = cont.querySelector('[name="detalle-empaque"]:checked');
       if (empaque?.value) total += empaquesCheckout(r, it).find(function (p) { return p.id === empaque.value; })?.precio || 0;
+      detalleProducto.querySelector(".detalle-precio strong").textContent = precioTxt(total);
       btn.textContent = "Agregar al pedido · " + precioTxt(total * cantidad) + " →";
     } else btn.textContent = "Agregar · " + (selectorTarjetas ? precioTxt(total) : money(total));
   }
@@ -1947,6 +1955,7 @@
   function closeSheet() {
     if(enviandoPedido)return;
     pasoEntrega = false;
+    datosAbiertos = false;
     $("#explorador").before(navegacion);
     elSheet.hidden = true;
     marcarDestino(vistaActual ? "restaurantes" : "inicio");
@@ -2068,8 +2077,8 @@
       ? datos.destinatario.referencia || "Por coordinar con quien recibe" : [datos.direccion, datos.barrio].filter(Boolean).join(" · ") || "Ubicación compartida";
     elSheetBody.innerHTML =
       '<div class="confirm">' +
-        '<div class="confirm__hero"><img class="sg-mascota" src="assets/inicio/confirmado.webp" alt=""><div>' +
-        '<h3 class="confirm__title">¡Pedido registrado!</h3>' +
+        '<div class="confirm__hero"><img class="sg-mascota" src="assets/inicio/confirmacion-ghost.webp" width="273" height="270" alt=""><div>' +
+        '<h3 class="confirm__title">¡Pedido <strong>registrado!</strong></h3>' +
         '<p class="confirm__text">' + (varios
           ? 'Confirma el envío por WhatsApp con cada restaurante.'
           : 'Confirma el pedido por WhatsApp con ' + esc(nombreUno) + '.') + '</p>' +
@@ -2080,7 +2089,8 @@
         '<div class="confirm-datos"><div>' + iconoInicio("envio") + '<b>Entrega</b>' + esc(ubicacionEntrega) +
         '</div><div><b>Método de pago</b>' + esc(datos.pago) + '</div></div>' +
         '<div class="confirm__wa">' + botones + '</div>' +
-        '<button type="button" class="btn-copy" data-track-open="' + esc(codigo) + '">Seguir mi pedido →</button>' +
+        '<div class="confirm-acciones"><button type="button" class="btn-copy" data-compartir-pedido="' + esc(codigo) + '">Compartir pedido</button>' +
+        '<button type="button" class="btn-copy" data-track-open="' + esc(codigo) + '">Seguir mi pedido →</button></div>' +
         '<button type="button" class="btn confirm-inicio" data-confirm-inicio>Volver al inicio</button>' +
       '</div>';
     elSheetBody.scrollTop = 0;
@@ -2326,7 +2336,7 @@
     return { nombre: q("r_nombre"), telefono: q("r_telefono"), referencia: q("r_referencia") };
   }
 
-  var pasoEntrega = false;
+  var pasoEntrega = false, datosAbiertos = false;
 
   function resumenPersonalizacion(key) {
     var nota = notaDe(key);
@@ -2338,14 +2348,16 @@
     var bolsa = elSheetBody.querySelector("[data-bolsa]");
     if (!bolsa) return;
     var form = elSheetBody.querySelector("#pedidoForm");
-    $("#sheetTitle").textContent = pasoEntrega ? "Selecciona tu pedido" : "Tu pedido";
+    $("#sheetTitle").textContent = pasoEntrega ? (datosAbiertos ? "Datos y pago" : "Selecciona tu pedido") : "Tu pedido";
+    form.querySelector("[data-selector-entrega]").hidden = datosAbiertos;
+    form.querySelector("[data-datos-entrega]").hidden = !datosAbiertos;
     bolsa.hidden = pasoEntrega;
     form.hidden = !pasoEntrega;
     var nota = elSheetBody.querySelector("[data-nota-entrega]");
-    if (nota) (pasoEntrega ? form : bolsa).insertBefore(nota, pasoEntrega ? form.querySelector(".actions") : bolsa.querySelector("[data-vaciar-pedido]"));
+    if (nota) (pasoEntrega ? form.querySelector(".actions") : bolsa.querySelector("#resumenTotales") || bolsa.querySelector("[data-vaciar-pedido]")).before(nota);
     var totales = document.getElementById("resumenTotales");
     if (totales) {
-      if (pasoEntrega) form.insertBefore(totales, form.querySelector(".actions"));
+      if (pasoEntrega) form.querySelector(".actions").before(totales);
       else bolsa.insertBefore(totales, bolsa.querySelector("[data-vaciar-pedido]"));
     }
     bolsa.querySelectorAll("[data-editor-origen]").forEach(function (origen) {
@@ -2408,8 +2420,8 @@
         var tarj = maxDed && Array.isArray(tarjetasCart[kNota]) && tarjetasCart[kNota].some(tieneTexto) ? tarjetasCart[kNota] : null;
         lineas +=
           '<div class="cart-line">' +
-            '<div class="cart-line__info">' + (item.foto ? '<img class="sg-mini-pedido" alt="" src="' + esc(fotoMiniatura(item.foto)) + '">' : '') +
-              '<div class="cart-line__name">' + esc(item.n) + "</div>" +
+            (item.foto ? '<img class="sg-mini-pedido" alt="" src="' + esc(fotoMiniatura(item.foto)) + '">' : '') +
+              '<div class="cart-line__info"><div class="cart-line__name">' + esc(item.n) + "</div>" +
               (item.d ? '<p class="cart-line__desc">' + esc(item.d) + '</p>' : '') +
               '<div class="cart-line__price">'  + esc(item.p > 0 ? money(item.p) + " c/u" : precioTxt(0)) + "</div>" +
             "</div>" +
@@ -2448,14 +2460,14 @@
     var datosPrevios = previo || { barrio: vBarrio, domicilio: tarifaDomicilio(vBarrio) };
 
     elSheetBody.innerHTML =
-      '<section data-bolsa><div class="pedido-cantidad">' + iconoInicio("pedido") + totalProductos() + ' productos</div>' + gruposHTML +
+      '<section data-bolsa><div class="pedido-cantidad">' + iconoInicio("pedido") + totalProductos() + (totalProductos() === 1 ? " producto" : " productos") + '</div>' + gruposHTML +
       avisosCerrados(groups) + empaquesCheckoutHTML(groups) +
       '<div id="resumenTotales">' + resumenTotalesHTML(datosPrevios) + "</div>" +
       (hayPorConfirmar()
         ? '<p class="cart-note">Algunos productos tienen precio a confirmar: te lo decimos por WhatsApp.</p>' : "") +
       '<button type="button" class="btn-link cart-vaciar" data-vaciar-pedido>🗑️ Vaciar todo el pedido</button>' +
       '<button class="btn btn--primary" type="button" data-bolsa-paso>Finalizar pedido →</button></section>' +
-      '<form class="form" id="pedidoForm" novalidate><button type="button" class="btn-link" data-bolsa-paso>Volver al pedido</button>'  +
+      '<form class="form" id="pedidoForm" novalidate><div data-selector-entrega>'  +
         '<p class="entrega-subtitulo">Elige cómo quieres recibir tu pedido</p><fieldset class="entrega-opciones"><legend class="sr-only">Entrega</legend>' +
           '<label><input type="radio" name="entrega" value="domicilio"' + (previo?.recoger ? "" : " checked") + '><img class="entrega-foto" src="assets/inicio/entrega-domicilio.webp" alt="" loading="lazy">' + iconoInicio("envio") + '<b>Domicilio</b><span>Te lo llevamos a tu dirección</span></label>' +
           '<label><input type="radio" name="entrega" value="recoger"' + (previo?.recoger ? " checked" : "") + '><img class="entrega-foto" src="assets/inicio/entrega-recoger.webp" alt="" loading="lazy">' + iconoInicio("local") + '<b>Para recoger</b><span>Recoge en el establecimiento</span></label></fieldset>' +
@@ -2467,6 +2479,10 @@
             '<label class="pay__option"><input type="radio" name="modo" value="regalo"' + (modoEntrega === "regalo" ? " checked" : "") + " /> Regalo</label>" +
           "</div>" +
         "</div>" +
+        '<div class="entrega-direccion"><strong data-direccion-titulo>Dirección de entrega</strong><button type="button" data-paso-datos data-editar-direccion><span data-direccion-resumen></span><b>Editar</b></button></div>' +
+        '<div class="entrega-cifras">' + (groups.length === 1 && groups[0].rest.tiempo ? '<div>' + iconoInicio("reloj") + '<span>Tiempo estimado<strong>' + esc(groups[0].rest.tiempo) + '</strong></span></div>' : '') +
+        '<div>' + iconoInicio("envio") + '<span>Domicilio<strong data-costo-entrega></strong></span></div></div>' +
+        '<button type="button" class="btn" data-paso-datos>Continuar con el pedido →</button></div><div data-datos-entrega hidden>' +
         '<h3 class="form__heading" data-modo-titulo>' + (modoEntrega === "regalo" ? "Tus datos (quien compra)" : "Datos de entrega") + "</h3>" +
         (c.nombre ? '<p class="form__hint form__hint--ok">✓ Revisa tus datos de entrega guardados.</p>' : "") +
         '<div class="field">' +
@@ -2526,7 +2542,7 @@
           '<p class="copy-msg copy-msg--falta" id="faltaInfo" role="status" aria-live="polite" hidden></p>' +
           '<p class="copy-msg" id="copyMsg" role="status" aria-live="polite"></p>' +
         "</div>" +
-      "</form>";
+      "</div></form>";
 
     enlazarFormulario();
   }
@@ -2591,8 +2607,15 @@
         fOtro.hidden = !esOtro;
         if (esOtro && document.activeElement === fBarrio) fOtro.focus();
       }
+      var datos = leerFormulario(form);
       var cont = $("#resumenTotales");
-      if (cont) cont.innerHTML = resumenTotalesHTML(leerFormulario(form));
+      if (cont) cont.innerHTML = resumenTotalesHTML(datos);
+      var direccion = form.querySelector(".entrega-direccion");
+      direccion.hidden = datos.recoger;
+      direccion.querySelector("[data-direccion-titulo]").textContent = datos.modo === "regalo" ? "Entrega del regalo" : "Dirección de entrega";
+      direccion.querySelector("[data-direccion-resumen]").textContent = datos.modo === "regalo"
+        ? datos.destinatario.referencia || "Agregar referencia" : [datos.direccion,datos.barrio].filter(Boolean).join(" · ") || (datos.ubicacion ? "Ubicación compartida" : "Agregar dirección o ubicación");
+      form.querySelector("[data-costo-entrega]").textContent = datos.recoger ? "Sin costo" : datos.domicilio == null ? "Por confirmar" : money(datos.domicilio);
     }
     form.addEventListener("input", function (e) {
       var t = e.target;
@@ -2608,7 +2631,7 @@
       if (e.target && ["modo","entrega"].includes(e.target.name)) {
         aplicarModo();
         validar(true);
-        if (modoEntrega === "regalo") { var rn = $("#fRNombre"); if (rn && !rn.value) rn.focus(); }
+        if (datosAbiertos && modoEntrega === "regalo") { var rn = $("#fRNombre"); if (rn && !rn.value) rn.focus(); }
       }
       if (e.target && e.target.name === "pago") pintarTransferencia();
       actualizarTotales();
@@ -2620,7 +2643,7 @@
 
     form.addEventListener("submit", async function (e) {
       e.preventDefault();
-      if (btnWa.disabled || enviandoPedido) return;
+      if (!pasoEntrega || !datosAbiertos || btnWa.disabled || enviandoPedido) return;
       if (!window.GhostMaintenance?.canOrder()) { toast("Tienda no disponible para pedidos reales."); return; }
       var datos=leerFormulario(form), grupos=groupedCart();
       if(faltantesEntrega(datos).length){validar(true);return;}
@@ -2877,6 +2900,15 @@
     // --- Seguimiento de pedido ---
     var copiarCodigo = t.closest("[data-copiar-codigo]");
     if (copiarCodigo && navigator.clipboard) { navigator.clipboard.writeText(copiarCodigo.dataset.copiarCodigo).then(function () { toast("Código copiado"); }).catch(function () { toast("Selecciona el código para copiarlo."); }); return; }
+    var compartirPedido = t.closest("[data-compartir-pedido]");
+    if (compartirPedido) {
+      var url = urlSeguimiento(compartirPedido.dataset.compartirPedido);
+      if (navigator.share) navigator.share({title:"Seguimiento de mi pedido",url:url}).catch(function () {});
+      else if (navigator.clipboard) navigator.clipboard.writeText(url).then(function () { toast("Enlace copiado"); }).catch(function () { prompt("Enlace del pedido",url); });
+      else prompt("Enlace del pedido",url);
+      return;
+    }
+
     if (t.closest("[data-confirm-inicio]")) { closeSheet(); irAInicio(); return; }
     var trOpen = t.closest("[data-track-open]");
     if (trOpen) { e.preventDefault(); if (!elSheet.hidden) closeSheet(); abrirSeguimiento(trOpen.getAttribute("data-track-open") || ""); return; }
@@ -2894,7 +2926,18 @@
     var pop = t.closest("[data-ir-rest]");
     if (pop) { irAPlato(pop.getAttribute("data-ir-rest"), pop.getAttribute("data-ir-item")); return; }
 
-    if (t.closest("[data-sheet-close]")) { e.preventDefault(); closeSheet(); return; }
+    if (t.closest("[data-sheet-close]")) {
+      e.preventDefault();
+      if (_mostrandoConfirmacion || !elSheetBody.querySelector("#pedidoForm") || !pasoEntrega) closeSheet();
+      else {
+        if (datosAbiertos) datosAbiertos = false;
+        else pasoEntrega = false;
+        distribuirBolsa();
+        elSheetBody.scrollTop = 0;
+        $("#sheetTitle").focus({preventScroll:true});
+      }
+      return;
+    }
     if (t.hasAttribute && t.hasAttribute("data-sheet-backdrop")) { e.preventDefault(); closeSheet(); return; }
 
     // --- Abrir la hoja ---
@@ -3006,9 +3049,10 @@
     var categoriaCarta = t.closest("[data-categoria-carta]");
     if (categoriaCarta) {
       if (_buscaCarta.q) { $("#buscaCarta").value = ""; filtrarCarta(""); }
-      var todas = categoriaCarta.dataset.categoriaCarta === "todas";
+      _buscaCarta.categoria = categoriaCarta.dataset.categoriaCarta;
+      var todas = _buscaCarta.categoria === "todas";
       elVistaCarta.querySelectorAll("[data-categoria-carta]").forEach(function (b) { b.setAttribute("aria-pressed", String(b === categoriaCarta)); });
-      elVistaCarta.querySelectorAll(".carta-grupo").forEach(function (g) { g.open = todas || g.dataset.sec === categoriaCarta.dataset.categoriaCarta; });
+      elVistaCarta.querySelectorAll(".carta-grupo").forEach(function (g) { g.hidden = !todas && g.dataset.sec !== _buscaCarta.categoria; g.open = !g.hidden; });
       return;
     }
     if (t.closest("[data-ver-estados]")) {
@@ -3085,11 +3129,21 @@
   });
 
   document.addEventListener("click", function (e) {
+    var avanzar = e.target.closest("[data-paso-datos]");
+    if (avanzar) {
+      datosAbiertos = true;
+      distribuirBolsa();
+      elSheetBody.scrollTop = 0;
+      var foco = avanzar.hasAttribute("data-editar-direccion") ? (modoEntrega === "regalo" ? "#fRReferencia" : "#fDireccion") : "#fNombre";
+      elSheetBody.querySelector(foco)?.focus({preventScroll:true});
+      return;
+    }
     if (e.target.closest("[data-bolsa-paso]")) {
+      datosAbiertos = false;
       pasoEntrega = !pasoEntrega;
       distribuirBolsa();
       elSheetBody.scrollTop = 0;
-      elSheetBody.querySelector(pasoEntrega ? "form [data-bolsa-paso]" : "section [data-bolsa-paso]").focus({preventScroll:true});
+      $("#sheetTitle").focus({preventScroll:true});
     }
     var quitar = e.target.closest("[data-tarj-quitar]");
     if (quitar) {
@@ -3615,7 +3669,13 @@
     var nodo = elVistaCarta.querySelector('[data-dish][data-item="' + cssId(itemId) + '"]');
     if (!nodo) return;
     var grupo = nodo.closest(".carta-grupo");
-    if (grupo) grupo.open = true;
+    if (grupo) {
+      if (grupo.hidden) {
+        elVistaCarta.querySelector('[data-categoria-carta="todas"]')?.click();
+        filtrarCarta("");
+      }
+      grupo.open = true;
+    }
     setTimeout(function () {
       if (nodo.scrollIntoView) nodo.scrollIntoView({ behavior: "smooth", block: "center" });
       nodo.classList.add("dish--destacado");
@@ -3890,9 +3950,9 @@
   }
 
   /* --------------------------- Avisos (toast) --------------------- */
-  function toast(msg, ms) {
+  function toast(msg, ms, clase) {
     var t = document.createElement("div");
-    t.className = "toast-app";
+    t.className = clase ? "toast-app " + clase : "toast-app";
     t.setAttribute("role", "status");
     t.textContent = msg;
     document.body.appendChild(t);
