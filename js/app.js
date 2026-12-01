@@ -4203,6 +4203,13 @@
   }
 
   var _recomendadosHTML = "";
+  var masRecomendados = document.getElementById("masRecomendados");
+  masRecomendados?.addEventListener("click", function () {
+    var grid = document.getElementById("gridRecomendados");
+    var expandido = grid.classList.toggle("sg-home-expanded");
+    masRecomendados.setAttribute("aria-expanded", String(expandido));
+    masRecomendados.textContent = expandido ? "Ver menos recomendaciones ↑" : "Ver más recomendaciones ↓";
+  });
   function renderRecomendados() {
     var sec = document.getElementById("recomendado");
     var grid = document.getElementById("gridRecomendados");
@@ -4214,6 +4221,7 @@
     var lista = seleccionarRecomendados(abiertos.length ? abiertos : DATA, populares);
     sec.hidden = !lista.length;
     aviso.hidden = !!abiertos.length;
+    if (masRecomendados) masRecomendados.hidden = lista.length <= 2;
     var tarjetas = [];
     lista.forEach(function (x) {
       var r = x.r, it = x.it;

@@ -77,7 +77,7 @@
   <link rel="stylesheet" href="css/distribucion.css?v=15">
   <link rel="stylesheet" href="css/estados.css?v=6">
   <link rel="stylesheet" href="css/portada.css?v=4">
-  <link rel="stylesheet" href="css/dorado.css?v=7">
+  <link rel="stylesheet" href="css/dorado.css?v=8">
 <style>
 #vistaCarta .at-pack{grid-column:1/-1;min-width:0;border:1px solid #a98439;border-radius:14px;padding:12px;margin:8px 0;background:#12110f}
 #vistaCarta .at-pack legend{padding:0 5px;color:#f6ce65;font-weight:800}
@@ -307,7 +307,8 @@ html:not([data-ghost-maintenance]) body>:not(#ghostMaintenance):not(script):not(
 
       <!-- ======================== LO MÁS PEDIDO ======================== -->
       <details open id="populares" class="bloque bloque--compacto populares-inicio" hidden data-portada>
-        <summary><h2 class="bloque__title">Lo más pedido</h2></summary>
+        <summary><h2 class="bloque__title"><svg class="sg-icon" aria-hidden="true"><use href="#sg-estrella"/></svg>Lo más pedido</h2></summary>
+        <p class="sg-home-swipe">Desliza para descubrir los favoritos →</p>
         <div class="pop-grid" id="gridPopulares"></div>
       </details>
 
@@ -322,6 +323,7 @@ html:not([data-ghost-maintenance]) body>:not(#ghostMaintenance):not(script):not(
         </div>
         <p class="recomendados__aviso" id="recomendadosAviso" hidden>Por ahora los locales están cerrados. Puedes mirar sus cartas y consultar cuándo abren.</p>
         <div class="recomendados-grid" id="gridRecomendados"></div>
+        <button type="button" class="sg-home-more" id="masRecomendados" aria-controls="gridRecomendados" aria-expanded="false" hidden>Ver más recomendaciones ↓</button>
       </section>
 
       <div class="promos" id="promos" aria-label="Promociones" data-portada></div>
@@ -467,6 +469,6 @@ html:not([data-ghost-maintenance]) body>:not(#ghostMaintenance):not(script):not(
   <script defer src="js/store.js?v=55"></script>
   <script defer src="js/visitas.js?v=45"></script>
   <script defer src="js/mantenimiento.js?v=1"></script>
-  <script defer src="js/app.js?v=89" onerror="document.documentElement.dataset.arranque='error'"></script>
+  <script defer src="js/app.js?v=90" onerror="document.documentElement.dataset.arranque='error'"></script>
 </body>
 </html>
