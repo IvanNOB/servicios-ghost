@@ -494,6 +494,34 @@
   // IMPORTANTE: sin .select(). El cliente anónimo no tiene permiso de LEER
   // pedidos, y pedir la fila de vuelta hacía que Supabase rechazara el
   // pedido entero (los pedidos de clientes reales no llegaban al panel).
+  // Solo se reintenta la RPC idempotente, nunca un INSERT sin confirmación.
+  async function registrarPedidoConConfirmacion(sb, args) {
+    var ultimo;
+    for (var intento = 0; intento < 2; intento++) {
+      var control = typeof AbortController === "function" ? new AbortController() : null;
+      var timer;
+      try {
+        var consulta = sb.rpc("ghost_registrar_pedido", args);
+        if (control && typeof consulta.abortSignal === "function") {
+          consulta = consulta.abortSignal(control.signal);
+          timer = setTimeout(function () { control.abort(); }, 9000);
+        }
+        ultimo = await consulta;
+      } catch (e) {
+        ultimo = {error: e, status: 0};
+      } finally { clearTimeout(timer); }
+      if (!ultimo.error) return ultimo;
+      var status = ultimo.status;
+      var err = ultimo.error;
+      var red = status === 0 || [408,429,500,502,503,504,520,522,524].includes(status) ||
+        (!err.code && (err.name === "AbortError" || /failed to fetch|networkerror|network request failed|load failed|aborted|fetch failed/i.test(err.message || "")));
+      if (intento > 0 && err.code === "PGRST202") return {error: new Error("No se pudo verificar el envío anterior."), status: 0};
+      if (!red || intento === 1) return ultimo;
+      await new Promise(function (resolve) { setTimeout(resolve, 700); });
+    }
+    return ultimo;
+  }
+
   async function crearPedido(pedido) {
     var sb = client();
     if (!sb) throw new Error("Supabase no está configurado.");
@@ -506,7 +534,7 @@
     };
     // RPC idempotente si está instalada. No usar fallback ante errores de red.
     if(pedido.huella){
-      var rpc=await sb.rpc("ghost_registrar_pedido",{p_codigo:fila.codigo,p_cliente:fila.cliente,p_items:fila.items,p_total:fila.total,p_huella:pedido.huella});
+      var rpc=await registrarPedidoConConfirmacion(sb,{p_codigo:fila.codigo,p_cliente:fila.cliente,p_items:fila.items,p_total:fila.total,p_huella:pedido.huella});
       if(!rpc.error){if(rpc.data!==fila.codigo)throw Error("No se pudo verificar el código.");return {codigo:fila.codigo};}
       if(rpc.error.code!=="PGRST202"){if(["23514","22023","42501"].includes(rpc.error.code))rpc.error.rechazado=true;throw rpc.error;}
     }
