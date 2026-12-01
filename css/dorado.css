@@ -441,3 +441,48 @@ body:has(#vistaCarta:not([hidden])) #cartBar:not([hidden]) { display:flex; }
     padding:0;
   }
 }
+
+/* Portada: todas las tarjetas conservan el mismo marco, incluso sin foto de producto. */
+#vistaInicio #gridRestaurantes .card {
+  grid-template-columns: clamp(70px,24vw,104px) clamp(37px,11vw,46px) minmax(0,1fr);
+  grid-template-rows: minmax(90px,auto);
+  padding:0 8px 0 0;
+  align-items:center;
+}
+#vistaInicio #gridRestaurantes .card__plato {
+  grid-column:1;grid-row:1;position:relative;align-self:stretch;
+  min-width:0;min-height:0;height:auto;max-height:none;width:100%;
+  overflow:hidden;background:#191815;display:grid;place-items:center;
+}
+#vistaInicio #gridRestaurantes .card__plato > img {
+  position:absolute;inset:0;width:100%;height:100%;display:block;
+  object-fit:cover;object-position:center;
+}
+#vistaInicio #gridRestaurantes .card__plato--sin-foto {
+  display:grid;place-items:center;gap:5px;width:100%;height:100%;
+  align-content:center;text-align:center;color:var(--dorado);background:radial-gradient(ellipse at center,#383021,#151413);
+}
+#vistaInicio #gridRestaurantes .card__plato--sin-foto svg {width:28px;height:28px}
+#vistaInicio #gridRestaurantes .card__plato--sin-foto small {font-size:.63rem;color:#d3c5a5}
+#vistaInicio #gridRestaurantes .card__cover {
+  grid-column:2;grid-row:1;align-self:center;min-width:0;max-width:100%;
+  height:auto;aspect-ratio:1;padding:0;
+}
+#vistaInicio #gridRestaurantes .card__cover > .card__foto {
+  width:100%;height:100%;object-fit:contain;object-position:center;padding:3px;
+}
+#vistaInicio #gridRestaurantes .card__body {
+  grid-column:3;grid-row:1;min-width:0;align-self:center;
+  padding:8px 32px 8px 0;
+}
+#vistaInicio #gridRestaurantes .card__promo {
+  position:static;max-width:none;background:none;box-shadow:none;padding:0;
+  white-space:normal;overflow-wrap:anywhere;
+}
+@media(min-width:740px) {
+  #vistaInicio #gridRestaurantes .card {grid-template-columns:27% clamp(32px,4vw,43px) minmax(0,1fr)}
+}
+@media(max-width:360px) {
+  #vistaInicio #gridRestaurantes .card {grid-template-columns:23% 35px minmax(0,1fr);gap:6px}
+  #vistaInicio #gridRestaurantes .card__body {padding-right:28px}
+}

@@ -861,7 +861,7 @@
         '<button type="button" class="card' + (estado.abierto ? "" : " card--cerrado") + '" data-rest="' + esc(r.id) +
         '" title="' + esc(r.nombre + " · " + r.cat + " · " + r.tiempo) + '"' +
         ' aria-label="Ver la carta de ' + esc(r.nombre + ". " + estado.texto + (estado.detalle ? ". " + estado.detalle : "")) + '">' +
-          (foto ? '<img class="card__plato" src="' + esc(fotoMiniatura(foto)) + '" alt="" loading="lazy" decoding="async">' : '') + cover +
+          '<span class="card__plato" aria-hidden="true">' + (foto ? '<img src="' + esc(fotoMiniatura(foto)) + '" alt="" loading="lazy" decoding="async">' : '<span class="card__plato--sin-foto">' + iconoInicio('restaurantes') + '<small>Carta digital</small></span>') + '</span>' + cover +
           '<div class="card__body">' +
             '<div class="card__name">' + esc(r.nombre) + "</div>" +
             '<div class="card__info">' + [r.cat, r.tiempo].filter(Boolean).map(esc).join(" · ") + "</div>" +
