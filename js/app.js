@@ -4214,7 +4214,7 @@
     var lista = seleccionarRecomendados(abiertos.length ? abiertos : DATA, populares);
     sec.hidden = !lista.length;
     aviso.hidden = !!abiertos.length;
-    var conFoto = [], sinFoto = [];
+    var tarjetas = [];
     lista.forEach(function (x) {
       var r = x.r, it = x.it;
       var foto = fotoPlatoPortada(r, it);
@@ -4224,17 +4224,16 @@
       var estado = estadoApertura(r);
       var precio = (tieneOpciones(it) ? "Desde " : "") + money(it.p);
       var tarjeta = '<button type="button" class="recomendado-card" data-ir-rest="' + esc(r.id) + '" data-ir-item="' + esc(it.id) + '">' +
-        '<span class="recomendado-card__portada">' + imagen + "</span>" +
+        '<span class="recomendado-card__portada">' + imagen + (foto ? '' : '<small class="recomendado-card__sin-foto">Sin foto del plato</small>') + "</span>" +
         '<span class="recomendado-card__info"><strong>' + esc(it.n).replace(/\//g, "/<wbr>") + "</strong>" +
         '<span class="recomendado-card__local">' + esc(r.nombre) + "</span>" +
         (!estado.abierto ? '<span class="recomendado-card__local">' + esc(estado.detalle || estado.texto) + "</span>" : "") +
         '<span class="recomendado-card__pie"><span class="recomendado-card__precio">' + esc(precio) +
         '</span><span class="recomendado-card__accion">' + (estado.abierto ? "Ver plato" : "Ver carta") +
         "</span></span></span></button>";
-      (it.foto ? conFoto : sinFoto).push(tarjeta);
+      tarjetas.push(tarjeta);
     });
-    var html = (conFoto.length ? '<div class="recomendados-fotos">' + conFoto.join("") + "</div>" : "") +
-      (sinFoto.length ? '<div class="recomendados-lista">' + sinFoto.join("") + "</div>" : "");
+    var html = tarjetas.length ? '<div class="recomendados-fotos recomendados-mosaico">' + tarjetas.join("") + "</div>" : "";
     if (_recomendadosHTML !== html) {
       grid.innerHTML = html;
       _recomendadosHTML = html;

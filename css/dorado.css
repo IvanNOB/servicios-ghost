@@ -551,3 +551,33 @@ body:has(#vistaCarta:not([hidden])) #cartBar:not([hidden]) { display:flex; }
 @media(min-width:1000px) {
   #vistaInicio #gridRestaurantes {grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+
+/* Todos los recomendados comparten una misma cuadrícula, con o sin foto. */
+#vistaInicio #recomendado .recomendados-mosaico {
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:stretch;
+}
+#vistaInicio #recomendado .recomendado-card {display:flex;min-width:0;flex-direction:column}
+#vistaInicio #recomendado .recomendado-card__portada {
+  position:relative;width:100%;height:auto;aspect-ratio:4/3;max-height:none;
+  display:block;overflow:hidden;background:#171615;
+}
+#vistaInicio #recomendado .recomendado-card__foto,
+#vistaInicio #recomendado .recomendado-card__ilustracion {
+  position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+}
+#vistaInicio #recomendado .producto-ilustrado__logo {width:100%;height:100%;padding:0;object-fit:cover}
+#vistaInicio #recomendado .recomendado-card__sin-foto {
+  position:absolute;bottom:5px;left:5px;right:5px;width:max-content;max-width:calc(100% - 10px);
+  padding:3px 6px;border-radius:5px;background:#111e;color:#e5e0d5;font-size:.65rem;line-height:1.15;
+}
+#vistaInicio #recomendado .recomendado-card__info {flex:1;gap:5px;padding:9px;min-width:0}
+#vistaInicio #recomendado .recomendado-card__info strong {font-size:.95rem;line-height:1.22}
+#vistaInicio #recomendado .recomendado-card__local {font-size:.76rem;line-height:1.2}
+#vistaInicio #recomendado .recomendado-card__pie {margin-top:auto;align-items:center;gap:5px}
+#vistaInicio #recomendado .recomendado-card__accion {
+  display:inline-flex;align-items:center;min-height:28px;padding:3px 7px;border:1px solid var(--dorado);
+  color:var(--dorado-claro);border-radius:8px;font-weight:700;font-size:.72rem;
+}
+@media(min-width:800px) {
+  #vistaInicio #recomendado .recomendados-mosaico {grid-template-columns:repeat(4,minmax(0,1fr))}
+}
