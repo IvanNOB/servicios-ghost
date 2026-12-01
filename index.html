@@ -122,8 +122,14 @@
 #vistaCarta .dish[data-rest="atemporal"] .at-pack-note{font-size:.73rem;line-height:1.4}
 @media(max-width:420px){#vistaCarta .dish[data-rest="atemporal"] .at-chantilly-grid label{gap:5px;padding-inline:5px 17px}#vistaCarta .dish[data-rest="atemporal"] .at-chantilly-grid label svg{width:22px}#vistaCarta .dish[data-rest="atemporal"] .at-pack-grid b{font-size:.7rem}}
 </style><style>
-#ghostMaintenance[hidden],#ghostMaintenancePreview[hidden],#ghostMaintenance button[hidden]{display:none!important}
-html:not([data-ghost-maintenance]) body>:not(#ghostMaintenance):not(script):not(style),html:is([data-ghost-maintenance="checking"],[data-ghost-maintenance="blocked"],[data-ghost-maintenance="error"]) body>:not(#ghostMaintenance):not(script):not(style){display:none!important}
+#ghostMaintenance[hidden],#ghostMaintenancePreview[hidden],#ghostMaintenance [hidden]{display:none!important}
+html:not([data-ghost-maintenance]) body>:not(#ghostLoading):not(#ghostMaintenance):not(script):not(style),html:is([data-ghost-maintenance="checking"],[data-ghost-maintenance="blocked"],[data-ghost-maintenance="error"]) body>:not(#ghostLoading):not(#ghostMaintenance):not(script):not(style){display:none!important}
+#ghostLoading{display:none;position:fixed;inset:0;place-content:center;justify-items:center;gap:12px;background:#101010;color:#f6cd60;font:600 14px system-ui,sans-serif}
+html:not([data-ghost-maintenance]) #ghostLoading,html[data-ghost-maintenance="checking"] #ghostLoading{display:grid}
+#ghostLoading img{width:64px;height:64px;object-fit:contain}
+#ghostLoading .gm-spinner{width:24px;height:24px;border:2px solid #51432b;border-top-color:#f6cd60;border-radius:50%;animation:gm-spin .8s linear infinite}
+@keyframes gm-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#ghostLoading .gm-spinner{animation:none}}
 #ghostMaintenance{position:fixed;inset:0;z-index:2147483647;overflow:auto;display:grid;place-items:center;padding:22px;background:radial-gradient(ellipse at 50% 0,#392a0d,#10100e 45%,#090909);color:#fff;box-sizing:border-box}
 #ghostMaintenance .gm-card{width:min(100%,540px);box-sizing:border-box;padding:clamp(22px,5vw,48px);display:grid;justify-items:center;gap:16px;text-align:center;border:1px solid #9b7836;border-radius:24px;background:#14120f;box-shadow:0 12px 70px #0008}
 #ghostMaintenance img{object-fit:contain}#ghostMaintenance .gm-brand{font-weight:900;letter-spacing:.08em;font-size:1.35rem}#ghostMaintenance .gm-brand b,#ghostMaintenance .gm-kicker{color:#f4c74e}
@@ -171,7 +177,8 @@ html:not([data-ghost-maintenance]) body>:not(#ghostMaintenance):not(script):not(
 #vistaCarta .dish[data-rest="atemporal"] .at-panini .at-chantilly-grid label span{text-align:center}
 </style></head>
 <body>
-<section id="ghostMaintenance" role="status" aria-live="polite">
+<div id="ghostLoading" role="status" aria-live="polite"><img src="assets/logo-sm.png" alt="Servicios Ghost" width="64" height="64"><span class="gm-spinner" aria-hidden="true"></span><span>Cargando tienda…</span></div>
+<section id="ghostMaintenance" role="status" aria-live="polite" hidden>
   <div class="gm-card"><img src="assets/logo-sm.png" alt="Servicios Ghost" width="96" height="96"><span class="gm-brand">SERVICIOS <b>GHOST</b></span>
     <span class="gm-kicker">✦ Actualización de la plataforma</span>
     <h1 data-maint-title>Preparando Servicios Ghost</h1><p data-maint-message>Estamos comprobando la disponibilidad de la tienda.</p>
@@ -468,7 +475,7 @@ html:not([data-ghost-maintenance]) body>:not(#ghostMaintenance):not(script):not(
   <script defer src="js/logo.js?v=45"></script>
   <script defer src="js/store.js?v=55"></script>
   <script defer src="js/visitas.js?v=45"></script>
-  <script defer src="js/mantenimiento.js?v=1"></script>
+  <script defer src="js/mantenimiento.js?v=2"></script>
   <script defer src="js/app.js?v=92" onerror="document.documentElement.dataset.arranque='error'"></script>
 </body>
 </html>

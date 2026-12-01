@@ -6,7 +6,8 @@
   window.GhostMaintenance={canOrder:function(){return mode==="public";},isPreview:function(){return mode==="preview";}};
   function show(next,msg){
     mode=next;root.dataset.ghostMaintenance=next;
-    screen.hidden=next==="public"||next==="preview";
+    screen.hidden=next!=="blocked"&&next!=="error";
+    screen.querySelector(".gm-kicker").hidden=next!=="blocked";
     banner.hidden=next!=="preview";
     screen.querySelector("[data-maint-title]").textContent=next==="checking"?"Preparando Servicios Ghost":next==="error"?"No pudimos conectar con la tienda":"Estamos mejorando para ti";
     screen.querySelector("[data-maint-message]").textContent=msg;
