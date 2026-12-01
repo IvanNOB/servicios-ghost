@@ -638,3 +638,18 @@ body:has(#vistaCarta:not([hidden])) #cartBar:not([hidden]) { display:flex; }
   #populares .pop {grid-template-columns:76px minmax(0,1fr)}
   #populares .pop__img {width:76px}
 }
+
+/* Logo original del establecimiento en el destacado de su carta. */
+#vistaCarta .at-hero:has(.at-hero-logo) {
+  --ancho-logo-destacado:44%;
+  padding-inline-end:calc(var(--ancho-logo-destacado) + 12px);
+}
+#vistaCarta .at-hero-logo {
+  position:absolute;inset:0 0 0 auto;display:block;
+  width:var(--ancho-logo-destacado);height:100%;
+  padding:12px;object-fit:contain;object-position:center;
+}
+@media(max-width:739px) {
+  #vistaCarta .at-hero:has(.at-hero-logo) {--ancho-logo-destacado:43%;min-height:142px}
+  #vistaCarta .at-hero-logo {padding:7px}
+}

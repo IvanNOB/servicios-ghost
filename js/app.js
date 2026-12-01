@@ -761,6 +761,26 @@
     zona.hidden = false;
   }
 
+  // En la carta, la marca ocupa el espacio visual del banner. La portada
+  // de inicio conserva la foto del producto destacado configurado en el panel.
+  function especialAtemporalCarta(r) {
+    if (r.id !== "atemporal" || $("#especialAtemporal").hidden) return "";
+    var original = $("#especialAtemporal").querySelector(".at-hero");
+    if (!original) return "";
+    var banner = original.cloneNode(true);
+    if (r.logo) {
+      banner.querySelector(".at-hero-photo")?.remove();
+      banner.querySelector(".at-logo")?.remove();
+      var logo = document.createElement("img");
+      logo.className = "at-hero-logo";
+      logo.src = r.logo;
+      logo.alt = r.nombre;
+      logo.decoding = "async";
+      banner.prepend(logo);
+    }
+    return banner.outerHTML;
+  }
+
   function actualizarVista() {
     renderChips();
     var filtrando = enModoFiltro();
@@ -952,7 +972,7 @@
         "</div>" +
       "</div>" +
       (promoVigente(r) ? '<div class="promo-carta">🔥 <strong>' + esc(r.promo.texto) + "</strong>" + (r.promo.hasta ? ' <span class="muted">· hasta el ' + esc(r.promo.hasta.slice(8, 10) + "/" + r.promo.hasta.slice(5, 7)) + "</span>" : "") + "</div>" : "") +
-      (r.id === "atemporal" && !$("#especialAtemporal").hidden ? $("#especialAtemporal").querySelector(".at-hero")?.outerHTML || "" : "") +
+      especialAtemporalCarta(r) +
       almuerzoBloque + secciones;
 
     $("#estadoVideo")?.pause();
