@@ -845,7 +845,10 @@
     for (var i = 0; i < lista.length; i++) {
       var r = lista[i];
       // Respeta la portada que el negocio configuró. Si falta, usa una foto de su carta.
-      var foto = productosDisponibles(r).find(function (it) { return it.foto; });
+      var disponibles = productosDisponibles(r);
+      var platoFoto = disponibles.find(function (it) { return it.foto; }) ||
+        disponibles.find(function (it) { return fotoPlatoPortada(r, it); });
+      var foto = platoFoto && fotoPlatoPortada(r, platoFoto);
       var cover = r.logo && r.logoPos
         ? LogoGhost.recuadro(r, "card__cover", { mosaico: true, sinLazy: i < 2 })
         : '<div class="card__cover card__cover--fondo">' +
@@ -858,7 +861,7 @@
         '<button type="button" class="card' + (estado.abierto ? "" : " card--cerrado") + '" data-rest="' + esc(r.id) +
         '" title="' + esc(r.nombre + " · " + r.cat + " · " + r.tiempo) + '"' +
         ' aria-label="Ver la carta de ' + esc(r.nombre + ". " + estado.texto + (estado.detalle ? ". " + estado.detalle : "")) + '">' +
-          (foto ? '<img class="card__plato" src="' + esc(fotoMiniatura(foto.foto)) + '" alt="" loading="lazy" decoding="async">' : '') + cover +
+          (foto ? '<img class="card__plato" src="' + esc(fotoMiniatura(foto)) + '" alt="" loading="lazy" decoding="async">' : '') + cover +
           '<div class="card__body">' +
             '<div class="card__name">' + esc(r.nombre) + "</div>" +
             '<div class="card__info">' + [r.cat, r.tiempo].filter(Boolean).map(esc).join(" · ") + "</div>" +
@@ -3277,6 +3280,10 @@
     if (!items.length) items = productosDisponibles(r);
     return items.find(function (it) { return it.foto; }) || items[0];
   }
+  function fotoPlatoPortada(r, plato) {
+    if (plato.foto) return plato.foto;
+    return r.id === "zz-chicken-wings" && /^zz-al-/.test(plato.id) ? "assets/inicio/alitas.webp" : "";
+  }
   function tarjetaDeHoy(r, tipo) {
     var plato = platoDestacado(r, tipo);
     if (!plato) return "";
@@ -3285,8 +3292,7 @@
       'data-menu-detalle="' + esc(r.id) + '" data-tipo="' + tipo + '"';
     var precio = rapido ? plato.p : plato.precio;
     var etiqueta = rapido && tieneOpciones(plato) && precio ? 'Desde ' : '';
-    var fotoCarta = r.id === "zz-chicken-wings" && /^zz-al-/.test(plato.id) ? "assets/inicio/alitas.webp" : "";
-    var foto = plato.foto || fotoCarta || r.logo;
+    var foto = fotoPlatoPortada(r, plato) || r.logo;
     return '<button type="button" class="sg-plato" ' + destino + '><span class="sg-plato__foto">' +
       visualLocal(r, foto && fotoMiniatura(foto)) + '</span><span class="sg-plato__contenido"><small>' +
       esc(r.nombre) + '</small><strong>' + esc(plato.titulo || plato.n || MENUS[tipo]?.titulo || r.nombre) +
@@ -3564,8 +3570,9 @@
     if (lista.length < 3) { sec.hidden = true; cont.innerHTML = ""; return; }
     sec.hidden = false;
     cont.innerHTML = lista.map(function (x, i) {
-      var img = x.item.foto
-        ? '<img class="pop__img" src="' + esc(x.item.foto) + '" alt="" loading="lazy" decoding="async" />'
+      var foto = fotoPlatoPortada(x.rest, x.item);
+      var img = foto
+        ? '<img class="pop__img" src="' + esc(fotoMiniatura(foto)) + '" alt="" loading="lazy" decoding="async" />'
         : imagenProductoSinFoto(x.item, x.rest, "pop__img");
       return '<button type="button" class="pop" data-ir-rest="' + esc(x.rest.id) + '" data-ir-item="' + esc(x.item.id) + '">' +
           '<span class="pop__rank">#' + (i + 1) + "</span>" + img +
@@ -4210,8 +4217,9 @@
     var conFoto = [], sinFoto = [];
     lista.forEach(function (x) {
       var r = x.r, it = x.it;
-      var imagen = it.foto
-        ? '<img class="recomendado-card__foto" src="' + esc(fotoMiniatura(it.foto)) + '" alt="" loading="lazy" decoding="async" />'
+      var foto = fotoPlatoPortada(r, it);
+      var imagen = foto
+        ? '<img class="recomendado-card__foto" src="' + esc(fotoMiniatura(foto)) + '" alt="" loading="lazy" decoding="async" />'
         : imagenProductoSinFoto(it, r, "recomendado-card__ilustracion");
       var estado = estadoApertura(r);
       var precio = (tieneOpciones(it) ? "Desde " : "") + money(it.p);
