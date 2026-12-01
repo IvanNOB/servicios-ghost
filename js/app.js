@@ -145,8 +145,32 @@
     return JSON.stringify([v ? v.ids : null, !!v?.gestionarCartas, AJUSTES?.vitrina?.orden || []]);
   }
 
+  var catalogoCompleto;
+  var diaPromociones;
+  function promocionesTricarne(r, dia) {
+    if (r.id !== "tricarne") return r;
+    var dias = { "tc-carta-93": 1, "tc-carta-92": 2, "tc-carta-88": 4, "tc-carta-89": 5 };
+    var activa;
+    var carta = r.carta.map(function (seccion) {
+      var items = seccion.items.filter(function (item) {
+        if (!(item.id in dias)) return true;
+        if (dias[item.id] !== dia) return false;
+        activa = item;
+        return true;
+      });
+      return Object.assign({}, seccion, { items: items });
+    }).filter(function (seccion) { return seccion.items.length; });
+    var promo = r.promo;
+    if (promo && /^Promociones por día ·/.test(promo.texto || "")) {
+      promo = Object.assign({}, promo, { texto: activa ? activa.n + " · " + precioTxt(activa.p) : "" });
+    }
+    return Object.assign({}, r, { carta: carta, promo: promo });
+  }
+
   function cargarRestaurantes(lista) {
-    TODOS = lista.map(prepararVasoDbarrio);
+    catalogoCompleto = lista;
+    diaPromociones = ahoraColombia().dia;
+    TODOS = lista.map(function (r) { return promocionesTricarne(prepararVasoDbarrio(r), diaPromociones); });
     var v = vitrinaActiva();
     _vitrinaClave = claveVitrina(v);
     _vitrinaOcultos = {};
@@ -4032,7 +4056,7 @@
     var v = vitrinaActiva();
     var clave = claveVitrina(v);
     if (clave !== _vitrinaClave) {
-      cargarRestaurantes(TODOS);
+      cargarRestaurantes(catalogoCompleto);
       if (vistaActual && !findRest(vistaActual)) irAInicio();
       pintarTodo();
     } else renderVitrina();
@@ -4382,6 +4406,12 @@
 
   // Los horarios cambian con la hora: repintamos cada minuto (y al volver a la pestaña).
   function refrescarHorarios() {
+    if (ahoraColombia().dia !== diaPromociones) {
+      cargarRestaurantes(catalogoCompleto);
+      limpiarHuerfanos();
+      if (vistaActual === "tricarne") abrirCarta(vistaActual);
+      pintarTodo();
+    }
     aplicarVitrina();  // la vitrina empieza o termina sola a la hora fijada
     renderEstados();
     if (!elVistaInicio.hidden) { renderMenuDia(); actualizarVista(); }
