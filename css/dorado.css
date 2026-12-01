@@ -424,3 +424,20 @@ body:has(#vistaCarta:not([hidden])) #cartBar:not([hidden]) { display:flex; }
   background-position:center;
   background-size:contain;
 }
+
+/* En celular, las miniaturas de locales llenan sus marcos. */
+@media (max-width: 739px) {
+  #gridRestaurantes .card__plato {
+    align-self:stretch;
+    max-height:none;
+    object-fit:cover;
+  }
+  #gridRestaurantes .card__cover { padding:0; }
+  #gridRestaurantes .card__cover > .card__foto,
+  #estadosLista .estado-medio:not(.sg-novedades) :is(img,video),
+  #vistaCarta .carta-rest-logo,
+  .sg-fila[data-explorar-carta] .sg-fila__foto > img {
+    object-fit:cover;
+    padding:0;
+  }
+}
