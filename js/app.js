@@ -905,7 +905,7 @@
     var abiertos = _buscaCarta.rest === restId && !_buscaCarta.q && elVistaCarta.querySelector(".carta-grupo")
       ? Array.from(elVistaCarta.querySelectorAll(".carta-grupo[open]"), function (grupo) { return grupo.id; })
       : null;
-    var secciones = "", filtrosCarta = "";
+    var secciones = "";
     for (var s = 0; s < r.carta.length; s++) {
       var sec = r.carta[s];
       var productosVaso = r.id === "granizados-dbarrio" && sec.sec === "Granizados"
@@ -916,7 +916,6 @@
       for (var i = 0; i < sec.items.length; i++) {
         if (productosVaso.indexOf(sec.items[i]) === -1) platos += dishHTML(r, sec.items[i], sec.sec, abierto ? (s === 0 && i < 2 ? "eager" : "lazy") : "plegado");
       }
-      filtrosCarta += '<button type="button" class="chip" data-categoria-carta="' + s + '">' + iconoCategoriaCarta(sec.sec) + esc(sec.sec) + '</button>';
       secciones +=
         '<details class="section carta-grupo" id="sec-' + s + '" data-sec="' + s + '"' + (abierto ? " open" : "") + '>' +
           '<summary class="section__title carta-grupo__titulo">' +
@@ -929,9 +928,7 @@
       iconoInicio("buscar") + '<input type="search" id="buscaCarta" placeholder="Buscar en ' + esc(r.nombre) +
       '…" aria-label="Buscar en toda la carta" autocomplete="off" enterkeyhint="search" value="' + esc(_buscaCarta.q) + '"></div></div>';
     if (secciones) secciones =
-      '<div class="sg-seccion"><div><h2 class="carta-categorias">Categorías</h2><p>Explora nuestro menú</p></div></div>' +
-      '<nav class="chips carta-chips" aria-label="Categorías de la carta"><button type="button" class="chip" data-categoria-carta="todas" aria-pressed="true">Todas</button>' +
-      filtrosCarta + '</nav>' + secciones +
+      secciones +
       '<p class="empty" id="cartaVacia" role="status" hidden>No encontramos ese producto. <button type="button" class="btn-link" data-limpiar-carta>Ver toda la carta</button></p>';
 
     elVistaCarta.innerHTML =
