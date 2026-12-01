@@ -639,17 +639,24 @@ body:has(#vistaCarta:not([hidden])) #cartBar:not([hidden]) { display:flex; }
   #populares .pop__img {width:76px}
 }
 
-/* Logo original del establecimiento en el destacado de su carta. */
+/* Marca original integrada en el fondo, sin el rectángulo negro de la foto. */
 #vistaCarta .at-hero:has(.at-hero-logo) {
-  --ancho-logo-destacado:44%;
-  padding-inline-end:calc(var(--ancho-logo-destacado) + 12px);
+  --ancho-logo-destacado:min(39%,340px);
+  min-height:154px;
+  padding-inline-end:calc(var(--ancho-logo-destacado) + 18px);
+  background:radial-gradient(ellipse at 94% 50%,#69502255,transparent 45%),
+    radial-gradient(ellipse at 0 0,#81591e,transparent 35%),#111;
 }
 #vistaCarta .at-hero-logo {
-  position:absolute;inset:0 0 0 auto;display:block;
+  position:absolute;inset:0 12px 0 auto;display:block;
   width:var(--ancho-logo-destacado);height:100%;
-  padding:12px;object-fit:contain;object-position:center;
+  padding:0;object-fit:cover;object-position:center;
+  mix-blend-mode:screen;pointer-events:none;
 }
 @media(max-width:739px) {
-  #vistaCarta .at-hero:has(.at-hero-logo) {--ancho-logo-destacado:43%;min-height:142px}
-  #vistaCarta .at-hero-logo {padding:7px}
+  #vistaCarta .at-hero:has(.at-hero-logo) {
+    --ancho-logo-destacado:40%;min-height:140px;
+    padding-inline-end:calc(var(--ancho-logo-destacado) + 8px);
+  }
+  #vistaCarta .at-hero-logo {right:3px}
 }
