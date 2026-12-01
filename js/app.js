@@ -2664,7 +2664,9 @@
       }catch(err){
         if(err?.rechazado===true&&!intento){escribirLS("ghost_intento_pedido_v1",null);codigoActual=null;}
         enviandoPedido=false;form.removeAttribute("aria-busy");btnWa.textContent=etiqueta;validar();
-        toast("Registro no confirmado. Tu carrito sigue guardado. "+(codigo?"Código: "+codigo+". ":"")+(err?.message||"Reintenta con los mismos datos."),9000);
+        var mensaje = err?.rechazado === true ? (err.message || "Revisa los datos del pedido.") :
+          "No pudimos confirmar el registro. Tu carrito sigue guardado. Pulsa Enviar otra vez sin cambiar los datos; se usará el mismo código.";
+        toast(mensaje + (codigo ? " Código: " + codigo + "." : ""), 9000);
         return;
       }
       try{recordarPedido(datos,codigo);mostrarConfirmacion(destinos,codigo,datos);vaciarCarrito();codigoActual=null;escribirLS("ghost_intento_pedido_v1",null);}
@@ -2738,7 +2740,7 @@
     var timer;
     try{return await Promise.race([
       window.Store.crearPedido(Object.assign({},payload,{codigo:codigo,huella:huella,reintento:reintento})),
-      new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error("La conexión tardó demasiado. Reintenta con los mismos datos; no se ha descartado el pedido anterior.")),20000);})
+      new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error("La conexión tardó demasiado. Reintenta con los mismos datos; no se ha descartado el pedido anterior.")),25000);})
     ]);}finally{clearTimeout(timer);}
   }
 
