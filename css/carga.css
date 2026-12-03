@@ -1,0 +1,24 @@
+/* Pantalla inicial: identidad de la tienda, sin imágenes de fondo blanco. */
+html #ghostLoading {
+  box-sizing:border-box;width:100%;height:100%;min-height:100dvh;
+  position:fixed;inset:0;z-index:2147483646;
+  grid-template-columns:minmax(0,320px);place-content:center;justify-items:center;
+  gap:12px;padding:24px;text-align:center;
+  background:radial-gradient(ellipse at 50% 40%,#30220e 0%,#141210 32%,#0b0b0b 72%);
+  color:#f7d57e;font:500 14px/1.45 system-ui,sans-serif;
+}
+html #ghostLoading .gm-load-brand {
+  display:flex;flex-direction:column;align-items:center;gap:12px;
+  color:#fff;font-size:clamp(24px,6vw,32px);font-weight:750;letter-spacing:-.04em;
+}
+html #ghostLoading .gm-load-brand img {display:block;width:104px;height:90px;object-fit:contain;filter:drop-shadow(0 8px 20px #db9f3533);}
+html #ghostLoading .gm-load-brand b {color:#f3c45b;}
+html #ghostLoading .gm-spinner {
+  width:min(200px,70vw);height:3px;margin:14px 0 4px;border:0;border-radius:99px;
+  background:linear-gradient(90deg,#3f3320,#f2ce75,#3f3320);background-size:200% 100%;
+  animation:gm-load-shimmer 1.35s ease-in-out infinite;transform:none;
+}
+html #ghostLoading .gm-load-label {font-size:14px;color:#e1d8c6;}
+html #ghostLoading .gm-load-caption {font-size:12px;color:#a49c8b;}
+@keyframes gm-load-shimmer {from{background-position:200% 0}to{background-position:0 0}}
+@media(prefers-reduced-motion:reduce) {html #ghostLoading .gm-spinner {animation:none;}}
