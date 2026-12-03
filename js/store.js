@@ -532,20 +532,16 @@
       items: pedido.items || [],
       total: pedido.total || 0,
     };
-    // RPC idempotente si está instalada. No usar fallback ante errores de red.
-    if(pedido.huella){
-      var rpc=await registrarPedidoConConfirmacion(sb,{p_codigo:fila.codigo,p_cliente:fila.cliente,p_items:fila.items,p_total:fila.total,p_huella:pedido.huella});
-      if(!rpc.error){if(rpc.data!==fila.codigo)throw Error("No se pudo verificar el código.");return {codigo:fila.codigo};}
-      if(rpc.error.code!=="PGRST202"){if(["23514","22023","42501"].includes(rpc.error.code))rpc.error.rechazado=true;throw rpc.error;}
+    // El único canal permitido es la RPC idempotente. Nunca insertar desde el navegador.
+    if (!pedido.huella) throw Object.assign(new Error("Actualiza la aplicación antes de enviar pedidos."),{rechazado:true});
+    var rpc=await registrarPedidoConConfirmacion(sb,{p_codigo:fila.codigo,p_cliente:fila.cliente,p_items:fila.items,p_total:fila.total,p_huella:pedido.huella});
+    if (!rpc.error) {
+      if (rpc.data!==fila.codigo) throw Error("No se pudo verificar el código.");
+      return {codigo:fila.codigo};
     }
-    if(pedido.reintento)throw Error("El registro anterior no pudo verificarse automáticamente. Consulta el código con Servicios Ghost; no se enviará otro pedido.");
-    var res = await sb.from("pedidos").insert(fila);
-    if (res.error) {
-      if(res.error.code==="23505")throw Error("El código ya existe. Consulta su registro con Servicios Ghost antes de reenviar.");
-      if(["23514","22023","42501","22P02","23502"].includes(res.error.code))res.error.rechazado=true;
-      throw res.error;
-    }
-    return { codigo: fila.codigo };
+    if (rpc.error.code==="PGRST202") throw Error("No está disponible el registro seguro. Conservamos tu carrito; vuelve a intentar.");
+    if (["23514","22023","42501"].includes(rpc.error.code)) rpc.error.rechazado=true;
+    throw rpc.error;
   }
 
   // Lista pedidos (solo admin). estado: "todos" o uno concreto.
