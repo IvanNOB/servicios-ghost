@@ -1,0 +1,108 @@
+/* Servicios Ghost — presentación de escritorio exclusivamente.
+   No altera datos, eventos, navegación, panel ni estilos móviles. */
+@media screen and (min-width: 1024px) {
+  body:not(.modo-panel) .main,
+  body:not(.modo-panel) .header__inner {
+    width: 100%; max-width: 1520px; margin-inline: auto;
+    padding-inline: clamp(24px, 3vw, 48px);
+  }
+  body:not(.modo-panel):has(#vistaInicio:not([hidden])) .header__inner {
+    min-height: 72px; gap: clamp(10px, 1.5vw, 24px);
+  }
+  body:not(.modo-panel):has(#vistaInicio:not([hidden])) .header .logo__name {font-size: 1.15rem;}
+  body:not(.modo-panel):has(#vistaInicio:not([hidden])) .header__nav {
+    display:flex; flex-wrap:wrap; justify-content:center; gap: 8px clamp(12px, 1.4vw, 24px);
+  }
+  body:not(.modo-panel):has(#vistaInicio:not([hidden])) .header__nav a {font-size:.88rem;}
+  body:not(.modo-panel):has(#vistaInicio:not([hidden])) .header__cart {flex:none;}
+  body:not(.modo-panel) #vistaInicio {width:100%; max-width:none; margin-inline:auto;}
+  body:not(.modo-panel) #vistaInicio:not([hidden]):not(.inicio--filtrado):has(> #estadosLocales:not([hidden])):has(> #especialAtemporal:not([hidden])) {
+    grid-template-columns:minmax(0, 1fr) minmax(0, 1.2fr);
+    gap:20px 24px; align-items:start;
+  }
+  body:not(.modo-panel) #vistaInicio #buscadorFijo {width:100%; max-width:860px; margin:12px auto 18px;}
+  body:not(.modo-panel) #vistaInicio .directorio__buscar .search__input {min-height:48px; font-size:1rem;}
+  body:not(.modo-panel) #vistaInicio .sg-seccion h2,
+  body:not(.modo-panel) #vistaInicio .bloque__title {font-size:1.45rem;}
+  body:not(.modo-panel) #vistaInicio #estadosLocales {padding:18px; border-color:#75603a; border-radius:18px;}
+  body:not(.modo-panel) #vistaInicio #estadosLista {gap:15px; padding-block:12px;}
+  body:not(.modo-panel) #vistaInicio #estadosLista button {flex:0 0 76px;}
+  body:not(.modo-panel) #vistaInicio #estadosLista .estado-medio {width:66px; height:66px;}
+  body:not(.modo-panel) #vistaInicio #especialAtemporal .at-hero {min-height:220px; border-radius:18px;}
+  body:not(.modo-panel) #vistaInicio #especialAtemporal .at-hero:has(.at-hero-photo) {
+    --ancho-foto-destacada:42%; min-height:220px; grid-template-columns:68px minmax(0,1fr);
+    padding:20px calc(var(--ancho-foto-destacada) + 14px) 20px 18px; gap:8px 12px;
+  }
+  body:not(.modo-panel) #vistaInicio #especialAtemporal .at-hero .at-hero-photo {object-fit:contain; object-position:center;}
+  body:not(.modo-panel) #vistaInicio #especialAtemporal .at-name {font-size:clamp(1.4rem,2vw,2rem);}
+  body:not(.modo-panel) #vistaInicio #categoriasInicio {margin-block:18px 10px;}
+  body:not(.modo-panel) #vistaInicio .chips {flex-wrap:wrap; gap:10px; overflow:visible;}
+  body:not(.modo-panel) #vistaInicio .chips .chip {min-height:42px; padding:8px 16px; font-size:.88rem;}
+  body:not(.modo-panel) #vistaInicio #restaurantes {margin-block:12px 22px; padding-top:10px;}
+  body:not(.modo-panel) #vistaInicio #gridRestaurantes {
+    grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px; align-items:stretch;
+  }
+  body:not(.modo-panel) #vistaInicio #gridRestaurantes .card:has(.card__plato) {
+    display:grid; grid-template-columns:54px minmax(0,1fr); grid-template-rows:auto 1fr;
+    align-items:start; gap:0 12px; min-height:0; padding:0;
+    border:1px solid #75603a; border-radius:18px; overflow:hidden;
+  }
+  body:not(.modo-panel) #vistaInicio #gridRestaurantes .card__plato {
+    grid-column:1/-1; grid-row:1; width:100%; height:auto; aspect-ratio:16/9;
+    min-height:0; max-height:none; align-self:start; border-bottom:1px solid #645333;
+  }
+  body:not(.modo-panel) #vistaInicio #gridRestaurantes .card__plato > img {
+    width:100%; height:100%; object-fit:cover; object-position:center;
+  }
+  body:not(.modo-panel) #vistaInicio #gridRestaurantes [data-rest="atemporal"] .card__plato > img {
+    object-fit:contain; background:#faf9f7;
+  }
+  body:not(.modo-panel) #vistaInicio #gridRestaurantes .card__cover {
+    grid-column:1; grid-row:2; width:46px; height:46px; margin:15px 0 15px 10px;
+    align-self:start; flex:none;
+  }
+  body:not(.modo-panel) #vistaInicio #gridRestaurantes .card__cover > .card__foto {
+    object-fit:contain; padding:2px;
+  }
+  body:not(.modo-panel) #vistaInicio #gridRestaurantes .card__body {
+    grid-column:2; grid-row:2; align-self:stretch; display:flex; flex-direction:column;
+    min-width:0; gap:6px; padding:15px 46px 15px 0;
+  }
+  body:not(.modo-panel) #vistaInicio #gridRestaurantes .card__name {font-size:1.08rem; line-height:1.25;}
+  body:not(.modo-panel) #vistaInicio #gridRestaurantes .card__info {font-size:.84rem; margin:0;}
+  body:not(.modo-panel) #vistaInicio #gridRestaurantes .card__meta {margin-top:auto; min-height:20px;}
+  body:not(.modo-panel) #vistaInicio #gridRestaurantes .card__ver {
+    inset:auto 12px 14px auto; translate:none; width:30px; min-height:30px;
+  }
+  body:not(.modo-panel) #vistaInicio #gridRestaurantes .card:hover {border-color:#edc565;}
+  body:not(.modo-panel) #vistaInicio #gridRestaurantes .card:focus-visible {outline:2px solid #f5cf68;outline-offset:3px;}
+  body:not(.modo-panel) #vistaCarta {max-width:1360px; margin-inline:auto;}
+  body:not(.modo-panel) #vistaCarta .carta-grupo > .dishes:not(:has(.vaso-dbarrio)) {
+    grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;
+  }
+  body:not(.modo-panel) #vistaCarta .carta-grupo .dishes > .dish:not(.vaso-dbarrio) > img.dish__foto {
+    aspect-ratio:4/3; max-height:none; object-fit:contain;
+  }
+  body:not(.modo-panel) > .sg-dock {
+    left:50%; right:auto; translate:-50% 0; width:min(760px,calc(100% - 48px));
+    padding:4px 16px; border:1px solid #75603a; border-bottom:0; border-radius:18px 18px 0 0;
+    box-shadow:0 -6px 30px #0007;
+  }
+  body:not(.modo-panel) > .sg-dock button {font-size:.8rem; min-height:52px;}
+  body:not(.modo-panel) #sheet:not([hidden]) {
+    align-items:stretch; justify-content:flex-end;
+  }
+  body:not(.modo-panel) #sheet .sheet__panel {
+    width:min(600px,calc(100vw - 32px)); max-height:100dvh; height:100dvh;
+    margin:0 0 0 auto; border-radius:18px 0 0 18px; border-bottom:1px solid var(--dorado-borde);
+    animation:none;
+  }
+}
+@media screen and (min-width: 1440px) {
+  body:not(.modo-panel) #vistaInicio #gridRestaurantes:has(> .card:nth-child(4)) {
+    grid-template-columns:repeat(4,minmax(0,1fr));
+  }
+  body:not(.modo-panel) #vistaCarta .carta-grupo > .dishes:not(:has(.vaso-dbarrio)) {
+    grid-template-columns:repeat(4,minmax(0,1fr));
+  }
+}
