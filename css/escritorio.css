@@ -190,3 +190,47 @@
     grid-column:2; grid-row:1/span 2; justify-content:flex-end; margin:0; max-width:440px;
   }
 }
+
+/* Estados en PC: círculos completos, sin miniaturas rectangulares ni tarjetas cortadas. */
+@media screen and (min-width: 1024px) {
+  html:not(.modo-panel) body:not(.modo-panel) #vistaInicio #estadosLista {
+    display:grid; grid-template-columns:repeat(auto-fill,minmax(70px,1fr));
+    gap:12px 8px; align-items:start; overflow:visible;
+    padding:8px 0 4px; scroll-snap-type:none;
+  }
+  html:not(.modo-panel) body:not(.modo-panel) #vistaInicio #estadosLista > button {
+    width:100%; min-width:0; max-width:none; justify-items:center;
+    align-content:start; gap:7px; padding:0; scroll-snap-align:none;
+  }
+  html:not(.modo-panel) body:not(.modo-panel) #vistaInicio #estadosLista > button .estado-medio {
+    box-sizing:border-box; position:relative; display:grid; place-items:center;
+    width:min(66px,100%); height:auto; aspect-ratio:1; margin:0;
+    border-radius:50%; overflow:hidden; background:#101010;
+    border:2px solid #b89a56; box-shadow:0 0 0 1px #b89a5620;
+  }
+  html:not(.modo-panel) body:not(.modo-panel) #vistaInicio #estadosLista .estado-medio:not(.sg-novedades) :is(img,video) {
+    position:absolute; inset:0; display:block; width:100%; height:100%;
+    max-width:none; max-height:none; padding:0; margin:0;
+    object-fit:cover; object-position:center; border:0; border-radius:0;
+  }
+  html:not(.modo-panel) body:not(.modo-panel) #vistaInicio #estadosLista .gh-seen .estado-medio {
+    border-color:#777; box-shadow:none;
+  }
+  html:not(.modo-panel) body:not(.modo-panel) #vistaInicio #estadosLista .gh-unseen .estado-medio {
+    border-color:#f2c24d; box-shadow:0 0 0 2px #d1a53840;
+  }
+  html:not(.modo-panel) body:not(.modo-panel) #vistaInicio #estadosLista .estado-medio.sg-novedades img {
+    width:78%; height:78%; object-fit:contain; padding:0;
+  }
+  html:not(.modo-panel) body:not(.modo-panel) #vistaInicio #estadosLista .estado-medio.sg-todos {
+    background:#1c1810; color:#f2d27f;
+  }
+  html:not(.modo-panel) body:not(.modo-panel) #vistaInicio #estadosLista > button strong {
+    display:block; width:100%; min-height:2.5em; max-height:none;
+    font-size:.76rem; line-height:1.25; font-weight:650;
+    text-align:center; white-space:normal; overflow:visible; overflow-wrap:anywhere;
+  }
+  html:not(.modo-panel) body:not(.modo-panel) #vistaInicio #estadosLista > button:focus-visible {
+    outline:2px solid #f5cf68; outline-offset:3px; border-radius:8px;
+  }
+}
