@@ -910,7 +910,7 @@
       pasoBarra: Number(vasoAnterior.dataset.pasoBarra) || 0,
     } : null;
     if (vistaActual !== restId && !MODO_PANEL && !PREVIA && !/^#pedido=/.test(location.hash) && location.hash !== "#r=" + restId) {
-      history.replaceState(history.state, "", location.pathname + location.search + "#r=" + encodeURIComponent(restId));
+      registrarRutaGhost("#r=" + encodeURIComponent(restId));
     }
 
     vistaActual = restId;
@@ -1877,11 +1877,11 @@
     if (elSheet.hidden && (!elTrack || elTrack.hidden)) document.body.classList.remove("no-scroll");
   }
 
-  function irAInicio() {
+  function irAInicio(conservarRuta) {
     vistaActual = null;
     marcarDestino("inicio");
     PREVIA = null;
-    if (/^#r=/.test(location.hash)) history.replaceState(null, "", location.pathname + location.search);
+    if (!conservarRuta && /^#r=/.test(location.hash)) reemplazarRutaGhost("");
     elVistaCarta.hidden = true;
     elVistaCarta.innerHTML = "";
     elVistaInicio.hidden = false;
@@ -2930,14 +2930,7 @@
 
     if (t.closest("[data-sheet-close]")) {
       e.preventDefault();
-      if (_mostrandoConfirmacion || !elSheetBody.querySelector("#pedidoForm") || !pasoEntrega) closeSheet();
-      else {
-        if (datosAbiertos) datosAbiertos = false;
-        else pasoEntrega = false;
-        distribuirBolsa();
-        elSheetBody.scrollTop = 0;
-        $("#sheetTitle").focus({preventScroll:true});
-      }
+      retrocederPedidoGhost();
       return;
     }
     if (t.hasAttribute && t.hasAttribute("data-sheet-backdrop")) { e.preventDefault(); closeSheet(); return; }
@@ -3773,12 +3766,12 @@
     pintarFormSeguimiento(codigo);
     if (codigo) consultarSeguimiento(codigo);
   }
-  function cerrarSeguimiento() {
+  function cerrarSeguimiento(conservarRuta) {
     if (!elTrack) return;
     elTrack.hidden = true;
     document.body.classList.remove("no-scroll");
     if (_trackTimer) { clearInterval(_trackTimer); _trackTimer = null; }
-    if (/^#pedido=/.test(location.hash)) history.replaceState(null, "", location.pathname + location.search);
+    if (!conservarRuta && /^#pedido=/.test(location.hash)) reemplazarRutaGhost("");
   }
   function pintarFormSeguimiento(codigo) {
     var mis = leerLS(LS_MIS_PEDIDOS, []);
@@ -3925,7 +3918,126 @@
     try { await navigator.clipboard.writeText(url); toast("Enlace copiado ✓ Pégalo en WhatsApp"); }
     catch (e) { prompt("Copia este enlace:", url); }
   }
-  window.addEventListener("hashchange", revisarHash);
+  // Historial de la tienda: las cartas son rutas reales y las ventanas
+  // tienen una entrada propia. Atrás en Inicio conserva la salida normal del navegador.
+  var ghostUltimaURL = location.href;
+  var ghostRetirandoVentana = false;
+  var ghostSyncPendiente = false;
+  function estadoHistorialGhost(ventana) {
+    var estado = Object.assign({}, history.state || {});
+    delete estado.sgVentana;
+    estado.sgRuta = true;
+    if (ventana) estado.sgVentana = true;
+    return estado;
+  }
+  function registrarRutaGhost(hash) {
+    var url = location.pathname + location.search + hash;
+    if (history.state?.sgVentana) history.replaceState(estadoHistorialGhost(false), "", url);
+    else history.pushState(estadoHistorialGhost(false), "", url);
+    ghostUltimaURL = location.href;
+  }
+  function reemplazarRutaGhost(hash) {
+    history.replaceState(estadoHistorialGhost(false), "", location.pathname + location.search + hash);
+    ghostUltimaURL = location.href;
+  }
+  function prepararHistorialGhost() {
+    if (MODO_PANEL) return;
+    // Si se llegó por un enlace compartido, agrega Inicio debajo de la carta.
+    // Algunos navegadores pueden omitir entradas creadas antes del primer toque.
+    var hash = location.hash;
+    if (!history.state?.sgRuta && /^#(?:r|pedido)=/i.test(hash)) {
+      reemplazarRutaGhost("");
+      registrarRutaGhost(hash);
+    } else if (history.state?.sgVentana || !history.state?.sgRuta) {
+      history.replaceState(estadoHistorialGhost(false), "", location.href);
+    }
+    ghostUltimaURL = location.href;
+  }
+  function retrocederPedidoGhost() {
+    if (enviandoPedido) return;
+    if (_mostrandoConfirmacion || !elSheetBody.querySelector("#pedidoForm") || !pasoEntrega) closeSheet();
+    else {
+      if (datosAbiertos) datosAbiertos = false;
+      else pasoEntrega = false;
+      distribuirBolsa();
+      elSheetBody.scrollTop = 0;
+      $("#sheetTitle").focus({preventScroll:true});
+    }
+  }
+  function ventanaGhost() {
+    if (!$("#fotoVisor")?.hidden && $("#fotoVisor")) return "foto";
+    if (detalleProducto?.open) return "producto";
+    if (visorEstado && !visorEstado.hidden) return "estado";
+    if (elFabMenu && !elFabMenu.hidden) return "fab";
+    if (dialogoExplorar?.open) return "explorador";
+    if (elMenuSheet && !elMenuSheet.hidden) return "menu";
+    if (elTrack && !elTrack.hidden && !/^#pedido=/i.test(location.hash)) return "seguimiento";
+    if (elSheet && !elSheet.hidden) return "pedido";
+    return "";
+  }
+  function retrocederVentanaGhost() {
+    switch (ventanaGhost()) {
+      case "foto": cerrarFoto(); break;
+      case "producto": detalleProducto.close(); break;
+      case "estado": cerrarEstado(); break;
+      case "fab": cerrarFab(true); break;
+      case "explorador":
+        if (recorrido.length > 1) { recorrido.pop(); pintarExplorador(); $("#explorarTitulo").focus(); }
+        else dialogoExplorar.close();
+        break;
+      case "menu": cerrarMenuVentana(); break;
+      case "seguimiento": cerrarSeguimiento(true); break;
+      case "pedido": retrocederPedidoGhost(); break;
+    }
+  }
+  function sincronizarVentanaGhost() {
+    if (MODO_PANEL || ghostRetirandoVentana) return;
+    var abierta = !!ventanaGhost(), registrada = !!history.state?.sgVentana;
+    if (abierta && !registrada) {
+      history.pushState(estadoHistorialGhost(true), "", location.href);
+    } else if (!abierta && registrada) {
+      // El cierre explícito usa la entrada anterior, sin dejar páginas duplicadas.
+      ghostRetirandoVentana = true;
+      history.back();
+    }
+  }
+  function programarVentanaGhost() {
+    if (MODO_PANEL || ghostSyncPendiente) return;
+    ghostSyncPendiente = true;
+    queueMicrotask(function () { ghostSyncPendiente = false; sincronizarVentanaGhost(); });
+  }
+  function aplicarRutaHistorialGhost() {
+    // Cierra ventanas de la ruta anterior sin modificar la URL recién restaurada.
+    cerrarFoto();
+    if (detalleProducto?.open) detalleProducto.close();
+    if (visorEstado && !visorEstado.hidden) cerrarEstado();
+    if (elFabMenu && !elFabMenu.hidden) cerrarFab(false);
+    if (dialogoExplorar?.open) dialogoExplorar.close();
+    if (elMenuSheet && !elMenuSheet.hidden) cerrarMenuVentana();
+    if (elTrack && !elTrack.hidden) cerrarSeguimiento(true);
+    if (elSheet && !elSheet.hidden) closeSheet();
+    if (!/^#r=/i.test(location.hash) && vistaActual) irAInicio(true);
+    revisarHash();
+  }
+  window.addEventListener("popstate", function () {
+    if (MODO_PANEL) return;
+    var cambioRuta = location.href !== ghostUltimaURL;
+    ghostUltimaURL = location.href;
+    if (ghostRetirandoVentana) {
+      ghostRetirandoVentana = false;
+      if (cambioRuta) aplicarRutaHistorialGhost();
+    } else if (cambioRuta) aplicarRutaHistorialGhost();
+    else if (!history.state?.sgVentana && ventanaGhost()) retrocederVentanaGhost();
+    // Al retroceder un paso de compra/exploración, conserva la ventana abierta.
+    programarVentanaGhost();
+  });
+  window.addEventListener("hashchange", function () {
+    if (MODO_PANEL) { revisarHash(); return; }
+    if (location.href === ghostUltimaURL) return;
+    ghostUltimaURL = location.href;
+    aplicarRutaHistorialGhost();
+    programarVentanaGhost();
+  });
 
   // Repinta la hoja del pedido sin perder lo que el cliente ya escribió.
   function repintarHojaConservando() {
@@ -4540,6 +4652,7 @@
   if (esperaNube) setTimeout(function () { nubeLista(null); }, 4000);
 
   // Primer pintado con lo que haya (data.js); queda oculto si estamos esperando la nube.
+  prepararHistorialGhost();
   conectarEnlacesWa();
   pintarTodo();
   if (!esperaNube || document.documentElement.dataset.arranque !== "carta") mostrarRutaInicial();
@@ -4588,6 +4701,17 @@
         nubeLista("aj");
       })
       .catch(function () { nubeLista("aj"); /* sin ajustes: valores por defecto */ });
+  }
+
+  // Detecta aperturas y cierres, incluso el cierre nativo de un diálogo en Android.
+  if (!MODO_PANEL) {
+    var observadorHistorialGhost = new MutationObserver(function (cambios) {
+      if (cambios.some(function (m) {
+        return m.type === "childList" || ["fotoVisor","productoDetalle","estadoVisor","fabMenu","explorador","menuSheet","trackSheet","sheet"].includes(m.target.id);
+      })) programarVentanaGhost();
+    });
+    observadorHistorialGhost.observe(document.body, {subtree:true,attributes:true,attributeFilter:["hidden","open"],childList:true});
+    programarVentanaGhost();
   }
 
   // Los horarios cambian con la hora: repintamos cada minuto (y al volver a la pestaña).
