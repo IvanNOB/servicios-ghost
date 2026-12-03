@@ -2450,6 +2450,7 @@
     try { if (formPrevio) previo = leerFormulario(formPrevio); } catch (e) { previo = null; }
     if (previo && perfil) Object.assign(previo, perfil);
     var destPrevio = formPrevio ? leerDestinatario(formPrevio) : null;
+    var guardarDatos = formPrevio?.elements?.recordarDatos ? formPrevio.elements.recordarDatos.checked : c.recordar === true;
     if (previo) modoEntrega = previo.modo;
     var vNombre = previo ? previo.nombre : (c.nombre || "");
     var vTel = previo ? previo.telefono : (c.telefono || "");
@@ -2536,6 +2537,7 @@
           '<div class="cart-note cart-note--transferencia" id="datosTransferencia" hidden></div>' +
         "</div>" +
         (groups.length === 1 && groups[0].rest.tiempo ? '<p class="pedido-tiempo">' + iconoInicio("reloj") + '<span>Tiempo estimado <b>' + esc(groups[0].rest.tiempo) + '</b></span></p>' : '') +
+        '<label class="pay__option"><input type="checkbox" name="recordarDatos"' + (guardarDatos ? " checked" : "") + ' /> Recordar mis datos de entrega en este dispositivo</label>' +
         '<div class="actions">' +
           '<button type="submit" class="btn-whatsapp" id="btnWhatsapp" disabled><span aria-hidden="true">🟢</span> Enviar pedido por WhatsApp</button>' +
           '<button type="button" class="btn-copy" data-copy>Copiar el pedido</button>' +
@@ -2662,14 +2664,14 @@
         if(!destinos.length)throw Error("No hay destinatarios para este pedido.");
         await guardarPedidoEnNube(payload,codigo,huella,!!intento);
       }catch(err){
-        if(err?.rechazado===true&&!intento){escribirLS("ghost_intento_pedido_v1",null);codigoActual=null;}
+        if(err?.rechazado===true){escribirLS("ghost_intento_pedido_v1",null);codigoActual=null;}
         enviandoPedido=false;form.removeAttribute("aria-busy");btnWa.textContent=etiqueta;validar();
         var mensaje = err?.rechazado === true ? (err.message || "Revisa los datos del pedido.") :
           "No pudimos confirmar el registro. Tu carrito sigue guardado. Pulsa Enviar otra vez sin cambiar los datos; se usará el mismo código.";
         toast(mensaje + (codigo ? " Código: " + codigo + "." : ""), 9000);
         return;
       }
-      try{recordarPedido(datos,codigo);mostrarConfirmacion(destinos,codigo,datos);vaciarCarrito();codigoActual=null;escribirLS("ghost_intento_pedido_v1",null);}
+      try{recordarPedido(datos,codigo,form.elements.recordarDatos?.checked===true);mostrarConfirmacion(destinos,codigo,datos);vaciarCarrito();codigoActual=null;escribirLS("ghost_intento_pedido_v1",null);}
       finally{enviandoPedido=false;}
       refreshCart();renderRepetir();
       if(vistaActual){var y=window.scrollY;abrirCarta(vistaActual);window.scrollTo(0,y);}
@@ -2702,11 +2704,12 @@
   }
 
   // Guarda en el teléfono: datos del cliente, último pedido y su código.
-  function recordarPedido(datos, codigo) {
+  function recordarPedido(datos, codigo, guardarDatos) {
     var previo = leerLS(LS_CLIENTE, {});
-    escribirLS(LS_CLIENTE, { nombre: datos.nombre, telefono: datos.telefono,
+    if (guardarDatos) escribirLS(LS_CLIENTE, { nombre: datos.nombre, telefono: datos.telefono,
       direccion: datos.recoger || datos.modo === "regalo" ? previo.direccion || "" : datos.direccion,
-      barrio: datos.recoger || datos.modo === "regalo" ? previo.barrio || "" : datos.barrio, pago: datos.pago });
+      barrio: datos.recoger || datos.modo === "regalo" ? previo.barrio || "" : datos.barrio, pago: datos.pago, recordar:true });
+    else { try { localStorage.removeItem(LS_CLIENTE); } catch(e) {} }
     var lineas = [];
     for (var key in cart) {
       var p = parseKey(key);
@@ -3470,7 +3473,7 @@
           [['nombre','Nombre','name'],['telefono','WhatsApp','tel'],['barrio','Barrio','address-level3'],['direccion','Dirección','street-address']].map(function (f) {
             return '<label>' + f[1] + '<input class="field__input" name="' + f[0] + '" autocomplete="' + f[2] + '" maxlength="160" ' +
               (f[0] === "telefono" ? 'type="tel" ' : '') + 'value="' + esc(cliente[f[0]] || "") + '"></label>';
-          }).join("") + '<button type="submit" class="sg-primario">Guardar datos</button></form><button type="button" class="sg-secundario" data-abrir-seguimiento>Mis pedidos y seguimiento</button>' +
+          }).join("") + '<button type="submit" class="sg-primario">Guardar datos</button></form><button type="button" class="sg-secundario" data-olvidar-datos>Eliminar datos guardados en este dispositivo</button><button type="button" class="sg-secundario" data-abrir-seguimiento>Mis pedidos y seguimiento</button>' +
           '<button type="button" class="sg-secundario" data-destino="favoritos">Mis favoritos</button>' +
           '<button type="button" class="sg-secundario" data-destino="menus">Desayunos y almuerzos</button>' +
           '<button type="button" class="sg-secundario" data-destino="ofertas">Ofertas de los locales</button>' +
@@ -3530,12 +3533,17 @@
       if (e.clientX < rect.left || e.clientX > rect.right || e.clientY < rect.top || e.clientY > rect.bottom) dialogoExplorar.close();
     }
   });
+  dialogoExplorar.addEventListener("click", function(e) {
+    if (!e.target.closest("[data-olvidar-datos]")) return;
+    try { localStorage.removeItem(LS_CLIENTE); } catch(err) { toast("No pudimos eliminar los datos guardados."); return; }
+    pintarExplorador(); toast("Datos de entrega eliminados de este dispositivo.");
+  });
   dialogoExplorar.addEventListener("submit", function (e) {
     if (e.target.id !== "sgPerfil") return;
     e.preventDefault();
     var form = e.target, datos = Object.fromEntries(new FormData(form));
     if (datos.telefono && !telCol(datos.telefono)) { toast("Revisa el número de WhatsApp."); form.telefono.focus(); return; }
-    escribirLS(LS_CLIENTE, Object.assign({}, leerLS(LS_CLIENTE, {}), datos));
+    escribirLS(LS_CLIENTE, Object.assign({}, leerLS(LS_CLIENTE, {}), datos, {recordar:true}));
     if ($("#pedidoForm")) renderSheet(datos);
     dialogoExplorar.close(); toast("Datos de entrega guardados.");
   });
