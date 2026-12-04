@@ -85,7 +85,7 @@ begin
       ord,ex.empaque_usado or coalesce(a->'es_empaque'='true'::jsonb,false)
     from extras ex cross join lateral jsonb_array_elements(adicionales) with ordinality ar(a,ord)
     where ord>ex.ult and coalesce(a->>'agotado','false')<>'true' and coalesce(a->>'n','')<>'' and
-      not (pack_id is not null and a->'es_empaque'='true'::jsonb)
+      not (pack_id is not null and coalesce(a->'es_empaque'='true'::jsonb,false))
       and (public.ghost_slug_catalogo(array_to_string(ex.nombres,', ')||' mas '||array_to_string(array_append(ex.adiciones,a->>'n'),' '))=objetivo
        or starts_with(objetivo,public.ghost_slug_catalogo(array_to_string(ex.nombres,', ')||' mas '||array_to_string(array_append(ex.adiciones,a->>'n'),' '))||'-'))
   ),
