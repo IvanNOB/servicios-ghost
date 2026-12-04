@@ -3210,7 +3210,7 @@
         fila("📞", tel(c.telefono)) +
         (regalo ? "" : fila("📍", lugar || '<em class="muted">Sin dirección: confirmar por WhatsApp</em>')) +
         (mapa && !regalo ? '<div class="ped-fila ped-fila--btn">' + mapa + "</div>" : "") +
-        fila("💳", esc(c.pago || "—")) +
+        fila("💳", esc(c.pago || "—") + ' <small class="muted">· Método solicitado; pago no verificado automáticamente</small>') +
         (!regalo && c.notas ? fila("📝", esc(c.notas)) : "") +
       "</div>";
 
