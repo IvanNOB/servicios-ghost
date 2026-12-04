@@ -324,9 +324,6 @@
   var notasCart = (function () { try { return JSON.parse(localStorage.getItem(LS_NOTAS) || "{}") || {}; } catch (e) { return {}; } })();
   var ATEMPORAL_TEXTO_MAX = 60;
 
-  function soloProductosAtemporal() {
-    return Object.keys(cart).every(function (key) { return parseKey(key).restId === "atemporal"; });
-  }
   function textoAtemporal(valor) {
     return String(valor || "").slice(0, ATEMPORAL_TEXTO_MAX).replace(/[\uD800-\uDBFF]$/, "");
   }
@@ -490,15 +487,24 @@
     guardarNotas();
   }
 
-  // Vacía el carrito por completo (tras enviar un pedido).
-  function vaciarCarrito() {
+  function vaciarCarrito(atemporal) {
     ubicacion = null; _ubiEstado = ""; modoEntrega = "personal";
     mensajeAtemporal = null;
-    cart = {};
-    notasCart = {};
-    tarjetasCart = {};
-    empaquesCart = {};
-    almuerzosArmados = {};
+    if (atemporal) {
+      // La vitrina puede ocultar otros locales. Sus productos no forman parte de este pedido.
+      for (var key in cart) {
+        var p = parseKey(key);
+        if (p.restId !== "atemporal") continue;
+        delete cart[key];
+        delete almuerzosArmados[p.itemId];
+      }
+    } else {
+      cart = {};
+      notasCart = {};
+      tarjetasCart = {};
+      empaquesCart = {};
+      almuerzosArmados = {};
+    }
     saveCart();
   }
 
@@ -565,6 +571,10 @@
       g.subtotal += (it.p+(pack?.precio||0)) * qty;
     }
     return groups;
+  }
+
+  function esPedidoAtemporal(grupos) {
+    return grupos.length === 1 && grupos[0].rest.id === "atemporal";
   }
 
   /* --------------------------- Referencias ------------------------ */
@@ -1330,7 +1340,7 @@
             (pack.foto ? '<img src="' + esc(fotoMiniatura(pack.foto)) + '" alt="" loading="lazy">' : iconoInicio("bolsa")) +
             '<span><b>' + esc(pack.n.replace(/^Empaque: /, "")) + '</b><small>' + esc(pack.precio ? "+ " + money(pack.precio) : "Sin costo") + '</small></span></label>';
         }).join("") + '</div></fieldset>';
-      if (r.id !== "atemporal" || !soloProductosAtemporal()) html += '<label class="detalle-nota">Notas del pedido <small>(opcional)</small><input class="field__input" data-producto-nota maxlength="120" placeholder="Ej. Sin cebolla, salsa aparte…"></label>';
+      if (r.id !== "atemporal" || groupedCart().some(function (g) { return g.rest.id !== "atemporal"; })) html += '<label class="detalle-nota">Notas del pedido <small>(opcional)</small><input class="field__input" data-producto-nota maxlength="120" placeholder="Ej. Sin cebolla, salsa aparte…"></label>';
     }
     html += '<button type="button" class="add-btn dish-opc__add" data-opc-add ' +
       'data-rest="' + esc(r.id) + '" data-item="' + esc(it.id) + '"' +
@@ -2468,7 +2478,7 @@
   function renderSheet(perfil) {
     if(enviandoPedido)return;
     var groups = groupedCart();
-    var atemporal = groups.length === 1 && groups[0].rest.id === "atemporal" && soloProductosAtemporal();
+    var atemporal = esPedidoAtemporal(groups);
     var eraAtemporal = elSheet.hasAttribute("data-atemporal");
     elSheet.toggleAttribute("data-atemporal", atemporal);
 
@@ -2779,7 +2789,7 @@
         toast(mensaje + (codigo ? " Código: " + codigo + "." : ""), 9000);
         return;
       }
-      try{recordarPedido(datos,codigo);mostrarConfirmacion(destinos,codigo,datos);vaciarCarrito();codigoActual=null;escribirLS("ghost_intento_pedido_v1",null);}
+      try{recordarPedido(datos,codigo,atemporal);mostrarConfirmacion(destinos,codigo,datos);vaciarCarrito(atemporal);codigoActual=null;escribirLS("ghost_intento_pedido_v1",null);}
       finally{enviandoPedido=false;}
       refreshCart();renderRepetir();
       if(vistaActual){var y=window.scrollY;abrirCarta(vistaActual);window.scrollTo(0,y);}
@@ -2812,7 +2822,7 @@
   }
 
   // Guarda en el teléfono: datos del cliente, último pedido y su código.
-  function recordarPedido(datos, codigo) {
+  function recordarPedido(datos, codigo, atemporal) {
     var previo = leerLS(LS_CLIENTE, {});
     escribirLS(LS_CLIENTE, { nombre: datos.nombre, telefono: datos.telefono,
       direccion: datos.recoger || datos.modo === "regalo" ? previo.direccion || "" : datos.direccion,
@@ -2820,6 +2830,7 @@
     var lineas = [];
     for (var key in cart) {
       var p = parseKey(key);
+      if (atemporal && p.restId !== "atemporal") continue;
       var arm = almuerzosArmados[p.itemId];
       if (arm && arm.item && arm.item._almuerzo) continue; // el almuerzo cambia cada día
       lineas.push({ restId: p.restId, itemId: p.itemId, qty: cart[key], armado: arm ? arm.item : null, empaque: empaquesCart[key] || null });
@@ -2875,7 +2886,7 @@
   function construirMensaje(datos, codigo, soloGrupos) {
     var todos = groupedCart();
     var groups = soloGrupos || todos;
-    var atemporal = todos.length === 1 && todos[0].rest.id === "atemporal" && soloProductosAtemporal();
+    var atemporal = esPedidoAtemporal(todos);
     var parcial = soloGrupos && soloGrupos.length < todos.length;
     var regalo = datos.modo === "regalo" && datos.destinatario ? true : false;
     var d = regalo ? datos.destinatario : null;
@@ -3079,7 +3090,7 @@
     if (t.closest("[data-copy]")) { copiarPedido(); return; }
     if (t.closest("[data-vaciar-pedido]")) {
       if (!confirm("¿Quitar todos los productos de tu pedido?")) return;
-      vaciarCarrito();
+      vaciarCarrito(elSheet.hasAttribute("data-atemporal"));
       refreshCart();
       renderSheet();
       if (vistaActual) { var yV = window.scrollY; abrirCarta(vistaActual); window.scrollTo(0, yV); }
