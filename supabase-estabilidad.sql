@@ -93,7 +93,7 @@ begin
  if not (coalesce(public.es_admin(),false) or coalesce(public.mi_restaurante()=p_restaurante,false)) then raise exception 'Sin permiso' using errcode='42501'; end if;
  return query select e.estado_id,e.reaccion,count(*) from public.ghost_reacciones_estado e where e.restaurante_id=p_restaurante group by e.estado_id,e.reaccion;
 end $$;
-revoke all on function public.ghost_resumen_reacciones(text) from public;
+revoke all on function public.ghost_resumen_reacciones(text) from public, anon;
 grant execute on function public.ghost_resumen_reacciones(text) to authenticated;
 notify pgrst,'reload schema';
 commit;
