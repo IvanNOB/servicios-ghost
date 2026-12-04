@@ -620,17 +620,35 @@
 
   /* ------------------------------ Fotos ---------------------------- */
 
+  // Verifica tamaño, MIME y cabecera antes de enviar al almacenamiento.
+  async function validarMedio(file, soloJpeg) {
+    var permitidos = {"image/jpeg":"jpg","image/png":"png","image/webp":"webp","video/mp4":"mp4","video/webm":"webm"};
+    var tipo = String(file && file.type || "").toLowerCase();
+    if (!file || !Object.prototype.hasOwnProperty.call(permitidos,tipo) || (soloJpeg && tipo !== "image/jpeg") ||
+        !Number.isFinite(file.size) || file.size < 12 || file.size > 20*1024*1024) {
+      throw new Error("Usa JPG, PNG, WebP, MP4 o WebM de máximo 20 MB.");
+    }
+    var a = new Uint8Array(await file.slice(0,16).arrayBuffer());
+    function bytes(pos, esperado) { return esperado.every(function(x,i){return a[pos+i]===x;}); }
+    var valido = tipo==="image/jpeg" ? bytes(0,[255,216,255]) :
+      tipo==="image/png" ? bytes(0,[137,80,78,71,13,10,26,10]) :
+      tipo==="image/webp" ? bytes(0,[82,73,70,70]) && bytes(8,[87,69,66,80]) :
+      tipo==="video/mp4" ? bytes(4,[102,116,121,112]) :
+      bytes(0,[26,69,223,163]);
+    if (!valido) throw new Error("El archivo no coincide con su formato de imagen o video.");
+    return permitidos[tipo];
+  }
   // Sube una foto al bucket y devuelve su URL pública.
   async function subirFoto(file, carpeta) {
     var sb = client();
     if (!sb) throw new Error("Supabase no está configurado.");
-    var ext = (String(file.name || "foto.jpg").split(".").pop() || "jpg").toLowerCase();
+    var ext = await validarMedio(file, false);
     var nombre = (carpeta ? carpeta + "/" : "") +
       Date.now() + "-" + Math.random().toString(36).slice(2, 8) + "." + ext;
     var up = await sb.storage.from(SUPABASE_BUCKET).upload(nombre, file, {
       cacheControl: "31536000",   // las fotos no cambian de nombre: caché de 1 año
       upsert: false,
-      contentType: file.type || "image/jpeg",
+      contentType: file.type,
     });
     if (up.error) throw up.error;
     var pub = sb.storage.from(SUPABASE_BUCKET).getPublicUrl(nombre);
@@ -647,6 +665,7 @@
   async function subirPortadaEnlace(blob) {
     var sb = client();
     if (!sb) throw new Error("Supabase no está configurado.");
+    await validarMedio(blob, true);
     var up = await sb.storage.from(SUPABASE_BUCKET).upload(RUTA_PORTADA_ENLACE, blob, {
       cacheControl: "300",   // 5 min: así el cambio se ve pronto
       upsert: true,
