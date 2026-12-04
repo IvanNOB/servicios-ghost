@@ -2070,7 +2070,7 @@
   }
 
   // Pantalla de confirmación tras enviar el pedido (dentro de la hoja).
-  function mostrarConfirmacion(destinos, codigo, datos) {
+  function mostrarConfirmacion(destinos, codigo, datos, whatsappAbierto) {
     _mostrandoConfirmacion = true;
     var atemporal = elSheet.hasAttribute("data-atemporal");
     elSheet.removeAttribute("data-atemporal");
@@ -2083,6 +2083,10 @@
         (varios ? (i + 1) + ". " : "") + "Enviar a " + esc(d.esGhost ? NOMBRE_NEGOCIO : d.nombre) +
         '<span class="btn-whatsapp__ok" aria-hidden="true">' + "" + "</span></a>";
     }).join("");
+    if (atemporal && !varios && !destinos[0].esGhost) {
+      botones = whatsappAbierto ? "" : '<a class="btn-link" href="' + esc(destinos[0].url) +
+        '" target="_blank" rel="noopener" data-wa-destino>Abrir WhatsApp</a>';
+    }
     var grupos = groupedCart();
     var compras = grupos.flatMap(function (grupo) {
       return grupo.items.map(function (x) {
@@ -2113,7 +2117,7 @@
         '<section class="confirm-resumen"><h3>Resumen de compra</h3><ul>' + compras + '</ul><div id="resumenTotales">' + resumenTotalesHTML(datos, atemporal) + '</div></section>' +
         '<div class="confirm-datos"><div>' + iconoInicio("envio") + '<b>Entrega</b>' + esc(ubicacionEntrega) +
         '</div><div><b>Método de pago</b>' + esc(datos.pago) + '</div></div>' +
-        '<div class="confirm__wa">' + botones + '</div>' +
+        (botones ? '<div class="confirm__wa">' + botones + '</div>' : '') +
         '<div class="confirm-acciones"><button type="button" class="btn-copy" data-compartir-pedido="' + esc(codigo) + '">Compartir pedido</button>' +
         '<button type="button" class="btn-copy" data-track-open="' + esc(codigo) + '">Seguir mi pedido →</button></div>' +
         '<button type="button" class="btn confirm-inicio" data-confirm-inicio>Volver al inicio</button>' +
@@ -2770,6 +2774,14 @@
       if(!grupos.length||grupos.some(g=>!abiertoAhora(g.rest)||g.items.some(x=>x.item.agotado))){toast("Revisa la disponibilidad de los productos.");return;}
       var etiqueta=btnWa.textContent, codigo, destinos, payload, intento;
       enviandoPedido=true;btnWa.disabled=true;btnWa.textContent="Guardando pedido…";form.setAttribute("aria-busy","true");
+      // Reserva la pestaña durante el clic, antes de esperar la respuesta de Supabase.
+      var ventanaWhatsApp = null;
+      if (atemporal) {
+        try {
+          ventanaWhatsApp = window.open("about:blank", "_blank");
+          if (ventanaWhatsApp) ventanaWhatsApp.opener = null;
+        } catch (err) { /* el enlace de confirmación permite continuar */ }
+      }
       try{
         payload=datosPedidoEnNube(datos, atemporal);
         var bytes=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(JSON.stringify(payload)));
@@ -2782,6 +2794,7 @@
         if(!destinos.length)throw Error("No hay destinatarios para este pedido.");
         await guardarPedidoEnNube(payload,codigo,huella,!!intento);
       }catch(err){
+        ventanaWhatsApp?.close();
         if(err?.rechazado===true&&!intento){escribirLS("ghost_intento_pedido_v1",null);codigoActual=null;}
         enviandoPedido=false;form.removeAttribute("aria-busy");btnWa.textContent=etiqueta;validar();
         var mensaje = err?.rechazado === true ? (err.message || "Revisa los datos del pedido.") :
@@ -2789,11 +2802,20 @@
         toast(mensaje + (codigo ? " Código: " + codigo + "." : ""), 9000);
         return;
       }
-      try{recordarPedido(datos,codigo,atemporal);mostrarConfirmacion(destinos,codigo,datos);vaciarCarrito(atemporal);codigoActual=null;escribirLS("ghost_intento_pedido_v1",null);}
+      var whatsappAbierto = false;
+      if (ventanaWhatsApp && !ventanaWhatsApp.closed) {
+        try {
+          ventanaWhatsApp.location.replace(destinos[0].url);
+          whatsappAbierto = true;
+        } catch (err) {
+          ventanaWhatsApp.close();
+        }
+      }
+      try{recordarPedido(datos,codigo,atemporal);mostrarConfirmacion(destinos,codigo,datos,whatsappAbierto);vaciarCarrito(atemporal);codigoActual=null;escribirLS("ghost_intento_pedido_v1",null);}
       finally{enviandoPedido=false;}
       refreshCart();renderRepetir();
       if(vistaActual){var y=window.scrollY;abrirCarta(vistaActual);window.scrollTo(0,y);}
-      try{window.open(destinos[0].url,"_blank","noopener");}catch(err){}
+      if (!atemporal) { try{window.open(destinos[0].url,"_blank","noopener");}catch(err){} }
 
     });
   }
