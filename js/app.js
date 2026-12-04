@@ -473,6 +473,7 @@
   function getQty(restId, itemId) { return cart[cartKey(restId, itemId)] || 0; }
   function setQty(restId, itemId, qty) {
     if(enviandoPedido)return;
+    qty = Math.min(99, Math.max(0, Math.trunc(Number(qty) || 0)));
     var key = cartKey(restId, itemId);
     if (qty <= 0) {
       delete cart[key];
@@ -1839,7 +1840,7 @@
         // Lo que el cliente deja sin marcar NO se le lleva ("Sin principio").
         // Solo es obligatorio lo que define el precio (ej. Menú o Especial).
         if (grupoMenuObligatorio(def)) faltan.push(def.nombre || "una opción");
-        else elecciones.push({ grupo: def.nombre, valores: [], sin: true });
+        else elecciones.push({ indice: Number(gEl.getAttribute("data-alm-grupo")), grupo: def.nombre, valores: [], sin: true });
         continue;
       }
       var vals = [];
@@ -1847,7 +1848,7 @@
         var val = marcados[m].value;
         vals.push(val);
       }
-      elecciones.push({ grupo: def.nombre, valores: vals });
+      elecciones.push({ indice: Number(gEl.getAttribute("data-alm-grupo")), grupo: def.nombre, valores: vals });
     }
 
     if (faltan.length) {
@@ -1867,6 +1868,7 @@
       foto: a.foto || "",
       _almuerzo: true,   // "menú del día": vence al terminar el día
       _menu: tipo,
+      _seleccionesMenu: elecciones,
     };
     almuerzosArmados[item.id] = { restId: r.id, item: item };
     setQty(r.id, item.id, 1);
@@ -2829,6 +2831,7 @@
           restaurante_id: g.rest.id,
           restaurante: g.rest.nombre,
           plato_id: x.item.id,
+          menu_selecciones: x.item._almuerzo ? x.item._seleccionesMenu : undefined,
           plato: x.item.n+(x.empaque?" + "+x.empaque.n:""),
           precio_unit: x.item.p+(x.empaque?.precio||0),
           precio_por_confirmar: !(x.item.p>0),
