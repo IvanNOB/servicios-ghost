@@ -2098,9 +2098,10 @@
     }).join("");
     var local = grupos.length === 1 ? grupos[0].rest : null;
     var fotoLocal = local && grupos[0].items.find(function (x) { return x.item.foto; })?.item.foto;
-    var portadaLocal = local ? '<div class="confirm-local">' +
-      (local.logo ? '<img class="confirm-local__logo" src="' + esc(local.logo) + '" alt="">' : '') +
-      '<span><strong>' + esc(local.nombre) + '</strong><small>' + esc(local.cat || "") + '</small></span>' +
+    var logoLocal = local?.logo ? '<img class="confirm-local__logo" src="' + esc(local.logo) + '" alt="">' : '';
+    var nombreLocal = local ? '<span><strong>' + esc(local.nombre) + '</strong><small>' + esc(local.cat || "") + '</small></span>' : '';
+    var portadaLocal = local ? '<div class="confirm-local' + (atemporal ? ' confirm-local--atemporal' : '') + '">' +
+      (atemporal ? '<div class="confirm-local__identidad">' + logoLocal + nombreLocal + '</div>' : logoLocal + nombreLocal) +
       (fotoLocal ? '<img class="confirm-local__foto" src="' + esc(fotoMiniatura(fotoLocal)) + '" alt="">' : '') + '</div>' : '';
     var ubicacionEntrega = datos.recoger ? "Para recoger" : datos.modo === "regalo"
       ? datos.destinatario.referencia || "Por coordinar con quien recibe" : [datos.direccion, datos.barrio].filter(Boolean).join(" · ") || "Ubicación compartida";
