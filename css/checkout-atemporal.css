@@ -344,3 +344,37 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+.confirm-local--atemporal {
+  gap: 12px;
+  padding: 12px;
+  text-align: left;
+  isolation: isolate;
+}
+
+.confirm-local--atemporal .confirm-local__identidad {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  align-items: center;
+  gap: 9px;
+}
+
+.confirm-local--atemporal .confirm-local__logo {
+  display: block;
+  width: clamp(48px, 14vw, 76px);
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+  padding: 0;
+  mix-blend-mode: screen;
+}
+
+.confirm-local--atemporal .confirm-local__foto {
+  display: block;
+  width: clamp(88px, 27vw, 128px);
+  height: auto;
+  aspect-ratio: 1;
+  margin-left: 0;
+  background: #f7f5f1;
+}
