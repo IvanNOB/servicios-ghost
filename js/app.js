@@ -2928,19 +2928,24 @@
     var lugar = regalo
       ? (d.referencia || "")
       : [datos.direccion, datos.barrio].filter(Boolean).join(" · ");
-    if (!lugar && !regalo && datos.ubicacion) lugar = enlaceMapa(datos.ubicacion);
+    if (!atemporal && !lugar && !regalo && datos.ubicacion) lugar = enlaceMapa(datos.ubicacion);
 
     var lines = [];
-    lines.push(emojiComercio(nombres.join(" ")) + " *" + nombres.join(" · ").toUpperCase() + "*");
-    lines.push(linea);
-    lines.push("Código: "+codigo);
-    lines.push("");
+    if (atemporal) {
+      lines.push("☕ *Pedido · " + nombres[0] + "*", "Código: " + codigo,
+        "Tipo: " + (regalo ? "Regalo" : "Consumo personal"), "", "*Productos*");
+    } else {
+      lines.push(emojiComercio(nombres.join(" ")) + " *" + nombres.join(" · ").toUpperCase() + "*");
+      lines.push(linea);
+      lines.push("Código: "+codigo);
+      lines.push("");
+    }
 
     groups.forEach(function (g) {
       if (groups.length > 1) lines.push("*" + g.rest.nombre.toUpperCase() + "*");
       g.items.forEach(function (x) {
         var item = x.item, qty = x.qty;
-        lines.push("*" + String(item.n || "").toUpperCase() + "* ×" + qty);
+        lines.push(atemporal ? "• " + qty + " × " + item.n : "*" + String(item.n || "").toUpperCase() + "* ×" + qty);
         if(x.empaque)lines.push("Empaque: "+x.empaque.n.replace(/^Empaque: /,"")+" ×"+qty+" · "+money(x.empaque.precio*qty));
         var key = cartKey(g.rest.id, item.id);
         var notaLinea = notaDe(key, atemporal);
@@ -2958,22 +2963,30 @@
       if (groups.length > 1) lines.push("*Subtotal " + g.rest.nombre + ": " + money(g.subtotal) + "*");
     });
 
-    lines.push(linea);
-    lines.push("💰 *RESUMEN DE PAGO:*");
+    if (atemporal) lines.push("", "*Pago*");
+    else lines.push(linea, "💰 *RESUMEN DE PAGO:*");
     var dom = parcial && !datos.recoger ? null : datos.domicilio;
-    // Si el domicilio está confirmado se detalla; si falta, solo el total.
+    var totalPendiente = atemporal && (porConfirmar || (!datos.recoger && dom == null));
     var importeEmpaques=groups.reduce(function(total,g){return total+g.items.reduce(function(n,x){return n+(x.empaque?.precio||0)*x.qty;},0);},0);
-    if (dom != null || importeEmpaques) {
-      lines.push("Total Productos: " + money(productos-importeEmpaques) + (porConfirmar ? " (+ precios por confirmar)" : ""));
+    if (atemporal || dom != null || importeEmpaques) {
+      lines.push((atemporal ? "Productos: " : "Total Productos: ") + money(productos-importeEmpaques) +
+        (porConfirmar ? " (+ precios por confirmar)" : ""));
       if(importeEmpaques)lines.push("Empaques: "+money(importeEmpaques));
-      if(dom != null && !datos.recoger)lines.push("Domicilio: " + (dom > 0 ? money(dom) : "Gratis"));
+      if (!datos.recoger && (atemporal || dom != null)) {
+        lines.push("Domicilio: " + (dom == null ? "Por confirmar" : dom > 0 ? money(dom) : "Gratis"));
+      }
     }
     var totalPagar = productos + (dom != null ? dom : 0);
-    lines.push((porConfirmar?"SUBTOTAL CONOCIDO (faltan precios por confirmar): ":"TOTAL A PAGAR: ") + money(totalPagar) +
-      (datos.recoger ? "" : parcial ? " (domicilio por coordinar)" : dom == null ? " (más domicilio)" : ""));
-    lines.push("Método de Pago: " + (datos.pago || "Efectivo"));
-    if ((datos.pago || "") === "Transferencia" && porConfirmar) lines.push("No transferir hasta confirmar todos los precios.");
-    if ((datos.pago || "") === "Transferencia" && !porConfirmar) {
+    if (atemporal) {
+      lines.push((totalPendiente ? "*Subtotal conocido:* " : "*Total a pagar:* ") + money(totalPagar));
+    } else {
+      lines.push((porConfirmar?"SUBTOTAL CONOCIDO (faltan precios por confirmar): ":"TOTAL A PAGAR: ") + money(totalPagar) +
+        (datos.recoger ? "" : parcial ? " (domicilio por coordinar)" : dom == null ? " (más domicilio)" : ""));
+    }
+    lines.push((atemporal ? "Método de pago: " : "Método de Pago: ") + (datos.pago || "Efectivo"));
+    if (datos.pago === "Transferencia" && totalPendiente) lines.push("Confirma el valor final con el local antes de transferir.");
+    else if (datos.pago === "Transferencia" && porConfirmar) lines.push("No transferir hasta confirmar todos los precios.");
+    if (datos.pago === "Transferencia" && !porConfirmar && !totalPendiente) {
       var transf = datosTransferencia(groups);
       if (transf.length) {
         lines.push("🏦 *DATOS PARA TRANSFERENCIA:*");
@@ -2985,12 +2998,20 @@
       }
     }
     lines.push("");
-    lines.push((regalo ? "🎁 " : "🙋 ") + "*TIPO DE PEDIDO:* " + (regalo ? "REGALO" : "CONSUMO PERSONAL"));
-    lines.push(datos.recoger ? "📍 *PARA RECOGER EN EL ESTABLECIMIENTO*" : "📍 *ENTREGAR A:*");
-    lines.push("Nombre: " + (nombre || "—"));
+    if (atemporal) {
+      lines.push(datos.recoger ? "*Recogida en el local*" : regalo ? "*Entrega del regalo*" : "*Entrega*");
+    } else {
+      lines.push((regalo ? "🎁 " : "🙋 ") + "*TIPO DE PEDIDO:* " + (regalo ? "REGALO" : "CONSUMO PERSONAL"));
+      lines.push(datos.recoger ? "📍 *PARA RECOGER EN EL ESTABLECIMIENTO*" : "📍 *ENTREGAR A:*");
+    }
+    lines.push((atemporal && regalo ? "Quien recibe: " : "Nombre: ") + (nombre || "—"));
     lines.push("Teléfono: " + (telefono || ""));
-    if (!datos.recoger) lines.push("📌 *UBICACIÓN:* " + (lugar || (regalo ? "Por confirmar con quien recibe" : "Por confirmar")));
-    if (atemporal && d?.mensaje) lines.push("💌 *MENSAJE EN VASO O TARJETA:* “" + d.mensaje + "”");
+    if (!datos.recoger && (lugar || !atemporal || !datos.ubicacion)) {
+      lines.push((atemporal ? "Dirección o referencia: " : "📌 *UBICACIÓN:* ") +
+        (lugar || (regalo ? "Por confirmar con quien recibe" : "Por confirmar")));
+    }
+    if (atemporal && !datos.recoger && datos.ubicacion) lines.push("Mapa: " + enlaceMapa(datos.ubicacion));
+    if (atemporal && d?.mensaje) lines.push("", "💌 *Mensaje en vaso o tarjeta*", "“" + d.mensaje + "”");
     if (datos.notas) lines.push("📝 *OBSERVACIONES:* " + datos.notas);
     return lines.join("\n");
   }
