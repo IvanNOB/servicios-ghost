@@ -21,7 +21,7 @@
     <link rel="stylesheet" href="css/style.css" />
     <link rel="stylesheet" href="css/admin.css" />
   </noscript>
-<link rel="stylesheet" href="css/establecimientos.css?v=1">
+<link rel="stylesheet" href="css/establecimientos.css?v=2">
 <style>
 #ajEspecialAtemporal .at-editor{display:grid;grid-template-columns:1fr 1fr;gap:20px}
 #ajEspecialAtemporal .at-controls{display:grid;gap:12px;align-content:start}
@@ -400,7 +400,10 @@ body.panel-activo.at-panel .admin-main{margin:0 auto;width:100%}
       <section id="tabEmpaques" class="tab-panel" hidden></section>
 <section id="tabEspecial" class="tab-panel" hidden></section>
       <div id="tabVitrina" class="tab-panel" hidden>
-        <div id="vitrinaPrincipal"></div>
+        <div id="vitrinaPrincipal" hidden>
+          <button type="button" class="btn-copy dir-volver" data-tab-ir="vitrina">← Volver a Vitrina</button>
+          <div id="vitrinaHerramientas"></div>
+        </div>
       </div>
 
       <!-- Pestaña Ventas -->
@@ -462,28 +465,37 @@ body.panel-activo.at-panel .admin-main{margin:0 auto;width:100%}
         <div id="listaAlmuerzos" class="admin-grid" aria-live="polite"></div>
       </div>
 
-      <!-- Pestaña Restaurantes -->
+      <!-- Directorio de Vitrina y página del aliado -->
       <div id="tabRestaurantes" class="tab-panel">
-        <header class="panel__row dir-head"><div><h2 class="panel__title">Establecimientos</h2>
-          <p data-solo-admin>Administra restaurantes, cafeterías y comercios.</p></div>
-          <input type="search" class="field__input" id="buscarCartaAdmin" data-solo-admin aria-label="Buscar establecimiento" placeholder="Buscar establecimiento…">
-        </header>
+        <div id="dirVitrina" data-solo-admin></div>
+        <div class="dir-tools dir-toolbar" data-solo-admin>
+          <div class="dir-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input type="search" class="field__input" id="buscarCartaAdmin" aria-label="Buscar establecimiento" placeholder="Buscar establecimiento…"></div>
+          <select id="dirFiltro" aria-label="Filtrar por estado"><option value="">Todos los estados</option><option value="abiertos">Abiertos</option><option value="cerrados">Cerrados</option><option value="vitrina">En vitrina</option><option value="fuera">Fuera de vitrina</option><option value="precio">Productos sin precio</option><option value="menu">Menús por actualizar</option></select>
+          <select id="dirCategoria" aria-label="Filtrar por categoría"><option value="">Todas las categorías</option></select>
+          <button type="button" class="btn-copy" id="btnNuevo">+ Agregar establecimiento</button>
+        </div>
         <div class="dir-layout">
           <div class="dir-main">
-            <div id="dirKpis" data-solo-admin></div>
-            <div class="dir-tools" data-solo-admin>
-              <div class="dir-switch" role="group" aria-label="Presentación"><button data-dir-vista="lista" aria-pressed="true">☷ Lista</button><button data-dir-vista="tarjetas" aria-pressed="false">▦ Tarjetas</button></div>
-              <button type="button" class="btn-primary" id="btnNuevo">+ Agregar establecimiento</button>
-            </div>
-            <div class="dir-tools" data-solo-admin>
-              <select id="dirFiltro" aria-label="Filtrar por estado"><option value="">Todos los estados</option><option value="abiertos">Abiertos</option><option value="cerrados">Cerrados</option><option value="precio">Productos sin precio</option><option value="menu">Menús por actualizar</option></select>
-              <select id="dirCategoria" aria-label="Filtrar por categoría"><option value="">Todas las categorías</option></select>
-            </div>
             <div id="listaRest" class="admin-grid" aria-live="polite"></div>
             <div id="dirPaginas" data-solo-admin></div>
           </div>
-          <aside id="dirDetalle" data-solo-admin aria-label="Ficha del establecimiento"></aside>
+          <aside id="dirInspector" data-solo-admin aria-label="Ficha y vista previa">
+            <div class="dir-pestanas" role="group" aria-label="Panel lateral">
+              <button type="button" data-dir-panel="ficha" aria-pressed="false">Ficha del local</button>
+              <button type="button" data-dir-panel="previa" aria-pressed="true">Vista previa</button>
+            </div>
+            <div id="dirDetalle" hidden></div>
+            <div id="dirPrevia"></div>
+          </aside>
         </div>
+        <footer class="dir-publicacion" data-solo-admin>
+          <span id="dirCambios" role="status">Cargando vitrina…</span>
+          <div>
+            <button type="button" class="btn-copy" data-dir-panel="previa" aria-pressed="true">Vista previa ↗</button>
+            <button type="button" class="btn-copy" data-aj="descartar-vitrina" disabled>Descartar</button>
+            <button type="button" class="btn-primary" data-aj="guardar-vitrina" disabled>Publicar cambios</button>
+          </div>
+        </footer>
       </div>
 
       <!-- Pestaña Pedidos -->
