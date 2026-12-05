@@ -2222,7 +2222,7 @@
 
     // Pestañas
     var tab = t.closest("[data-tab]");
-    if (tab) { if(perfil?.rol==="admin" && tab.dataset.tab==="vitrina") gaVitrinaVista="portada"; cambiarTab(tab.getAttribute("data-tab")); window.scrollTo(0, 0); return; }
+    if (tab) { cambiarTab(tab.dataset.tab); window.scrollTo(0, 0); return; }
 
     // Pedidos: refrescar
     if (t.closest("#btnRefrescarPedidos")) { recargarPedidos(); return; }
@@ -2610,7 +2610,12 @@
   });
 
   /* ------------------------- Pestañas ----------------------------- */
-  function cambiarTab(cual) {
+  function cambiarTab(cual, vistaVitrina) {
+    var admin = perfil?.rol === "admin";
+    if (admin && cual === "restaurantes") {
+      cual = "vitrina";
+      vistaVitrina = "establecimientos";
+    }
     var activo = document.querySelector('.panel-nav [data-tab="' + cual + '"]');
     if (!activo || activo.hidden || (esAliado() && activo.closest("[data-solo-admin]"))) return;
     document.querySelectorAll(".panel-nav [data-tab]").forEach(function (t) {
@@ -2622,10 +2627,18 @@
     var paneles = { resumen:"tabResumen", repartos:"tabRepartos", clientes:"tabClientes", vitrina: "tabVitrina", especial: "tabEspecial", empaques:"tabEmpaques", restaurantes: "tabRestaurantes", almuerzos: "tabAlmuerzos", pedidos: "tabPedidos",
       ventas: "tabVentas", visitas: "tabVisitas", ajustes: "tabAjustes" };
     Object.keys(paneles).forEach(function (k) {
+      if (admin && k === "restaurantes") return;
       var el = document.getElementById(paneles[k]);
       if (el) el.hidden = k !== cual;
     });
-    if (perfil?.rol === "admin") { document.body.classList.remove("ga-menu-open"); var menu=$("#gaMenu"); if(menu)menu.setAttribute("aria-expanded","false"); if(cual==="vitrina") seleccionarVitrinaGeneral(); }
+    if (admin) {
+      document.body.classList.remove("ga-menu-open");
+      $("#gaMenu")?.setAttribute("aria-expanded", "false");
+      if (cual === "vitrina") {
+        gaVitrinaVista = vistaVitrina || "portada";
+        seleccionarVitrinaGeneral();
+      }
+    }
     if (cual === "especial" && restPorId("atemporal")) pintarEspecialAliado();
     if (cual === "empaques") pintarEmpaques();
     if (cual === "almuerzos") pintarAlmuerzos();
@@ -3384,10 +3397,12 @@
   function configurarAdminGeneral(){
     var nav=$(".panel-nav__principal");if(!nav||nav.dataset.gaOrganizado)return;
     nav.dataset.gaOrganizado="1";
+    nav.querySelector('[data-tab="restaurantes"]').hidden = true;
+    $("#tabVitrina").appendChild($("#tabRestaurantes"));
     var grupos=[
       ["Operación",[["resumen","Resumen","home"],["pedidos","Pedidos","cart"],["repartos","Repartos","bike"]]],
-      ["Negocios",[["restaurantes","Establecimientos","store"],["almuerzos","Corrientazos","cloche"],["empaques","Empaques · Atemporal","box"]]],
-      ["Tienda",[["vitrina","Portada","image"],["@estado","Estados","play"],["@promo","Promociones","star"]]],
+      ["Negocios",[["almuerzos","Corrientazos","cloche"],["empaques","Empaques · Atemporal","box"]]],
+      ["Tienda",[["vitrina","Vitrina","store"],["@estado","Estados","play"],["@promo","Promociones","star"]]],
       ["Análisis",[["ventas","Ventas","chart"],["clientes","Clientes","users"],["visitas","Visitas","eye"]]],
       ["Administración",[["ajustes","Configuración","settings"]]]
     ];
@@ -3409,25 +3424,46 @@
     var title=document.createElement("div");title.className="ga-header-title";title.innerHTML='<strong>Panel de operación</strong><small>Administrador general</small>';$("#logoPanel").after(title);
     var menu=document.createElement("button");menu.type="button";menu.id="gaMenu";menu.className="ga-menu-btn";menu.textContent="☰";menu.setAttribute("aria-label","Abrir menú");menu.setAttribute("aria-expanded","false");$("#logoPanel").before(menu);
     menu.addEventListener("click",function(){var abierto=document.body.classList.toggle("ga-menu-open");menu.setAttribute("aria-expanded",String(abierto));});
-    var dock=document.createElement("nav");dock.className="ga-mobile-dock";dock.setAttribute("aria-label","Accesos rápidos");dock.innerHTML='<button data-tab-ir="resumen">⌂<small>Resumen</small></button><button data-tab-ir="pedidos">▤<small>Pedidos</small></button><button data-tab-ir="restaurantes">▦<small>Negocios</small></button><button type="button" data-ga-menu>☰<small>Más</small></button>';elVistaPanel.appendChild(dock);
+    var dock=document.createElement("nav");dock.className="ga-mobile-dock";dock.setAttribute("aria-label","Accesos rápidos");dock.innerHTML='<button data-tab-ir="resumen">⌂<small>Resumen</small></button><button data-tab-ir="pedidos">▤<small>Pedidos</small></button><button data-tab-ir="vitrina">▦<small>Vitrina</small></button><button type="button" data-ga-menu>☰<small>Más</small></button>';elVistaPanel.appendChild(dock);
   }
   function actualizarEstadoAdmin(c){
     var el=$("#gaStoreState"),sw=$("#gaMaintSwitch");if(!el)return;
     var activo=c?.activo===true;el.textContent=activo?"● En mantenimiento":"● Tienda abierta";el.classList.toggle("ga-maint-on",activo);if(sw)sw.classList.toggle("is-on",activo);
   }
-  function seleccionarVitrinaGeneral(){
-    if(perfil?.rol!=="admin")return;var cont=$("#vitrinaPrincipal");if(!cont||!$("#ajVitrina"))return;
-    var vistas=[["portada","Gestionar portada","ajVitrina"],["especial","Especial de la semana","ajEspecialAtemporal"],["mantenimiento","Mantenimiento","ajMantenimiento"]];
-    var tabs=cont.querySelector(".ga-subnav");
-    if(!tabs){tabs=document.createElement("div");tabs.className="ga-subnav";cont.prepend(tabs);}
-    tabs.innerHTML=vistas.map(function(v){return '<button type="button" data-ga-vitrina="'+v[0]+'" aria-pressed="'+(v[0]===gaVitrinaVista)+'">'+v[1]+'</button>';}).join("");
-    vistas.forEach(function(v){var el=document.getElementById(v[2]);if(el)el.hidden=v[0]!==gaVitrinaVista;});
+  function seleccionarVitrinaGeneral() {
+    if (perfil?.rol !== "admin") return;
+    var cont = $("#tabVitrina");
+    var vistas = [
+      ["portada", "Modo vitrina", "ajVitrina"],
+      ["establecimientos", "Establecimientos", "tabRestaurantes"],
+      ["especial", "Especial de la semana", "ajEspecialAtemporal"],
+      ["mantenimiento", "Mantenimiento", "ajMantenimiento"],
+    ];
+    var tabs = cont.querySelector(".ga-subnav");
+    if (!tabs) {
+      tabs = document.createElement("div");
+      tabs.className = "ga-subnav";
+      tabs.setAttribute("role", "group");
+      tabs.setAttribute("aria-label", "Secciones de Vitrina");
+      tabs.innerHTML = vistas.map(function (v) {
+        return '<button type="button" data-ga-vitrina="' + v[0] + '">' + v[1] + '</button>';
+      }).join("");
+      cont.prepend(tabs);
+    }
+    tabs.querySelectorAll("[data-ga-vitrina]").forEach(function (b) {
+      b.setAttribute("aria-pressed", String(b.dataset.gaVitrina === gaVitrinaVista));
+    });
+    $("#vitrinaPrincipal").hidden = gaVitrinaVista === "establecimientos";
+    vistas.forEach(function (v) {
+      var el = document.getElementById(v[2]);
+      if (el) el.hidden = v[0] !== gaVitrinaVista;
+    });
   }
   document.addEventListener("click",function(e){
     if(perfil?.rol!=="admin")return;
     if(e.target.closest("[data-ga-alertas]")){document.querySelector(".ga-alert-card")?.scrollIntoView({behavior:"smooth",block:"center"});return;}
     var v=e.target.closest("[data-ga-vitrina]");
-    if(v){gaVitrinaVista=v.dataset.gaVitrina;cambiarTab("vitrina");seleccionarVitrinaGeneral();window.scrollTo(0,0);return;}
+    if (v) { cambiarTab("vitrina", v.dataset.gaVitrina); window.scrollTo(0,0); return; }
     if(e.target.closest("[data-ga-menu]")){var menu=$("#gaMenu");if(menu)menu.click();return;}
     var f=e.target.closest("[data-ga-settings]");if(f){gaAjustesVista=f.dataset.gaSettings; if(tabActual()!=="ajustes")cambiarTab("ajustes");else seleccionarAjustesGeneral();return;}
   });
