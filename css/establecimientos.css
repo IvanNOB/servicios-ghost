@@ -30,6 +30,7 @@
 .dir-tabla tr.elegido {background:#292111;outline:1px solid #c49d32;outline-offset:-1px}
 .dir-tabla tr.dir-destino {outline:2px solid #ffda6e;outline-offset:-2px}
 .dir-orden {display:flex;align-items:center;gap:4px}
+.dir-etiqueta-movil {display:none}
 .dir-grip {width:28px;min-height:36px;padding:0;display:grid;place-items:center;border:0;background:none;color:#fbd26b;cursor:grab}
 .dir-grip:active {cursor:grabbing}
 .dir-grip i {width:16px;height:22px;background:radial-gradient(circle,currentColor 2px,transparent 2.4px) 0 0/8px 7px;pointer-events:none}
@@ -97,7 +98,8 @@
  .admin-header {flex-wrap:wrap}
  .admin-user {max-width:13ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
  .admin-header__right {flex-wrap:wrap}
- .dir-tools select {flex:1;min-width:0}
+ .dir-tools .dir-search {flex-basis:100%}
+ .dir-tools select {flex:1 1 calc(50% - 5px);min-width:0;min-height:44px;padding-inline:8px;font-size:.84rem}
  .dir-tabla {overflow:visible}
  .dir-tabla table,.dir-tabla tbody {display:block}
  .dir-tabla thead {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
@@ -111,6 +113,8 @@
  .dir-col-pedidos,.dir-col-acciones {justify-self:end}
  .dir-rango {font-size:1rem;min-height:40px}
  .dir-grip {display:none}
+ .dir-orden {gap:8px}
+ .dir-etiqueta-movil {display:inline;color:#d6d2c9;font-size:.79rem}
  .dir-sin-posicion {margin-left:0}
  .dir-logo {width:35px;height:35px}
  .dir-interior button {min-height:44px}
