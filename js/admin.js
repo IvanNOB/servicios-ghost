@@ -214,7 +214,6 @@
     var tag = document.querySelector(".admin-header .logo__tag"); if (tag) tag.textContent = aliado ? "Mi negocio" : "Admin";
     var tabP0 = document.querySelector("[data-tab=pedidos]"); if (tabP0) tabP0.hidden = false;
     var tabR = document.querySelector("[data-tab=restaurantes]"); if (tabR) tabR.querySelector("span").textContent = at ? "Inicio · Mi negocio" : aliado ? "Mi negocio" : "Establecimientos";
-    var titR = document.querySelector("#tabRestaurantes .panel__title"); if (titR) titR.textContent = aliado ? "Mi negocio" : "Establecimientos";
     ["#btnNuevo", "#btnNuevoLugarAlm"].forEach(function (s) { var el = $(s); if (el) el.hidden = aliado; });
     if (perfil?.rol === "admin") configurarAdminGeneral();
   }
@@ -272,6 +271,10 @@
   var directorio = crearDirectorioAdmin({
     esc, iniciales, contarPlatos, contarSinPrecio, contarConFoto, cartaNueva, menuHoy, urlVistaPrevia, money,
     lista: function () { return restaurantes; },
+    vitrina: function () { return vitrinaBorrador; },
+    ordenar: ordenVitrina,
+    marcar: marcarEnVitrina,
+    mover: moverEnVitrina,
     permitido: function () { return perfil?.rol === "admin"; },
     abrir: function (accion,id) {
       cambiarTab("restaurantes");
@@ -2117,15 +2120,6 @@
     if ((x = t.closest("[data-ali-ventas]"))) { abrirVentasAliado(x.getAttribute("data-ali-ventas")); return; }
     if ((x = t.closest("[data-ali-compartir]"))) { abrirCompartir(x.getAttribute("data-ali-compartir")); return; }
     if (t.closest("[data-ali-copiar]")) { copiarEnlaceAli(); return; }
-    if ((x = t.closest("[data-vit-previa]"))) {
-      var seleccion = Array.from(document.querySelectorAll("#vitCartas [data-vit-id]"));
-      var lista = seleccion.map(function (campo) { return {local:restPorId(campo.value), elegido:campo.checked}; })
-        .filter(function (fila) { return fila.local && ($("#ajVitOn").checked ? fila.elegido : fila.local.visible !== false); });
-      abrirAli("Vista previa de la selección", '<ol class="vit-previa">' + lista.map(function (fila) {
-        return '<li><strong>' + esc(fila.local.nombre) + '</strong><small>' + esc(fila.local.cat || "") + '</small></li>';
-      }).join("") + '</ol>' + (!lista.length ? '<p>Sin locales en esta selección.</p>' : ""));
-      return;
-    }
     if ((x = t.closest("[data-tab-ir]"))) { cambiarTab(x.getAttribute("data-tab-ir")); window.scrollTo(0, 0); return; }
     if ((x = t.closest("[data-promo-idea]"))) { $("#promoTexto").value = x.getAttribute("data-promo-idea"); pintarVistaPromo(); return; }
     if ((x = t.closest("[data-promo-guardar]"))) { guardarPromo(x.getAttribute("data-promo-guardar"), false, x); return; }
@@ -2244,6 +2238,13 @@
       var id = ed.getAttribute("data-editar");
       var r = restaurantes.filter(function (x) { return x.id === id; })[0];
       if (r) abrirEditor(r);
+      if (r && ed.hasAttribute("data-ir-horario")) {
+        var horario = elEditorBody.querySelector("[data-hor]")?.closest("details");
+        if (horario) {
+          horario.open = true;
+          horario.scrollIntoView({block:"start"});
+        }
+      }
       // "📲 WhatsApp de pedidos": abre el editor justo en ese campo.
       if (r && ed.hasAttribute("data-ir-wa")) setTimeout(function () {
         var w = document.getElementById("campoWhatsapp");
@@ -2291,26 +2292,20 @@
     if (t.closest("#btnAvisos")) { alternarAvisos(); return; }
     if (t.closest("#btnCsv")) { descargarCsv(); return; }
     var aj = t.closest("[data-aj]");
-    var mover = t.closest("[data-vit-mover]");
-    if (mover && !esAliado()) {
-      var fila = mover.closest("li");
-      var anterior = mover.dataset.vitMover === "-1";
-      var vecina = anterior ? fila.previousElementSibling : fila.nextElementSibling;
-      if (vecina) {
-        if (anterior) vecina.before(fila);
-        else vecina.after(fila);
-        mover.focus();
-      }
-      return;
-    }
     if (aj) {
       var accion = aj.getAttribute("data-aj");
       if (accion === "guardar-empaques") { guardarEmpaques(aj); return; }
       if (accion === "activar-mantenimiento" || accion === "desactivar-mantenimiento") { guardarMantenimiento(aj,accion === "activar-mantenimiento"); return; }
       if (accion === "guardar-especial-atemporal") { if (!esAliado() || perfil.restaurante_id === "atemporal") guardarEspecialAtemporal(aj); return; }
       if (accion === "restablecer-especial-atemporal") { if (esAliado()) pintarEspecialAliado(); else cargarVitrinaPrincipal(); return; }
-      if (!esAliado() && (accion === "guardar-vitrina" || accion === "apagar-vitrina")) {
-        guardarVitrina(aj, accion === "apagar-vitrina"); return;
+      if (perfil?.rol === "admin" && accion === "guardar-vitrina") { guardarVitrina(aj); return; }
+      if (perfil?.rol === "admin" && accion === "descartar-vitrina") {
+        if (!vitrinaGuardando && vitrinaPublicada) {
+          vitrinaBorrador = structuredClone(vitrinaPublicada);
+          renderControlesVitrina();
+          directorio.pintar();
+        }
+        return;
       }
       accionAjustes(accion, aj); return;
     }
@@ -2421,6 +2416,12 @@
   document.addEventListener("change", function (e) {
     var t = e.target;
     if (!t) return;
+    if (perfil?.rol === "admin" && t.closest("#ajVitrina")) {
+      leerControlesVitrina();
+      pintarEstadoVitrina();
+      directorio.pintarPrevia();
+      return;
+    }
     if (t.id === "rangoVentas") { cargarVentas(); return; }
     if (t.id === "rangoVisitas") { cargarVisitas(); return; }
     if (t.id === "noContarVisitas") {
@@ -2614,7 +2615,7 @@
     var admin = perfil?.rol === "admin";
     if (admin && cual === "restaurantes") {
       cual = "vitrina";
-      vistaVitrina = "establecimientos";
+      vistaVitrina = "portada";
     }
     var activo = document.querySelector('.panel-nav [data-tab="' + cual + '"]');
     if (!activo || activo.hidden || (esAliado() && activo.closest("[data-solo-admin]"))) return;
@@ -3432,32 +3433,13 @@
   }
   function seleccionarVitrinaGeneral() {
     if (perfil?.rol !== "admin") return;
-    var cont = $("#tabVitrina");
-    var vistas = [
-      ["portada", "Modo vitrina", "ajVitrina"],
-      ["establecimientos", "Establecimientos", "tabRestaurantes"],
-      ["especial", "Especial de la semana", "ajEspecialAtemporal"],
-      ["mantenimiento", "Mantenimiento", "ajMantenimiento"],
-    ];
-    var tabs = cont.querySelector(".ga-subnav");
-    if (!tabs) {
-      tabs = document.createElement("div");
-      tabs.className = "ga-subnav";
-      tabs.setAttribute("role", "group");
-      tabs.setAttribute("aria-label", "Secciones de Vitrina");
-      tabs.innerHTML = vistas.map(function (v) {
-        return '<button type="button" data-ga-vitrina="' + v[0] + '">' + v[1] + '</button>';
-      }).join("");
-      cont.prepend(tabs);
-    }
-    tabs.querySelectorAll("[data-ga-vitrina]").forEach(function (b) {
-      b.setAttribute("aria-pressed", String(b.dataset.gaVitrina === gaVitrinaVista));
-    });
-    $("#vitrinaPrincipal").hidden = gaVitrinaVista === "establecimientos";
-    vistas.forEach(function (v) {
-      var el = document.getElementById(v[2]);
-      if (el) el.hidden = v[0] !== gaVitrinaVista;
-    });
+    var portada = gaVitrinaVista === "portada";
+    $("#vitrinaPrincipal").hidden = portada;
+    $("#tabRestaurantes").hidden = !portada;
+    var especial = $("#vitrinaHerramientas #ajEspecialAtemporal");
+    var mantenimiento = $("#ajMantenimiento");
+    if (especial) especial.hidden = gaVitrinaVista !== "especial";
+    if (mantenimiento) mantenimiento.hidden = gaVitrinaVista !== "mantenimiento";
   }
   document.addEventListener("click",function(e){
     if(perfil?.rol!=="admin")return;
@@ -3957,6 +3939,7 @@
   // Por un tiempo la tienda muestra SOLO los negocios elegidos (y se puede pedir).
   // Se apaga sola a la hora fijada. Las horas son de Colombia (UTC-5).
   var VIT_MSG_DEF = "✨ Muy pronto más negocios en Servicios Ghost";
+  var vitrinaPublicada = null, vitrinaBorrador = null, vitrinaGuardando = false;
   function isoCol(fecha, hora) { return fecha ? fecha + "T" + (hora || "00:00") + ":00-05:00" : ""; }
   function partesCol(iso) {
     var t = Date.parse(iso || "");
@@ -3965,16 +3948,26 @@
     return { f: d.slice(0, 10), h: d.slice(11, 16) };
   }
   async function cargarVitrinaPrincipal() {
-    var panel = $("#vitrinaPrincipal");
+    var panel = $("#vitrinaHerramientas");
     panel.textContent = "Cargando la vitrina…";
     var ajustes = await window.Store.leerAjustes();
     if (!ajustes) {
-      panel.textContent = "No se pudo cargar la vitrina. Recarga el panel para volver a intentar.";
+      panel.textContent = "No se pudo cargar la configuración.";
+      if (!vitrinaBorrador) $("#dirCambios").textContent = "No se pudo cargar la vitrina. Recarga para reintentar.";
       return;
     }
-    panel.innerHTML = mantenimientoAdminHTML(ajustes.vitrina?.mantenimiento || {}) + especialAtemporalAdminHTML(Object.assign({}, ajustes.vitrina?.especialAtemporal || {}, restPorId("atemporal")?.promo?.especialAtemporal || {}, {activo: ajustes.vitrina?.especialAtemporal?.activo !== false && restPorId("atemporal")?.promo?.especialAtemporal?.activo !== false})) + vitrinaHTML(ajustes.vitrina || {});
+    panel.innerHTML = mantenimientoAdminHTML(ajustes.vitrina?.mantenimiento || {}) + especialAtemporalAdminHTML(Object.assign({}, ajustes.vitrina?.especialAtemporal || {}, restPorId("atemporal")?.promo?.especialAtemporal || {}, {activo: ajustes.vitrina?.especialAtemporal?.activo !== false && restPorId("atemporal")?.promo?.especialAtemporal?.activo !== false}));
     conectarEspecial();
-    if(perfil?.rol==="admin"){ actualizarEstadoAdmin(ajustes.vitrina?.mantenimiento); seleccionarVitrinaGeneral(); }
+    if (perfil?.rol === "admin") {
+      if (!vitrinaBorrador) {
+        vitrinaPublicada = modeloVitrina(ajustes.vitrina || {});
+        vitrinaBorrador = structuredClone(vitrinaPublicada);
+      }
+      renderControlesVitrina();
+      directorio.pintar();
+      actualizarEstadoAdmin(ajustes.vitrina?.mantenimiento);
+      seleccionarVitrinaGeneral();
+    }
   }
 
   function mantenimientoAdminHTML(c) {
@@ -4177,53 +4170,103 @@
   }
   // Estado legible de lo que está GUARDADO (no de lo que se está escribiendo).
   function vitrinaEstado(g) {
-    if (!g || !g.activo || !g.ids || !g.ids.length) return { cls: "off", txt: "⚪ Apagado: la tienda muestra las cartas publicadas." };
+    if (!g?.activo || !g.ids?.length || (!g.hasta && !g.gestionarCartas)) return { cls: "off", txt: "La tienda muestra las cartas publicadas." };
     var nombres = g.ids.map(function (id) { var r = restaurantes.filter(function (x) { return x.id === id; })[0]; return r ? r.nombre : id; }).join(", ");
     var ahora = Date.now(), de = g.desde ? Date.parse(g.desde) : 0, ha = Date.parse(g.hasta);
     if (g.hasta && !(ahora < ha)) return { cls: "off", txt: "⏹ Terminó el " + fechaBonita(g.hasta) + " · La tienda ya muestra las cartas publicadas." };
     if (de && ahora < de) return { cls: "prog", txt: "⏳ Programado: desde el " + fechaBonita(g.desde) + (g.hasta ? " hasta el " + fechaBonita(g.hasta) : "") + " · Solo se verá: " + nombres };
     return { cls: "on", txt: "🟢 Activo ahora: la tienda solo muestra " + nombres + (g.hasta ? " hasta el " + fechaBonita(g.hasta) : "") + " · Se puede pedir normal" };
   }
-  function vitrinaHTML(v) {
-    var est = vitrinaEstado(v);
+  function modeloVitrina(v) {
+    var lista = ordenVitrina(v);
+    var ids = new Set(Array.isArray(v.ids) ? v.ids : lista.filter(r => r.visible !== false).map(r => r.id));
+    return {
+      activo: v.activo === true && (v.gestionarCartas === true || !!v.hasta),
+      gestionarCartas: v.gestionarCartas === true,
+      ids: lista.filter(r => ids.has(r.id) && (v.gestionarCartas === true || r.visible !== false)).map(r => r.id),
+      orden: lista.map(r => r.id),
+      opcionesEnTarjetas: Array.isArray(v.opcionesEnTarjetas) ? v.opcionesEnTarjetas.slice().sort() : ["chino-el-fenix"],
+      desde: v.desde || null,
+      hasta: v.hasta || null,
+      mensaje: String(v.mensaje || ""),
+    };
+  }
+
+  function renderControlesVitrina() {
+    var v = vitrinaBorrador, opciones = new Set(v.opcionesEnTarjetas);
+    var ajustesAbiertos = $("#ajVitrina .dir-programar")?.open;
     var desde = partesCol(v.desde), hasta = partesCol(v.hasta);
-    return '<section class="aj-card aj-vitrina" id="ajVitrina">' +
-      '<h2 class="panel__title">Vitrina</h2>' +
-      '<p class="muted">Marca las cartas que quieres mostrar y usa las flechas para ordenar la portada. Deja el fin vacío para mantener la selección activa.</p>' +
-      '<p class="vit-estado vit-estado--' + est.cls + '" id="ajVitEstado" role="status">' + esc(est.txt) + '</p>' +
-      '<label class="vit-on"><input type="checkbox" id="ajVitOn"' + (v.activo ? ' checked' : '') + '> Usar selección de vitrina</label>' +
-      '<ol class="vit-cartas" id="vitCartas">' +
-      ordenVitrina(v).map(function (r) {
-        var marcado = v.activo ? (v.ids || []).includes(r.id) && (r.visible !== false || v.gestionarCartas) : r.visible !== false;
-        var marca = r.logo ? '<img class="vit-logo" alt="" src="' + esc(r.logo) + '">' : '<span class="vit-inicial">' + esc(iniciales(r.nombre)) + '</span>';
-        return '<li><label>' + marca + '<input type="checkbox" data-vit-id value="' + esc(r.id) + '"' + (marcado ? ' checked' : '') + '> ' + esc(r.nombre) + '</label>' +
-          '<button type="button" data-vit-mover="-1" aria-label="Subir ' + esc(r.nombre) + '">↑</button>' +
-          '<button type="button" data-vit-mover="1" aria-label="Bajar ' + esc(r.nombre) + '">↓</button></li>';
-      }).join("") + '</ol>' +
-      '<details class="vit-config"><summary>Mostrar tamaños y precios en tarjetas</summary>' +
-        '<p class="muted">Elige los locales que mostrarán cada tamaño y su precio como botones en la carta.</p>' +
-        '<div class="vit-rests" id="vitOpcionesEnTarjetas">' +
-        ordenVitrina(v).map(function (r) {
-          var marcado = Array.isArray(v.opcionesEnTarjetas) ? v.opcionesEnTarjetas.includes(r.id) : r.id === "chino-el-fenix";
-          return '<label class="vit-rest"><input type="checkbox" value="' + esc(r.id) + '"' +
-            (marcado ? ' checked' : '') + '> ' + esc(r.nombre) + '</label>';
-        }).join("") + '</div></details>' +
-      '<details class="vit-config"><summary>Programar horario o agregar un aviso</summary><div class="vit-fechas">' +
-        '<label class="vit-campo"><span class="vit-lbl">Empieza <small class="muted">(vacío = ya mismo)</small></span>' +
-          '<span class="vit-fh"><input class="field__input" type="date" id="ajVitDesdeF" value="' + esc(desde.f) + '" /><input class="field__input" type="time" id="ajVitDesdeH" value="' + esc(desde.h) + '" /></span></label>' +
-        '<label class="vit-campo"><span class="vit-lbl">Fin (opcional)</span>' +
-          '<span class="vit-fh"><input class="field__input" type="date" id="ajVitHastaF" value="' + esc(hasta.f) + '" /><input class="field__input" type="time" id="ajVitHastaH" value="' + esc(hasta.h) + '" /></span></label>' +
-      "</div>" +
-      '<label class="vit-campo"><span class="vit-lbl">Aviso en la tienda</span>' +
-        '<input class="field__input" id="ajVitMsg" maxlength="100" value="' + esc(v.mensaje) + '" placeholder="' + esc(VIT_MSG_DEF) + '" /></label>' +
-      '<p class="muted plato-opc__ayuda">Hora de Colombia. Tú (con sesión en el panel) sigues viendo todo con “Ver cómo se ve”.</p>' +
-      '</details><div class="inline-actions">' +
-        '<button type="button" class="btn-copy btn-sm" data-vit-previa>Vista previa</button>' +
-        '<button type="button" class="btn-primary btn-sm" data-aj="guardar-vitrina">Publicar cambios</button>' +
-        '<button type="button" class="btn-copy btn-sm" data-aj="apagar-vitrina">Apagar ya</button>' +
-        '<a class="btn-copy btn-sm" href="index.html" target="_blank" rel="noopener">👀 Abrir la tienda</a>' +
-      "</div>" +
-    "</section>";
+    $("#dirVitrina").innerHTML = '<section id="ajVitrina" class="dir-modo">' +
+      '<div class="dir-modo-barra"><label class="dir-modo-control">Modo vitrina <input class="dir-switch-vitrina" type="checkbox" role="switch" id="ajVitOn" ' +
+      (v.activo ? 'checked' : '') + '></label><span id="ajVitEstado"></span><span id="dirTotalVitrina"></span></div>' +
+      '<details class="dir-programar"' + (ajustesAbiertos ? ' open' : '') + '><summary>' + gaIcon("calendar") + 'Programar horario</summary>' +
+      '<div class="dir-programar-form"><div class="vit-fechas">' +
+      '<label class="vit-campo">Empieza <span class="vit-fh"><input class="field__input" type="date" id="ajVitDesdeF" value="' + esc(desde.f) +
+      '" aria-label="Fecha de inicio"><input class="field__input" type="time" id="ajVitDesdeH" value="' + esc(desde.h) + '" aria-label="Hora de inicio"></span></label>' +
+      '<label class="vit-campo">Fin (opcional) <span class="vit-fh"><input class="field__input" type="date" id="ajVitHastaF" value="' + esc(hasta.f) +
+      '" aria-label="Fecha de fin"><input class="field__input" type="time" id="ajVitHastaH" value="' + esc(hasta.h) + '" aria-label="Hora de fin"></span></label></div>' +
+      '<p class="muted">Hora de Colombia. Deja el fin vacío para mantener la vitrina activa.</p>' +
+      '<label class="vit-campo">Aviso en la tienda <input class="field__input" id="ajVitMsg" maxlength="100" value="' + esc(v.mensaje) + '" placeholder="' + esc(VIT_MSG_DEF) + '"></label>' +
+      '<details><summary>Mostrar tamaños y precios en tarjetas</summary><div class="vit-rests" id="vitOpcionesEnTarjetas">' +
+      ordenVitrina(v).map(r => '<label class="vit-rest"><input type="checkbox" value="' + esc(r.id) + '"' +
+        (opciones.has(r.id) ? ' checked' : '') + '> ' + esc(r.nombre) + '</label>').join("") + '</div></details></div></details></section>';
+    pintarEstadoVitrina();
+  }
+
+  function leerControlesVitrina() {
+    var v = vitrinaBorrador;
+    if (!v) return;
+    v.activo = $("#ajVitOn").checked;
+    v.desde = isoCol($("#ajVitDesdeF").value, $("#ajVitDesdeH").value) || null;
+    v.hasta = isoCol($("#ajVitHastaF").value, $("#ajVitHastaH").value || "23:59") || null;
+    v.mensaje = $("#ajVitMsg").value.trim();
+    var opciones = Array.from($("#vitOpcionesEnTarjetas").querySelectorAll("input"));
+    var existentes = new Set(opciones.map(campo => campo.value));
+    v.opcionesEnTarjetas = v.opcionesEnTarjetas.filter(id => !existentes.has(id))
+      .concat(opciones.filter(campo => campo.checked).map(campo => campo.value)).sort();
+  }
+
+  function cambiosVitrina() {
+    return JSON.stringify(vitrinaBorrador) !== JSON.stringify(vitrinaPublicada);
+  }
+
+  function pintarEstadoVitrina() {
+    var est = vitrinaEstado(vitrinaPublicada), estado = $("#ajVitEstado");
+    if (!estado) return;
+    estado.dataset.estado = est.cls;
+    estado.textContent = {on:"Activa", prog:"Programada", off:"Apagada"}[est.cls];
+    estado.title = est.txt;
+    var ids = new Set(vitrinaBorrador.ids);
+    $("#dirTotalVitrina").textContent = restaurantes.filter(r => ids.has(r.id)).length + " en vitrina · " +
+      restaurantes.length + " establecimientos";
+    var pendiente = cambiosVitrina();
+    $("#dirCambios").textContent = pendiente ? "Cambios sin publicar" : "Sin cambios pendientes";
+    document.querySelectorAll(".dir-publicacion [data-aj]").forEach(b => { b.disabled = !pendiente || vitrinaGuardando; });
+  }
+
+  function marcarEnVitrina(id, incluir) {
+    if (!vitrinaBorrador) return;
+    var v = vitrinaBorrador, ids = new Set(v.ids);
+    if (incluir) ids.add(id);
+    else ids.delete(id);
+    v.orden = ordenVitrina(v).map(r => r.id);
+    v.ids = v.orden.filter(id => ids.has(id));
+    if (incluir) moverEnVitrina(id, v.ids.length);
+    pintarEstadoVitrina();
+  }
+
+  function moverEnVitrina(id, posicion) {
+    var v = vitrinaBorrador;
+    if (!v) return;
+    var ids = new Set(v.ids), orden = ordenVitrina(v).map(r => r.id);
+    var seleccion = orden.filter(id => ids.has(id));
+    if (!seleccion.includes(id) || !Number.isInteger(posicion) || posicion < 1 || posicion > seleccion.length) return;
+    seleccion.splice(seleccion.indexOf(id), 1);
+    seleccion.splice(posicion - 1, 0, id);
+    var siguiente = 0;
+    v.orden = orden.map(id => ids.has(id) ? seleccion[siguiente++] : id);
+    v.ids = seleccion;
+    pintarEstadoVitrina();
   }
   // ¿Lo ve el público? Se consulta SIN sesión, como un cliente cualquiera.
   async function vitrinaPublica() {
@@ -4238,36 +4281,37 @@
       return Array.isArray(d) && d.length > 0;
     } catch (e) { return null; }
   }
-  async function guardarVitrina(el, apagar) {
-    var cartas = Array.from(document.querySelectorAll("#vitCartas [data-vit-id]"));
-    var actualVitrina = await window.Store.leerAjustes(true);
-    if (!actualVitrina) { toast("No se pudo leer la configuración actual",true); return; }
-    var g = {
-      mantenimiento: actualVitrina.vitrina?.mantenimiento || {},
-      especialAtemporal: actualVitrina.vitrina?.especialAtemporal || {},
-      activo: !apagar && $("#ajVitOn").checked,
-      gestionarCartas: true,
-      ids: cartas.filter(function (campo) { return campo.checked; }).map(function (campo) { return campo.value; }),
-      orden: cartas.map(function (campo) { return campo.value; }),
-      opcionesEnTarjetas: Array.from(document.querySelectorAll("#vitOpcionesEnTarjetas input:checked"), function (campo) { return campo.value; }),
-      desde: isoCol($("#ajVitDesdeF").value, $("#ajVitDesdeH").value) || null,
-      hasta: isoCol($("#ajVitHastaF").value, $("#ajVitHastaH").value || "23:59") || null,
-      mensaje: $("#ajVitMsg").value.trim().slice(0, 100)
-    };
+  async function guardarVitrina(boton) {
+    if (!vitrinaBorrador || vitrinaGuardando) return;
+    leerControlesVitrina();
+    if (!cambiosVitrina()) return;
+    var anterior = structuredClone(vitrinaBorrador);
+    var g = modeloVitrina(Object.assign({}, anterior, {gestionarCartas:true}));
     if (g.activo && !g.ids.length) { toast("Elige al menos una carta para mostrar", true); return; }
     if (g.activo && g.hasta && (!(Date.parse(g.hasta) > Date.now()) || (g.desde && Date.parse(g.desde) >= Date.parse(g.hasta)))) {
       toast("El fin debe ser posterior al inicio y a la hora actual", true); return;
     }
-    if (!(await guardarAj("vitrina", g, el, apagar ? "Modo vitrina apagado · Se muestran las cartas publicadas" : g.activo ? "Modo vitrina guardado ✓" : "Guardado ✓ (apagado)"))) return;
-    $("#ajVitOn").checked = g.activo;
-    var est = vitrinaEstado(g), p = $("#ajVitEstado");
-    if (p) { p.className = "vit-estado vit-estado--" + est.cls; p.textContent = est.txt; }
-    if (g.activo) {
-      var publico = await vitrinaPublica();
-      if (publico === false) {
-        toast("⚠️ Se guardó, pero los clientes aún NO lo ven: falta correr el SQL nuevo en Supabase", true);
-        if (p) { p.className = "vit-estado vit-estado--error"; p.textContent = "⚠️ Guardado, pero los clientes todavía no lo ven. En Supabase → SQL Editor ejecuta supabase-mejoras.sql (permite que la tienda lea el modo vitrina) y vuelve a guardar."; }
+    vitrinaGuardando = true;
+    pintarEstadoVitrina();
+    try {
+      var ajustes = await window.Store.leerAjustes(true);
+      if (!ajustes) { toast("No se pudo leer la configuración actual", true); return; }
+      var actual = ajustes.vitrina || {};
+      if (JSON.stringify(modeloVitrina(actual)) !== JSON.stringify(modeloVitrina(vitrinaPublicada))) {
+        toast("La vitrina cambió en otra sesión. Tu borrador sigue aquí. Revisa la configuración publicada antes de continuar.", true);
+        return;
       }
+      if (!(await guardarAj("vitrina", Object.assign({}, actual, g), boton, "Vitrina publicada ✓"))) return;
+      vitrinaPublicada = g;
+      leerControlesVitrina();
+      if (JSON.stringify(vitrinaBorrador) === JSON.stringify(anterior)) vitrinaBorrador = structuredClone(g);
+      if (g.activo && await vitrinaPublica() === false) toast("Se guardó la vitrina, pero la tienda todavía no puede leerla.", true);
+    } catch (err) {
+      toast(err?.message || "No se pudo publicar la vitrina.", true);
+    } finally {
+      vitrinaGuardando = false;
+      pintarEstadoVitrina();
+      directorio.pintarPrevia();
     }
   }
 
