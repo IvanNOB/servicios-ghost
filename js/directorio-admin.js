@@ -59,10 +59,10 @@ function crearDirectorioAdmin(api) {
           '" aria-label="Posición de ' + rotulo + '" value="' + posicion + '">'
         : '<span class="dir-sin-posicion" aria-label="Sin posición">—</span>';
       return '<tr data-vit-fila="' + id + '"' + (r.id===seleccionado ? ' class="elegido"' : '') + '>' +
-        '<td class="dir-col-orden"><div class="dir-orden">' + control + '</div></td><td class="dir-col-local">' + nombre(r) + '</td>' +
+        '<td class="dir-col-orden"><div class="dir-orden">' + control + '<span class="dir-etiqueta-movil" aria-hidden="true">Orden</span></div></td><td class="dir-col-local">' + nombre(r) + '</td>' +
         '<td class="dir-col-vitrina"><label class="dir-visibilidad"><input type="checkbox" data-vit-id="' + id +
           '" aria-label="Mostrar ' + rotulo + ' en vitrina"' + (posicion ? ' checked' : '') + (preparado ? '' : ' disabled') + '>' +
-          (posicion ? '' : '<span>Fuera de vitrina</span>') + '</label></td>' +
+          (posicion ? '<span class="dir-etiqueta-movil" aria-hidden="true">En vitrina</span>' : '<span>Fuera de vitrina</span>') + '</label></td>' +
         '<td class="dir-col-pedidos">' + interruptor(r) + '</td><td class="dir-col-acciones">' + acciones(r) + '</td></tr>';
     }).join("");
     return '<div class="dir-tabla"><table><thead><tr><th scope="col">Orden en vitrina<small>Se mantiene al filtrar</small></th>' +
