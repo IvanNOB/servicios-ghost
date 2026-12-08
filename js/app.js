@@ -167,10 +167,21 @@
     return Object.assign({}, r, { carta: carta, promo: promo });
   }
 
+  function cartaCliente(r) {
+    if (r.id !== "atemporal" && r.promo?.empaques?.activo !== false) return r;
+    const ids = new Set(r.promo?.empaques?.ids || []);
+    const esPack = n => /^empaques?(?:$|:)/i.test(String(n || "").trim());
+    (r.carta || []).filter(sec => esPack(sec.sec)).forEach(sec => (sec.items || []).forEach(it => ids.add(it.id)));
+    return {...r, carta:(r.carta || []).filter(sec => !esPack(sec.sec)).map(sec => ({
+      ...sec, adiciones:(sec.adiciones || []).filter(a => !esPack(a.n)),
+      items:(sec.items || []).filter(it => !ids.has(it.id)).map(it => it.opciones
+        ? {...it, opciones:it.opciones.filter(g => !esPack(g.nombre))} : it)
+    }))};
+  }
   function cargarRestaurantes(lista) {
     catalogoCompleto = lista;
     diaPromociones = ahoraColombia().dia;
-    TODOS = lista.map(function (r) { return promocionesTricarne(prepararVasoDbarrio(r), diaPromociones); });
+    TODOS = lista.map(function (r) { return promocionesTricarne(cartaCliente(prepararVasoDbarrio(r)), diaPromociones); });
     var v = vitrinaActiva();
     _vitrinaClave = claveVitrina(v);
     _vitrinaOcultos = {};
@@ -413,7 +424,7 @@
     try {
       localStorage.setItem(LS_KEY, JSON.stringify(cart));
       guardarNotas();
-      Object.keys(empaquesCart).forEach(function(k){if(!cart[k]) delete empaquesCart[k];});
+      Object.keys(empaquesCart).forEach(function(k){if(!cart[k] || parseKey(k).restId === "atemporal") delete empaquesCart[k];});
       escribirLS("ghost_empaques_checkout_v1",empaquesCart);
       if (!Object.keys(cart).some(function (key) { return parseKey(key).restId === "atemporal"; })) mensajeAtemporal = null;
       // Las combinaciones (salsa, tamaño, almuerzo armado) se guardan aparte:
@@ -451,7 +462,7 @@
         var base = findItem(r.id, arm._base);
         var nuevo = base && !base.agotado ? armarCombo(r, base, arm._elec || [], arm._adic || [], arm._surtido) : null;
         if (!nuevo) vencido = true;
-        else if (nuevo.p !== arm.p || nuevo.n !== arm.n) { almuerzosArmados[p.itemId].item = nuevo; cambio = true; }
+        else if (nuevo.p !== arm.p || nuevo.n !== arm.n) { almuerzosArmados[p.itemId].item = Object.assign(nuevo, {id:p.itemId}); cambio = true; }
       }
       if (!r && _vitrinaOcultos[p.restId]) continue;  // solo está escondido por la vitrina: se conserva
       var plano = !arm && r ? findItem(r.id, p.itemId) : null;
@@ -1022,7 +1033,7 @@
         vaso.dataset.gomitasPos = seleccionVaso.posiciones;
         var gomasVaso = vaso.querySelector("[data-vaso-gomas]");
         if (gomasVaso) gomasVaso.checked = seleccionVaso.gomas;
-        vaso.querySelector("[data-vaso-empaque]").checked = seleccionVaso.empaque;
+        if (vaso.querySelector("[data-vaso-empaque]")) vaso.querySelector("[data-vaso-empaque]").checked = seleccionVaso.empaque;
         cambiarVistaVasoDbarrio(vaso, seleccionVaso.vista === "panorama" ? "panorama" : "foto");
       }
       actualizarVasoDbarrio(vaso);
@@ -1207,7 +1218,7 @@
   // Adiciones de la sección donde está el plato (queso extra, tocineta…).
   function empaquesDe(r,it) {
     var c = r?.promo?.empaques;
-    if(r?.id !== "atemporal" || !c?.activo || c.ids.includes(it.id)) return [];
+    if (r.id === "atemporal" || !c?.activo || c.ids.includes(it.id)) return [];
     var propia = Object.prototype.hasOwnProperty.call(c.porProducto || {},it.id);
     if(!propia && Array.isArray(c.productos) && !c.productos.includes(it.id)) return [];
     var permitidos = propia ? c.porProducto[it.id] : c.ids;
@@ -1366,6 +1377,7 @@
     // Adiciones elegidas (con el precio de HOY; si alguna ya no está, no se arma).
     var disponibles = adicionesDe(r, it), elegidas = [];
     var pedidas = Array.isArray(adiciones) ? adiciones : [];
+    if (r.id === "atemporal") pedidas = pedidas.filter(n => !/^Empaque: /i.test(n));
     for (var ai = 0; ai < pedidas.length; ai++) {
       var ad = disponibles.filter(function (a) { return a.n === pedidas[ai]; })[0];
       if (!ad) return null;
@@ -1456,8 +1468,8 @@
         '<fieldset class="vaso-dbarrio__grupo"><legend>Extras</legend><div class="vaso-dbarrio__extras">' +
           (gomas && !gomas.agotado ? '<label class="vaso-dbarrio__extra"><input type="checkbox" data-vaso-gomas>' +
             '<span><strong>Gomitas</strong><small>Porción surtida</small></span><b>+' + esc(money(gomas.p)) + '</b></label>' : "") +
-          '<label class="vaso-dbarrio__extra"><input type="checkbox" data-vaso-empaque checked>' +
-            '<span><strong>Para llevar</strong><small>Tapa y bolsa</small></span><b data-vaso-empaque-precio></b></label>' +
+          (r.promo?.empaques?.activo === false ? '' : '<label class="vaso-dbarrio__extra"><input type="checkbox" data-vaso-empaque checked>' +
+            '<span><strong>Para llevar</strong><small>Tapa y bolsa</small></span><b data-vaso-empaque-precio></b></label>') +
         '</div></fieldset>' +
         '<div class="vaso-dbarrio__compra"><div><span>Total del vaso</span><output data-vaso-total aria-live="polite"></output></div>' +
           '<button type="button" class="add-btn vaso-dbarrio__listo" data-vaso-listo' +
@@ -1488,7 +1500,7 @@
     var gomas = box.querySelector("[data-vaso-gomas]:checked");
     var it = findItem("granizados-dbarrio", tamano);
     var porcion = gomas && findItem("granizados-dbarrio", "gd-gomas");
-    var empaque = box.querySelector("[data-vaso-empaque]").checked;
+    var empaque = box.querySelector("[data-vaso-empaque]")?.checked;
     var boton = box.querySelector("[data-vaso-listo]");
     box.dataset.vasoMedida = tamano.slice(3);
     box.classList.toggle("vaso-dbarrio--lleno", !!(it && marcado));
@@ -1508,9 +1520,9 @@
       llenado.animate([{ clipPath: "inset(46% 0 0)" }, { clipPath: "inset(0)" }],
         { duration: 800, easing: "cubic-bezier(.22,.72,.15,1)" });
     }
-    var empaquePrecio = it ? Number(it.opciones[0].opciones[1].precio) || 0 : 0;
+    var empaquePrecio = it ? Number(it.opciones.find(g => g.nombre === "Empaque")?.opciones[1]?.precio) || 0 : 0;
     var total = it ? it.p + (empaque ? empaquePrecio : 0) + (porcion ? porcion.p : 0) : 0;
-    box.querySelector("[data-vaso-empaque-precio]").textContent = empaquePrecio ? "+" + money(empaquePrecio) : "";
+    if (box.querySelector("[data-vaso-empaque-precio]")) box.querySelector("[data-vaso-empaque-precio]").textContent = empaquePrecio ? "+" + money(empaquePrecio) : "";
     box.querySelector("[data-vaso-total]").textContent = it ? money(total) : "—";
     box.querySelector("[data-vaso-ficha]").textContent = !it ? "" : tamano === "gd-fruta" ? "Con fruta" : tamano.slice(3) + " oz";
     box.querySelector("[data-vaso-nombre]").textContent = marcado ? marcado.dataset.vasoSabor : "Elige un sabor";
@@ -1526,7 +1538,7 @@
     var sabor = box.querySelector('[data-vaso-sabor][aria-pressed="true"]');
     var boton = box.querySelector("[data-vaso-listo]");
     if (!it || it.agotado || !sabor || boton.disabled || MODO_PANEL || !abiertoAhora(r)) return;
-    var empaque = box.querySelector("[data-vaso-empaque]").checked;
+    var empaque = box.querySelector("[data-vaso-empaque]")?.checked;
     var porcion = box.querySelector("[data-vaso-gomas]:checked") && findItem(r.id, "gd-gomas");
     var elecciones = it.opciones.map(function (g) {
       return g.nombre === "Sabor" ? sabor.dataset.vasoSabor + (sabor.dataset.vasoConfirmar === "si" ? " (por confirmar)" : "") : g.opciones[empaque ? 1 : 0].n;
@@ -2859,7 +2871,7 @@
       if (atemporal && p.restId !== "atemporal") continue;
       var arm = almuerzosArmados[p.itemId];
       if (arm && arm.item && arm.item._almuerzo) continue; // el almuerzo cambia cada día
-      lineas.push({ restId: p.restId, itemId: p.itemId, qty: cart[key], armado: arm ? arm.item : null, empaque: empaquesCart[key] || null });
+      lineas.push({ restId: p.restId, itemId: p.itemId, qty: cart[key], armado: arm ? arm.item : null, empaque: p.restId === "atemporal" ? null : empaquesCart[key] || null });
     }
     if (lineas.length) escribirLS(LS_ULTIMO, { fecha: new Date().toISOString(), lineas: lineas });
     var mis = leerLS(LS_MIS_PEDIDOS, []).filter(function (x) { return x.codigo !== codigo; });
@@ -2912,7 +2924,7 @@
   function construirMensaje(datos, codigo, soloGrupos) {
     var todos = groupedCart();
     var groups = soloGrupos || todos;
-    var atemporal = esPedidoAtemporal(todos);
+    var atemporal = esPedidoAtemporal(groups);
     var parcial = soloGrupos && soloGrupos.length < todos.length;
     var regalo = datos.modo === "regalo" && datos.destinatario ? true : false;
     var d = regalo ? datos.destinatario : null;
@@ -2932,7 +2944,7 @@
 
     var lines = [];
     if (atemporal) {
-      lines.push("☕ *Pedido · " + nombres[0] + "*", "Código: " + codigo,
+      lines.push("☕ *" + nombres[0] + "*", "Código: " + codigo,
         "Tipo: " + (regalo ? "Regalo" : "Consumo personal"), "", "*Productos*");
     } else {
       lines.push(emojiComercio(nombres.join(" ")) + " *" + nombres.join(" · ").toUpperCase() + "*");
@@ -2963,7 +2975,15 @@
       if (groups.length > 1) lines.push("*Subtotal " + g.rest.nombre + ": " + money(g.subtotal) + "*");
     });
 
-    if (atemporal) lines.push("", "*Pago*");
+    if (atemporal) {
+      if (regalo && d?.mensaje) lines.push("", "💌 *Mensaje en vaso o tarjeta*", "“" + d.mensaje + "”");
+      lines.push("", datos.recoger ? "*Recogida en el local*" : regalo ? "*Entrega del regalo*" : "*Entrega*");
+      lines.push((regalo ? "Quien recibe: " : "Nombre: ") + (nombre || "—"));
+      lines.push("Teléfono: " + (telefono || ""));
+      if (!datos.recoger && (lugar || !datos.ubicacion)) lines.push("Dirección o referencia: " + (lugar || (regalo ? "Por confirmar con quien recibe" : "Por confirmar")));
+      if (!datos.recoger && datos.ubicacion) lines.push("Mapa: " + enlaceMapa(datos.ubicacion));
+      lines.push("", "*Pago*");
+    }
     else lines.push(linea, "💰 *RESUMEN DE PAGO:*");
     var dom = parcial && !datos.recoger ? null : datos.domicilio;
     var totalPendiente = atemporal && (porConfirmar || (!datos.recoger && dom == null));
@@ -2997,21 +3017,12 @@
         });
       }
     }
+    if (atemporal) return lines.join("\n");
     lines.push("");
-    if (atemporal) {
-      lines.push(datos.recoger ? "*Recogida en el local*" : regalo ? "*Entrega del regalo*" : "*Entrega*");
-    } else {
-      lines.push((regalo ? "🎁 " : "🙋 ") + "*TIPO DE PEDIDO:* " + (regalo ? "REGALO" : "CONSUMO PERSONAL"));
-      lines.push(datos.recoger ? "📍 *PARA RECOGER EN EL ESTABLECIMIENTO*" : "📍 *ENTREGAR A:*");
-    }
-    lines.push((atemporal && regalo ? "Quien recibe: " : "Nombre: ") + (nombre || "—"));
-    lines.push("Teléfono: " + (telefono || ""));
-    if (!datos.recoger && (lugar || !atemporal || !datos.ubicacion)) {
-      lines.push((atemporal ? "Dirección o referencia: " : "📌 *UBICACIÓN:* ") +
-        (lugar || (regalo ? "Por confirmar con quien recibe" : "Por confirmar")));
-    }
-    if (atemporal && !datos.recoger && datos.ubicacion) lines.push("Mapa: " + enlaceMapa(datos.ubicacion));
-    if (atemporal && d?.mensaje) lines.push("", "💌 *Mensaje en vaso o tarjeta*", "“" + d.mensaje + "”");
+    lines.push((regalo ? "🎁 " : "🙋 ") + "*TIPO DE PEDIDO:* " + (regalo ? "REGALO" : "CONSUMO PERSONAL"));
+    lines.push(datos.recoger ? "📍 *PARA RECOGER EN EL ESTABLECIMIENTO*" : "📍 *ENTREGAR A:*");
+    lines.push("Nombre: " + (nombre || "—"), "Teléfono: " + (telefono || ""));
+    if (!datos.recoger) lines.push("📌 *UBICACIÓN:* " + (lugar || (regalo ? "Por confirmar con quien recibe" : "Por confirmar")));
     if (datos.notas) lines.push("📝 *OBSERVACIONES:* " + datos.notas);
     return lines.join("\n");
   }
@@ -3021,7 +3032,7 @@
   function destinosDelPedido(datos, codigo) {
     var porNumero = {}, orden = [];
     groupedCart().forEach(function (g) {
-      var num = (window.Store && Store.normalizarWhatsapp ? Store.normalizarWhatsapp(g.rest.whatsapp) : "") || WHATSAPP;
+      var num = (window.Store && Store.normalizarWhatsapp ? Store.normalizarWhatsapp(g.rest.whatsapp) : "") || (g.rest.id === "atemporal" ? "573232277727" : WHATSAPP);
       if (!porNumero[num]) { porNumero[num] = { numero: num, grupos: [], esGhost: num === WHATSAPP }; orden.push(num); }
       porNumero[num].grupos.push(g);
     });
@@ -3892,7 +3903,7 @@
     var u = ultimoPedido();
     if (!u) return;
     var agregados = 0, faltan = 0, cerrados = {}, empaquesOmitidos=0;
-    function recuperarEmpaque(r,it,l){if(!l.empaque)return;var key=cartKey(r.id,it.id);if(getQty(r.id,it.id)>0&&empaquesCart[key]!==l.empaque){empaquesOmitidos++;return;}if(empaquesCheckout(r,it).some(p=>p.id===l.empaque))empaquesCart[key]=l.empaque;else empaquesOmitidos++;}
+    function recuperarEmpaque(r,it,l){if(r.id === "atemporal" || !l.empaque)return;var key=cartKey(r.id,it.id);if(getQty(r.id,it.id)>0&&empaquesCart[key]!==l.empaque){empaquesOmitidos++;return;}if(empaquesCheckout(r,it).some(p=>p.id===l.empaque))empaquesCart[key]=l.empaque;else empaquesOmitidos++;}
     u.lineas.forEach(function (l) {
       var r = findRest(l.restId);
       if (!r) { faltan++; return; }
