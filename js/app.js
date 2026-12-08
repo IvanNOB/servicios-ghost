@@ -1208,6 +1208,8 @@
   function empaquesDe(r,it) {
     var c = r?.promo?.empaques;
     if(r?.id !== "atemporal" || !c?.activo || c.ids.includes(it.id)) return [];
+    // Atemporal no ofrece ni cobra empaques, incluso con una configuración antigua activa.
+    if (r.id === "atemporal") return [];
     var propia = Object.prototype.hasOwnProperty.call(c.porProducto || {},it.id);
     if(!propia && Array.isArray(c.productos) && !c.productos.includes(it.id)) return [];
     var permitidos = propia ? c.porProducto[it.id] : c.ids;
@@ -2963,7 +2965,15 @@
       if (groups.length > 1) lines.push("*Subtotal " + g.rest.nombre + ": " + money(g.subtotal) + "*");
     });
 
-    if (atemporal) lines.push("", "*Pago*");
+    if (atemporal) {
+      if (regalo && d?.mensaje) lines.push("", "💌 *Mensaje en vaso o tarjeta*", "“" + d.mensaje + "”");
+      lines.push("", datos.recoger ? "*Recogida en el local*" : regalo ? "*Entrega del regalo*" : "*Entrega*");
+      lines.push((regalo ? "Quien recibe: " : "Nombre: ") + (nombre || "—"));
+      lines.push("Teléfono: " + (telefono || ""));
+      if (!datos.recoger && (lugar || !datos.ubicacion)) lines.push("Dirección o referencia: " + (lugar || (regalo ? "Por confirmar con quien recibe" : "Por confirmar")));
+      if (!datos.recoger && datos.ubicacion) lines.push("Mapa: " + enlaceMapa(datos.ubicacion));
+      lines.push("", "*Pago*");
+    }
     else lines.push(linea, "💰 *RESUMEN DE PAGO:*");
     var dom = parcial && !datos.recoger ? null : datos.domicilio;
     var totalPendiente = atemporal && (porConfirmar || (!datos.recoger && dom == null));
