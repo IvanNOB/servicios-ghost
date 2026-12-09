@@ -215,6 +215,7 @@
     var tabP0 = document.querySelector("[data-tab=pedidos]"); if (tabP0) tabP0.hidden = false;
     var tabR = document.querySelector("[data-tab=restaurantes]"); if (tabR) tabR.querySelector("span").textContent = at ? "Inicio · Mi negocio" : aliado ? "Mi negocio" : "Establecimientos";
     ["#btnNuevo", "#btnNuevoLugarAlm"].forEach(function (s) { var el = $(s); if (el) el.hidden = aliado; });
+    var labTab = document.querySelector("[data-tab=laboratorio]"); if (labTab) labTab.hidden = perfil?.rol !== "admin" || !!perfil?.legado;
     if (perfil?.rol === "admin") configurarAdminGeneral();
   }
 
@@ -2613,6 +2614,7 @@
   /* ------------------------- Pestañas ----------------------------- */
   function cambiarTab(cual, vistaVitrina) {
     var admin = perfil?.rol === "admin";
+    if (cual === "laboratorio" && (!admin || perfil?.legado)) return;
     if (admin && cual === "restaurantes") {
       cual = "vitrina";
       vistaVitrina = "portada";
@@ -2625,7 +2627,7 @@
       else t.removeAttribute("aria-current");
     });
     $("#nombreSeccion").textContent = activo.querySelector("span").textContent;
-    var paneles = { resumen:"tabResumen", repartos:"tabRepartos", clientes:"tabClientes", vitrina: "tabVitrina", especial: "tabEspecial", empaques:"tabEmpaques", restaurantes: "tabRestaurantes", almuerzos: "tabAlmuerzos", pedidos: "tabPedidos",
+    var paneles = { laboratorio:"tabLaboratorio", resumen:"tabResumen", repartos:"tabRepartos", clientes:"tabClientes", vitrina: "tabVitrina", especial: "tabEspecial", empaques:"tabEmpaques", restaurantes: "tabRestaurantes", almuerzos: "tabAlmuerzos", pedidos: "tabPedidos",
       ventas: "tabVentas", visitas: "tabVisitas", ajustes: "tabAjustes" };
     Object.keys(paneles).forEach(function (k) {
       if (admin && k === "restaurantes") return;
@@ -2648,6 +2650,8 @@
     if (cual === "visitas") cargarVisitas();
     if (cual === "ajustes") pintarAjustes();
     if (cual === "pedidos") recargarPedidos();
+    if (cual === "laboratorio") window.GhostLabAdmin?.abrir($("#tabLaboratorio"));
+    else window.GhostLabAdmin?.cerrar();
   }
 
   /* ------------------------- Pedidos ------------------------------ */
@@ -3405,7 +3409,7 @@
       ["Negocios",[["almuerzos","Corrientazos","cloche"],["empaques","Empaques","box"]]],
       ["Tienda",[["vitrina","Vitrina","store"],["@estado","Estados","play"],["@promo","Promociones","star"]]],
       ["Análisis",[["ventas","Ventas","chart"],["clientes","Clientes","users"],["visitas","Visitas","eye"]]],
-      ["Administración",[["ajustes","Configuración","settings"]]]
+      ["Administración",[["laboratorio","Laboratorio de pruebas","tool"],["ajustes","Configuración","settings"]]]
     ];
     grupos.forEach(function(grupo){
       var box=document.createElement("div");box.className="ga-nav-group";

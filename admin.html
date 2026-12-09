@@ -321,6 +321,7 @@ body.panel-activo.at-panel .admin-main{margin:0 auto;width:100%}
 #ajMantenimiento button:disabled{opacity:.45;cursor:not-allowed}
 </style><link rel="stylesheet" href="css/admin-general.css?v=2">
 <link rel="stylesheet" href="css/historias-admin.css?v=1">
+<link rel="stylesheet" href="css/laboratorio-admin.css?v=1">
 </head>
 <body class="admin">
   <header class="admin-header">
@@ -392,9 +393,11 @@ body.panel-activo.at-panel .admin-main{margin:0 auto;width:100%}
 <button type="button" class="tab" data-acceso="promo" data-solo-admin><i aria-hidden="true">☆</i><span>Promociones</span></button>
 <button type="button" class="tab" data-tab="ventas" data-solo-admin><i aria-hidden="true">▥</i><span>Estadísticas</span></button>
 <button type="button" class="tab" data-tab="visitas" data-solo-admin><i aria-hidden="true">◎</i><span>Visitas</span></button>
-<button type="button" class="tab" data-tab="ajustes" data-solo-admin><i aria-hidden="true">⚙</i><span>Configuración</span></button>
+<button type="button" class="tab" data-tab="laboratorio" data-solo-admin hidden><i aria-hidden="true">⚗</i><span>Laboratorio de pruebas</span></button>
+          <button type="button" class="tab" data-tab="ajustes" data-solo-admin><i aria-hidden="true">⚙</i><span>Configuración</span></button>
         </div><div class="at-sidebar-footer" hidden><img alt="" id="atSidebarFoto" hidden><strong>Tu negocio, a otro nivel.</strong><small>Powered by Servicios Ghost</small><a href="index.html#r=atemporal" target="_blank" rel="noopener">Ver mi carta ↗</a></div><div class="sede" data-solo-admin><img src="assets/panel/chaira.webp" alt=""><strong>Cartagena del Chairá</strong><small>Caquetá</small></div></nav>
       <section class="tab-panel" id="tabResumen" hidden></section>
+        <section class="tab-panel" id="tabLaboratorio" hidden></section>
       <section class="tab-panel" id="tabRepartos" hidden></section>
       <section class="tab-panel" id="tabClientes" hidden></section>
       <section id="tabEmpaques" class="tab-panel" hidden></section>
@@ -586,6 +589,7 @@ body.panel-activo.at-panel .admin-main{margin:0 auto;width:100%}
       document.write('<scr' + 'ipt src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0"></scr' + 'ipt>');
     }
   </script>
+  <script src="js/laboratorio-admin.js?v=1"></script>
   <!-- Carga anti-caché: añade la hora actual para descargar siempre lo último. -->
   <script>
     (function () {
