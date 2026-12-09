@@ -2098,9 +2098,8 @@
         '<span class="btn-whatsapp__ok" aria-hidden="true">' + "" + "</span></a>";
     }).join("");
     if (atemporal && !varios && !destinos[0].esGhost) {
-      // Navegar no demuestra que WhatsApp haya entregado el mensaje. Mantener el enlace.
-      botones = '<a class="btn-whatsapp" href="' + esc(destinos[0].url) +
-        '" data-wa-destino>Continuar a WhatsApp de Atemporal</a>';
+      // El envío de Atemporal se abre automáticamente: no pedir un segundo clic en la tienda.
+      botones = "";
     }
     var grupos = groupedCart();
     var compras = grupos.flatMap(function (grupo) {
@@ -2126,6 +2125,7 @@
         '<h3 class="confirm__title">¡Pedido <strong>registrado!</strong></h3>' +
         '<p class="confirm__text">' + (varios
           ? 'Confirma el envío por WhatsApp con cada restaurante.'
+          : atemporal ? 'Tu pedido está registrado. Pulsa Enviar en el chat de WhatsApp de Atemporal para completarlo.'
           : 'Confirma el pedido por WhatsApp con ' + esc(nombreUno) + '.') + '</p>' +
         '<div class="confirm__codigo"><span>Código de pedido</span> <strong>' + esc(codigo) + '</strong>' +
           '<button type="button" class="btn-link" data-copiar-codigo="' + esc(codigo) + '">Copiar</button></div></div></div>' +
@@ -2812,14 +2812,26 @@
       }
       try{recordarPedido(datos,codigo,atemporal);mostrarConfirmacion(destinos,codigo,datos);vaciarCarrito(atemporal);codigoActual=null;escribirLS("ghost_intento_pedido_v1",null);}
       finally{enviandoPedido=false;}
-      refreshCart();renderRepetir();
       if (atemporal) {
-        // En el mismo contexto de navegación: evita el bloqueo de pop-ups.
-        // El cliente debe confirmar Enviar dentro de WhatsApp.
+        // Navegar inmediatamente después del registro, antes de repintar la interfaz.
+        // Únicamente el chat de Atemporal requiere la confirmación Enviar.
         try { window.location.assign(destinos[0].url); }
-        catch (err) { toast("Abre el enlace de WhatsApp para terminar de enviar tu pedido."); }
+        catch (err) {
+          // Solo si el navegador rechaza explícitamente la navegación, ofrecer recuperación.
+          var aviso = document.createElement("p");
+          aviso.className = "confirm__text";
+          aviso.textContent = "No se pudo abrir WhatsApp automáticamente. ";
+          var enlace = document.createElement("a");
+          enlace.href = destinos[0].url;
+          enlace.textContent = "Abrir el chat";
+          aviso.appendChild(enlace);
+          var confirmacion = elSheetBody.querySelector(".confirm__hero");
+          if (confirmacion) confirmacion.appendChild(aviso);
+        }
+        refreshCart();renderRepetir();
         return;
       }
+      refreshCart();renderRepetir();
       if(vistaActual){var y=window.scrollY;abrirCarta(vistaActual);window.scrollTo(0,y);}
       try{window.open(destinos[0].url,"_blank","noopener");}catch(err){}
 
