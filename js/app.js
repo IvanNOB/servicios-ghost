@@ -2084,7 +2084,7 @@
   }
 
   // Pantalla de confirmación tras enviar el pedido (dentro de la hoja).
-  function mostrarConfirmacion(destinos, codigo, datos, whatsappAbierto) {
+  function mostrarConfirmacion(destinos, codigo, datos) {
     _mostrandoConfirmacion = true;
     var atemporal = elSheet.hasAttribute("data-atemporal");
     elSheet.removeAttribute("data-atemporal");
@@ -2098,8 +2098,9 @@
         '<span class="btn-whatsapp__ok" aria-hidden="true">' + "" + "</span></a>";
     }).join("");
     if (atemporal && !varios && !destinos[0].esGhost) {
-      botones = whatsappAbierto ? "" : '<a class="btn-link" href="' + esc(destinos[0].url) +
-        '" target="_blank" rel="noopener" data-wa-destino>Abrir WhatsApp</a>';
+      // Navegar no demuestra que WhatsApp haya entregado el mensaje. Mantener el enlace.
+      botones = '<a class="btn-whatsapp" href="' + esc(destinos[0].url) +
+        '" data-wa-destino>Continuar a WhatsApp de Atemporal</a>';
     }
     var grupos = groupedCart();
     var compras = grupos.flatMap(function (grupo) {
@@ -2789,14 +2790,7 @@
       if(!grupos.length||grupos.some(g=>!abiertoAhora(g.rest)||g.items.some(x=>x.item.agotado))){toast("Revisa la disponibilidad de los productos.");return;}
       var etiqueta=btnWa.textContent, codigo, destinos, payload, intento;
       enviandoPedido=true;btnWa.disabled=true;btnWa.textContent="Guardando pedido…";form.setAttribute("aria-busy","true");
-      // Reserva la pestaña durante el clic, antes de esperar la respuesta de Supabase.
-      var ventanaWhatsApp = null;
-      if (atemporal) {
-        try {
-          ventanaWhatsApp = window.open("about:blank", "_blank");
-          if (ventanaWhatsApp) ventanaWhatsApp.opener = null;
-        } catch (err) { /* el enlace de confirmación permite continuar */ }
-      }
+      // Atemporal usa navegación directa tras guardar; no depende de ventanas emergentes.
       try{
         payload=datosPedidoEnNube(datos, atemporal);
         var bytes=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(JSON.stringify(payload)));
@@ -2809,7 +2803,6 @@
         if(!destinos.length)throw Error("No hay destinatarios para este pedido.");
         await guardarPedidoEnNube(payload,codigo,huella,!!intento);
       }catch(err){
-        ventanaWhatsApp?.close();
         if(err?.rechazado===true&&!intento){escribirLS("ghost_intento_pedido_v1",null);codigoActual=null;}
         enviandoPedido=false;form.removeAttribute("aria-busy");btnWa.textContent=etiqueta;validar();
         var mensaje = err?.rechazado === true ? (err.message || "Revisa los datos del pedido.") :
@@ -2817,20 +2810,18 @@
         toast(mensaje + (codigo ? " Código: " + codigo + "." : ""), 9000);
         return;
       }
-      var whatsappAbierto = false;
-      if (ventanaWhatsApp && !ventanaWhatsApp.closed) {
-        try {
-          ventanaWhatsApp.location.replace(destinos[0].url);
-          whatsappAbierto = true;
-        } catch (err) {
-          ventanaWhatsApp.close();
-        }
-      }
-      try{recordarPedido(datos,codigo,atemporal);mostrarConfirmacion(destinos,codigo,datos,whatsappAbierto);vaciarCarrito(atemporal);codigoActual=null;escribirLS("ghost_intento_pedido_v1",null);}
+      try{recordarPedido(datos,codigo,atemporal);mostrarConfirmacion(destinos,codigo,datos);vaciarCarrito(atemporal);codigoActual=null;escribirLS("ghost_intento_pedido_v1",null);}
       finally{enviandoPedido=false;}
       refreshCart();renderRepetir();
+      if (atemporal) {
+        // En el mismo contexto de navegación: evita el bloqueo de pop-ups.
+        // El cliente debe confirmar Enviar dentro de WhatsApp.
+        try { window.location.assign(destinos[0].url); }
+        catch (err) { toast("Abre el enlace de WhatsApp para terminar de enviar tu pedido."); }
+        return;
+      }
       if(vistaActual){var y=window.scrollY;abrirCarta(vistaActual);window.scrollTo(0,y);}
-      if (!atemporal) { try{window.open(destinos[0].url,"_blank","noopener");}catch(err){} }
+      try{window.open(destinos[0].url,"_blank","noopener");}catch(err){}
 
     });
   }
@@ -3032,10 +3023,16 @@
   function destinosDelPedido(datos, codigo) {
     var porNumero = {}, orden = [];
     groupedCart().forEach(function (g) {
-      var num = (window.Store && Store.normalizarWhatsapp ? Store.normalizarWhatsapp(g.rest.whatsapp) : "") || (g.rest.id === "atemporal" ? "573232277727" : WHATSAPP);
+      // Atemporal nunca debe heredar un número de otro comercio ni el de Ghost.
+      var num = g.rest.id === "atemporal" ? "573232277727" :
+        ((window.Store && Store.normalizarWhatsapp ? Store.normalizarWhatsapp(g.rest.whatsapp) : "") || WHATSAPP);
       if (!porNumero[num]) { porNumero[num] = { numero: num, grupos: [], esGhost: num === WHATSAPP }; orden.push(num); }
       porNumero[num].grupos.push(g);
     });
+    // Si hay varios comercios, cada uno conserva su propio mensaje y Atemporal va primero.
+    if (orden.includes("573232277727")) {
+      orden = ["573232277727"].concat(orden.filter(function (num) { return num !== "573232277727"; }));
+    }
     return orden.map(function (num) {
       var d = porNumero[num];
       d.nombre = d.esGhost ? NOMBRE_NEGOCIO : d.grupos.map(function (g) { return g.rest.nombre; }).join(", ");
