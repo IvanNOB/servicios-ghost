@@ -2790,7 +2790,7 @@
       if(!grupos.length||grupos.some(g=>!abiertoAhora(g.rest)||g.items.some(x=>x.item.agotado))){toast("Revisa la disponibilidad de los productos.");return;}
       var etiqueta=btnWa.textContent, codigo, destinos, payload, intento;
       enviandoPedido=true;btnWa.disabled=true;btnWa.textContent="Guardando pedido…";form.setAttribute("aria-busy","true");
-      // Atemporal usa navegación directa tras guardar; no depende de ventanas emergentes.
+      // Los pedidos con un único destinatario navegan directamente después de guardar.
       try{
         payload=datosPedidoEnNube(datos, atemporal);
         var bytes=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(JSON.stringify(payload)));
@@ -2812,9 +2812,9 @@
       }
       try{recordarPedido(datos,codigo,atemporal);mostrarConfirmacion(destinos,codigo,datos);vaciarCarrito(atemporal);codigoActual=null;escribirLS("ghost_intento_pedido_v1",null);}
       finally{enviandoPedido=false;}
-      if (atemporal) {
-        // Navegar inmediatamente después del registro, antes de repintar la interfaz.
-        // Únicamente el chat de Atemporal requiere la confirmación Enviar.
+      if (destinos.length === 1) {
+        // Todos los pedidos de un único destinatario usan navegación directa,
+        // sea Servicios Ghost, Atemporal u otro establecimiento.
         try { window.location.assign(destinos[0].url); }
         catch (err) {
           // Solo si el navegador rechaza explícitamente la navegación, ofrecer recuperación.
@@ -2833,7 +2833,8 @@
       }
       refreshCart();renderRepetir();
       if(vistaActual){var y=window.scrollY;abrirCarta(vistaActual);window.scrollTo(0,y);}
-      try{window.open(destinos[0].url,"_blank","noopener");}catch(err){}
+      // Varios destinatarios: mantener sus enlaces separados y visibles.
+      // No abrir solo el primer chat y dar por enviados los demás.
 
     });
   }
