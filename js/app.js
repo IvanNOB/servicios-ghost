@@ -2083,6 +2083,33 @@
     return location.origin + location.pathname + "#pedido=" + encodeURIComponent(codigo);
   }
 
+  // Finalización independiente de los repintados. Solo después de un registro confirmado.
+  function completarEnvioRegistrado(destinos, acciones) {
+  function seguro(fn) { try { fn(); return true; } catch (err) { return false; } }
+  seguro(acciones.recordar);
+  if (!seguro(acciones.confirmar)) seguro(acciones.recuperar);
+  const limpio = seguro(acciones.limpiar);
+  if (limpio) seguro(acciones.liberarIntento);
+  seguro(acciones.desbloquear);
+  if (destinos.length === 1) {
+    // UI failures must never prevent a confirmed order from opening its chat.
+    if (!seguro(function () { acciones.navegar(destinos[0].url); })) seguro(acciones.recuperar);
+  }
+  seguro(acciones.repintar);
+}
+
+  function recuperarConfirmacionWhatsApp(destinos,codigo) {
+    _mostrandoConfirmacion = true;
+    elSheet.removeAttribute("data-atemporal");
+    $("#sheetTitle").textContent = "Pedido registrado";
+    elSheetBody.innerHTML = '<div class="confirm"><h3>Pedido registrado</h3><p>Código: ' + esc(codigo) +
+      '</p><p>Si no se abrió WhatsApp, usa el enlace correspondiente. No crees otro pedido.</p>' +
+      destinos.map(function(d){return '<p><a class="btn-whatsapp" href="' + esc(d.url) + '">' +
+        'Abrir WhatsApp de ' + esc(d.nombre) + '</a></p>';}).join("") +
+      '<button type="button" class="btn confirm-inicio" data-confirm-inicio>Volver al inicio</button></div>';
+    elSheetBody.scrollTop = 0;
+  }
+
   // Pantalla de confirmación tras enviar el pedido (dentro de la hoja).
   function mostrarConfirmacion(destinos, codigo, datos) {
     _mostrandoConfirmacion = true;
@@ -2097,9 +2124,11 @@
         (varios ? (i + 1) + ". " : "") + "Enviar a " + esc(d.esGhost ? NOMBRE_NEGOCIO : d.nombre) +
         '<span class="btn-whatsapp__ok" aria-hidden="true">' + "" + "</span></a>";
     }).join("");
-    if (atemporal && !varios && !destinos[0].esGhost) {
-      // El envío de Atemporal se abre automáticamente: no pedir un segundo clic en la tienda.
-      botones = "";
+    if (!varios) {
+      // No hay un segundo paso obligatorio. Solo recuperación si la app no abrió.
+      botones = '<details class="confirm__recuperacion"><summary>¿No se abrió WhatsApp?</summary>' +
+        '<a class="btn-link" href="' + esc(destinos[0].url) + '">Abrir el mismo pedido en WhatsApp</a>' +
+        '<p>Utiliza este enlace solo si aún no enviaste el mensaje.</p></details>';
     }
     var grupos = groupedCart();
     var compras = grupos.flatMap(function (grupo) {
@@ -2810,31 +2839,16 @@
         toast(mensaje + (codigo ? " Código: " + codigo + "." : ""), 9000);
         return;
       }
-      try{recordarPedido(datos,codigo,atemporal);mostrarConfirmacion(destinos,codigo,datos);vaciarCarrito(atemporal);codigoActual=null;escribirLS("ghost_intento_pedido_v1",null);}
-      finally{enviandoPedido=false;}
-      if (destinos.length === 1) {
-        // Todos los pedidos de un único destinatario usan navegación directa,
-        // sea Servicios Ghost, Atemporal u otro establecimiento.
-        try { window.location.assign(destinos[0].url); }
-        catch (err) {
-          // Solo si el navegador rechaza explícitamente la navegación, ofrecer recuperación.
-          var aviso = document.createElement("p");
-          aviso.className = "confirm__text";
-          aviso.textContent = "No se pudo abrir WhatsApp automáticamente. ";
-          var enlace = document.createElement("a");
-          enlace.href = destinos[0].url;
-          enlace.textContent = "Abrir el chat";
-          aviso.appendChild(enlace);
-          var confirmacion = elSheetBody.querySelector(".confirm__hero");
-          if (confirmacion) confirmacion.appendChild(aviso);
-        }
-        refreshCart();renderRepetir();
-        return;
-      }
-      refreshCart();renderRepetir();
-      if(vistaActual){var y=window.scrollY;abrirCarta(vistaActual);window.scrollTo(0,y);}
-      // Varios destinatarios: mantener sus enlaces separados y visibles.
-      // No abrir solo el primer chat y dar por enviados los demás.
+      completarEnvioRegistrado(destinos,{
+        recordar:function(){recordarPedido(datos,codigo,atemporal);},
+        confirmar:function(){mostrarConfirmacion(destinos,codigo,datos);},
+        recuperar:function(){recuperarConfirmacionWhatsApp(destinos,codigo);},
+        limpiar:function(){vaciarCarrito(atemporal);},
+        liberarIntento:function(){codigoActual=null;escribirLS("ghost_intento_pedido_v1",null);},
+        desbloquear:function(){enviandoPedido=false;},
+        navegar:function(url){window.location.assign(url);},
+        repintar:function(){refreshCart();renderRepetir();}
+      });
 
     });
   }
