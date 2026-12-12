@@ -1,6 +1,6 @@
 -- =====================================================================
 -- Servicios Ghost — Pedidos para restaurantes aliados (ejecutar UNA vez)
--- Requisito: haber ejecutado antes supabase-mejoras.sql
+-- Requisito: haber ejecutado antes supabase/migraciones/003_mejoras.sql
 -- Supabase → SQL Editor → pega TODO esto → Run.
 --
 -- Cada aliado ve y avanza SOLO los pedidos que incluyen productos de su
