@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://servicioghost.es https://ivannob.github.io 'unsafe-hashes' 'sha256-Kkh0ufQbkIVTWPYjIGk2bAJsmDwjmUuIAt2LyPfNr3g='; style-src 'self' 'unsafe-inline' https://servicioghost.es https://ivannob.github.io https://fonts.googleapis.com; img-src https: data: blob:; media-src https: blob:; font-src https://fonts.gstatic.com data:; connect-src 'none'; form-action 'none'; frame-src 'none'; object-src 'none'; worker-src 'none'; base-uri 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://servicioghost.es https://ivannob.github.io 'unsafe-hashes' 'sha256-Kkh0ufQbkIVTWPYjIGk2bAJsmDwjmUuIAt2LyPfNr3g='; style-src 'self' 'unsafe-inline' https://servicioghost.es https://ivannob.github.io; img-src https: data: blob:; media-src https: blob:; font-src 'self' data:; connect-src 'none'; form-action 'none'; frame-src 'none'; object-src 'none'; worker-src 'none'; base-uri 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Laboratorio · Servicios Ghost</title>
   <meta name="robots" content="noindex,nofollow">
@@ -45,7 +45,8 @@
   
   
   
-  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet" />
+  <link rel="preload" href="assets/fuentes/dmsans-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="css/fuentes.css?v=db348d5dc3" />
 
   
   <link rel="stylesheet" href="css/carga.css?v=5ffb56d6dc">
@@ -62,7 +63,7 @@
 <body>
 <div id="ghostLoading" role="status" aria-live="polite"><span class="gm-load-brand"><img src="assets/inicio/ghost.webp" alt="" width="104" height="90"><span>Servicios <b>Ghost</b></span></span><span class="gm-spinner" aria-hidden="true"></span><span class="gm-load-label">Preparando tu experiencia…</span><span class="gm-load-caption">Un momento, estamos conectando la tienda.</span></div>
 <section id="ghostMaintenance" role="status" aria-live="polite" hidden>
-  <div class="gm-card"><img src="assets/logo-sm.png" alt="Servicios Ghost" width="96" height="96"><span class="gm-brand">SERVICIOS <b>GHOST</b></span>
+  <div class="gm-card"><img src="assets/logo-sm.webp" alt="Servicios Ghost" width="96" height="96"><span class="gm-brand">SERVICIOS <b>GHOST</b></span>
     <span class="gm-kicker">✦ Actualización de la plataforma</span>
     <h1 data-maint-title>Preparando Servicios Ghost</h1><p data-maint-message>Estamos comprobando la disponibilidad de la tienda.</p>
     <div class="gm-actions"><button type="button" data-maint-retry hidden>Volver a intentar</button><a href="admin.html">Acceso de administradores y restaurantes</a></div>
@@ -335,7 +336,7 @@
     <div class="fab__menu" id="fabMenu" role="menu" aria-label="¿Qué quieres hacer?" hidden></div>
     <span class="fab__pista" id="fabPista" hidden>¡Tócame! 👻 Aquí está todo</span>
     <button type="button" class="logo-flotante" id="fabBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="fabMenu" aria-label="Abrir menú: qué puedo hacer">
-      <img src="assets/logo-sm.png" width="64" height="64" alt="" />
+      <img src="assets/logo-sm.webp" width="64" height="64" alt="" />
       <span class="fab__badge" id="fabBadge" hidden>0</span>
     </button>
   </div>
