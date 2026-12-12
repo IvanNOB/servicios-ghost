@@ -18,10 +18,12 @@ js/data.js             Datos de respaldo (si Supabase no está configurado)
 js/supabase-config.js  👈 Tus credenciales de Supabase
 js/store.js            Capa de datos (Supabase o respaldo)
 js/app.js              Lógica de la tienda
+js/negocios.js         Reglas de carta de negocios concretos (D'Barrio, Tricarne, empaques)
 js/admin.js            Lógica del panel de admin
-supabase-setup.sql     SQL para preparar Supabase (ejecutar 1 vez)
-supabase-pedidos.sql   SQL de la tabla de pedidos (ejecutar 1 vez)
-supabase-mejoras.sql   SQL de horarios, ajustes, seguimiento y aliados (ejecutar 1 vez)
+supabase/migraciones/  SQL numerado de la base de datos (ejecutar en orden)
+supabase/verificar.sql Consulta que dice qué migraciones faltan en Supabase
+scripts/               Herramientas: versiones de caché, CSP, laboratorio, verificación
+tests/                 Pruebas automáticas del checkout (Playwright)
 js/importar.js         "Pegar carta": convierte texto de ChatGPT en carta
 manifest.webmanifest   App instalable (ícono, nombre, colores)
 sw.js                  Service worker: la app abre aunque la señal esté mala
@@ -32,7 +34,9 @@ sitemap.xml            Mapa del sitio para Google (Search Console)
 
 ## ⚡ Activar las mejoras (una sola vez)
 
-1. Supabase → **SQL Editor → New query** → pega **todo** `supabase-mejoras.sql` → **Run**.
+1. Supabase → **SQL Editor → New query** → ejecuta, en orden, los archivos de
+   `supabase/migraciones/` (ver `supabase/README.md`). Para saber cuáles faltan,
+   ejecuta `supabase/verificar.sql`.
    La primera vez, los usuarios que ya existen quedan como **administradores**.
 2. Supabase → **Authentication → Sign In / Providers → Email** → desactiva
    **"Allow new users to sign up"**. Así solo tú creas cuentas.
@@ -58,7 +62,7 @@ funciones nuevas que necesitan la base de datos.
   El aliado entra al mismo `admin.html` y solo ve **su** carta y su almuerzo del día.
   Lo que ves en Ventas tampoco lo ve el aliado.
   Para que un aliado pueda borrar sus pedidos **cancelados**, vuelve a ejecutar
-  `supabase-pedidos-aliados.sql` (no puede borrar pedidos activos ni compartidos
+  `supabase/migraciones/004_pedidos_aliados.sql` (no puede borrar pedidos activos ni compartidos
   con otros negocios).
 
 ## Qué ve el cliente
@@ -75,6 +79,35 @@ funciones nuevas que necesitan la base de datos.
 > **¿Cómo funciona?** Si configuras Supabase, los restaurantes viven en la
 > nube y los editas desde `admin.html` (subiendo fotos y todo). Si NO lo
 > configuras, la web sigue funcionando con los restaurantes de `data.js`.
+
+## 🛠️ Después de cambiar código (HTML, CSS o JS)
+
+La web sigue sin necesitar compilación, pero antes de subir cambios ejecuta:
+
+```bash
+node scripts/construir.mjs
+```
+
+Esto pone sola la versión de cada archivo (`?v=…`, ya no hay que subir
+números a mano), renueva la caché de la app instalable (`sw.js`),
+recalcula los permisos de seguridad (CSP) y regenera la copia del
+laboratorio. Para comprobarlo todo:
+
+```bash
+node scripts/verificar.mjs
+```
+
+Pruebas automáticas del pedido (necesitan Node 22 y `npm install` una vez):
+
+```bash
+npm test
+```
+
+GitHub ejecuta la verificación y las pruebas en cada push
+(`.github/workflows/verificar.yml`).
+
+Las reglas de carta de negocios concretos (sabores de D'Barrio,
+promoción diaria de Tricarne, empaques) están en `js/negocios.js`.
 
 ## 1) Cambiar el número de WhatsApp
 
@@ -162,8 +195,8 @@ celular o PC**, con login seguro. Los clientes solo pueden ver; solo tú
 
 ### Paso 2 — Preparar la base de datos y el storage
 1. En tu proyecto, ve a **SQL Editor → New query**.
-2. Abre el archivo **`supabase-setup.sql`** de este repo, copia TODO su
-   contenido, pégalo y pulsa **Run**.
+2. Ejecuta, en orden, los archivos de **`supabase/migraciones/`**: abre cada
+   uno, copia TODO su contenido, pégalo y pulsa **Run** (ver `supabase/README.md`).
    - Esto crea la tabla `restaurantes`, el bucket `fotos` y las reglas de
      seguridad (lectura pública, escritura solo para admin).
 

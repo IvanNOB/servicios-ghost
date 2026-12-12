@@ -116,30 +116,8 @@
   }
   var _vitrinaClave = "";
   var _vitrinaOcultos = {};  // negocios que la vitrina esconde (su carrito no se borra)
-  const SABORES_DBARRIO = [
-    { n: "Alpinito Cremoso", color: "#ff4b9f" },
-    { n: "Tote D’Barrio", color: "#078fff" },
-    { n: "Eclipse (fresa con uva)", color: "#fb3156", color2: "#8f2fec" },
-    { n: "Frutos Amarillos", color: "#ffba18" },
-    { n: "Mango Biche sin licor", color: "#94e819" },
-    { n: "Uva sin licor", color: "#a634de" },
-  ];
-  const GOMITAS_DBARRIO = ["Gusanos", "Ositos", "Aros", "Sandías"];
-  const SABOR_DBARRIO_POR_CONFIRMAR = "Sabor por confirmar";
-
-  function prepararVasoDbarrio(r) {
-    if (r.id !== "granizados-dbarrio") return r;
-    var grupoSabor = { nombre: "Sabor", opciones: [{ n: SABOR_DBARRIO_POR_CONFIRMAR }].concat(SABORES_DBARRIO, SABORES_DBARRIO.map(function (s) { return { n: s.n + " (por confirmar)" }; })) };
-    return Object.assign({}, r, { carta: r.carta.map(function (seccion) {
-      if (seccion.sec !== "Granizados") return seccion;
-      return Object.assign({}, seccion, { items: seccion.items.map(function (it) {
-        if (!/^gd-(8|12|16|fruta)$/.test(it.id) || !it.opciones || it.opciones.length !== 1 ||
-            it.opciones[0].nombre !== "Empaque" || !Array.isArray(it.opciones[0].opciones) ||
-            it.opciones[0].opciones.length !== 2) return it;
-        return Object.assign({}, it, { opciones: it.opciones.concat(grupoSabor) });
-      }) });
-    }) });
-  }
+  // Reglas de catálogo de cada negocio: js/negocios.js
+  const { SABORES_DBARRIO, GOMITAS_DBARRIO } = window.GhostNegocios;
 
   function claveVitrina(v) {
     return JSON.stringify([v ? v.ids : null, !!v?.gestionarCartas, AJUSTES?.vitrina?.orden || []]);
@@ -147,41 +125,10 @@
 
   var catalogoCompleto;
   var diaPromociones;
-  function promocionesTricarne(r, dia) {
-    if (r.id !== "tricarne") return r;
-    var dias = { "tc-carta-93": 1, "tc-carta-92": 2, "tc-carta-88": 4, "tc-carta-89": 5 };
-    var activa;
-    var carta = r.carta.map(function (seccion) {
-      var items = seccion.items.filter(function (item) {
-        if (!(item.id in dias)) return true;
-        if (dias[item.id] !== dia) return false;
-        activa = item;
-        return true;
-      });
-      return Object.assign({}, seccion, { items: items });
-    }).filter(function (seccion) { return seccion.items.length; });
-    var promo = r.promo;
-    if (promo && /^Promociones por día ·/.test(promo.texto || "")) {
-      promo = Object.assign({}, promo, { texto: activa ? activa.n + " · " + precioTxt(activa.p) : "" });
-    }
-    return Object.assign({}, r, { carta: carta, promo: promo });
-  }
-
-  function cartaCliente(r) {
-    if (r.id !== "atemporal" && r.promo?.empaques?.activo !== false) return r;
-    const ids = new Set(r.promo?.empaques?.ids || []);
-    const esPack = n => /^empaques?(?:$|:)/i.test(String(n || "").trim());
-    (r.carta || []).filter(sec => esPack(sec.sec)).forEach(sec => (sec.items || []).forEach(it => ids.add(it.id)));
-    return {...r, carta:(r.carta || []).filter(sec => !esPack(sec.sec)).map(sec => ({
-      ...sec, adiciones:(sec.adiciones || []).filter(a => !esPack(a.n)),
-      items:(sec.items || []).filter(it => !ids.has(it.id)).map(it => it.opciones
-        ? {...it, opciones:it.opciones.filter(g => !esPack(g.nombre))} : it)
-    }))};
-  }
   function cargarRestaurantes(lista) {
     catalogoCompleto = lista;
     diaPromociones = ahoraColombia().dia;
-    TODOS = lista.map(function (r) { return promocionesTricarne(cartaCliente(prepararVasoDbarrio(r)), diaPromociones); });
+    TODOS = lista.map(function (r) { return window.GhostNegocios.prepararCatalogo(r, diaPromociones, precioTxt); });
     var v = vitrinaActiva();
     _vitrinaClave = claveVitrina(v);
     _vitrinaOcultos = {};
@@ -1047,7 +994,7 @@
         finally { quitarEspera(); }
       }
       if (barraLista) montarBarra(barraLista);
-      else import("./barra-dbarrio.js?v=9").then(function (modulo) {
+      else import("./barra-dbarrio.js?v=077469de3d").then(function (modulo) {
         barraLista = modulo.abrirBarra;
         montarBarra(barraLista);
       }).catch(function (error) {

@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta http-equiv="Content-Security-Policy" content="script-src 'self' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0 https://cdn.jsdelivr.net/npm/three@0.170.0/build/ 'unsafe-hashes' 'sha256-41o7Q/0h0K6Gb10CuPgPjEGjkL8ogiIK+KjXlrX5sZE=' 'sha256-s0OffKEbWdyDoAdX0E5rMRapQ7uSKzod08AP8avOsXw=' 'sha256-hlDjXXiMGUglvlizSyU4yzLK32iM+zNIFSCTJLPG3gE=' 'sha256-VulzXYaAhxeIS5FthwVaVTJj3JePeOOcHqTzk5djizU=' 'sha256-9gOBGqEQINNDuds+tkXbNzih6klbz+KeCyxEj4KRLeM='; script-src-attr 'unsafe-hashes' 'sha256-VulzXYaAhxeIS5FthwVaVTJj3JePeOOcHqTzk5djizU=' 'sha256-9gOBGqEQINNDuds+tkXbNzih6klbz+KeCyxEj4KRLeM='; object-src 'none'; base-uri 'self'; form-action 'self'; worker-src 'self' blob:" />
+  <meta http-equiv="Content-Security-Policy" content="script-src 'self' 'unsafe-hashes' 'sha256-9gOBGqEQINNDuds+tkXbNzih6klbz+KeCyxEj4KRLeM=' 'sha256-VulzXYaAhxeIS5FthwVaVTJj3JePeOOcHqTzk5djizU='; script-src-attr 'unsafe-hashes' 'sha256-9gOBGqEQINNDuds+tkXbNzih6klbz+KeCyxEj4KRLeM='; object-src 'none'; base-uri 'self'; form-action 'self'; worker-src 'self' blob:" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="robots" content="noindex, nofollow" />
   <meta http-equiv="Cache-Control" content="no-cache, must-revalidate" />
@@ -11,17 +11,10 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet" />
   <meta name="theme-color" content="#0B0B0B" />
-  <!-- CSS con anti-caché por tiempo -->
-  <script>
-    var _t = Date.now();
-    document.write('<link rel="stylesheet" href="css/style.css?t=' + _t + '" />');
-    document.write('<link rel="stylesheet" href="css/admin.css?t=' + _t + '" />');
-  </script>
-  <noscript>
-    <link rel="stylesheet" href="css/style.css" />
-    <link rel="stylesheet" href="css/admin.css" />
-  </noscript>
-<link rel="stylesheet" href="css/establecimientos.css?v=3">
+  <!-- La versión (?v=) la pone scripts/construir.mjs según el contenido. -->
+  <link rel="stylesheet" href="css/style.css?v=055a24cd94" />
+  <link rel="stylesheet" href="css/admin.css?v=4654b82ebd" />
+<link rel="stylesheet" href="css/establecimientos.css?v=02b74e08a6">
 <style>
 #ajEspecialAtemporal .at-editor{display:grid;grid-template-columns:1fr 1fr;gap:20px}
 #ajEspecialAtemporal .at-controls{display:grid;gap:12px;align-content:start}
@@ -319,9 +312,9 @@ body.panel-activo.at-panel .admin-main{margin:0 auto;width:100%}
 #ajMantenimiento textarea{resize:vertical;min-height:60px}
 #ajMantenimiento .inline-actions{display:flex;flex-wrap:wrap;gap:8px}
 #ajMantenimiento button:disabled{opacity:.45;cursor:not-allowed}
-</style><link rel="stylesheet" href="css/admin-general.css?v=2">
-<link rel="stylesheet" href="css/historias-admin.css?v=1">
-<link rel="stylesheet" href="css/laboratorio-admin.css?v=1">
+</style><link rel="stylesheet" href="css/admin-general.css?v=a74f1143af">
+<link rel="stylesheet" href="css/historias-admin.css?v=313ee4d874">
+<link rel="stylesheet" href="css/laboratorio-admin.css?v=1d64e72564">
 </head>
 <body class="admin">
   <header class="admin-header">
@@ -581,24 +574,18 @@ body.panel-activo.at-panel .admin-main{margin:0 auto;width:100%}
     </div>
   </div>
 
-  <!-- Librería local: el login funciona aunque un bloqueador de anuncios o
-       el antivirus bloquee el CDN. Si faltara el archivo, usa el CDN de respaldo. -->
-  <script src="js/vendor/supabase-js.js?v=2.118.0"></script>
-  <script>
-    if (typeof window.supabase === "undefined") {
-      document.write('<scr' + 'ipt src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0"></scr' + 'ipt>');
-    }
-  </script>
-  <script src="js/laboratorio-admin.js?v=2"></script>
-  <!-- Carga anti-caché: añade la hora actual para descargar siempre lo último. -->
-  <script>
-    (function () {
-      var v = "?t=" + Date.now();
-      var archivos = ["js/data.js", "js/supabase-config.js", "js/logo.js", "js/store.js", "js/importar.js", "js/directorio-admin.js", "js/historias-admin.js", "js/admin.js"];
-      archivos.forEach(function (src) {
-        document.write('<scr' + 'ipt src="' + src + v + '"></scr' + 'ipt>');
-      });
-    })();
-  </script>
+  <!-- Librería local (misma web): el login funciona aunque un bloqueador de
+       anuncios o el antivirus bloquee los CDN. -->
+  <script src="js/vendor/supabase-js.js?v=ee3be8de19"></script>
+  <script src="js/laboratorio-admin.js?v=86ff951ba1"></script>
+  <!-- La versión (?v=) la pone scripts/construir.mjs según el contenido. -->
+  <script src="js/data.js?v=9ad4c6c1ba"></script>
+  <script src="js/supabase-config.js?v=35fd075a23"></script>
+  <script src="js/logo.js?v=611c6884f9"></script>
+  <script src="js/store.js?v=bd44aed960"></script>
+  <script src="js/importar.js?v=cddf9edfd0"></script>
+  <script src="js/directorio-admin.js?v=daed9252f5"></script>
+  <script src="js/historias-admin.js?v=8bc8e27824"></script>
+  <script src="js/admin.js?v=a0f28afe1c"></script>
 </body>
 </html>

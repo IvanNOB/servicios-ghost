@@ -8,7 +8,7 @@
    - Si no, usa los datos de data.js como respaldo, para que la web nunca
      se quede en blanco.
    - Todo lo "nuevo" (ajustes, seguimiento, aliados) funciona aunque aún
-     no se haya ejecutado supabase-mejoras.sql: simplemente se desactiva
+     no se haya ejecutado supabase/migraciones/003_mejoras.sql: simplemente se desactiva
      y la web sigue andando como antes.
    ===================================================================== */
 (function () {
@@ -468,7 +468,7 @@
       .upsert({ clave: clave, valor: valor, actualizado: new Date().toISOString() }, { onConflict: "clave" });
     if (res.error) {
       if (esNoExiste(res.error)) {
-        var e = new Error("Falta ejecutar supabase-mejoras.sql en Supabase para guardar ajustes.");
+        var e = new Error("Falta ejecutar supabase/migraciones/003_mejoras.sql en Supabase para guardar ajustes.");
         e.code = "SIN_SQL";
         throw e;
       }
@@ -591,7 +591,7 @@
     return (res.data || []).length;
   }
 
-  // Integración con map (si se ejecutó supabase-map.sql). null = no disponible.
+  // Integración con map (si se ejecutó supabase/migraciones/006_map.sql). null = no disponible.
   async function reenviarPedidoMap(id) { return rpcAdmin("reenviar_pedido_map", { p_id: id }); }
   async function estadoEnviosMap(ids) {
     if (!ids || !ids.length) return {};
@@ -720,7 +720,7 @@
     var res = await sb.rpc(nombre, args || {});
     if (res.error) {
       if (esNoExiste(res.error)) {
-        var e = new Error("Falta ejecutar supabase-mejoras.sql en Supabase.");
+        var e = new Error("Falta ejecutar supabase/migraciones/003_mejoras.sql en Supabase.");
         e.code = "SIN_SQL";
         throw e;
       }

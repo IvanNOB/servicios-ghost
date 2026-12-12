@@ -262,7 +262,7 @@
     if (!faltan.length) { el.hidden = true; return; }
     el.hidden = false;
     el.innerHTML = "<strong>⚡ Falta un paso para activar:</strong> " + esc(faltan.join(", ")) + ". " +
-      "Abre Supabase → <em>SQL Editor</em>, pega el archivo <code>supabase-mejoras.sql</code> del repositorio y pulsa <em>Run</em>. " +
+      "Abre Supabase → <em>SQL Editor</em>, pega el archivo <code>supabase/migraciones/003_mejoras.sql</code> del repositorio y pulsa <em>Run</em>. " +
       "Luego recarga esta página.";
   }
 
@@ -2523,7 +2523,7 @@
         return;
       }
       toast(falta.indexOf("horario") !== -1 && r.horario
-        ? "Guardado ✓ (el horario se activará al ejecutar supabase-mejoras.sql)"
+        ? "Guardado ✓ (el horario se activará al ejecutar supabase/migraciones/003_mejoras.sql)"
         : "Guardado ✓");
       cerrarEditor();
       await recargarLista();
@@ -2541,7 +2541,7 @@
     // Columna inexistente (p. ej. falta "almuerzo" en la tabla) → 400 PGRST204 / 42703
     if (code === "PGRST204" || code === "42703" || /column .* does not exist/i.test(msg) ||
         /Could not find the '.*' column/i.test(msg)) {
-      return "Falta una columna en la base de datos. Ejecuta el SQL de supabase-setup.sql " +
+      return "Falta una columna en la base de datos. Ejecuta el SQL de supabase/migraciones/001_setup.sql " +
              "(o el ALTER TABLE de la columna almuerzo) en Supabase y vuelve a intentar.";
     }
     if (/No tienes permiso para editar/i.test(msg)) return msg;
@@ -2984,8 +2984,8 @@
       var n = await window.Store.borrarPedidos(lista.map(function (p) { return p.id; }));
       if (!n) {
         toast(esAliado()
-          ? "No se borró: para borrar cancelados, ejecuta supabase-pedidos-aliados.sql en Supabase (SQL Editor → Run)."
-          : "No se borró nada: falta dar permiso en Supabase. Ejecuta de nuevo supabase-mejoras.sql (SQL Editor → Run).", true);
+          ? "No se borró: para borrar cancelados, ejecuta supabase/migraciones/004_pedidos_aliados.sql en Supabase (SQL Editor → Run)."
+          : "No se borró nada: falta dar permiso en Supabase. Ejecuta de nuevo supabase/migraciones/003_mejoras.sql (SQL Editor → Run).", true);
         return;
       }
       lista.forEach(function (p) { delete pedSel[p.id]; });
@@ -3082,7 +3082,7 @@
     var ids = lista.slice(0, 200).map(function (p) { return p.id; });
     var est;
     try { est = await window.Store.estadoEnviosMap(ids); } catch (e) { return; }
-    if (est === null) { _mapActivo = false; return; }  // falta supabase-map.sql: no se muestra nada
+    if (est === null) { _mapActivo = false; return; }  // falta supabase/migraciones/006_map.sql: no se muestra nada
     lista.forEach(function (p) {
       var slot = document.querySelector('[data-map-slot="' + cssEsc(p.id) + '"]');
       if (!slot) return;
@@ -3377,7 +3377,7 @@
       cont.innerHTML = html;
     } catch (ex) {
       cont.innerHTML = ex && ex.code === "SIN_SQL"
-        ? '<p class="aviso-sql aviso-sql--inline">El contador de visitas se activa cuando se ejecute <code>supabase-visitas.sql</code> en Supabase (SQL Editor → Run).</p>'
+        ? '<p class="aviso-sql aviso-sql--inline">El contador de visitas se activa cuando se ejecute <code>supabase/migraciones/005_visitas.sql</code> en Supabase (SQL Editor → Run).</p>'
         : '<p class="muted">No se pudieron cargar las visitas: ' + esc(ex && ex.message ? ex.message : "error") + "</p>";
     }
   }
@@ -3652,7 +3652,7 @@
     var nota = $("#notaPopulares");
     if (rango === "hoy") { if (nota) nota.textContent = "Elige 7 días o más para actualizar “Lo más pedido” en la tienda."; return; }
     if (window.Store.ajustesDisponibles() === false) {
-      if (nota) nota.textContent = "Ejecuta supabase-mejoras.sql para mostrar estos platos en la tienda como “Lo más pedido”.";
+      if (nota) nota.textContent = "Ejecuta supabase/migraciones/003_mejoras.sql para mostrar estos platos en la tienda como “Lo más pedido”.";
       return;
     }
     var v = calcularVentas(lista);
@@ -3730,7 +3730,7 @@
 
   function renderAjustes() {
     var sinSql = window.Store.ajustesDisponibles() === false;
-    var avisoSql = sinSql ? '<p class="aviso-sql aviso-sql--inline">Para guardar esto, ejecuta <code>supabase-mejoras.sql</code> en Supabase (una sola vez).</p>' : "";
+    var avisoSql = sinSql ? '<p class="aviso-sql aviso-sql--inline">Para guardar esto, ejecuta <code>supabase/migraciones/003_mejoras.sql</code> en Supabase (una sola vez).</p>' : "";
     var a = ajLocal;
     $("#contAjustes").innerHTML =
       portadaEnlaceHTML() +
@@ -4437,7 +4437,7 @@
       }).join("");
     } catch (ex) {
       cont.innerHTML = '<p class="aviso-sql aviso-sql--inline">' + esc(ex && ex.code === "SIN_SQL"
-        ? "Para crear cuentas de aliados, ejecuta supabase-mejoras.sql en Supabase."
+        ? "Para crear cuentas de aliados, ejecuta supabase/migraciones/003_mejoras.sql en Supabase."
         : "No se pudieron cargar los aliados: " + (ex && ex.message ? ex.message : "error")) + "</p>";
     }
   }

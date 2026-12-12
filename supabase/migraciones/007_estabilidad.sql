@@ -1,4 +1,4 @@
--- Servicios Ghost: aplicar después de supabase-mejoras.sql.
+-- Servicios Ghost: aplicar después de supabase/migraciones/003_mejoras.sql.
 -- No borra pedidos ni cambia precios. Si hay códigos duplicados, aborta todo.
 begin;
 create unique index if not exists pedidos_codigo_unico on public.pedidos(codigo);
