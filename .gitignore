@@ -9,3 +9,6 @@
 *.p12
 credentials.json
 service-account*.json
+
+# Dependencias de las pruebas (npm install)
+node_modules/

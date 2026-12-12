@@ -1,4 +1,4 @@
-import { crearServicio } from './hielo-dbarrio.js?v=1';
+import { crearServicio } from './hielo-dbarrio.js?v=756e557e2b';
 
 // La barra utiliza los mismos controles y precios que la carta.
 export function abrirBarra(box, pasoInicial) {

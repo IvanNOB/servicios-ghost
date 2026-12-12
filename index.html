@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta http-equiv="Content-Security-Policy" content="script-src 'self' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0 https://cdn.jsdelivr.net/npm/three@0.170.0/build/ 'unsafe-hashes' 'sha256-Vjuw/GnIWb24sEm262NGk18HfZ97FMrkiXJdwUY2IRg=' 'sha256-zU8VU/mhF9RDKRt1//gCsA8MuLZ/qeFm16vs4O5cXfU=' 'sha256-KddWCbtKr5jOMFpp6tq3P94HmxYslLwBSYd3yM19rU4=' 'sha256-s0OffKEbWdyDoAdX0E5rMRapQ7uSKzod08AP8avOsXw=' 'sha256-mq8/2OlklMVY/u6o5okoaIEtHKVvFdtCSLopw9Gf85E=' 'sha256-pwQduWxX3Cm7lLbQmAos7n73RLP4QrsCDFejmsBdZ78=' 'sha256-rxL3QEXBTIW8z+e7qweQhNPi4uq4uaEZgQpli5qPLGE=' 'sha256-Kkh0ufQbkIVTWPYjIGk2bAJsmDwjmUuIAt2LyPfNr3g='; script-src-attr 'unsafe-hashes' 'sha256-mq8/2OlklMVY/u6o5okoaIEtHKVvFdtCSLopw9Gf85E=' 'sha256-pwQduWxX3Cm7lLbQmAos7n73RLP4QrsCDFejmsBdZ78=' 'sha256-rxL3QEXBTIW8z+e7qweQhNPi4uq4uaEZgQpli5qPLGE=' 'sha256-Kkh0ufQbkIVTWPYjIGk2bAJsmDwjmUuIAt2LyPfNr3g='; object-src 'none'; base-uri 'self'; form-action 'self'; worker-src 'self' blob:" />
+  <meta http-equiv="Content-Security-Policy" content="script-src 'self' 'unsafe-hashes' 'sha256-Vjuw/GnIWb24sEm262NGk18HfZ97FMrkiXJdwUY2IRg=' 'sha256-zU8VU/mhF9RDKRt1//gCsA8MuLZ/qeFm16vs4O5cXfU=' 'sha256-67n6AOu7vnJa4Ws76m/uuWc5npPRZ/SguwgaM9l0G/M=' 'sha256-mq8/2OlklMVY/u6o5okoaIEtHKVvFdtCSLopw9Gf85E=' 'sha256-pwQduWxX3Cm7lLbQmAos7n73RLP4QrsCDFejmsBdZ78=' 'sha256-rxL3QEXBTIW8z+e7qweQhNPi4uq4uaEZgQpli5qPLGE=' 'sha256-Kkh0ufQbkIVTWPYjIGk2bAJsmDwjmUuIAt2LyPfNr3g='; script-src-attr 'unsafe-hashes' 'sha256-mq8/2OlklMVY/u6o5okoaIEtHKVvFdtCSLopw9Gf85E=' 'sha256-pwQduWxX3Cm7lLbQmAos7n73RLP4QrsCDFejmsBdZ78=' 'sha256-rxL3QEXBTIW8z+e7qweQhNPi4uq4uaEZgQpli5qPLGE=' 'sha256-Kkh0ufQbkIVTWPYjIGk2bAJsmDwjmUuIAt2LyPfNr3g='; object-src 'none'; base-uri 'self'; form-action 'self'; worker-src 'self' blob:" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Servicios Ghost · Domicilios en Cartagena del Chairá</title>
   <meta name="description" content="Domicilios en Cartagena del Chairá: hamburguesas, pizza, comida china, almuerzos corrientes, helados y más. Mira las cartas, arma tu pedido y envíalo por WhatsApp." />
@@ -79,19 +79,19 @@
     if (/^#r=granizados-dbarrio(?:&|$)/i.test(location.hash)) {
       var precarga = document.createElement("link");
       precarga.rel = "modulepreload";
-      precarga.href = "js/barra-dbarrio.js?v=9";
+      precarga.href = "js/barra-dbarrio.js?v=077469de3d";
       document.head.appendChild(precarga);
     }
   </script>
-  <link rel="stylesheet" href="css/carga.css?v=1">
-  <link rel="stylesheet" href="css/style.css?v=45">
-  <link rel="stylesheet" href="css/barra-dbarrio.css?v=9">
-  <link rel="stylesheet" href="css/distribucion.css?v=15">
-  <link rel="stylesheet" href="css/estados.css?v=6">
-  <link rel="stylesheet" href="css/portada.css?v=4">
-  <link rel="stylesheet" href="css/dorado.css?v=12">
-  <link rel="stylesheet" href="css/escritorio.css?v=4" media="screen and (min-width: 1024px)">
-  <link rel="stylesheet" href="css/checkout-atemporal.css?v=2">
+  <link rel="stylesheet" href="css/carga.css?v=5ffb56d6dc">
+  <link rel="stylesheet" href="css/style.css?v=055a24cd94">
+  <link rel="stylesheet" href="css/barra-dbarrio.css?v=86ed7d2bf8">
+  <link rel="stylesheet" href="css/distribucion.css?v=596651a315">
+  <link rel="stylesheet" href="css/estados.css?v=c8a67cfd15">
+  <link rel="stylesheet" href="css/portada.css?v=94acd0a2f5">
+  <link rel="stylesheet" href="css/dorado.css?v=ca14331417">
+  <link rel="stylesheet" href="css/escritorio.css?v=9ddee4c76f" media="screen and (min-width: 1024px)">
+  <link rel="stylesheet" href="css/checkout-atemporal.css?v=5b6663a15e">
 </head>
 <body>
 <div id="ghostLoading" role="status" aria-live="polite"><span class="gm-load-brand"><img src="assets/inicio/ghost.webp" alt="" width="104" height="90"><span>Servicios <b>Ghost</b></span></span><span class="gm-spinner" aria-hidden="true"></span><span class="gm-load-label">Preparando tu experiencia…</span><span class="gm-load-caption">Un momento, estamos conectando la tienda.</span></div>
@@ -382,20 +382,17 @@
     </div>
   </footer>
 
-  <!-- Librería local: la tienda y el panel funcionan aunque un bloqueador de
-       anuncios o el antivirus bloquee el CDN. Si faltara el archivo, usa el CDN. -->
-  <script src="js/vendor/supabase-js.js?v=2.118.0"></script>
-  <script>
-    if (typeof window.supabase === "undefined") {
-      document.write('<scr' + 'ipt src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0"></scr' + 'ipt>');
-    }
-  </script>
-  <script defer src="js/data.js?v=45"></script>
-  <script defer src="js/supabase-config.js?v=45"></script>
-  <script defer src="js/logo.js?v=45"></script>
-  <script defer src="js/store.js?v=57"></script>
-  <script defer src="js/visitas.js?v=45"></script>
-  <script defer src="js/mantenimiento.js?v=2"></script>
-  <script defer src="js/app.js?v=106" onerror="document.documentElement.dataset.arranque='error'"></script>
+  <!-- Librería local (misma web): la tienda y el panel funcionan aunque un
+       bloqueador de anuncios o el antivirus bloquee los CDN. Si faltara,
+       la tienda usa los restaurantes de respaldo de data.js. -->
+  <script src="js/vendor/supabase-js.js?v=ee3be8de19"></script>
+  <script defer src="js/data.js?v=9ad4c6c1ba"></script>
+  <script defer src="js/supabase-config.js?v=35fd075a23"></script>
+  <script defer src="js/logo.js?v=611c6884f9"></script>
+  <script defer src="js/store.js?v=bd44aed960"></script>
+  <script defer src="js/visitas.js?v=51e6ad3d0b"></script>
+  <script defer src="js/mantenimiento.js?v=b93876a503"></script>
+  <script defer src="js/negocios.js?v=6e1c0e183b"></script>
+  <script defer src="js/app.js?v=f7ac669a93" onerror="document.documentElement.dataset.arranque='error'"></script>
 </body>
 </html>

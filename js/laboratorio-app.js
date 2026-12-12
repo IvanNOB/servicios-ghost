@@ -1,4 +1,4 @@
-/* COPIA AISLADA DEL CHECKOUT PARA EL LABORATORIO. BASE aae1cd4. NO USAR EN INDEX.HTML. */
+/* COPIA GENERADA DEL CHECKOUT PARA EL LABORATORIO (scripts/laboratorio.mjs). NO EDITAR. NO USAR EN INDEX.HTML. */
 /* =====================================================================
    Servicios Ghost — Lógica de la aplicación (vanilla JS)
    Depende de las constantes definidas en js/data.js:
@@ -118,30 +118,8 @@
   }
   var _vitrinaClave = "";
   var _vitrinaOcultos = {};  // negocios que la vitrina esconde (su carrito no se borra)
-  const SABORES_DBARRIO = [
-    { n: "Alpinito Cremoso", color: "#ff4b9f" },
-    { n: "Tote D’Barrio", color: "#078fff" },
-    { n: "Eclipse (fresa con uva)", color: "#fb3156", color2: "#8f2fec" },
-    { n: "Frutos Amarillos", color: "#ffba18" },
-    { n: "Mango Biche sin licor", color: "#94e819" },
-    { n: "Uva sin licor", color: "#a634de" },
-  ];
-  const GOMITAS_DBARRIO = ["Gusanos", "Ositos", "Aros", "Sandías"];
-  const SABOR_DBARRIO_POR_CONFIRMAR = "Sabor por confirmar";
-
-  function prepararVasoDbarrio(r) {
-    if (r.id !== "granizados-dbarrio") return r;
-    var grupoSabor = { nombre: "Sabor", opciones: [{ n: SABOR_DBARRIO_POR_CONFIRMAR }].concat(SABORES_DBARRIO, SABORES_DBARRIO.map(function (s) { return { n: s.n + " (por confirmar)" }; })) };
-    return Object.assign({}, r, { carta: r.carta.map(function (seccion) {
-      if (seccion.sec !== "Granizados") return seccion;
-      return Object.assign({}, seccion, { items: seccion.items.map(function (it) {
-        if (!/^gd-(8|12|16|fruta)$/.test(it.id) || !it.opciones || it.opciones.length !== 1 ||
-            it.opciones[0].nombre !== "Empaque" || !Array.isArray(it.opciones[0].opciones) ||
-            it.opciones[0].opciones.length !== 2) return it;
-        return Object.assign({}, it, { opciones: it.opciones.concat(grupoSabor) });
-      }) });
-    }) });
-  }
+  // Reglas de catálogo de cada negocio: js/negocios.js
+  const { SABORES_DBARRIO, GOMITAS_DBARRIO } = window.GhostNegocios;
 
   function claveVitrina(v) {
     return JSON.stringify([v ? v.ids : null, !!v?.gestionarCartas, AJUSTES?.vitrina?.orden || []]);
@@ -149,41 +127,10 @@
 
   var catalogoCompleto;
   var diaPromociones;
-  function promocionesTricarne(r, dia) {
-    if (r.id !== "tricarne") return r;
-    var dias = { "tc-carta-93": 1, "tc-carta-92": 2, "tc-carta-88": 4, "tc-carta-89": 5 };
-    var activa;
-    var carta = r.carta.map(function (seccion) {
-      var items = seccion.items.filter(function (item) {
-        if (!(item.id in dias)) return true;
-        if (dias[item.id] !== dia) return false;
-        activa = item;
-        return true;
-      });
-      return Object.assign({}, seccion, { items: items });
-    }).filter(function (seccion) { return seccion.items.length; });
-    var promo = r.promo;
-    if (promo && /^Promociones por día ·/.test(promo.texto || "")) {
-      promo = Object.assign({}, promo, { texto: activa ? activa.n + " · " + precioTxt(activa.p) : "" });
-    }
-    return Object.assign({}, r, { carta: carta, promo: promo });
-  }
-
-  function cartaCliente(r) {
-    if (r.id !== "atemporal" && r.promo?.empaques?.activo !== false) return r;
-    const ids = new Set(r.promo?.empaques?.ids || []);
-    const esPack = n => /^empaques?(?:$|:)/i.test(String(n || "").trim());
-    (r.carta || []).filter(sec => esPack(sec.sec)).forEach(sec => (sec.items || []).forEach(it => ids.add(it.id)));
-    return {...r, carta:(r.carta || []).filter(sec => !esPack(sec.sec)).map(sec => ({
-      ...sec, adiciones:(sec.adiciones || []).filter(a => !esPack(a.n)),
-      items:(sec.items || []).filter(it => !ids.has(it.id)).map(it => it.opciones
-        ? {...it, opciones:it.opciones.filter(g => !esPack(g.nombre))} : it)
-    }))};
-  }
   function cargarRestaurantes(lista) {
     catalogoCompleto = lista;
     diaPromociones = ahoraColombia().dia;
-    TODOS = lista.map(function (r) { return promocionesTricarne(cartaCliente(prepararVasoDbarrio(r)), diaPromociones); });
+    TODOS = lista.map(function (r) { return window.GhostNegocios.prepararCatalogo(r, diaPromociones, precioTxt); });
     var v = vitrinaActiva();
     _vitrinaClave = claveVitrina(v);
     _vitrinaOcultos = {};
@@ -1049,7 +996,7 @@
         finally { quitarEspera(); }
       }
       if (barraLista) montarBarra(barraLista);
-      else import("./barra-dbarrio.js?v=9").then(function (modulo) {
+      else import("./barra-dbarrio.js?v=077469de3d").then(function (modulo) {
         barraLista = modulo.abrirBarra;
         montarBarra(barraLista);
       }).catch(function (error) {
@@ -2085,6 +2032,33 @@
     return location.origin + location.pathname + "#pedido=" + encodeURIComponent(codigo);
   }
 
+  // Finalización independiente de los repintados. Solo después de un registro confirmado.
+  function completarEnvioRegistrado(destinos, acciones) {
+  function seguro(fn) { try { fn(); return true; } catch (err) { return false; } }
+  seguro(acciones.recordar);
+  if (!seguro(acciones.confirmar)) seguro(acciones.recuperar);
+  const limpio = seguro(acciones.limpiar);
+  if (limpio) seguro(acciones.liberarIntento);
+  seguro(acciones.desbloquear);
+  if (destinos.length === 1) {
+    // UI failures must never prevent a confirmed order from opening its chat.
+    if (!seguro(function () { acciones.navegar(destinos[0].url); })) seguro(acciones.recuperar);
+  }
+  seguro(acciones.repintar);
+}
+
+  function recuperarConfirmacionWhatsApp(destinos,codigo) {
+    _mostrandoConfirmacion = true;
+    elSheet.removeAttribute("data-atemporal");
+    $("#sheetTitle").textContent = "Pedido registrado";
+    elSheetBody.innerHTML = '<div class="confirm"><h3>Pedido registrado</h3><p>Código: ' + esc(codigo) +
+      '</p><p>Si no se abrió WhatsApp, usa el enlace correspondiente. No crees otro pedido.</p>' +
+      destinos.map(function(d){return '<p><a class="btn-whatsapp" href="' + esc(d.url) + '">' +
+        'Abrir WhatsApp de ' + esc(d.nombre) + '</a></p>';}).join("") +
+      '<button type="button" class="btn confirm-inicio" data-confirm-inicio>Volver al inicio</button></div>';
+    elSheetBody.scrollTop = 0;
+  }
+
   // Pantalla de confirmación tras enviar el pedido (dentro de la hoja).
   function mostrarConfirmacion(destinos, codigo, datos) {
     _mostrandoConfirmacion = true;
@@ -2099,9 +2073,11 @@
         (varios ? (i + 1) + ". " : "") + "Enviar a " + esc(d.esGhost ? NOMBRE_NEGOCIO : d.nombre) +
         '<span class="btn-whatsapp__ok" aria-hidden="true">' + "" + "</span></a>";
     }).join("");
-    if (atemporal && !varios && !destinos[0].esGhost) {
-      // El envío de Atemporal se abre automáticamente: no pedir un segundo clic en la tienda.
-      botones = "";
+    if (!varios) {
+      // No hay un segundo paso obligatorio. Solo recuperación si la app no abrió.
+      botones = '<details class="confirm__recuperacion"><summary>¿No se abrió WhatsApp?</summary>' +
+        '<a class="btn-link" href="' + esc(destinos[0].url) + '">Abrir el mismo pedido en WhatsApp</a>' +
+        '<p>Utiliza este enlace solo si aún no enviaste el mensaje.</p></details>';
     }
     botones = ""; // Laboratorio: ningún enlace de envío real.
     var grupos = groupedCart();
@@ -2790,7 +2766,7 @@
       if(!grupos.length||grupos.some(g=>!abiertoAhora(g.rest)||g.items.some(x=>x.item.agotado))){toast("Revisa la disponibilidad de los productos.");return;}
       var etiqueta=btnWa.textContent, codigo, destinos, payload, intento;
       enviandoPedido=true;btnWa.disabled=true;btnWa.textContent="Guardando pedido…";form.setAttribute("aria-busy","true");
-      // Atemporal usa navegación directa tras guardar; no depende de ventanas emergentes.
+      // Los pedidos con un único destinatario navegan directamente después de guardar.
       try{
         payload=datosPedidoEnNube(datos, atemporal);
         // Identidad de la simulación: sin dependencia de WebCrypto en iframe aislado.
@@ -4110,19 +4086,19 @@
     return estado;
   }
   function registrarRutaGhost(hash) {
-    return; // El laboratorio no modifica el historial del navegador.
+    return; // Laboratorio: sin historial.
     var url = location.pathname + location.search + hash;
     if (history.state?.sgVentana) history.replaceState(estadoHistorialGhost(false), "", url);
     else history.pushState(estadoHistorialGhost(false), "", url);
     ghostUltimaURL = location.href;
   }
   function reemplazarRutaGhost(hash) {
-    return;
+    return; // Laboratorio: sin historial.
     history.replaceState(estadoHistorialGhost(false), "", location.pathname + location.search + hash);
     ghostUltimaURL = location.href;
   }
   function prepararHistorialGhost() {
-    return;
+    return; // Laboratorio: sin historial.
     if (MODO_PANEL) return;
     // Si se llegó por un enlace compartido, agrega Inicio debajo de la carta.
     // Algunos navegadores pueden omitir entradas creadas antes del primer toque.
@@ -4173,7 +4149,7 @@
     }
   }
   function sincronizarVentanaGhost() {
-    return;
+    return; // Laboratorio: sin historial.
     if (MODO_PANEL || ghostRetirandoVentana) return;
     var abierta = !!ventanaGhost(), registrada = !!history.state?.sgVentana;
     if (abierta && !registrada) {
@@ -4185,7 +4161,7 @@
     }
   }
   function programarVentanaGhost() {
-    return;
+    return; // Laboratorio: sin historial.
     if (MODO_PANEL || ghostSyncPendiente) return;
     ghostSyncPendiente = true;
     queueMicrotask(function () { ghostSyncPendiente = false; sincronizarVentanaGhost(); });
