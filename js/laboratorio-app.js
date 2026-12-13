@@ -481,7 +481,7 @@
   }
 
   function empaquesCheckout(r,it) {
-    if (!r || !it || (it._adic||[]).some(function(n){return /^Empaque: /.test(n);})) return [];
+    if (!r || !it || r.id === "granizados-dbarrio" || (it._adic||[]).some(function(n){return /^Empaque: /.test(n);})) return [];
     var base=it._base?findItem(r.id,it._base):it;
     return base?empaquesDe(r,base):[];
   }
@@ -882,32 +882,6 @@
   function abrirCarta(restId) {
     var r = findRest(restId);
     if (!r) return;
-    if (r.id === "granizados-dbarrio") {
-      var tamanoGranizado = { nombre: "Tamaño", opciones: [
-        { n: "8 oz" }, { n: "12 oz", precio: 3000 }, { n: "16 oz", precio: 7000 }
-      ] };
-      var crearGranizado = function(id, n, d) {
-        return { id:id, n:n, d:d, p:10000, opciones:[
-          { nombre:tamanoGranizado.nombre, opciones:tamanoGranizado.opciones.map(function(op){return Object.assign({},op);}) }
-        ]};
-      };
-      r.carta = [
-        { sec:"Con licor", items:[
-          crearGranizado("gd-maracuya-tequila","Maracuyá","Preparado con tequila."),
-          crearGranizado("gd-terror-barrio","Terror de Barrio","Preparado con vodka."),
-          crearGranizado("gd-fresa-sandia","Fresa Sandía","Preparado con tequila."),
-          crearGranizado("gd-13-barrio","13 de Barrio","Preparado con champaña."),
-          crearGranizado("gd-smirnoff-lulo","Smirnoff de Lulo","Granizado con Smirnoff."),
-          crearGranizado("gd-pina-colada","Piña Colada Cremosa","Preparada con whisky."),
-          crearGranizado("gd-flow-barrio","Flow de Barrio","Preparado con aguardiente amarillo.")
-        ]},
-        { sec:"Sin alcohol", items:[
-          crearGranizado("gd-mora-azul","Mora Azul","Sin alcohol."),
-          crearGranizado("gd-fresa-sin-alcohol","Fresa","Sin alcohol."),
-          crearGranizado("gd-maracuya-mango-biche","Maracuyá y Mango Biche","Sin alcohol.")
-        ]}
-      ];
-    }
     if (vistaActual !== restId && !MODO_PANEL && !PREVIA && !/^#pedido=/.test(location.hash) && location.hash !== "#r=" + restId) {
       registrarRutaGhost("#r=" + encodeURIComponent(restId));
     }
@@ -1271,7 +1245,7 @@
         "</div></details>";
     }
     if (detalle) {
-      var packs = empaquesCheckout(r, it);
+      var packs = r.id === "granizados-dbarrio" ? [] : empaquesCheckout(r, it);
       if (packs.length) html += '<fieldset class="detalle-empaque"><legend>Empaque</legend><div class="checkout-pack-options">' +
         [{id:"",n:"Sin empaque adicional",precio:0}].concat(packs).map(function (pack) {
           return '<label><input type="radio" name="detalle-empaque" value="' + esc(pack.id) + '"' + (pack.id ? "" : " checked") + '>' +
