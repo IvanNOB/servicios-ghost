@@ -2708,3 +2708,36 @@ body:has(#vistaCarta:not([hidden])) .carta-count:not([hidden]) {
     scroll-margin-top: calc(var(--alto-header, 64px) + clamp(148px, 29svh, 225px) + 12px);
   }
 }
+
+
+
+/* Precios visibles de Granizados D’Barrio; las tarjetas usan el diseño común. */
+#vistaCarta:has(.gd-precios) .gd-precios {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 12px 0 22px;
+}
+#vistaCarta:has(.gd-precios) .gd-precios span {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 12px 6px;
+  border: 1px solid rgba(212,175,55,.45);
+  border-radius: 13px;
+  background: linear-gradient(145deg, #242018, #141414);
+  color: var(--text-2);
+  font-size: .82rem;
+}
+#vistaCarta:has(.gd-precios) .gd-precios strong {
+  color: var(--primary);
+  font-family: var(--font-title);
+  font-size: 1.15rem;
+}
+
+
+/* Anuncio de sabores Granizados D’Barrio */
+.gd-anuncio { margin: 16px 0 22px; border-radius: 18px; overflow: hidden; background: #090909; }
+.gd-anuncio img { display: block; width: 100%; height: auto; }
+@media (max-width: 600px) { .gd-anuncio { margin: 12px 0 18px; border-radius: 12px; } }

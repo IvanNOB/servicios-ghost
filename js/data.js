@@ -149,25 +149,6 @@ const DORADITO_VALENCIANO = [
   ] },
 ];
 
-const SABORES_DBARRIO_CARTA = [
-  { n: "Ahy Mango – Tequila" },
-  { n: "Terros de Barrio – Vodka" },
-  { n: "Beso Negro" },
-  { n: "Frutos Rojos – Tequila" },
-  { n: "Smirnoff de Lulo" },
-  { n: "Cremoso – Ron Viejo de Caldas" },
-  { n: "Flow de Barrio – Aguardiente Amarillo" },
-  { n: "Fresa Maracuyá sin licor" },
-  { n: "Mango Biche sin licor" },
-  { n: "Mora Azul sin licor" },
-];
-const GRANIZADOS_DBARRIO_EMPAQUE = [
-  { nombre: "Empaque", opciones: [
-    { n: "Sin empaque para llevar" },
-    { n: "Para llevar (tapa y bolsa)", precio: 1000 },
-  ] },
-];
-
 const RESTAURANTES = [
   {
     id: "lucarnes",
@@ -2589,35 +2570,31 @@ const RESTAURANTES = [
   {
     id: "granizados-dbarrio",
     nombre: "Granizados D’Barrio",
-    cat: "Granizados y snacks",
+    cat: "Granizados",
     tiempo: "Tiempo por confirmar",
     abierto: true,
     color: "#ec1682",
-    desc: "Granizados con sabores con licor y sin alcohol. Elige tu tamaño y sabor. Precios sin domicilio; el domicilio se cobra por separado. Para llevar, el empaque suma $1.000 por tapa y bolsa.",
+    desc: "Elige tu granizado con licor o sin alcohol. Precios por tamaño, sin domicilio.",
     logo: "assets/granizados-dbarrio/portada.webp",
     carta: [
       {
-        sec: "Granizados",
+        sec: "Con licor",
         items: [
-          { id: "gd-8", n: "Granizado de 8 onzas", d: "", p: 10000, opciones: [{ nombre: "Sabor", opciones: SABORES_DBARRIO_CARTA }, ...GRANIZADOS_DBARRIO_EMPAQUE] },
-          { id: "gd-12", n: "Granizado de 12 onzas", d: "", p: 13000, opciones: [{ nombre: "Sabor", opciones: SABORES_DBARRIO_CARTA }, ...GRANIZADOS_DBARRIO_EMPAQUE] },
-          { id: "gd-16", n: "Granizado de 16 onzas", d: "", p: 17000, opciones: [{ nombre: "Sabor", opciones: SABORES_DBARRIO_CARTA }, ...GRANIZADOS_DBARRIO_EMPAQUE] },
+          { id: "gd-maracuya-tequila", n: "Maracuyá", d: "Preparado con tequila.", p: 10000, opciones: [{ nombre: "Tamaño", opciones: [{ n: "8 oz" }, { n: "12 oz", precio: 3000 }, { n: "16 oz", precio: 7000 }] } ] },
+          { id: "gd-terror-barrio", n: "Terror de Barrio", d: "Preparado con vodka.", p: 10000, opciones: [{ nombre: "Tamaño", opciones: [{ n: "8 oz" }, { n: "12 oz", precio: 3000 }, { n: "16 oz", precio: 7000 }] } ] },
+          { id: "gd-fresa-sandia", n: "Fresa Sandía", d: "Preparado con tequila.", p: 10000, opciones: [{ nombre: "Tamaño", opciones: [{ n: "8 oz" }, { n: "12 oz", precio: 3000 }, { n: "16 oz", precio: 7000 }] } ] },
+          { id: "gd-13-barrio", n: "13 de Barrio", d: "Preparado con champaña.", p: 10000, opciones: [{ nombre: "Tamaño", opciones: [{ n: "8 oz" }, { n: "12 oz", precio: 3000 }, { n: "16 oz", precio: 7000 }] } ] },
+          { id: "gd-smirnoff-lulo", n: "Smirnoff de Lulo", d: "Granizado con Smirnoff.", p: 10000, opciones: [{ nombre: "Tamaño", opciones: [{ n: "8 oz" }, { n: "12 oz", precio: 3000 }, { n: "16 oz", precio: 7000 }] } ] },
+          { id: "gd-pina-colada", n: "Piña Colada Cremosa", d: "Preparada con whisky.", p: 10000, opciones: [{ nombre: "Tamaño", opciones: [{ n: "8 oz" }, { n: "12 oz", precio: 3000 }, { n: "16 oz", precio: 7000 }] } ] },
+          { id: "gd-flow-barrio", n: "Flow de Barrio", d: "Preparado con aguardiente amarillo.", p: 10000, opciones: [{ nombre: "Tamaño", opciones: [{ n: "8 oz" }, { n: "12 oz", precio: 3000 }, { n: "16 oz", precio: 7000 }] } ] },
         ],
       },
       {
-        sec: "Gomas y cuates",
+        sec: "Sin alcohol",
         items: [
-          { id: "gd-gomas", n: "Solo gomas", d: "", p: 18000 },
-          { id: "gd-gomas-fruta", n: "Mitad fruta y mitad gomas", d: "", p: 15000 },
-          { id: "gd-cuates", n: "Cuates", d: "", p: 7000 },
-          { id: "gd-cuates-fruta", n: "Cuates con fruta", d: "", p: 12000 },
-        ],
-      },
-      {
-        sec: "Para compartir",
-        items: [
-          { id: "gd-pecera", n: "Pecera", d: "Alcanza para 4 personas.", p: 48000 },
-          { id: "gd-bandeja", n: "Bandeja de fruta enchilada", d: "Sandía, mango, kiwi, manzana, lulo o maracuyá y pepino. Puedes combinar o cambiar las frutas a tu gusto. Indica tu elección en las notas del pedido.", p: 38000 },
+          { id: "gd-mora-azul", n: "Mora Azul", d: "Sin alcohol.", p: 10000, opciones: [{ nombre: "Tamaño", opciones: [{ n: "8 oz" }, { n: "12 oz", precio: 3000 }, { n: "16 oz", precio: 7000 }] } ] },
+          { id: "gd-fresa-sin-alcohol", n: "Fresa", d: "Sin alcohol.", p: 10000, opciones: [{ nombre: "Tamaño", opciones: [{ n: "8 oz" }, { n: "12 oz", precio: 3000 }, { n: "16 oz", precio: 7000 }] } ] },
+          { id: "gd-maracuya-mango-biche", n: "Maracuyá y Mango Biche", d: "Sin alcohol.", p: 10000, opciones: [{ nombre: "Tamaño", opciones: [{ n: "8 oz" }, { n: "12 oz", precio: 3000 }, { n: "16 oz", precio: 7000 }] } ] },
         ],
       },
     ],

@@ -108,8 +108,14 @@ Pruebas automáticas del pedido (necesitan Node 22 y `npm install` una vez):
 npm test
 ```
 
-GitHub ejecuta la verificación y las pruebas en cada push
-(`.github/workflows/verificar.yml`).
+GitHub ejecuta la verificación y las pruebas en cada push a otras ramas y
+en cada pull request (`.github/workflows/verificar.yml`).
+
+En `main` la construcción es automática (`.github/workflows/construir.yml`):
+un minuto después del último commit, GitHub ejecuta `scripts/construir.mjs`,
+sube las copias livianas y versiones en un commit aparte si algo cambió, y
+luego verifica y corre las pruebas. Si se te olvida construir, o una
+herramienta copia un archivo original encima de su `.min`, se corrige solo.
 
 Las reglas de carta de negocios concretos (sabores de D'Barrio,
 promoción diaria de Tricarne, empaques) están en `js/negocios.js`.

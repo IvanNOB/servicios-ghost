@@ -481,7 +481,7 @@
   }
 
   function empaquesCheckout(r,it) {
-    if (!r || !it || (it._adic||[]).some(function(n){return /^Empaque: /.test(n);})) return [];
+    if (!r || !it || r.id === "granizados-dbarrio" || (it._adic||[]).some(function(n){return /^Empaque: /.test(n);})) return [];
     var base=it._base?findItem(r.id,it._base):it;
     return base?empaquesDe(r,base):[];
   }
@@ -882,17 +882,6 @@
   function abrirCarta(restId) {
     var r = findRest(restId);
     if (!r) return;
-    var vasoAnterior = vistaActual === restId && elVistaCarta.querySelector("[data-vaso-dbarrio]");
-    var seleccionVaso = vasoAnterior ? {
-      tamano: (vasoAnterior.querySelector("[data-vaso-tamano]:checked") || {}).value,
-      sabor: (vasoAnterior.querySelector('[data-vaso-sabor][aria-pressed="true"]') || {}).dataset?.vasoSabor,
-      gomas: !!vasoAnterior.querySelector("[data-vaso-gomas]:checked"),
-      empaque: !!vasoAnterior.querySelector("[data-vaso-empaque]:checked"),
-      vista: vasoAnterior.dataset.vasoVista,
-      surtido: vasoAnterior.dataset.surtido || "",
-      posiciones: vasoAnterior.dataset.gomitasPos || "",
-      pasoBarra: Number(vasoAnterior.dataset.pasoBarra) || 0,
-    } : null;
     if (vistaActual !== restId && !MODO_PANEL && !PREVIA && !/^#pedido=/.test(location.hash) && location.hash !== "#r=" + restId) {
       registrarRutaGhost("#r=" + encodeURIComponent(restId));
     }
@@ -910,7 +899,7 @@
     var categorias = [{id:"todas", nombre:"Todas"}].concat(r.carta.map(function (sec, i) {
       return {id:String(i), nombre:sec.sec};
     }));
-    var filtrosCarta = '<h2 class="carta-categorias">Categorías</h2><p class="carta-ayuda">Explora nuestro menú</p>' +
+    var filtrosCarta = r.id === "granizados-dbarrio" ? "" : '<h2 class="carta-categorias">Categorías</h2><p class="carta-ayuda">Explora nuestro menú</p>' +
       '<nav class="carta-chips" aria-label="Categorías de la carta">' + categorias.map(function (cat) {
         return '<button type="button" class="chip" data-categoria-carta="' + cat.id + '" aria-pressed="' +
           (cat.id === _buscaCarta.categoria) + '">' + iconoCategoriaCarta(cat.nombre) + esc(cat.nombre) + '</button>';
@@ -918,13 +907,10 @@
     var secciones = "";
     for (var s = 0; s < r.carta.length; s++) {
       var sec = r.carta[s];
-      var productosVaso = r.id === "granizados-dbarrio" && sec.sec === "Granizados"
-        ? sec.items.filter(function (it) { return /^gd-(8|12|16|fruta)$/.test(it.id) &&
-            (it.opciones || []).some(function (g) { return g.nombre === "Sabor"; }); }) : [];
-      var abierto = abiertos ? abiertos.includes("sec-" + s) : (s === 0 || productosVaso.length > 0);
-      var platos = productosVaso.length ? vasoDbarrioHTML(r, productosVaso) : "";
+      var abierto = abiertos ? abiertos.includes("sec-" + s) : true;
+      var platos = "";
       for (var i = 0; i < sec.items.length; i++) {
-        if (productosVaso.indexOf(sec.items[i]) === -1) platos += dishHTML(r, sec.items[i], sec.sec, abierto ? (s === 0 && i < 2 ? "eager" : "lazy") : "plegado");
+        platos += dishHTML(r, sec.items[i], sec.sec, s === 0 && i < 2 ? "eager" : "lazy");
       }
       secciones +=
         '<details class="section carta-grupo" id="sec-' + s + '" data-sec="' + s + '"' + (abierto ? " open" : "") + '>' +
@@ -934,7 +920,7 @@
         '</details>';
     }
 
-    var buscaCartaHTML = '<div class="carta-nav" id="cartaNav"><div class="carta-nav__buscar">' +
+    var buscaCartaHTML = r.id === "granizados-dbarrio" ? "" : '<div class="carta-nav" id="cartaNav"><div class="carta-nav__buscar">' +
       iconoInicio("buscar") + '<input type="search" id="buscaCarta" placeholder="Buscar en ' + esc(r.nombre) +
       '…" aria-label="Buscar en toda la carta" autocomplete="off" enterkeyhint="search" value="' + esc(_buscaCarta.q) + '"></div></div>';
     if (secciones) secciones =
@@ -962,49 +948,14 @@
         "</div>" +
       "</div>" +
       (promoVigente(r) ? '<div class="promo-carta">🔥 <strong>' + esc(r.promo.texto) + "</strong>" + (r.promo.hasta ? ' <span class="muted">· hasta el ' + esc(r.promo.hasta.slice(8, 10) + "/" + r.promo.hasta.slice(5, 7)) + "</span>" : "") + "</div>" : "") +
-      especialAtemporalCarta(r) +
-      almuerzoBloque + (secciones ? filtrosCarta : "") + secciones;
+      (r.id === "granizados-dbarrio" ? '<figure class="gd-anuncio"><img src="assets/granizados-dbarrio/afiche-1536.webp" srcset="assets/granizados-dbarrio/afiche-900.webp 900w, assets/granizados-dbarrio/afiche-1536.webp 1536w" sizes="(max-width: 1240px) 100vw, 1200px" width="1536" height="1024" alt="Afiche de Granizados D’Barrio: 8 oz $10.000, 12 oz $13.000 y 16 oz $17.000. Con licor: Maracuyá Tequila, Terror de Barrio (vodka), Fresa Sandía Tequila, 13 de Barrio (champaña), Smirnoff de Lulo, Piña Colada Cremosa (whisky) y Flow de Barrio (aguardiente amarillo). Sin alcohol: Mora Azul, Fresa y Maracuyá y Mango Biche." loading="eager" decoding="async"></figure>' : "") +
+      (r.id === "granizados-dbarrio" ? "" : especialAtemporalCarta(r)) +
+      (r.id === "granizados-dbarrio" ? "" : almuerzoBloque) + (secciones ? filtrosCarta : "") +
+      secciones;
 
     $("#estadoVideo")?.pause();
     elVistaInicio.hidden = true;
     elVistaCarta.hidden = false;
-    var vaso = elVistaCarta.querySelector("[data-vaso-dbarrio]");
-    if (vaso) {
-      if (seleccionVaso) {
-        var tamanoVaso = Array.from(vaso.querySelectorAll("[data-vaso-tamano]")).find(function (opcion) {
-          return opcion.value === seleccionVaso.tamano;
-        });
-        if (tamanoVaso) tamanoVaso.checked = true;
-        vaso.querySelectorAll("[data-vaso-sabor]").forEach(function (opcion) {
-          opcion.setAttribute("aria-pressed", String(opcion.dataset.vasoSabor === seleccionVaso.sabor));
-        });
-        vaso.dataset.surtido = seleccionVaso.surtido;
-        vaso.dataset.gomitasPos = seleccionVaso.posiciones;
-        var gomasVaso = vaso.querySelector("[data-vaso-gomas]");
-        if (gomasVaso) gomasVaso.checked = seleccionVaso.gomas;
-        if (vaso.querySelector("[data-vaso-empaque]")) vaso.querySelector("[data-vaso-empaque]").checked = seleccionVaso.empaque;
-        cambiarVistaVasoDbarrio(vaso, seleccionVaso.vista === "panorama" ? "panorama" : "foto");
-      }
-      actualizarVasoDbarrio(vaso);
-      function quitarEspera() {
-        vaso.removeAttribute("data-montando");
-        vaso.querySelector(".barra-espera")?.remove();
-      }
-      function montarBarra(abrir) {
-        if (!vaso.isConnected) return;
-        try { abrir(vaso, seleccionVaso && seleccionVaso.pasoBarra); }
-        finally { quitarEspera(); }
-      }
-      if (barraLista) montarBarra(barraLista);
-      else import("./barra-dbarrio.js?v=2503f53312").then(function (modulo) {
-        barraLista = modulo.abrirBarra;
-        montarBarra(barraLista);
-      }).catch(function (error) {
-        quitarEspera();
-        console.warn("Barra interactiva", error);
-      });
-
-    }
     window.scrollTo(0, 0);
     if (_buscaCarta.q || _buscaCarta.categoria !== "todas") filtrarCarta();
   }
@@ -1294,7 +1245,7 @@
         "</div></details>";
     }
     if (detalle) {
-      var packs = empaquesCheckout(r, it);
+      var packs = r.id === "granizados-dbarrio" ? [] : empaquesCheckout(r, it);
       if (packs.length) html += '<fieldset class="detalle-empaque"><legend>Empaque</legend><div class="checkout-pack-options">' +
         [{id:"",n:"Sin empaque adicional",precio:0}].concat(packs).map(function (pack) {
           return '<label><input type="radio" name="detalle-empaque" value="' + esc(pack.id) + '"' + (pack.id ? "" : " checked") + '>' +

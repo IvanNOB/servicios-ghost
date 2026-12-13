@@ -17,7 +17,6 @@ Supabase → **SQL Editor → New query → pegar → Run**.
 | 010 | `migraciones/010_seguridad_checkout.sql` | Activa la validación de carta y menús del día en cada pedido. |
 | 011 | `migraciones/011_seguridad_roles_medios.sql` | Reduce privilegios y restringe fotos y datos de entrega. |
 | 012 | `migraciones/012_seguridad_seguimiento.sql` | Límite de pedidos por minuto y seguimiento sin datos sensibles. |
-| 013 | `migraciones/013_sabores_dbarrio.sql` | Sabores de granizado D'Barrio de la semana (con alcohol y sin licor). |
 
 Todas se pueden volver a ejecutar sin borrar datos (`create or replace`,
 `if not exists`, `drop … if exists`). Una migración posterior puede

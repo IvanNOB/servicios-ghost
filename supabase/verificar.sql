@@ -27,8 +27,7 @@ with esperado(migracion, tipo, nombre) as (values
   ('010_seguridad_checkout',     'funcion', 'ghost_validar_menu_catalogo'),
   ('010_seguridad_checkout',     'trigger', 'ghost_verificar_catalogo_checkout'),
   ('011_seguridad_roles_medios', 'trigger', 'ghost_validar_datos_entrega'),
-  ('012_seguridad_seguimiento',  'trigger', 'ghost_limite_global_pedidos'),
-  ('013_sabores_dbarrio',        'sabor',   'Ahy Mango')
+  ('012_seguridad_seguimiento',  'trigger', 'ghost_limite_global_pedidos')
 ),
 revisado as (
   select e.*,
@@ -38,9 +37,6 @@ revisado as (
       when 'funcion' then exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
                                   where n.nspname = 'public' and p.proname = e.nombre)
       when 'trigger' then exists (select 1 from pg_trigger t where t.tgname = e.nombre and not t.tgisinternal)
-      when 'sabor'   then exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
-                                  where n.nspname = 'public' and p.proname = 'ghost_validar_linea_catalogo'
-                                    and p.prosrc like '%' || e.nombre || '%')
     end as existe
   from esperado e
 )

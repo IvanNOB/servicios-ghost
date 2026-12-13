@@ -1,7 +1,9 @@
 name: Verificar
 
+# En main lo hace construir.yml (construye primero y luego verifica).
 on:
   push:
+    branches-ignore: [main]
   pull_request:
 
 permissions:
