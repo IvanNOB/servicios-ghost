@@ -1076,6 +1076,9 @@ button.logo-flotante img { border-radius: 50%; }
 }
 .cta__title { font-family: var(--font-title); font-weight: 800; font-size: clamp(24px, 5vw, 36px); }
 .cta__text { margin: 8px 0 22px; font-weight: 500; }
+/* Sobre el fondo dorado, el botón fantasma dorado quedaba invisible. */
+.cta .btn--ghost { color: var(--text-oscuro); border-color: color-mix(in srgb, var(--text-oscuro) 45%, transparent); }
+.cta .btn--ghost:hover { background: color-mix(in srgb, var(--text-oscuro) 10%, transparent); }
 
 /* ------------------------------- Pie -------------------------------- */
 .footer {
