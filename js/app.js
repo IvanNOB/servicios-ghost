@@ -908,7 +908,7 @@
     var categorias = [{id:"todas", nombre:"Todas"}].concat(r.carta.map(function (sec, i) {
       return {id:String(i), nombre:sec.sec};
     }));
-    var filtrosCarta = '<h2 class="carta-categorias">Categorías</h2><p class="carta-ayuda">Explora nuestro menú</p>' +
+    var filtrosCarta = r.id === "granizados-dbarrio" ? "" : '<h2 class="carta-categorias">Categorías</h2><p class="carta-ayuda">Explora nuestro menú</p>' +
       '<nav class="carta-chips" aria-label="Categorías de la carta">' + categorias.map(function (cat) {
         return '<button type="button" class="chip" data-categoria-carta="' + cat.id + '" aria-pressed="' +
           (cat.id === _buscaCarta.categoria) + '">' + iconoCategoriaCarta(cat.nombre) + esc(cat.nombre) + '</button>';
@@ -919,7 +919,7 @@
       var productosVaso = r.id === "granizados-dbarrio" && sec.sec === "Granizados"
         ? sec.items.filter(function (it) { return /^gd-(8|12|16|fruta)$/.test(it.id) &&
             (it.opciones || []).some(function (g) { return g.nombre === "Sabor"; }); }) : [];
-      var abierto = abiertos ? abiertos.includes("sec-" + s) : (s === 0 || productosVaso.length > 0);
+      var abierto = abiertos ? abiertos.includes("sec-" + s) : (r.id === "granizados-dbarrio" || s === 0 || productosVaso.length > 0);
       var platos = productosVaso.length ? vasoDbarrioHTML(r, productosVaso) : "";
       for (var i = 0; i < sec.items.length; i++) {
         if (productosVaso.indexOf(sec.items[i]) === -1) platos += dishHTML(r, sec.items[i], sec.sec, abierto ? (s === 0 && i < 2 ? "eager" : "lazy") : "plegado");
@@ -932,7 +932,7 @@
         '</details>';
     }
 
-    var buscaCartaHTML = '<div class="carta-nav" id="cartaNav"><div class="carta-nav__buscar">' +
+    var buscaCartaHTML = r.id === "granizados-dbarrio" ? "" : '<div class="carta-nav" id="cartaNav"><div class="carta-nav__buscar">' +
       iconoInicio("buscar") + '<input type="search" id="buscaCarta" placeholder="Buscar en ' + esc(r.nombre) +
       '…" aria-label="Buscar en toda la carta" autocomplete="off" enterkeyhint="search" value="' + esc(_buscaCarta.q) + '"></div></div>';
     if (secciones) secciones =
@@ -960,8 +960,9 @@
         "</div>" +
       "</div>" +
       (promoVigente(r) ? '<div class="promo-carta">🔥 <strong>' + esc(r.promo.texto) + "</strong>" + (r.promo.hasta ? ' <span class="muted">· hasta el ' + esc(r.promo.hasta.slice(8, 10) + "/" + r.promo.hasta.slice(5, 7)) + "</span>" : "") + "</div>" : "") +
-      especialAtemporalCarta(r) +
-      almuerzoBloque + (secciones ? filtrosCarta : "") + secciones;
+      (r.id === "granizados-dbarrio" ? "" : especialAtemporalCarta(r)) +
+      (r.id === "granizados-dbarrio" ? "" : almuerzoBloque) + (secciones ? filtrosCarta : "") +
+      (r.id === "granizados-dbarrio" ? '<div class="gd-precios"><span>8 oz <strong>$10.000</strong></span><span>12 oz <strong>$13.000</strong></span><span>16 oz <strong>$17.000</strong></span></div>' : "") + secciones;
 
     $("#estadoVideo")?.pause();
     elVistaInicio.hidden = true;
