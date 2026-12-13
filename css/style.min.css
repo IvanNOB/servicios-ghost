@@ -2735,3 +2735,9 @@ body:has(#vistaCarta:not([hidden])) .carta-count:not([hidden]) {
   font-family: var(--font-title);
   font-size: 1.15rem;
 }
+
+
+/* Anuncio de sabores Granizados D’Barrio */
+.gd-anuncio { margin: 16px 0 22px; border-radius: 18px; overflow: hidden; background: #090909; }
+.gd-anuncio img { display: block; width: 100%; height: auto; }
+@media (max-width: 600px) { .gd-anuncio { margin: 12px 0 18px; border-radius: 12px; } }
