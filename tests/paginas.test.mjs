@@ -68,7 +68,7 @@ test("la carta de D'Barrio (usa js/negocios.js) abre sin errores", async () => {
   const t = await abrirTienda();
   try {
     await t.pagina.goto(t.url + "#r=granizados-dbarrio");
-    await t.pagina.locator(".gd-precios").first().waitFor();
+    await t.pagina.locator(".gd-anuncio").first().waitFor();
     await t.pagina.getByText("Terror de Barrio").first().waitFor();
     await t.pagina.waitForTimeout(1500);
     assert.ok(await t.pagina.evaluate(() => typeof window.GhostNegocios?.prepararCatalogo === "function"));
