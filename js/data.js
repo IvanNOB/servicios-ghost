@@ -149,13 +149,6 @@ const DORADITO_VALENCIANO = [
   ] },
 ];
 
-const GRANIZADOS_DBARRIO_EMPAQUE = [
-  { nombre: "Empaque", opciones: [
-    { n: "Sin empaque para llevar" },
-    { n: "Para llevar (tapa y bolsa)", precio: 1000 },
-  ] },
-];
-
 const RESTAURANTES = [
   {
     id: "lucarnes",
@@ -2587,21 +2580,21 @@ const RESTAURANTES = [
       {
         sec: "Con licor",
         items: [
-          { id: "gd-maracuya-tequila", n: "Maracuyá", d: "Preparado con tequila.", p: 10000, opciones: [{ nombre: "Tamaño", opciones: [{ n: "8 oz" }, { n: "12 oz", precio: 3000 }, { n: "16 oz", precio: 7000 }] }, ...GRANIZADOS_DBARRIO_EMPAQUE] },
-          { id: "gd-terror-barrio", n: "Terror de Barrio", d: "Preparado con vodka.", p: 10000, opciones: [{ nombre: "Tamaño", opciones: [{ n: "8 oz" }, { n: "12 oz", precio: 3000 }, { n: "16 oz", precio: 7000 }] }, ...GRANIZADOS_DBARRIO_EMPAQUE] },
-          { id: "gd-fresa-sandia", n: "Fresa Sandía", d: "Preparado con tequila.", p: 10000, opciones: [{ nombre: "Tamaño", opciones: [{ n: "8 oz" }, { n: "12 oz", precio: 3000 }, { n: "16 oz", precio: 7000 }] }, ...GRANIZADOS_DBARRIO_EMPAQUE] },
-          { id: "gd-13-barrio", n: "13 de Barrio", d: "Preparado con champaña.", p: 10000, opciones: [{ nombre: "Tamaño", opciones: [{ n: "8 oz" }, { n: "12 oz", precio: 3000 }, { n: "16 oz", precio: 7000 }] }, ...GRANIZADOS_DBARRIO_EMPAQUE] },
-          { id: "gd-smirnoff-lulo", n: "Smirnoff de Lulo", d: "Granizado con Smirnoff.", p: 10000, opciones: [{ nombre: "Tamaño", opciones: [{ n: "8 oz" }, { n: "12 oz", precio: 3000 }, { n: "16 oz", precio: 7000 }] }, ...GRANIZADOS_DBARRIO_EMPAQUE] },
-          { id: "gd-pina-colada", n: "Piña Colada Cremosa", d: "Preparada con whisky.", p: 10000, opciones: [{ nombre: "Tamaño", opciones: [{ n: "8 oz" }, { n: "12 oz", precio: 3000 }, { n: "16 oz", precio: 7000 }] }, ...GRANIZADOS_DBARRIO_EMPAQUE] },
-          { id: "gd-flow-barrio", n: "Flow de Barrio", d: "Preparado con aguardiente amarillo.", p: 10000, opciones: [{ nombre: "Tamaño", opciones: [{ n: "8 oz" }, { n: "12 oz", precio: 3000 }, { n: "16 oz", precio: 7000 }] }, ...GRANIZADOS_DBARRIO_EMPAQUE] },
+          { id: "gd-maracuya-tequila", n: "Maracuyá", d: "Preparado con tequila.", p: 10000, opciones: [{ nombre: "Tamaño", opciones: [{ n: "8 oz" }, { n: "12 oz", precio: 3000 }, { n: "16 oz", precio: 7000 }] } ] },
+          { id: "gd-terror-barrio", n: "Terror de Barrio", d: "Preparado con vodka.", p: 10000, opciones: [{ nombre: "Tamaño", opciones: [{ n: "8 oz" }, { n: "12 oz", precio: 3000 }, { n: "16 oz", precio: 7000 }] } ] },
+          { id: "gd-fresa-sandia", n: "Fresa Sandía", d: "Preparado con tequila.", p: 10000, opciones: [{ nombre: "Tamaño", opciones: [{ n: "8 oz" }, { n: "12 oz", precio: 3000 }, { n: "16 oz", precio: 7000 }] } ] },
+          { id: "gd-13-barrio", n: "13 de Barrio", d: "Preparado con champaña.", p: 10000, opciones: [{ nombre: "Tamaño", opciones: [{ n: "8 oz" }, { n: "12 oz", precio: 3000 }, { n: "16 oz", precio: 7000 }] } ] },
+          { id: "gd-smirnoff-lulo", n: "Smirnoff de Lulo", d: "Granizado con Smirnoff.", p: 10000, opciones: [{ nombre: "Tamaño", opciones: [{ n: "8 oz" }, { n: "12 oz", precio: 3000 }, { n: "16 oz", precio: 7000 }] } ] },
+          { id: "gd-pina-colada", n: "Piña Colada Cremosa", d: "Preparada con whisky.", p: 10000, opciones: [{ nombre: "Tamaño", opciones: [{ n: "8 oz" }, { n: "12 oz", precio: 3000 }, { n: "16 oz", precio: 7000 }] } ] },
+          { id: "gd-flow-barrio", n: "Flow de Barrio", d: "Preparado con aguardiente amarillo.", p: 10000, opciones: [{ nombre: "Tamaño", opciones: [{ n: "8 oz" }, { n: "12 oz", precio: 3000 }, { n: "16 oz", precio: 7000 }] } ] },
         ],
       },
       {
         sec: "Sin alcohol",
         items: [
-          { id: "gd-mora-azul", n: "Mora Azul", d: "Sin alcohol.", p: 10000, opciones: [{ nombre: "Tamaño", opciones: [{ n: "8 oz" }, { n: "12 oz", precio: 3000 }, { n: "16 oz", precio: 7000 }] }, ...GRANIZADOS_DBARRIO_EMPAQUE] },
-          { id: "gd-fresa-sin-alcohol", n: "Fresa", d: "Sin alcohol.", p: 10000, opciones: [{ nombre: "Tamaño", opciones: [{ n: "8 oz" }, { n: "12 oz", precio: 3000 }, { n: "16 oz", precio: 7000 }] }, ...GRANIZADOS_DBARRIO_EMPAQUE] },
-          { id: "gd-maracuya-mango-biche", n: "Maracuyá y Mango Biche", d: "Sin alcohol.", p: 10000, opciones: [{ nombre: "Tamaño", opciones: [{ n: "8 oz" }, { n: "12 oz", precio: 3000 }, { n: "16 oz", precio: 7000 }] }, ...GRANIZADOS_DBARRIO_EMPAQUE] },
+          { id: "gd-mora-azul", n: "Mora Azul", d: "Sin alcohol.", p: 10000, opciones: [{ nombre: "Tamaño", opciones: [{ n: "8 oz" }, { n: "12 oz", precio: 3000 }, { n: "16 oz", precio: 7000 }] } ] },
+          { id: "gd-fresa-sin-alcohol", n: "Fresa", d: "Sin alcohol.", p: 10000, opciones: [{ nombre: "Tamaño", opciones: [{ n: "8 oz" }, { n: "12 oz", precio: 3000 }, { n: "16 oz", precio: 7000 }] } ] },
+          { id: "gd-maracuya-mango-biche", n: "Maracuyá y Mango Biche", d: "Sin alcohol.", p: 10000, opciones: [{ nombre: "Tamaño", opciones: [{ n: "8 oz" }, { n: "12 oz", precio: 3000 }, { n: "16 oz", precio: 7000 }] } ] },
         ],
       },
     ],

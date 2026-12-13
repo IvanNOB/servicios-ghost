@@ -882,32 +882,6 @@
   function abrirCarta(restId) {
     var r = findRest(restId);
     if (!r) return;
-    if (r.id === "granizados-dbarrio") {
-      var tamanoGranizado = { nombre: "Tamaño", opciones: [
-        { n: "8 oz" }, { n: "12 oz", precio: 3000 }, { n: "16 oz", precio: 7000 }
-      ] };
-      var crearGranizado = function(id, n, d) {
-        return { id:id, n:n, d:d, p:10000, opciones:[
-          { nombre:tamanoGranizado.nombre, opciones:tamanoGranizado.opciones.map(function(op){return Object.assign({},op);}) }
-        ]};
-      };
-      r.carta = [
-        { sec:"Con licor", items:[
-          crearGranizado("gd-maracuya-tequila","Maracuyá","Preparado con tequila."),
-          crearGranizado("gd-terror-barrio","Terror de Barrio","Preparado con vodka."),
-          crearGranizado("gd-fresa-sandia","Fresa Sandía","Preparado con tequila."),
-          crearGranizado("gd-13-barrio","13 de Barrio","Preparado con champaña."),
-          crearGranizado("gd-smirnoff-lulo","Smirnoff de Lulo","Granizado con Smirnoff."),
-          crearGranizado("gd-pina-colada","Piña Colada Cremosa","Preparada con whisky."),
-          crearGranizado("gd-flow-barrio","Flow de Barrio","Preparado con aguardiente amarillo.")
-        ]},
-        { sec:"Sin alcohol", items:[
-          crearGranizado("gd-mora-azul","Mora Azul","Sin alcohol."),
-          crearGranizado("gd-fresa-sin-alcohol","Fresa","Sin alcohol."),
-          crearGranizado("gd-maracuya-mango-biche","Maracuyá y Mango Biche","Sin alcohol.")
-        ]}
-      ];
-    }
     if (vistaActual !== restId && !MODO_PANEL && !PREVIA && !/^#pedido=/.test(location.hash) && location.hash !== "#r=" + restId) {
       registrarRutaGhost("#r=" + encodeURIComponent(restId));
     }
@@ -974,7 +948,7 @@
         "</div>" +
       "</div>" +
       (promoVigente(r) ? '<div class="promo-carta">🔥 <strong>' + esc(r.promo.texto) + "</strong>" + (r.promo.hasta ? ' <span class="muted">· hasta el ' + esc(r.promo.hasta.slice(8, 10) + "/" + r.promo.hasta.slice(5, 7)) + "</span>" : "") + "</div>" : "") +
-      (r.id === "granizados-dbarrio" ? '<figure class="gd-anuncio"><img src="assets/granizados-dbarrio/anuncio-sabores.svg" alt="Sabores de Granizados D’Barrio: siete opciones con licor y tres sin alcohol, con precios por tamaño." loading="eager" decoding="async"></figure>' : "") +
+      (r.id === "granizados-dbarrio" ? '<figure class="gd-anuncio"><img src="assets/granizados-dbarrio/afiche-1536.webp" srcset="assets/granizados-dbarrio/afiche-900.webp 900w, assets/granizados-dbarrio/afiche-1536.webp 1536w" sizes="(max-width: 1240px) 100vw, 1200px" width="1536" height="1024" alt="Afiche de Granizados D’Barrio: 8 oz $10.000, 12 oz $13.000 y 16 oz $17.000. Con licor: Maracuyá Tequila, Terror de Barrio (vodka), Fresa Sandía Tequila, 13 de Barrio (champaña), Smirnoff de Lulo, Piña Colada Cremosa (whisky) y Flow de Barrio (aguardiente amarillo). Sin alcohol: Mora Azul, Fresa y Maracuyá y Mango Biche." loading="eager" decoding="async"></figure>' : "") +
       (r.id === "granizados-dbarrio" ? "" : especialAtemporalCarta(r)) +
       (r.id === "granizados-dbarrio" ? "" : almuerzoBloque) + (secciones ? filtrosCarta : "") +
       secciones;
