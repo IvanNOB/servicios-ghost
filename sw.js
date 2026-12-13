@@ -6,7 +6,7 @@
    para que la app abra igual y se pueda mirar la carta.
    No toca nada de otros dominios (Supabase, WhatsApp, fuentes).
    ===================================================================== */
-var CACHE = "ghost-a8895724c1";
+var CACHE = "ghost-0907d79cef";
 var BASICOS = [
   "./",
   "index.html",
@@ -26,7 +26,7 @@ var BASICOS = [
   "assets/inicio/entrega-recoger.webp",
   "assets/inicio/hora.webp",
   "js/vendor/supabase-js.js?v=ee3be8de19",
-  "js/data.min.js?v=7272c6b2f9",
+  "js/data.min.js?v=bb1b35675b",
   "js/supabase-config.js?v=35fd075a23",
   "js/logo.min.js?v=34ff431f94",
   "js/store.min.js?v=5da3e0bc1a",
