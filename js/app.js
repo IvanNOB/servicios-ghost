@@ -921,11 +921,14 @@
             (it.opciones || []).some(function (g) { return g.nombre === "Sabor"; }); }) : [];
       var abierto = abiertos ? abiertos.includes("sec-" + s) : (s === 0 || productosVaso.length > 0);
       var platos = productosVaso.length ? vasoDbarrioHTML(r, productosVaso) : "";
+      // Sección sin ninguna foto real: se muestra como lista de carta (estilo Fénix),
+      // sin repetir el logo del local en cada tarjeta.
+      var seccionTexto = !productosVaso.length && !sec.items.some(function (it) { return it.foto; });
       for (var i = 0; i < sec.items.length; i++) {
-        if (productosVaso.indexOf(sec.items[i]) === -1) platos += dishHTML(r, sec.items[i], sec.sec, abierto ? (s === 0 && i < 2 ? "eager" : "lazy") : "plegado");
+        if (productosVaso.indexOf(sec.items[i]) === -1) platos += dishHTML(r, sec.items[i], sec.sec, abierto ? (s === 0 && i < 2 ? "eager" : "lazy") : "plegado", seccionTexto);
       }
       secciones +=
-        '<details class="section carta-grupo" id="sec-' + s + '" data-sec="' + s + '"' + (abierto ? " open" : "") + '>' +
+        '<details class="section carta-grupo' + (seccionTexto ? " carta-grupo--texto" : "") + '" id="sec-' + s + '" data-sec="' + s + '"' + (abierto ? " open" : "") + '>' +
           '<summary class="section__title carta-grupo__titulo">' +
             iconoCategoriaCarta(sec.sec) + '<span class="carta-grupo__nombre">' + esc(sec.sec) + '</span>' +
           '</summary><div class="dishes">' + platos + '</div>' +
@@ -1068,10 +1071,10 @@
     return Array.isArray(locales) && locales.includes(restId);
   }
 
-  function dishHTML(r, it, seccion, carga) {
+  function dishHTML(r, it, seccion, carga, seccionTexto) {
     var arrozChino = /comida chin[ao]|restaurante chin[ao]/.test(norm(r.cat + " " + r.nombre)) ||
       /arroz chino/.test(norm(it.n + " " + seccion));
-    var estiloCompacto = arrozChino || r.id === "zz-chicken-wings";
+    var estiloCompacto = arrozChino || r.id === "zz-chicken-wings" || !!seccionTexto;
     var imagenClase = (estiloCompacto ? " dish--compacto" : "") + (it.foto ? " dish--foto" : " dish--foto dish--ilustrado");
     var agotadoClase = it.agotado ? " dish--agotado" : "";
     var etiqueta = it.agotado ? ' <span class="agotado-tag">Agotado</span>' : "";

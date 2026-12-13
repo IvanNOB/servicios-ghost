@@ -6,7 +6,7 @@
    para que la app abra igual y se pueda mirar la carta.
    No toca nada de otros dominios (Supabase, WhatsApp, fuentes).
    ===================================================================== */
-var CACHE = "ghost-34be900e72";
+var CACHE = "ghost-9a274e07fd";
 var BASICOS = [
   "./",
   "index.html",
@@ -16,7 +16,7 @@ var BASICOS = [
   "css/distribucion.css?v=596651a315",
   "css/estados.css?v=c8a67cfd15",
   "css/portada.css?v=94acd0a2f5",
-  "css/dorado.css?v=53fe85412c",
+  "css/dorado.css?v=4636ff55ec",
   "css/checkout-atemporal.css?v=5b6663a15e",
   "assets/inicio/ghost.webp",
   "assets/inicio/confirmacion-ghost.webp",
@@ -31,7 +31,7 @@ var BASICOS = [
   "js/visitas.js?v=51e6ad3d0b",
   "js/mantenimiento.js?v=b93876a503",
   "js/negocios.js?v=6e1c0e183b",
-  "js/app.js?v=92bb034b07",
+  "js/app.js?v=eecfe174a8",
   "js/barra-dbarrio.js?v=077469de3d",
   "js/hielo-dbarrio.js?v=756e557e2b",
   "assets/logo-sm.png",
