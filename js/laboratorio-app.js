@@ -882,7 +882,7 @@
   function abrirCarta(restId) {
     var r = findRest(restId);
     if (!r) return;
-    if (vistaActual !== restId && !MODO_PANEL && !PREVIA && !/^#pedido=/.test(location.hash) && location.hash !== "#r=" + restId) {
+    if (vistaActual !== restId && !MODO_PANEL && !PREVIA && !/^#pedido=/.test(rutaGhost()) && rutaGhost() !== "#r=" + restId) {
       registrarRutaGhost("#r=" + encodeURIComponent(restId));
     }
 
@@ -1818,7 +1818,7 @@
     vistaActual = null;
     marcarDestino("inicio");
     PREVIA = null;
-    if (!conservarRuta && /^#r=/.test(location.hash)) reemplazarRutaGhost("");
+    if (!conservarRuta && /^#r=/.test(rutaGhost())) reemplazarRutaGhost("");
     elVistaCarta.hidden = true;
     elVistaCarta.innerHTML = "";
     elVistaInicio.hidden = false;
@@ -3891,7 +3891,7 @@
     elTrack.hidden = true;
     document.body.classList.remove("no-scroll");
     if (_trackTimer) { clearInterval(_trackTimer); _trackTimer = null; }
-    if (!conservarRuta && /^#pedido=/.test(location.hash)) reemplazarRutaGhost("");
+    if (!conservarRuta && /^#pedido=/.test(rutaGhost())) reemplazarRutaGhost("");
   }
   function pintarFormSeguimiento(codigo) {
     var mis = leerLS(LS_MIS_PEDIDOS, []);
@@ -4007,10 +4007,10 @@
   // Enlace directo: .../servicios-ghost/#pedido=GH-XXXXXX
   function revisarHash() {
     // "#pedido=" vacío (atajo de la app instalada) abre con el último pedido.
-    var m = location.hash.match(/^#pedido=([A-Za-z0-9-]*)/);
+    var m = rutaGhost().match(/^#pedido=([A-Za-z0-9-]*)/);
     if (m) { abrirSeguimiento(decodeURIComponent(m[1])); return; }
     // Enlace propio de cada negocio: .../#r=atemporal
-    var mr = location.hash.match(/^#r=([a-z0-9-]+)(&previa=1)?/i);
+    var mr = rutaGhost().match(/^#r=([a-z0-9-]+)(&previa=1)?/i);
     if (mr) {
       var id = mr[1].toLowerCase();
       var oculto = TODOS.filter(function (r) { return r.id === id && r.visible === false; })[0];
@@ -4038,29 +4038,49 @@
     try { await navigator.clipboard.writeText(url); toast("Enlace copiado ✓ Pégalo en WhatsApp"); }
     catch (e) { prompt("Copia este enlace:", url); }
   }
-  // Historial de la tienda: las cartas son rutas reales y las ventanas
-  // tienen una entrada propia. Atrás en Inicio conserva la salida normal del navegador.
-  var ghostUltimaURL = location.href;
+  // Historial de la tienda: cada carta y el seguimiento tienen su propia
+  // entrada en el historial, pero la barra del navegador solo muestra
+  // servicioghost.es. La ruta (#r=…, #pedido=…) viaja en history.state, que
+  // el navegador conserva al recargar. Las ventanas tienen una entrada propia.
+  // Atrás en Inicio conserva la salida normal del navegador.
+  // En la vista previa del panel la ruta sigue en la dirección, como antes.
+  function rutaGhost() {
+    if (MODO_PANEL || location.hash) return location.hash;
+    var ruta = history.state && history.state.sgHash;
+    return typeof ruta === "string" ? ruta : "";
+  }
+  function claveRutaGhost() { return location.href + "\n" + rutaGhost(); }
+  function urlLimpiaGhost(hash) {
+    return location.pathname + location.search + (MODO_PANEL ? hash : "");
+  }
+  var ghostUltimaURL = claveRutaGhost();
   var ghostRetirandoVentana = false;
   var ghostSyncPendiente = false;
-  function estadoHistorialGhost(ventana) {
+  function estadoHistorialGhost(ventana, hash) {
     var estado = Object.assign({}, history.state || {});
     delete estado.sgVentana;
     estado.sgRuta = true;
+    if (typeof hash === "string") estado.sgHash = hash;
     if (ventana) estado.sgVentana = true;
     return estado;
   }
   function registrarRutaGhost(hash) {
     return; // Laboratorio: sin historial.
-    var url = location.pathname + location.search + hash;
-    if (history.state?.sgVentana) history.replaceState(estadoHistorialGhost(false), "", url);
-    else history.pushState(estadoHistorialGhost(false), "", url);
-    ghostUltimaURL = location.href;
+    if (history.state?.sgVentana) history.replaceState(estadoHistorialGhost(false, hash), "", urlLimpiaGhost(hash));
+    else history.pushState(estadoHistorialGhost(false, hash), "", urlLimpiaGhost(hash));
+    ghostUltimaURL = claveRutaGhost();
   }
   function reemplazarRutaGhost(hash) {
     return; // Laboratorio: sin historial.
-    history.replaceState(estadoHistorialGhost(false), "", location.pathname + location.search + hash);
-    ghostUltimaURL = location.href;
+    history.replaceState(estadoHistorialGhost(false, hash), "", urlLimpiaGhost(hash));
+    ghostUltimaURL = claveRutaGhost();
+  }
+  // Un enlace con #r= o #pedido= abierto en la misma pestaña: guarda la ruta
+  // en el historial y deja la barra limpia.
+  function limpiarBarraGhost() {
+    if (MODO_PANEL || !location.hash) return;
+    // No toca ghostUltimaURL: popstate/hashchange comparan después.
+    if (/^#(?:r|pedido)=/i.test(location.hash)) history.replaceState(estadoHistorialGhost(false, location.hash), "", urlLimpiaGhost(""));
   }
   function prepararHistorialGhost() {
     return; // Laboratorio: sin historial.
@@ -4071,10 +4091,12 @@
     if (!history.state?.sgRuta && /^#(?:r|pedido)=/i.test(hash)) {
       reemplazarRutaGhost("");
       registrarRutaGhost(hash);
+    } else if (/^#(?:r|pedido)=/i.test(hash)) {
+      history.replaceState(estadoHistorialGhost(false, hash), "", urlLimpiaGhost(hash));
     } else if (history.state?.sgVentana || !history.state?.sgRuta) {
       history.replaceState(estadoHistorialGhost(false), "", location.href);
     }
-    ghostUltimaURL = location.href;
+    ghostUltimaURL = claveRutaGhost();
   }
   function retrocederPedidoGhost() {
     if (enviandoPedido) return;
@@ -4094,7 +4116,7 @@
     if (elFabMenu && !elFabMenu.hidden) return "fab";
     if (dialogoExplorar?.open) return "explorador";
     if (elMenuSheet && !elMenuSheet.hidden) return "menu";
-    if (elTrack && !elTrack.hidden && !/^#pedido=/i.test(location.hash)) return "seguimiento";
+    if (elTrack && !elTrack.hidden && !/^#pedido=/i.test(rutaGhost())) return "seguimiento";
     if (elSheet && !elSheet.hidden) return "pedido";
     return "";
   }
@@ -4141,13 +4163,14 @@
     if (elMenuSheet && !elMenuSheet.hidden) cerrarMenuVentana();
     if (elTrack && !elTrack.hidden) cerrarSeguimiento(true);
     if (elSheet && !elSheet.hidden) closeSheet();
-    if (!/^#r=/i.test(location.hash) && vistaActual) irAInicio(true);
+    if (!/^#r=/i.test(rutaGhost()) && vistaActual) irAInicio(true);
     revisarHash();
   }
   window.addEventListener("popstate", function () {
     if (MODO_PANEL) return;
-    var cambioRuta = location.href !== ghostUltimaURL;
-    ghostUltimaURL = location.href;
+    limpiarBarraGhost();
+    var cambioRuta = claveRutaGhost() !== ghostUltimaURL;
+    ghostUltimaURL = claveRutaGhost();
     if (ghostRetirandoVentana) {
       ghostRetirandoVentana = false;
       if (cambioRuta) aplicarRutaHistorialGhost();
@@ -4158,8 +4181,9 @@
   });
   window.addEventListener("hashchange", function () {
     if (MODO_PANEL) { revisarHash(); return; }
-    if (location.href === ghostUltimaURL) return;
-    ghostUltimaURL = location.href;
+    limpiarBarraGhost();
+    if (claveRutaGhost() === ghostUltimaURL) return;
+    ghostUltimaURL = claveRutaGhost();
     aplicarRutaHistorialGhost();
     programarVentanaGhost();
   });
@@ -4799,7 +4823,7 @@
             var yCarta = window.scrollY;
             abrirCarta(vistaActual);
             window.scrollTo(0, yCarta);
-          } else if (/^#r=/.test(location.hash)) revisarHash();
+          } else if (/^#r=/.test(rutaGhost())) revisarHash();
           // Con la lista definitiva ya cargada, quitamos del carrito lo que no existe.
           limpiarHuerfanos();
           pintarTodo();
@@ -4822,7 +4846,7 @@
           abrirCarta(cartaAbierta);
           window.scrollTo(0,posicionCarta);
         }
-        if (!vistaActual && /^#r=/.test(location.hash)) revisarHash();
+        if (!vistaActual && /^#r=/.test(rutaGhost())) revisarHash();
         renderPromos();
         renderPopulares();
         renderRecomendados();

@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta http-equiv="Content-Security-Policy" content="script-src 'self' 'unsafe-hashes' 'sha256-Vjuw/GnIWb24sEm262NGk18HfZ97FMrkiXJdwUY2IRg=' 'sha256-zU8VU/mhF9RDKRt1//gCsA8MuLZ/qeFm16vs4O5cXfU=' 'sha256-67n6AOu7vnJa4Ws76m/uuWc5npPRZ/SguwgaM9l0G/M=' 'sha256-mq8/2OlklMVY/u6o5okoaIEtHKVvFdtCSLopw9Gf85E=' 'sha256-pwQduWxX3Cm7lLbQmAos7n73RLP4QrsCDFejmsBdZ78=' 'sha256-rxL3QEXBTIW8z+e7qweQhNPi4uq4uaEZgQpli5qPLGE=' 'sha256-Kkh0ufQbkIVTWPYjIGk2bAJsmDwjmUuIAt2LyPfNr3g='; script-src-attr 'unsafe-hashes' 'sha256-mq8/2OlklMVY/u6o5okoaIEtHKVvFdtCSLopw9Gf85E=' 'sha256-pwQduWxX3Cm7lLbQmAos7n73RLP4QrsCDFejmsBdZ78=' 'sha256-rxL3QEXBTIW8z+e7qweQhNPi4uq4uaEZgQpli5qPLGE=' 'sha256-Kkh0ufQbkIVTWPYjIGk2bAJsmDwjmUuIAt2LyPfNr3g='; object-src 'none'; base-uri 'self'; form-action 'self'; worker-src 'self' blob:" />
+  <meta http-equiv="Content-Security-Policy" content="script-src 'self' 'unsafe-hashes' 'sha256-Vjuw/GnIWb24sEm262NGk18HfZ97FMrkiXJdwUY2IRg=' 'sha256-zU8VU/mhF9RDKRt1//gCsA8MuLZ/qeFm16vs4O5cXfU=' 'sha256-XkS1a50AJ398HYn+ixIoUtndiPoE8GNWtKguFuFmcR8=' 'sha256-mq8/2OlklMVY/u6o5okoaIEtHKVvFdtCSLopw9Gf85E=' 'sha256-pwQduWxX3Cm7lLbQmAos7n73RLP4QrsCDFejmsBdZ78=' 'sha256-rxL3QEXBTIW8z+e7qweQhNPi4uq4uaEZgQpli5qPLGE=' 'sha256-Kkh0ufQbkIVTWPYjIGk2bAJsmDwjmUuIAt2LyPfNr3g='; script-src-attr 'unsafe-hashes' 'sha256-mq8/2OlklMVY/u6o5okoaIEtHKVvFdtCSLopw9Gf85E=' 'sha256-pwQduWxX3Cm7lLbQmAos7n73RLP4QrsCDFejmsBdZ78=' 'sha256-rxL3QEXBTIW8z+e7qweQhNPi4uq4uaEZgQpli5qPLGE=' 'sha256-Kkh0ufQbkIVTWPYjIGk2bAJsmDwjmUuIAt2LyPfNr3g='; object-src 'none'; base-uri 'self'; form-action 'self'; worker-src 'self' blob:" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Servicios Ghost · Domicilios en Cartagena del Chairá</title>
   <meta name="description" content="Domicilios en Cartagena del Chairá: hamburguesas, pizza, comida china, almuerzos corrientes, helados y más. Mira las cartas, arma tu pedido y envíalo por WhatsApp." />
@@ -74,8 +74,9 @@
   <link rel="stylesheet" href="css/fuentes.min.css?v=252e691cb1" />
 
   <script>
-    document.documentElement.dataset.arranque = /^#r=/i.test(location.hash) ? "carta" : "inicio";
-    if (/^#r=granizados-dbarrio(?:&|$)/i.test(location.hash)) {
+    var rutaInicial = location.hash || (history.state && history.state.sgHash) || "";
+    document.documentElement.dataset.arranque = /^#r=/i.test(rutaInicial) ? "carta" : "inicio";
+    if (/^#r=granizados-dbarrio(?:&|$)/i.test(rutaInicial)) {
       var precarga = document.createElement("link");
       precarga.rel = "modulepreload";
       precarga.href = "js/barra-dbarrio.js?v=077469de3d";
@@ -392,6 +393,6 @@
   <script defer src="js/visitas.min.js?v=909d59daaf"></script>
   <script defer src="js/mantenimiento.min.js?v=5dd869826c"></script>
   <script defer src="js/negocios.min.js?v=9a07daf1ab"></script>
-  <script defer src="js/app.min.js?v=4c9e662c1e" onerror="document.documentElement.dataset.arranque='error'"></script>
+  <script defer src="js/app.min.js?v=a2aae0379b" onerror="document.documentElement.dataset.arranque='error'"></script>
 </body>
 </html>
