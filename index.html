@@ -70,9 +70,8 @@
   </script>
 
   <link rel="preconnect" href="https://pljbshoffskusdvjmidv.supabase.co" crossorigin />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet" />
+  <link rel="preload" href="assets/fuentes/dmsans-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="css/fuentes.min.css?v=252e691cb1" />
 
   <script>
     document.documentElement.dataset.arranque = /^#r=/i.test(location.hash) ? "carta" : "inicio";
@@ -83,20 +82,20 @@
       document.head.appendChild(precarga);
     }
   </script>
-  <link rel="stylesheet" href="css/carga.css?v=15281491e2">
-  <link rel="stylesheet" href="css/style.css?v=619854a637">
-  <link rel="stylesheet" href="css/barra-dbarrio.css?v=86ed7d2bf8">
-  <link rel="stylesheet" href="css/distribucion.css?v=596651a315">
-  <link rel="stylesheet" href="css/estados.css?v=c8a67cfd15">
-  <link rel="stylesheet" href="css/portada.css?v=94acd0a2f5">
-  <link rel="stylesheet" href="css/dorado.css?v=53fe85412c">
-  <link rel="stylesheet" href="css/escritorio.css?v=9ddee4c76f" media="screen and (min-width: 1024px)">
-  <link rel="stylesheet" href="css/checkout-atemporal.css?v=5b6663a15e">
+  <link rel="stylesheet" href="css/carga.min.css?v=a6c45146df">
+  <link rel="stylesheet" href="css/style.min.css?v=44f8ffa642">
+  <link rel="stylesheet" href="css/barra-dbarrio.min.css?v=5bd394f7ef">
+  <link rel="stylesheet" href="css/distribucion.min.css?v=a616247237">
+  <link rel="stylesheet" href="css/estados.min.css?v=cbce6bfe85">
+  <link rel="stylesheet" href="css/portada.min.css?v=d0601dc6d9">
+  <link rel="stylesheet" href="css/dorado.min.css?v=e13d3fd586">
+  <link rel="stylesheet" href="css/escritorio.min.css?v=c09b9115c5" media="screen and (min-width: 1024px)">
+  <link rel="stylesheet" href="css/checkout-atemporal.min.css?v=b0a2edd3ab">
 </head>
 <body>
 <div id="ghostLoading" role="status" aria-live="polite"><span class="gm-load-brand"><img src="assets/inicio/ghost.webp" alt="" width="104" height="90"><span>Servicios <b>Ghost</b></span></span><span class="gm-spinner" aria-hidden="true"></span><span class="gm-load-label">Preparando tu experiencia…</span><span class="gm-load-caption">Un momento, estamos conectando la tienda.</span></div>
 <section id="ghostMaintenance" role="status" aria-live="polite" hidden>
-  <div class="gm-card"><img src="assets/logo-sm.png" alt="Servicios Ghost" width="96" height="96"><span class="gm-brand">SERVICIOS <b>GHOST</b></span>
+  <div class="gm-card"><img src="assets/logo-sm.webp" alt="Servicios Ghost" width="96" height="96"><span class="gm-brand">SERVICIOS <b>GHOST</b></span>
     <span class="gm-kicker">✦ Actualización de la plataforma</span>
     <h1 data-maint-title>Preparando Servicios Ghost</h1><p data-maint-message>Estamos comprobando la disponibilidad de la tienda.</p>
     <div class="gm-actions"><button type="button" data-maint-retry hidden>Volver a intentar</button><a href="admin.html">Acceso de administradores y restaurantes</a></div>
@@ -369,7 +368,7 @@
     <div class="fab__menu" id="fabMenu" role="menu" aria-label="¿Qué quieres hacer?" hidden></div>
     <span class="fab__pista" id="fabPista" hidden>¡Tócame! 👻 Aquí está todo</span>
     <button type="button" class="logo-flotante" id="fabBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="fabMenu" aria-label="Abrir menú: qué puedo hacer">
-      <img src="assets/logo-sm.png" width="64" height="64" alt="" onerror="this.style.display='none'" />
+      <img src="assets/logo-sm.webp" width="64" height="64" alt="" onerror="this.style.display='none'" />
       <span class="fab__badge" id="fabBadge" hidden>0</span>
     </button>
   </div>
@@ -385,14 +384,14 @@
   <!-- Librería local (misma web): la tienda y el panel funcionan aunque un
        bloqueador de anuncios o el antivirus bloquee los CDN. Si faltara,
        la tienda usa los restaurantes de respaldo de data.js. -->
-  <script src="js/vendor/supabase-js.js?v=ee3be8de19"></script>
-  <script defer src="js/data.js?v=9ad4c6c1ba"></script>
+  <script defer src="js/vendor/supabase-js.js?v=ee3be8de19"></script>
+  <script defer src="js/data.min.js?v=bb1b35675b"></script>
   <script defer src="js/supabase-config.js?v=35fd075a23"></script>
-  <script defer src="js/logo.js?v=611c6884f9"></script>
-  <script defer src="js/store.js?v=bd44aed960"></script>
-  <script defer src="js/visitas.js?v=51e6ad3d0b"></script>
-  <script defer src="js/mantenimiento.js?v=b93876a503"></script>
-  <script defer src="js/negocios.js?v=6e1c0e183b"></script>
-  <script defer src="js/app.js?v=92bb034b07" onerror="document.documentElement.dataset.arranque='error'"></script>
+  <script defer src="js/logo.min.js?v=34ff431f94"></script>
+  <script defer src="js/store.min.js?v=5da3e0bc1a"></script>
+  <script defer src="js/visitas.min.js?v=909d59daaf"></script>
+  <script defer src="js/mantenimiento.min.js?v=5dd869826c"></script>
+  <script defer src="js/negocios.min.js?v=9a07daf1ab"></script>
+  <script defer src="js/app.min.js?v=87c3940be1" onerror="document.documentElement.dataset.arranque='error'"></script>
 </body>
 </html>

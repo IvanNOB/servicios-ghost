@@ -82,16 +82,21 @@ funciones nuevas que necesitan la base de datos.
 
 ## 🛠️ Después de cambiar código (HTML, CSS o JS)
 
-La web sigue sin necesitar compilación, pero antes de subir cambios ejecuta:
+La web sigue sin servidor, pero antes de subir cambios ejecuta (la primera
+vez, `npm install`):
 
 ```bash
 node scripts/construir.mjs
 ```
 
-Esto pone sola la versión de cada archivo (`?v=…`, ya no hay que subir
-números a mano), renueva la caché de la app instalable (`sw.js`),
-recalcula los permisos de seguridad (CSP) y regenera la copia del
-laboratorio. Para comprobarlo todo:
+Esto genera las copias minificadas que descarga la tienda (`*.min.js`,
+`*.min.css`: **edita siempre el archivo original**, nunca el `.min`), pone
+sola la versión de cada archivo (`?v=…`), renueva la caché de la app
+instalable (`sw.js`), recalcula los permisos de seguridad (CSP) y regenera
+la copia del laboratorio.
+
+Las fuentes (DM Sans y Bricolage Grotesque) se sirven desde
+`assets/fuentes/` en vez de Google Fonts. Para comprobarlo todo:
 
 ```bash
 node scripts/verificar.mjs
