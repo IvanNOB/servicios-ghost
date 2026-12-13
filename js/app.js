@@ -884,13 +884,9 @@
       var tamanoGranizado = { nombre: "Tamaño", opciones: [
         { n: "8 oz" }, { n: "12 oz", precio: 3000 }, { n: "16 oz", precio: 7000 }
       ] };
-      var empaqueGranizado = { nombre: "Empaque", opciones: [
-        { n: "Sin empaque para llevar" }, { n: "Para llevar (tapa y bolsa)", precio: 1000 }
-      ] };
       var crearGranizado = function(id, n, d) {
         return { id:id, n:n, d:d, p:10000, opciones:[
-          { nombre:tamanoGranizado.nombre, opciones:tamanoGranizado.opciones.map(function(op){return Object.assign({},op);}) },
-          { nombre:empaqueGranizado.nombre, opciones:empaqueGranizado.opciones.map(function(op){return Object.assign({},op);}) }
+          { nombre:tamanoGranizado.nombre, opciones:tamanoGranizado.opciones.map(function(op){return Object.assign({},op);}) }
         ]};
       };
       r.carta = [
@@ -978,7 +974,7 @@
       (promoVigente(r) ? '<div class="promo-carta">🔥 <strong>' + esc(r.promo.texto) + "</strong>" + (r.promo.hasta ? ' <span class="muted">· hasta el ' + esc(r.promo.hasta.slice(8, 10) + "/" + r.promo.hasta.slice(5, 7)) + "</span>" : "") + "</div>" : "") +
       (r.id === "granizados-dbarrio" ? "" : especialAtemporalCarta(r)) +
       (r.id === "granizados-dbarrio" ? "" : almuerzoBloque) + (secciones ? filtrosCarta : "") +
-      (r.id === "granizados-dbarrio" ? '<div class="gd-precios"><span>8 oz <strong>$10.000</strong></span><span>12 oz <strong>$13.000</strong></span><span>16 oz <strong>$17.000</strong></span></div>' : "") + secciones;
+      secciones;
 
     $("#estadoVideo")?.pause();
     elVistaInicio.hidden = true;
