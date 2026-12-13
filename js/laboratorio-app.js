@@ -2874,6 +2874,8 @@
   function emojiComercio(txt) {
     var t = String(txt || "").toLowerCase();
     if (/caf|coffee|bebida|frapp|smoothie|jugo|granizado/.test(t)) return "☕";
+    if (/chino|arroz|wok/.test(t)) return "🥡";
+    if (/wings|alitas|chicken|pollo/.test(t)) return "🍗";
     if (/hamburg|burger|pizza|panini|comida|restaurante|asadero/.test(t)) return "🍔";
     if (/postre|torta|helado|reposter|dulce/.test(t)) return "🍰";
     return "👻";
@@ -2897,6 +2899,8 @@
     var linea = "━━━━━━━━━━━━━━━━━━━";
     var nombre = regalo ? d.nombre : datos.nombre;
     var telefono = regalo ? d.telefono : datos.telefono;
+    // En un regalo, el local también debe saber quién lo encarga (y a quién cobrar).
+    var quienPide = regalo ? [datos.nombre, datos.telefono].filter(Boolean).join(" · ") : "";
     var lugar = regalo
       ? (d.referencia || "")
       : [datos.direccion, datos.barrio].filter(Boolean).join(" · ");
@@ -2940,6 +2944,7 @@
       lines.push("", datos.recoger ? "*Recogida en el local*" : regalo ? "*Entrega del regalo*" : "*Entrega*");
       lines.push((regalo ? "Quien recibe: " : "Nombre: ") + (nombre || "—"));
       lines.push("Teléfono: " + (telefono || ""));
+      if (regalo && quienPide) lines.push("Quien pide: " + quienPide);
       if (!datos.recoger && (lugar || !datos.ubicacion)) lines.push("Dirección o referencia: " + (lugar || (regalo ? "Por confirmar con quien recibe" : "Por confirmar")));
       if (!datos.recoger && datos.ubicacion) lines.push("Mapa: " + enlaceMapa(datos.ubicacion));
       lines.push("", "*Pago*");
@@ -2982,6 +2987,7 @@
     lines.push((regalo ? "🎁 " : "🙋 ") + "*TIPO DE PEDIDO:* " + (regalo ? "REGALO" : "CONSUMO PERSONAL"));
     lines.push(datos.recoger ? "📍 *PARA RECOGER EN EL ESTABLECIMIENTO*" : "📍 *ENTREGAR A:*");
     lines.push("Nombre: " + (nombre || "—"), "Teléfono: " + (telefono || ""));
+    if (regalo && quienPide) lines.push("🙋 *QUIEN PIDE:* " + quienPide);
     if (!datos.recoger) lines.push("📌 *UBICACIÓN:* " + (lugar || (regalo ? "Por confirmar con quien recibe" : "Por confirmar")));
     if (datos.notas) lines.push("📝 *OBSERVACIONES:* " + datos.notas);
     return lines.join("\n");
