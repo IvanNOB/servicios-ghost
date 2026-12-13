@@ -3511,6 +3511,10 @@
     if (plato.foto) return plato.foto;
     return r.id === "zz-chicken-wings" && /^zz-al-/.test(plato.id) ? "assets/inicio/alitas.webp" : "";
   }
+  function fotoDeHoy(r, tipo) {
+    var plato = platoDestacado(r, tipo);
+    return plato ? (tipo === "rapida" ? fotoPlatoPortada(r, plato) : plato.foto) : "";
+  }
   function tarjetaDeHoy(r, tipo) {
     var plato = platoDestacado(r, tipo);
     if (!plato) return "";
@@ -3532,7 +3536,11 @@
     $("#tituloDia").innerHTML = iconoInicio(meta.icono) + esc(meta.titulo);
     document.querySelectorAll("[data-franja]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.franja === tipo)); });
     var lista = restaurantesDia(tipo).filter(function (r) { return platoDestacado(r, tipo); })
-      .sort(function (a,b) { return Number(abiertoAhora(b)) - Number(abiertoAhora(a)); });
+      .sort(function (a,b) {
+        // Primero los abiertos; entre ellos, los que tienen foto real del plato.
+        return Number(abiertoAhora(b)) - Number(abiertoAhora(a)) ||
+          Number(!!fotoDeHoy(b, tipo)) - Number(!!fotoDeHoy(a, tipo));
+      });
     var html = lista.slice(0, 2).map(function (r) { return tarjetaDeHoy(r, tipo); }).join("");
     if (!html) {
       html = '<div class="sg-sin-menu"><span>' + (tipo === "rapida" ? "Por ahora no hay cartas de comidas rápidas en la vitrina." :
@@ -4557,6 +4565,11 @@
       }).map(function (x) { return { r: r, it: x.it }; });
       return items;
     }).filter(function (items) { return items.length; });
+    // Es una vitrina de fotos: si hay platos con foto real, solo se usan esos.
+    var conFoto = grupos.map(function (items) {
+      return items.filter(function (x) { return fotoPlatoPortada(x.r, x.it); });
+    }).filter(function (items) { return items.length; });
+    if (conFoto.length) grupos = conFoto;
 
     var lista = [];
     for (var turno = 0; turno < (grupos.length === 1 ? 3 : 2) && lista.length < 6; turno++) {
