@@ -2710,8 +2710,8 @@ body:has(#vistaCarta:not([hidden])) .carta-count:not([hidden]) {
 }
 
 
-/* Granizados D’Barrio: carta directa, sin configurador por pasos. */
-#vistaCarta:has(.gd-precios) .carta-rest-head { margin-bottom: 14px; }
+
+/* Precios visibles de Granizados D’Barrio; las tarjetas usan el diseño común. */
 #vistaCarta:has(.gd-precios) .gd-precios {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -2734,57 +2734,4 @@ body:has(#vistaCarta:not([hidden])) .carta-count:not([hidden]) {
   color: var(--primary);
   font-family: var(--font-title);
   font-size: 1.15rem;
-}
-#vistaCarta:has(.gd-precios) .carta-grupo {
-  margin: 16px 0;
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  overflow: hidden;
-}
-#vistaCarta:has(.gd-precios) .carta-grupo__titulo {
-  padding: 15px 16px;
-  background: #191919;
-  font-size: 1.12rem;
-}
-#vistaCarta:has(.gd-precios) .carta-grupo .dishes {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-  padding: 10px;
-}
-#vistaCarta:has(.gd-precios) .dish {
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 8px;
-  padding: 10px;
-  border: 1px solid #303030;
-  border-radius: 13px;
-  background: #171717;
-}
-#vistaCarta:has(.gd-precios) .dish__foto,
-#vistaCarta:has(.gd-precios) .dish__foto-fallback {
-  width: 100%;
-  height: 112px;
-  aspect-ratio: 1.45 / 1;
-  object-fit: contain;
-  border-radius: 9px;
-}
-#vistaCarta:has(.gd-precios) .dish__info { flex: 1; }
-#vistaCarta:has(.gd-precios) .dish__name { font-size: .98rem; }
-#vistaCarta:has(.gd-precios) .dish__desc { font-size: .8rem; }
-#vistaCarta:has(.gd-precios) .dish__pie {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 8px;
-}
-#vistaCarta:has(.gd-precios) .dish__price { color: var(--primary); font-weight: 800; }
-#vistaCarta:has(.gd-precios) .dish__action .add-btn { width: 100%; }
-@media (max-width: 420px) {
-  #vistaCarta:has(.gd-precios) .carta-grupo .dishes { gap: 8px; padding: 8px; }
-  #vistaCarta:has(.gd-precios) .dish { padding: 8px; }
-  #vistaCarta:has(.gd-precios) .dish__foto,
-  #vistaCarta:has(.gd-precios) .dish__foto-fallback { height: 92px; }
 }
