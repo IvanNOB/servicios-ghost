@@ -479,7 +479,7 @@
   }
 
   function empaquesCheckout(r,it) {
-    if (!r || !it || (it._adic||[]).some(function(n){return /^Empaque: /.test(n);})) return [];
+    if (!r || !it || r.id === "granizados-dbarrio" || (it._adic||[]).some(function(n){return /^Empaque: /.test(n);})) return [];
     var base=it._base?findItem(r.id,it._base):it;
     return base?empaquesDe(r,base):[];
   }
@@ -1269,7 +1269,7 @@
         "</div></details>";
     }
     if (detalle) {
-      var packs = empaquesCheckout(r, it);
+      var packs = r.id === "granizados-dbarrio" ? [] : empaquesCheckout(r, it);
       if (packs.length) html += '<fieldset class="detalle-empaque"><legend>Empaque</legend><div class="checkout-pack-options">' +
         [{id:"",n:"Sin empaque adicional",precio:0}].concat(packs).map(function (pack) {
           return '<label><input type="radio" name="detalle-empaque" value="' + esc(pack.id) + '"' + (pack.id ? "" : " checked") + '>' +
