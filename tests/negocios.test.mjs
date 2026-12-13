@@ -19,7 +19,7 @@ test("los demás negocios no cambian", () => {
 
 test("D'Barrio: la carta directa muestra cada granizado con su tamaño y no le agrega sabores", () => {
   const dbarrio = RESTAURANTES.find((r) => r.id === "granizados-dbarrio");
-  assert.deepEqual([...dbarrio.carta.map((s) => s.sec)], ["Con licor", "Sin alcohol"]);
+  assert.deepEqual([...dbarrio.carta.map((s) => s.sec)], ["Con licor", "Sin licor"]);
   const listo = N.prepararVasoDbarrio(dbarrio);
   for (const it of items(listo)) {
     const tamano = it.opciones.find((g) => g.nombre === "Tamaño");
