@@ -4028,7 +4028,7 @@
   var CARTAS_COMPARTIBLES = new Set(["antojo-house","atemporal","barril-de-migue","cakes-and-coffee","chino-doradito-la-pista","chino-el-fenix","cr7-club","croasan-bloom","delicias-de-wily","doble-capricho","donatello","dulcessa","establo","fruti-delicias-chaira","granizados-dbarrio","kaitse-coffee","la-arepazo","lucarnes","obleas-y-mas","que-chingon","que-fresas","ricuras-de-nana","tricarne","zz-chicken-wings"]);
   function enlaceNegocio(id) {
     if (CARTAS_COMPARTIBLES.has(id)) {
-      return new URL("cartas/" + encodeURIComponent(id) + ".html", location.href).href;
+      return new URL(encodeURIComponent(id), location.origin + location.pathname).href;
     }
     return location.origin + location.pathname + "#r=" + encodeURIComponent(id);
   }
