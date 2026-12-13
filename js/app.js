@@ -972,6 +972,7 @@
         "</div>" +
       "</div>" +
       (promoVigente(r) ? '<div class="promo-carta">🔥 <strong>' + esc(r.promo.texto) + "</strong>" + (r.promo.hasta ? ' <span class="muted">· hasta el ' + esc(r.promo.hasta.slice(8, 10) + "/" + r.promo.hasta.slice(5, 7)) + "</span>" : "") + "</div>" : "") +
+      (r.id === "granizados-dbarrio" ? '<figure class="gd-anuncio"><img src="assets/granizados-dbarrio/anuncio-sabores.svg" alt="Sabores de Granizados D’Barrio: siete opciones con licor y tres sin alcohol, con precios por tamaño." loading="eager" decoding="async"></figure>' : "") +
       (r.id === "granizados-dbarrio" ? "" : especialAtemporalCarta(r)) +
       (r.id === "granizados-dbarrio" ? "" : almuerzoBloque) + (secciones ? filtrosCarta : "") +
       secciones;
