@@ -14,12 +14,16 @@
 
   /* ---------------- Granizados D'Barrio: sabores del vaso ------------- */
   const SABORES_DBARRIO = [
-    { n: "Alpinito Cremoso", color: "#ff4b9f" },
-    { n: "Tote D’Barrio", color: "#078fff" },
-    { n: "Eclipse (fresa con uva)", color: "#fb3156", color2: "#8f2fec" },
-    { n: "Frutos Amarillos", color: "#ffba18" },
-    { n: "Mango Biche sin licor", color: "#94e819" },
-    { n: "Uva sin licor", color: "#a634de" },
+    { n: "Ahy Mango – Tequila", color: "#ffb020", color2: "#ff7a1a" },
+    { n: "Terros de Barrio – Vodka", color: "#3fa7ff", color2: "#1e5fd6" },
+    { n: "Beso Negro", color: "#5a2d82", color2: "#1b1b22" },
+    { n: "Frutos Rojos – Tequila", color: "#e5283b", color2: "#ff6b5a" },
+    { n: "Smirnoff de Lulo", color: "#7fd13b", color2: "#c6f04a" },
+    { n: "Cremoso – Ron Viejo de Caldas", color: "#c98a4b", color2: "#f2d6a2" },
+    { n: "Flow de Barrio – Aguardiente Amarillo", color: "#ffd23f", color2: "#fff3a6" },
+    { n: "Fresa Maracuyá sin licor", color: "#ff5c8a", color2: "#ffb020" },
+    { n: "Mango Biche sin licor", color: "#94e819", color2: "#d4f542" },
+    { n: "Mora Azul sin licor", color: "#5b3fd1", color2: "#3fa7ff" },
   ];
   const GOMITAS_DBARRIO = ["Gusanos", "Ositos", "Aros", "Sandías"];
   const SABOR_DBARRIO_POR_CONFIRMAR = "Sabor por confirmar";

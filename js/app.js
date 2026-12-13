@@ -994,7 +994,7 @@
         finally { quitarEspera(); }
       }
       if (barraLista) montarBarra(barraLista);
-      else import("./barra-dbarrio.js?v=077469de3d").then(function (modulo) {
+      else import("./barra-dbarrio.js?v=2503f53312").then(function (modulo) {
         barraLista = modulo.abrirBarra;
         montarBarra(barraLista);
       }).catch(function (error) {

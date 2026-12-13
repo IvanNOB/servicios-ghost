@@ -67,9 +67,8 @@ export function abrirBarra(box, pasoInicial) {
   consejo.textContent = 'Desliza el dedo sobre el vaso para guiar el chorro. Tócalo para volver a servir.';
   grupos[1].append(consejo);
   const fotos = new Map([
-    ['Alpinito Cremoso','alpinito'], ['Tote D’Barrio','tote'],
-    ['Eclipse (fresa con uva)','eclipse'], ['Frutos Amarillos','frutos-amarillos'],
-    ['Mango Biche sin licor','mango-biche'], ['Uva sin licor','uva']
+    ['Mango Biche sin licor','mango-biche']
+    // Los sabores nuevos aún no tienen foto: la barra muestra el vaso vacío.
   ]);
   const imagen = capa.querySelector('img');
   const hielo = crearServicio(textura,imagen,reducido);
