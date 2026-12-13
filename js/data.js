@@ -149,6 +149,18 @@ const DORADITO_VALENCIANO = [
   ] },
 ];
 
+const SABORES_DBARRIO_CARTA = [
+  { n: "Ahy Mango – Tequila" },
+  { n: "Terros de Barrio – Vodka" },
+  { n: "Beso Negro" },
+  { n: "Frutos Rojos – Tequila" },
+  { n: "Smirnoff de Lulo" },
+  { n: "Cremoso – Ron Viejo de Caldas" },
+  { n: "Flow de Barrio – Aguardiente Amarillo" },
+  { n: "Fresa Maracuyá sin licor" },
+  { n: "Mango Biche sin licor" },
+  { n: "Mora Azul sin licor" },
+];
 const GRANIZADOS_DBARRIO_EMPAQUE = [
   { nombre: "Empaque", opciones: [
     { n: "Sin empaque para llevar" },
@@ -2581,16 +2593,15 @@ const RESTAURANTES = [
     tiempo: "Tiempo por confirmar",
     abierto: true,
     color: "#ec1682",
-    desc: "Los fines de semana preparamos seis sabores de granizado: Alpinito Cremoso, Tote D’Barrio, Eclipse (fresa con uva), Frutos Amarillos, Mango Biche sin licor y Uva sin licor. Entre semana preparamos tres sabores. Consulta cuáles hay al hacer tu pedido. Para llevar, el empaque de los granizados suma $1.000 por tapa y bolsa.",
+    desc: "Granizados con sabores con licor y sin alcohol. Elige tu tamaño y sabor. Precios sin domicilio; el domicilio se cobra por separado. Para llevar, el empaque suma $1.000 por tapa y bolsa.",
     logo: "assets/granizados-dbarrio/portada.webp",
     carta: [
       {
         sec: "Granizados",
         items: [
-          { id: "gd-8", n: "Granizado de 8 onzas", d: "", p: 9000, opciones: GRANIZADOS_DBARRIO_EMPAQUE },
-          { id: "gd-12", n: "Granizado de 12 onzas", d: "", p: 12000, opciones: GRANIZADOS_DBARRIO_EMPAQUE },
-          { id: "gd-16", n: "Granizado de 16 onzas", d: "", p: 16000, opciones: GRANIZADOS_DBARRIO_EMPAQUE },
-          { id: "gd-fruta", n: "Granizado con fruta", d: "", p: 16000, opciones: GRANIZADOS_DBARRIO_EMPAQUE },
+          { id: "gd-8", n: "Granizado de 8 onzas", d: "", p: 10000, opciones: [{ nombre: "Sabor", opciones: SABORES_DBARRIO_CARTA }, ...GRANIZADOS_DBARRIO_EMPAQUE] },
+          { id: "gd-12", n: "Granizado de 12 onzas", d: "", p: 13000, opciones: [{ nombre: "Sabor", opciones: SABORES_DBARRIO_CARTA }, ...GRANIZADOS_DBARRIO_EMPAQUE] },
+          { id: "gd-16", n: "Granizado de 16 onzas", d: "", p: 17000, opciones: [{ nombre: "Sabor", opciones: SABORES_DBARRIO_CARTA }, ...GRANIZADOS_DBARRIO_EMPAQUE] },
         ],
       },
       {
