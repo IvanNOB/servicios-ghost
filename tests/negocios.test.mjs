@@ -17,16 +17,17 @@ test("los demás negocios no cambian", () => {
   assert.equal(N.prepararCatalogo(fenix, 3, precioTxt), fenix);
 });
 
-test("D'Barrio: los granizados con empaque reciben el grupo de sabores", () => {
+test("D'Barrio: la carta directa muestra cada granizado con su tamaño y no le agrega sabores", () => {
   const dbarrio = RESTAURANTES.find((r) => r.id === "granizados-dbarrio");
+  assert.deepEqual([...dbarrio.carta.map((s) => s.sec)], ["Con licor", "Sin alcohol"]);
   const listo = N.prepararVasoDbarrio(dbarrio);
-  const vaso = items(listo).find((it) => it.id === "gd-8");
-  const sabor = vaso.opciones.find((g) => g.nombre === "Sabor");
-  assert.ok(sabor, "gd-8 tiene grupo Sabor");
-  assert.equal(sabor.opciones[0].n, N.SABOR_DBARRIO_POR_CONFIRMAR);
-  assert.equal(sabor.opciones.length, 1 + 2 * N.SABORES_DBARRIO.length);
-  // No modifica el original (la carta se vuelve a preparar al recargar).
-  assert.ok(!items(dbarrio).find((it) => it.id === "gd-8").opciones.some((g) => g.nombre === "Sabor"));
+  for (const it of items(listo)) {
+    const tamano = it.opciones.find((g) => g.nombre === "Tamaño");
+    assert.ok(tamano, it.id + " tiene grupo Tamaño");
+    assert.deepEqual([...tamano.opciones.map((o) => o.n)], ["8 oz", "12 oz", "16 oz"]);
+    assert.ok(!it.opciones.some((g) => g.nombre === "Sabor"), it.id + " no recibe el grupo Sabor del vaso");
+  }
+  assert.deepEqual(items(listo).map((it) => it.id), items(dbarrio).map((it) => it.id));
 });
 
 test("Tricarne: solo muestra la promoción del día y la anuncia con su precio", () => {
