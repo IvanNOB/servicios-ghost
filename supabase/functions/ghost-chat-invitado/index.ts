@@ -16,10 +16,10 @@ function json(status: number, data: unknown) {
   } });
 }
 
-function post(path: string, key: string, body: unknown) {
+function post(path: string, key: string, body: unknown, token = key) {
   return fetch(project + path, {
     method: "POST",
-    headers: { apikey: key, Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+    headers: { apikey: key, Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
     body: JSON.stringify(body),
   });
 }
@@ -34,6 +34,9 @@ Deno.serve(async (req: Request) => {
     return json(403, { error: "Clave pública de la tienda no válida" });
   }
 
+  const restaurant = new URL(req.url).searchParams.get("restaurante") ?? "atemporal";
+  if (!/^[a-z0-9-]{1,80}$/.test(restaurant)) return json(400, { error: "Restaurante inválido" });
+
   let userId: string | undefined;
   try {
     const address = req.headers.get("cf-connecting-ip") || "sin-ip";
@@ -41,7 +44,7 @@ Deno.serve(async (req: Request) => {
       "raw", encode(adminKey), { name: "HMAC", hash: "SHA-256" }, false, ["sign"],
     ), encode(address));
     const source = hex(hash);
-    const limit = await post("/rest/v1/rpc/ghost_chat_reservar_invitado", adminKey, { p_origen: source });
+    const limit = await post("/rest/v1/rpc/ghost_chat_reservar_invitado_en", adminKey, { p_origen: source, p_restaurante: restaurant });
     if (!limit.ok) throw Error("No se pudo reservar acceso");
     if (!await limit.json()) return json(429, { error: "Chat temporalmente no disponible. Intenta más tarde." });
 
@@ -54,16 +57,13 @@ Deno.serve(async (req: Request) => {
     if (!created.ok) throw Error("No se pudo crear sesión");
     userId = (await created.json()).id;
     if (!userId) throw Error("No se confirmó la cuenta");
-    const access = await post("/rest/v1/ghost_chat_accesos", adminKey, {
-      restaurante_id: "atemporal", user_id: userId, lado: "cliente",
-      nombre: "Cliente #" + uuid.slice(0, 6).toUpperCase(), invitado: true,
-      vence_en: new Date(Date.now() + 30 * 86400000).toISOString(),
-    });
-    if (!access.ok) throw Error("No se pudo habilitar el acceso");
     const login = await post("/auth/v1/token?grant_type=password", storefrontKey, { email, password });
     if (!login.ok) throw Error("No se pudo iniciar el chat");
     const { access_token, refresh_token } = await login.json();
     if (!access_token || !refresh_token) throw Error("Sesión no disponible");
+    const access = await post("/rest/v1/rpc/ghost_chat_acceder_invitado", storefrontKey,
+      { p_restaurante: restaurant }, access_token);
+    if (!access.ok || !await access.json()) throw Error("No se pudo habilitar el acceso");
     return json(200, { access_token, refresh_token });
   } catch (_) {
     if (userId) await fetch(`${project}/auth/v1/admin/users/${userId}`, {

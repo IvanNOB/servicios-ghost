@@ -1,4 +1,4 @@
-/* Ghost Chat: carta y panel de Atemporal Coffee. */
+/* Ghost Chat: carta y panel del restaurante. */
 (function () {
   "use strict";
   const query=new URLSearchParams(location.search);
@@ -51,17 +51,30 @@
   function goToExistingOrder(order){const root=document.getElementById("vistaCarta");if(!root||root.hidden)return;const cart=document.getElementById("cartBar");if(order&&cart&&!cart.hidden&&cart.getClientRects().length){cart.click();return;}root.querySelector(".rest-head")?.scrollIntoView({block:"start",behavior:"smooth"});}
   function mountCustomer() {
     const root=document.getElementById("vistaCarta");if(!root)return;
+    const availability=new Map();
     const onChange=()=>{
       const route=location.hash.match(/^#r=([^&]+)/i);
       const id=route?.[1]||"";
       const head=root.querySelector(".rest-head.carta-rest-head");
-      if(id!=="atemporal"||root.hidden||!head){
+      const valid=/^[a-z0-9-]{1,80}$/.test(id)&&!root.hidden&&head;
+      if(valid&&!pilot&&!availability.has(id)){
+        availability.set(id,null);
+        fetch(SUPABASE_URL+"/rest/v1/rpc/ghost_chat_disponible",{
+          method:"POST",headers:{apikey:SUPABASE_ANON_KEY,"Content-Type":"application/json"},
+          body:JSON.stringify({p_restaurante:id}),cache:"no-store"
+        }).then(async r=>availability.set(id,r.ok&&(await r.json())===true))
+          .catch(()=>availability.set(id,false)).then(onChange);
+      }
+      if(!valid||(pilot?id!=="atemporal":availability.get(id)!==true)){
         document.body.classList.remove("gc-pilot-carta");if(launch?.isConnected)launch.remove();
         if(activeRest){activeRest=null;resetFrame();}return;
       }
-      activeRest="atemporal";mode="cliente";document.body.classList.add("gc-pilot-carta");
+      if(activeRest!==id){resetFrame();activeRest=id;}
+      mode="cliente";
+      document.body.classList.toggle("gc-pilot-carta",id==="atemporal");
       if(pendingOrder){pendingOrder=false;const u=new URL(location.href);u.searchParams.delete("ghost-pedido");history.replaceState(history.state,"",u.href);requestAnimationFrame(()=>goToExistingOrder(true));}
       if(launch?.isConnected&&head.nextElementSibling===launch)return;
+      launch?.remove();
       launch=make("button","gc-launch gc-carta-launch");launch.type="button";badge();
       launch.addEventListener("click",openChat);
       head.after(launch);
@@ -77,20 +90,20 @@
       const session=await window.Store.sesionActual();
       const profile=await window.Store.miPerfil();
       if(!session||!profile||profile.legado){if(launch?.isConnected)launch.remove();resetFrame();return;}
-      let side;
-      if(profile.rol==="admin"&&pilot)side="supervision";
-      else if(profile.rol==="aliado"&&profile.restaurante_id==="atemporal") {
+      let side,rest;
+      if(profile.rol==="admin"&&pilot){side="supervision";rest="atemporal";}
+      else if(profile.rol==="aliado"&&profile.restaurante_id&&(!pilot||profile.restaurante_id==="atemporal")) {
+        rest=profile.restaurante_id;
         const response=await fetch(SUPABASE_URL+"/rest/v1/rpc/ghost_chat_lado",{
           method:"POST",headers:{apikey:SUPABASE_ANON_KEY,Authorization:"Bearer "+session.access_token,"Content-Type":"application/json"},
-          body:JSON.stringify({p_restaurante:"atemporal"}),cache:"no-store"
+          body:JSON.stringify({p_restaurante:rest}),cache:"no-store"
         });
         if(!response.ok)throw Error("Chat no disponible");
         side=await response.json();
       }
       if(side!=="restaurante"&&side!=="supervision"){if(launch?.isConnected)launch.remove();resetFrame();return;}
       if(panel.hidden)return;
-      if(mode!==side){resetFrame();mode=side;}
-      activeRest="atemporal";
+      if(mode!==side||activeRest!==rest){resetFrame();mode=side;activeRest=rest;}
       if(launch?.isConnected)return;
       const anchor=document.querySelector('[data-tab="pedidos"]');
       if(!anchor)return;
