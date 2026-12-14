@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob: data: https://pljbshoffskusdvjmidv.supabase.co; connect-src 'self' https://pljbshoffskusdvjmidv.supabase.co wss://pljbshoffskusdvjmidv.supabase.co; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Ghost Chat · Servicios Ghost</title>
+<link rel="stylesheet" href="css/ghost-chat.css">
+<script defer src="js/vendor/supabase-js.js"></script>
+<script defer src="js/supabase-config.js"></script>
+<script defer src="js/ghost-chat.js"></script>
+</head>
+<body class="gc-page">
+<header class="gc-brand"><img src="assets/inicio/ghost.webp" alt="" width="40" height="36"><div><strong>Ghost <span>Chat</span></strong><small>Comunicación directa · Piloto privado</small></div></header>
+<main id="gcMain" class="gc-main">
+<section id="gcLogin" class="gc-card" hidden>
+<h1>Ingresa a Ghost Chat</h1>
+<p>Este piloto solo está disponible para cuentas de prueba autorizadas. Tu sesión del chat es independiente de la del panel.</p>
+<form id="gcLoginForm"><label>Correo de prueba<input id="gcEmail" type="email" autocomplete="username" required></label><label>Contraseña<input id="gcPassword" type="password" autocomplete="current-password" required></label><button class="gc-primary">Ingresar</button></form>
+</section>
+<section id="gcSupervision" class="gc-card" hidden><h1>Supervisión técnica</h1><p>Solo indicadores, sin acceso al contenido privado.</p><div id="gcStats"></div></section>
+<div id="gcStatus" class="gc-status" role="status" aria-live="polite">Comprobando acceso…</div>
+<section id="gcWorkspace" class="gc-workspace" hidden>
+<aside id="gcInbox" class="gc-inbox" hidden>
+<div class="gc-inbox-head"><h1>Mensajes</h1><label for="gcSearch" class="gc-sr">Buscar clientes</label><input id="gcSearch" type="search" placeholder="Buscar clientes…"><label class="gc-filter"><input type="checkbox" id="gcPending"> Solo sin leer</label></div>
+<div id="gcList" class="gc-list" aria-label="Conversaciones"></div>
+</aside>
+<section id="gcThread" class="gc-thread" hidden>
+<header class="gc-thread-head"><button id="gcBack" type="button" class="gc-icon" aria-label="Volver a conversaciones" hidden>←</button><img id="gcLogo" class="gc-avatar" src="assets/inicio/ghost.webp" alt=""><span id="gcAvatar" class="gc-avatar gc-initials" hidden></span><div><h2 id="gcName"></h2><small id="gcPresence"></small></div><button id="gcSignOut" class="gc-small" type="button" hidden>Cerrar sesión</button></header>
+<div id="gcHistory" class="gc-history" role="log" aria-label="Historial de mensajes"><button id="gcOlder" type="button" class="gc-small" hidden>Ver mensajes anteriores</button><div id="gcMessages"></div></div>
+<div id="gcAttachment" class="gc-attachment" hidden><span id="gcAttachmentName"></span><button id="gcRemovePhoto" type="button" class="gc-small">Quitar</button></div>
+<form id="gcComposer" class="gc-compose"><label class="gc-icon gc-attach" title="Adjuntar fotografía"><span aria-hidden="true">＋</span><span class="gc-sr">Adjuntar fotografía</span><input id="gcPhoto" type="file" accept="image/jpeg,image/png,image/webp"></label><textarea id="gcText" rows="2" maxlength="2000" placeholder="Escribe tu mensaje…" aria-label="Escribe tu mensaje"></textarea><button id="gcSend" class="gc-primary" type="submit" aria-label="Enviar mensaje">Enviar</button></form>
+</section>
+</section>
+</main>
+</body>
+</html>
