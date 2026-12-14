@@ -1,0 +1,57 @@
+name: Ghost Chat - piloto aislado
+on:
+  push:
+    branches: [ghost-chat-piloto]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ghost-chat-piloto
+  cancel-in-progress: true
+jobs:
+  seguridad:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: ghost_test
+          POSTGRES_DB: ghost_test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      PGHOST: 127.0.0.1
+      PGPORT: 5432
+      PGUSER: postgres
+      PGPASSWORD: ghost_test
+      PGDATABASE: ghost_test
+    steps:
+      - uses: actions/checkout@v4
+      - name: Crear base desechable y ejecutar migración dos veces
+        run: |
+          psql -v ON_ERROR_STOP=1 -f supabase/tests/ghost_chat_fixture.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/migraciones/013_ghost_chat.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/migraciones/013_ghost_chat.sql
+      - name: Aislamiento real de PostgreSQL con identidad simulada
+        run: psql -v ON_ERROR_STOP=1 -f supabase/tests/ghost_chat_seguridad.sql
+  interfaz-y-regresion:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Generar archivos derivados de la rama
+        run: node scripts/construir.mjs
+      - name: Verificar construcción y sintaxis
+        run: node scripts/verificar.mjs
+      - run: npx playwright install --with-deps chromium
+      - name: Pruebas de Ghost Chat y pedidos existentes
+        run: npm test
