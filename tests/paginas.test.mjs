@@ -7,6 +7,9 @@ test("la tienda carga sus restaurantes sin errores", async () => {
   const t = await abrirTienda();
   try {
     await t.pagina.goto(t.url);
+    await t.pagina.locator('#sgContinuidad[open]').waitFor();
+    await t.pagina.locator('#sgContinuidadContinuar').click();
+    await t.pagina.locator('#sgContinuidad[open]').waitFor({state:'detached'});
     await t.pagina.getByText("Piqueteadero Lucarnes").first().waitFor();
     assert.equal(await t.pagina.evaluate(() => document.documentElement.dataset.ghostMaintenance), "public");
     assert.deepEqual(t.registro.errores, []);

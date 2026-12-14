@@ -68,3 +68,12 @@ export async function llenarParaRecoger(pagina, { nombre = "Cliente de prueba", 
   await pagina.locator("input[name=nombre]").fill(nombre);
   await pagina.locator("input[name=telefono]").fill(telefono);
 }
+
+// Reproducir el recorrido real: cerrar el comunicado antes de comprar.
+export async function cerrarComunicado(pagina) {
+  const aviso=pagina.locator("#sgContinuidad[open]");
+  if(await aviso.count()) {
+    await aviso.locator("#sgContinuidadContinuar").click();
+    await aviso.waitFor({state:"detached"});
+  }
+}

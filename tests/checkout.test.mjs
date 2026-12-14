@@ -1,7 +1,7 @@
 /* Pruebas del checkout: total, registro en Supabase y mensaje de WhatsApp. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { abrirTienda, agregarPlato, llenarParaRecoger, registrarOk } from "./ayuda.mjs";
+import { abrirTienda, agregarPlato, llenarParaRecoger, registrarOk, cerrarComunicado } from "./ayuda.mjs";
 
 const NUMERO_GHOST = "573214286626";
 
@@ -9,6 +9,7 @@ test("un pedido se registra con el precio de la carta y abre WhatsApp con su có
   const t = await abrirTienda({ supabase: { ghost_registrar_pedido: registrarOk } });
   try {
     await t.pagina.goto(t.url + "#r=chino-el-fenix");
+    await cerrarComunicado(t.pagina);
     await agregarPlato(t.pagina, "Arroz chino");
     await agregarPlato(t.pagina, "Arroz chino");
     await llenarParaRecoger(t.pagina);
@@ -48,6 +49,7 @@ test("si el registro falla por la red, no abre WhatsApp y el reintento usa el mi
   } });
   try {
     await t.pagina.goto(t.url + "#r=chino-el-fenix");
+    await cerrarComunicado(t.pagina);
     await agregarPlato(t.pagina, "Arroz chino");
     await llenarParaRecoger(t.pagina);
     await t.pagina.locator("#btnWhatsapp").click();

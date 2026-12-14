@@ -55,7 +55,7 @@ test("Ghost Chat: cliente y aliado conversan, lectura, foto y búsqueda sin reca
    await staff.locator("#gcList").getByText("¿Tienen café helado? <script>prueba</script>",{exact:true}).waitFor({timeout:12000});
    await staff.locator("#gcSearch").fill("no existe");assert.equal(await staff.locator(".gc-conv").count(),0);
    await staff.locator("#gcSearch").fill("cliente");await staff.locator(".gc-conv").click();
-   await staff.getByText("¿Tienen café helado? <script>prueba</script>",{exact:true}).waitFor();
+   await staff.locator("#gcMessages").getByText("¿Tienen café helado? <script>prueba</script>",{exact:true}).waitFor();
    await staff.locator("#gcText").fill("Sí, tenemos café helado.");
    await staff.locator("#gcSend").click();
    await client.bringToFront();
