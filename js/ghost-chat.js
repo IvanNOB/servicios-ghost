@@ -15,7 +15,14 @@
   const time = new Intl.DateTimeFormat("es-CO", { timeZone:"America/Bogota", hour:"numeric", minute:"2-digit" });
   const date = new Intl.DateTimeFormat("es-CO", { timeZone:"America/Bogota", day:"numeric", month:"short", hour:"numeric", minute:"2-digit" });
   const signed = new Map();
-  const status = msg => { if ($("gcStatus").textContent !== msg) $("gcStatus").textContent = msg; };
+  const status = msg => { const n=$("gcStatus"); if(n.textContent!==msg)n.textContent=msg;n.dataset.normal=String(msg==="Conectado · mensajes privados"); };
+  const icon = name => { const ns="http://www.w3.org/2000/svg",s=document.createElementNS(ns,"svg"),u=document.createElementNS(ns,"use");s.setAttribute("viewBox","0 0 24 24");s.setAttribute("class","gc-svg");s.setAttribute("fill","none");s.setAttribute("stroke","currentColor");s.setAttribute("stroke-width","1.8");s.setAttribute("stroke-linecap","round");s.setAttribute("stroke-linejoin","round");s.setAttribute("aria-hidden","true");u.setAttribute("href","#gc-i-"+name);s.append(u);return s; };
+  let restaurantName="Atemporal Coffee", restaurantLogo="assets/inicio/ghost.webp";
+  const presence = (node,on,text) => {node.dataset.online=String(on);node.textContent=text;};
+  function menuURL(order=false){const u=new URL("index.html",location.href);u.searchParams.set("ghost-chat","piloto");if(order)u.searchParams.set("ghost-pedido","1");u.hash="r="+rest;return u.href;}
+  function visitMenu(order=false){if(embedded){messageParent({type:"action",action:order?"pedido":"carta"});}else location.assign(menuURL(order));}
+  function avatar(side,mine=false){const a=el("span","gc-avatar gc-initials gc-message-avatar"+(side==="restaurante"?" gc-coffee-avatar":""));a.setAttribute("aria-hidden","true");a.append(icon(side==="restaurante"?"coffee":"user"));return a;}
+  function setWorkspace(ready){document.body.classList.toggle("gc-ready",ready);}
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
   const initials = name => String(name || "Cliente").trim().split(/\s+/).slice(0,2).map(x=>Array.from(x)[0]).join("").toUpperCase();
   const fmt = (value, format=time) => { const d=new Date(value);return value&&!isNaN(+d)?format.format(d):""; };
@@ -25,6 +32,7 @@
   function scrollBottom() { const h=$("gcHistory"); h.scrollTop=h.scrollHeight; }
   function unread(value) {
     lastUnread = value;
+    $("gcNavUnread").hidden=value===0;$("gcNavUnread").textContent=String(value);
     messageParent({type:"unread",count:value});
     document.title = (value ? "("+value+") " : "")+"Ghost Chat · Servicios Ghost";
   }
@@ -42,7 +50,7 @@
     selectedFile=null;attempt=null;
     $("gcMessages").replaceChildren();$("gcList").replaceChildren();$("gcStats").replaceChildren();
     $("gcName").textContent="";$("gcPresence").textContent="";$("gcText").value="";$("gcPhoto").value="";
-    $("gcAttachment").hidden=true;$("gcWorkspace").hidden=true;$("gcThread").hidden=true;$("gcSupervision").hidden=true;
+    $("gcAttachment").hidden=true;$("gcWorkspace").hidden=true;$("gcThread").hidden=true;$("gcSupervision").hidden=true;$("gcEmpty").hidden=true;$("gcEmojiPanel").hidden=true;setWorkspace(false);
     unread(0);
   }
   function unavailable(msg) { clearPrivate();status(msg); }
@@ -54,12 +62,13 @@
     const search=$("gcSearch").value.trim().toLocaleLowerCase("es");
     const only=$("gcPending").checked;
     const list=$("gcList");
+    $("gcInboxCount").textContent=String(rows.length);$("gcPendingCount").textContent=String(rows.filter(r=>Number(r.sin_leer)>0).length);$("gcAll").setAttribute("aria-pressed",String(!only));
     list.replaceChildren();
     const visible=rows.filter(r=>String(r.nombre).toLocaleLowerCase("es").includes(search)&&(!only||Number(r.sin_leer)>0));
     if(!visible.length){list.append(el("p","gc-status","No hay conversaciones"+(only?" sin leer":"")+"."));return;}
     for(const r of visible) {
       const b=el("button","gc-conv");b.type="button";b.setAttribute("aria-current",String(conv===r.id));
-      b.append(el("span","gc-avatar gc-initials",initials(r.nombre)));
+      const face=el("span","gc-avatar gc-initials");face.append(icon("user"));face.setAttribute("aria-hidden","true");b.append(face);
       const body=el("span","gc-conv-body");body.append(el("strong","",r.nombre),el("small","",r.ultimo||"Conversación nueva"));
       const meta=el("span","gc-conv-meta");meta.append(el("span","",fmt(r.ultimo_en,date)));
       if(Number(r.sin_leer)>0)meta.append(el("span","gc-badge",String(r.sin_leer)));
@@ -88,19 +97,21 @@
     if(signature===rendered)return;
     const h=$("gcHistory");const bottom=forceBottom||atBottom(),previous=h.scrollTop;
     rendered=signature;list.replaceChildren();
-    if(!sorted.length)list.append(el("p","gc-status","Empieza la conversación escribiendo un mensaje."));
-    const g=generation;
+    if(!sorted.length)list.append(el("p","gc-thread-empty","Envía tu primer mensaje. Estás en una conversación privada con el restaurante."));
+    const g=generation;let lastDay="";const dayFormat=new Intl.DateTimeFormat("es-CO",{timeZone:"America/Bogota",day:"numeric",month:"long",year:"numeric"});
     for(const m of sorted) {
       const mine=m.lado===modo;
-      const item=el("article","gc-message"+(mine?" gc-own":""));
+      const day=fmt(m.creado_en,dayFormat);if(day&&day!==lastDay){list.append(el("div","gc-date-chip",day));lastDay=day;}
+      const row=el("div","gc-message-row"+(mine?" gc-row-own":""));row.append(avatar(m.lado,mine));
+      const item=el("article","gc-message"+(mine?" gc-own":""));row.append(item);list.append(row);
       if(m.texto)item.append(el("p","",m.texto));
       if(m.foto) {
         const img=el("img");img.alt="Fotografía adjunta";img.decoding="async";item.append(img);
         // Resolver solo desde el bucket privado; nunca interpretar texto como HTML.
-        list.append(item);loadPhoto(m.foto,img,g);
+        loadPhoto(m.foto,img,g);
       }
-      const label=fmt(m.creado_en,date)+(mine?(Number(m.id)<=own?" · Leído ✓✓":" · Enviado ✓"):"");
-      item.append(el("span","gc-message-meta",label));list.append(item);
+      const meta=el("span","gc-message-meta",fmt(m.creado_en,time));
+      if(mine){const read=Number(m.id)<=own;const mark=el("span","gc-receipt",read?"✓✓":"✓");mark.dataset.read=String(read);mark.setAttribute("aria-label",read?"Leído":"Enviado");mark.title=read?"Leído":"Enviado";meta.append(mark);}item.append(meta);
     }
     $("gcOlder").hidden=!older||!sorted.length;
     if(bottom)scrollBottom();else h.scrollTop=previous;
@@ -163,7 +174,8 @@
         heartbeatAt=Date.now();
         if(document.visibilityState==="visible")present=await rpc("ghost_chat_latido",{p_restaurante:rest});
         if(g!==generation)return;
-        if(modo==="cliente")$("gcPresence").textContent=present?"● En línea":"○ No conectado recientemente";
+        if(modo==="cliente")presence($("gcPresence"),present,present?"En línea":"No conectado recientemente");
+        else presence($("gcStaffPresence"),present,present?"En línea":"Conectando…");
       }
       if(g===generation)status(navigator.onLine?"Conectado · mensajes privados":"Sin conexión");
     } catch(err) {
@@ -180,8 +192,8 @@
     conv=id;messages.clear();rendered="";receipt=0;older=true;selectedFile=null;attempt=null;
     $("gcText").value="";$("gcPhoto").value="";$("gcAttachment").hidden=true;
     const r=rows.find(x=>x.id===id);
-    $("gcName").textContent=r.nombre;$("gcLogo").hidden=true;$("gcAvatar").hidden=false;$("gcAvatar").textContent=initials(r.nombre);
-    $("gcPresence").textContent="Cliente del piloto";
+    $("gcName").textContent=r.nombre;$("gcLogo").hidden=true;$("gcAvatar").hidden=false;$("gcAvatar").replaceChildren(icon("user"));
+    $("gcEmpty").hidden=true;presence($("gcPresence"),false,"Cliente · conversación privada");
     $("gcThread").hidden=false;$("gcWorkspace").classList.add("gc-thread-open");$("gcBack").hidden=false;
     $("gcMessages").replaceChildren();renderList();refresh();
   }
@@ -220,18 +232,21 @@
     }
     const side=await rpc("ghost_chat_lado",{p_restaurante:rest});
     if(side!==modo){unavailable("Cuenta sin autorización para este piloto.");if(independentLogin){$("gcLogin").hidden=false;}return;}
-    $("gcWorkspace").hidden=false;
-    $("gcInbox").hidden=modo==="cliente";
+    $("gcWorkspace").hidden=false;setWorkspace(true);
+    $("gcWorkspace").classList.remove("gc-thread-open");
+    $("gcInbox").hidden=modo==="cliente";$("gcNav").hidden=modo==="cliente";$("gcStaffTop").hidden=modo==="cliente";$("gcEmpty").hidden=modo==="cliente";$("gcCustomerActions").hidden=modo!=="cliente";$("gcCustomerBack").hidden=modo!=="cliente";$("gcAdminLinks").hidden=modo!=="restaurante"||!embedded||standaloneStaff;$("gcStaffMenu").hidden=modo!=="restaurante";$("gcOptions").hidden=!independentLogin||modo!=="cliente";
     $("gcWorkspace").classList.toggle("gc-customer",modo==="cliente");
+    $("gcStaffMenu").href=menuURL();$("gcMenu").href=menuURL();$("gcOrder").href=menuURL(true);$("gcLoginBack").href=menuURL();
     $("gcSignOut").hidden=!independentLogin;
     $("gcPilotSignOut").hidden=!standaloneStaff;
     if(modo==="cliente") {
       conv=await rpc("ghost_chat_abrir",{p_restaurante:rest});
       const r=await sb.from("restaurantes").select("nombre,logo").eq("id",rest).single();
       if(r.error)throw r.error;
-      $("gcName").textContent=r.data.nombre;$("gcLogo").src=safeLogo(r.data.logo);$("gcLogo").hidden=false;$("gcAvatar").hidden=true;
+      restaurantName=r.data.nombre;restaurantLogo=safeLogo(r.data.logo);$("gcName").textContent=restaurantName;$("gcLogo").src=restaurantLogo;$("gcLogo").hidden=false;$("gcAvatar").hidden=true;presence($("gcPresence"),false,"Conectando…");
+      $("gcMap").href="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(restaurantName+" Cartagena del Chairá Caquetá Colombia");
       $("gcThread").hidden=false;
-    }
+    }else{const r=await sb.from("restaurantes").select("nombre,logo").eq("id",rest).single();if(!r.error&&r.data){restaurantName=r.data.nombre;restaurantLogo=safeLogo(r.data.logo);$("gcStaffName").textContent=restaurantName;}}
     await startRealtime();await refresh();
   }
   // Validación de tipo real + decodificación + recodificación sin metadatos.
@@ -292,8 +307,14 @@
   async function signOut(){await sb.auth.signOut({scope:"local"});location.reload();}
   $("gcSignOut").addEventListener("click",signOut);
   $("gcPilotSignOut").addEventListener("click",signOut);
-  $("gcSearch").addEventListener("input",renderList);$("gcPending").addEventListener("change",renderList);
-  $("gcBack").addEventListener("click",()=>{$("gcWorkspace").classList.remove("gc-thread-open");$("gcThread").hidden=true;conv=null;messages.clear();rendered="";receipt=0;renderList();});
+  $("gcSearch").addEventListener("input",renderList);$("gcPending").addEventListener("change",renderList);$("gcAll").addEventListener("click",()=>{$("gcPending").checked=false;renderList();});
+  $("gcCustomerBack").addEventListener("click",()=>visitMenu());
+  for(const id of ["gcMenu","gcOrder"]){$(id).addEventListener("click",e=>{e.preventDefault();visitMenu(id==="gcOrder");});}
+  $("gcNavChat").addEventListener("click",()=>{if(conv)$("gcBack").click();else $("gcSearch").focus();});
+  document.querySelectorAll("[data-gc-admin]").forEach(b=>b.addEventListener("click",()=>messageParent({type:"admin-tab",tab:b.dataset.gcAdmin})));
+  $("gcEmoji").addEventListener("click",()=>{const panel=$("gcEmojiPanel");panel.hidden=!panel.hidden;$("gcEmoji").setAttribute("aria-expanded",String(!panel.hidden));});
+  $("gcEmojiPanel").addEventListener("click",e=>{const b=e.target.closest("[data-gc-emoji]");if(!b)return;const input=$("gcText");const start=input.selectionStart??input.value.length,end=input.selectionEnd??start;if(input.value.length-(end-start)+b.dataset.gcEmoji.length<=2000)input.setRangeText(b.dataset.gcEmoji,start,end,"end");$("gcEmojiPanel").hidden=true;$("gcEmoji").setAttribute("aria-expanded","false");input.focus();});
+  $("gcBack").addEventListener("click",()=>{$("gcWorkspace").classList.remove("gc-thread-open");$("gcThread").hidden=true;$("gcEmpty").hidden=false;conv=null;messages.clear();rendered="";receipt=0;renderList();});
   $("gcOlder").addEventListener("click",async()=>{
     const target=conv,g=generation;if(!target||!messages.size)return;
     const before=Math.min(...Array.from(messages.values()).map(m=>Number(m.id)));const h=$("gcHistory"),oldHeight=h.scrollHeight,oldScroll=h.scrollTop;
@@ -310,6 +331,8 @@
   addEventListener("pagehide",()=>{if(channel)sb.removeChannel(channel);if(timer)clearInterval(timer);});
   try {
     if(!/^[a-z0-9-]{1,80}$/.test(rest)||!window.supabase||typeof SUPABASE_URL!=="string"||typeof SUPABASE_ANON_KEY!=="string")throw Error("Configuración no disponible");
+    $("gcLoginIntro").textContent=standaloneStaff?"Gestiona las conversaciones de Atemporal Coffee. Esta cuenta solo tiene acceso al chat de prueba.":"Habla directamente con tu restaurante. Ingresa con tu cuenta de prueba autorizada.";
+    $("gcLoginBack").href=menuURL();
     const options=independentLogin?{auth:{storageKey:standaloneStaff?"ghost-chat-aliado-piloto-auth-v1":"ghost-chat-cliente-auth-v1",detectSessionInUrl:false}}:{auth:{detectSessionInUrl:false}};
     sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,options);
     sb.auth.onAuthStateChange((event)=>{if(event==="SIGNED_OUT"){user=null;clearPrivate();status("Sesión cerrada.");}});

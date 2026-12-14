@@ -5,17 +5,18 @@
   if(query.get("ghost-chat")!=="piloto"||window.parent!==window)return;
   const isAdmin=/\/admin\.html$/.test(location.pathname);
   let launch,dialog,frame,activeRest,mode,unread=0,checking=false;
+  let pendingOrder=query.get("ghost-pedido")==="1";
   const make=(tag,cls,label)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(label)n.textContent=label;return n;};
   function badge() {
     if(!launch)return;
     const label=isAdmin?(mode==="supervision"?"Supervisión Ghost Chat":"Mensajes"):"💬 Hablar con el restaurante";
-    launch.textContent=label+(unread?" ("+unread+")":"");
+    launch.replaceChildren();if(!isAdmin){const ns="http://www.w3.org/2000/svg",svg=document.createElementNS(ns,"svg"),p=document.createElementNS(ns,"path");svg.setAttribute("viewBox","0 0 24 24");svg.setAttribute("class","gc-svg");svg.setAttribute("fill","none");svg.setAttribute("stroke","currentColor");svg.setAttribute("stroke-width","1.8");svg.setAttribute("aria-hidden","true");p.setAttribute("d","M20 11a8 8 0 0 1-8 8 9 9 0 0 1-3-.5L4 20l1-4a8 8 0 1 1 15-5ZM8 11h1m3 0h1m3 0h1");svg.append(p);launch.append(svg,make("span","","Hablar con el restaurante"+(unread?" ("+unread+")":"")));}else launch.textContent=label+(unread?" ("+unread+")":"");
   }
   function tell() {
     if(frame?.contentWindow)frame.contentWindow.postMessage({ghostChat:true,type:"visibility",active:!!dialog.open},location.origin);
   }
   function createDialog() {
-    dialog=make("dialog","gc-launch-dialog");
+    dialog=make("dialog","gc-launch-dialog"+(isAdmin?"":" gc-dialog-customer"));
     dialog.setAttribute("aria-label","Ghost Chat");
     const bar=make("div","gc-launch-bar");bar.append(make("span","","Ghost Chat"));
     const close=make("button","","Cerrar ×");close.type="button";close.addEventListener("click",()=>dialog.close());bar.append(close);
@@ -26,6 +27,8 @@
       if(event.origin!==location.origin||event.source!==frame.contentWindow||event.data?.ghostChat!==true)return;
       if(event.data.type==="ready")tell();
       if(event.data.type==="unread"){unread=Math.max(0,Number(event.data.count)||0);badge();}
+      if(!isAdmin&&event.data.type==="action"&&["pedido","carta"].includes(event.data.action)){dialog.close();goToExistingOrder(event.data.action==="pedido");}
+      if(isAdmin&&event.data.type==="admin-tab"&&["pedidos","almuerzos","restaurantes","ajustes"].includes(event.data.tab)){const tab=document.querySelector(`[data-tab="${event.data.tab}"]`);if(tab&&!tab.hidden&&tab.getClientRects().length){dialog.close();tab.click();}}
     });
   }
   function openChat() {
@@ -39,6 +42,7 @@
     if(!dialog.open)dialog.showModal();tell();
   }
   function resetFrame() {if(dialog?.open)dialog.close();if(frame)frame.removeAttribute("src");unread=0;badge();}
+  function goToExistingOrder(order){const root=document.getElementById("vistaCarta");if(!root||root.hidden)return;const cart=document.getElementById("cartBar");if(order&&cart&&!cart.hidden&&cart.getClientRects().length){cart.click();return;}root.querySelector(".rest-head")?.scrollIntoView({block:"start",behavior:"smooth"});}
   function mountCustomer() {
     const root=document.getElementById("vistaCarta");if(!root)return;
     const onChange=()=>{
@@ -46,14 +50,15 @@
       const id=route?.[1]||"";
       const head=root.querySelector(".rest-head.carta-rest-head");
       if(id!=="atemporal"||root.hidden||!head){
-        if(launch?.isConnected)launch.remove();
+        document.body.classList.remove("gc-pilot-carta");if(launch?.isConnected)launch.remove();
         if(activeRest){activeRest=null;resetFrame();}return;
       }
-      activeRest="atemporal";mode="cliente";
-      if(launch&&head.contains(launch))return;
-      launch=make("button","gc-launch");launch.type="button";badge();
+      activeRest="atemporal";mode="cliente";document.body.classList.add("gc-pilot-carta");
+      if(pendingOrder){pendingOrder=false;const u=new URL(location.href);u.searchParams.delete("ghost-pedido");history.replaceState(history.state,"",u.href);requestAnimationFrame(()=>goToExistingOrder(true));}
+      if(launch?.isConnected&&head.nextElementSibling===launch)return;
+      launch=make("button","gc-launch gc-carta-launch");launch.type="button";badge();
       launch.addEventListener("click",openChat);
-      const host=head.querySelector(".rest-head__meta")||head;host.append(launch);
+      head.after(launch);
     };
     new MutationObserver(onChange).observe(root,{childList:true,subtree:true,attributes:true,attributeFilter:["hidden"]});
     addEventListener("hashchange",onChange);onChange();

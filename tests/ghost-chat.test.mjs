@@ -51,6 +51,11 @@ test("Ghost Chat: cliente y aliado conversan, lectura, foto y búsqueda sin reca
    await client.goto(s.url+"ghost-chat.html?restaurante=atemporal");
    await staff.goto(s.url+"ghost-chat.html?modo=aliado&restaurante=atemporal");
    await client.bringToFront();
+   await client.locator("#gcCustomerActions").waitFor({state:"visible"});
+   assert.equal(await client.locator("#gcOrder").getAttribute("href").then(h=>new URL(h).searchParams.get("ghost-pedido")),"1");
+   assert.equal(await client.locator("#gcMenu").getAttribute("href").then(h=>new URL(h).hash),"#r=atemporal");
+   assert.equal(await client.locator("#gcMap").getAttribute("href").then(h=>new URL(h).hostname),"www.google.com");
+   await client.locator("#gcEmoji").click();await client.locator("[data-gc-emoji='☕']").click();assert.equal(await client.locator("#gcText").inputValue(),"☕");
    await client.locator("#gcText").fill("¿Tienen café helado? <script>prueba</script>");
    await client.locator("#gcSend").click();
    await client.getByText("¿Tienen café helado? <script>prueba</script>",{exact:true}).waitFor();
@@ -73,6 +78,10 @@ test("Ghost Chat: cliente y aliado conversan, lectura, foto y búsqueda sin reca
    assert.ok(reads.restaurante>=1);
    await staff.setViewportSize({width:1200,height:800});
    assert.equal(await staff.locator("#gcInbox").isVisible(),true);
+   assert.equal(await staff.locator("#gcNav").isVisible(),true);assert.equal(await staff.locator("#gcStaffTop").isVisible(),true);
+   assert.equal(await client.locator(".gc-message.gc-own").first().isVisible(),true);
+   assert.equal(await client.locator(".gc-message-row").count(),3);
+   assert.equal(await client.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
    assert.deepEqual(errors,[]);
  }finally{await browser.close();await s.cerrar();}
 });
