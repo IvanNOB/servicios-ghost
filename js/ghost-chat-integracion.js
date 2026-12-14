@@ -1,10 +1,11 @@
-/* Ghost Chat: enlaces de piloto, sin interceptar navegación ni pedidos. */
+/* Ghost Chat: carta y panel de Atemporal Coffee. */
 (function () {
   "use strict";
   const query=new URLSearchParams(location.search);
-  if(query.get("ghost-chat")!=="piloto"||window.parent!==window)return;
+  if(window.parent!==window)return;
+  const pilot=query.get("ghost-chat")==="piloto";
   const isAdmin=/\/admin\.html$/.test(location.pathname);
-  let launch,dialog,frame,activeRest,mode,unread=0,checking=false;
+  let launch,dialog,frame,activeRest,mode,unread=0,checking=false,retry=false;
   let pendingOrder=query.get("ghost-pedido")==="1";
   const make=(tag,cls,label)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(label)n.textContent=label;return n;};
   function badge() {
@@ -22,10 +23,14 @@
     const close=make("button","","Cerrar ×");close.type="button";close.addEventListener("click",()=>dialog.close());bar.append(close);
     frame=make("iframe");frame.title="Conversaciones de Ghost Chat";frame.referrerPolicy="same-origin";frame.addEventListener("load",tell);
     dialog.append(bar,frame);document.body.append(dialog);
-    dialog.addEventListener("close",tell);
+    dialog.addEventListener("close",()=>{
+      tell();
+      if(retry){retry=false;frame.removeAttribute("src");}
+    });
     addEventListener("message",event=>{
       if(event.origin!==location.origin||event.source!==frame.contentWindow||event.data?.ghostChat!==true)return;
       if(event.data.type==="ready")tell();
+      if(!isAdmin&&event.data.type==="retry")retry=true;
       if(event.data.type==="unread"){unread=Math.max(0,Number(event.data.count)||0);badge();}
       if(!isAdmin&&event.data.type==="action"&&["pedido","carta"].includes(event.data.action)){dialog.close();goToExistingOrder(event.data.action==="pedido");}
       if(isAdmin&&event.data.type==="admin-tab"&&["pedidos","almuerzos","restaurantes","ajustes"].includes(event.data.tab)){const tab=document.querySelector(`[data-tab="${event.data.tab}"]`);if(tab&&!tab.hidden&&tab.getClientRects().length){dialog.close();tab.click();}}
@@ -37,6 +42,7 @@
       const url=new URL("ghost-chat.html",location.href);
       url.searchParams.set("restaurante",activeRest);
       if(isAdmin)url.searchParams.set("modo",mode==="supervision"?"supervision":"aliado");
+      else if(!pilot)url.searchParams.set("acceso","invitado");
       frame.src=url.href;
     }
     if(!dialog.open)dialog.showModal();tell();
@@ -72,13 +78,13 @@
       const profile=await window.Store.miPerfil();
       if(!session||!profile||profile.legado){if(launch?.isConnected)launch.remove();resetFrame();return;}
       let side;
-      if(profile.rol==="admin")side="supervision";
+      if(profile.rol==="admin"&&pilot)side="supervision";
       else if(profile.rol==="aliado"&&profile.restaurante_id==="atemporal") {
         const response=await fetch(SUPABASE_URL+"/rest/v1/rpc/ghost_chat_lado",{
           method:"POST",headers:{apikey:SUPABASE_ANON_KEY,Authorization:"Bearer "+session.access_token,"Content-Type":"application/json"},
           body:JSON.stringify({p_restaurante:"atemporal"}),cache:"no-store"
         });
-        if(!response.ok)throw Error("Piloto no disponible");
+        if(!response.ok)throw Error("Chat no disponible");
         side=await response.json();
       }
       if(side!=="restaurante"&&side!=="supervision"){if(launch?.isConnected)launch.remove();resetFrame();return;}

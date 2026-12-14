@@ -6,6 +6,7 @@
   const modo = qs.get("modo") === "aliado" ? "restaurante" : qs.get("modo") === "supervision" ? "supervision" : "cliente";
   const rest = qs.get("restaurante") || "atemporal";
   const standaloneStaff = modo==="restaurante" && qs.get("acceso")==="piloto";
+  const guest=modo==="cliente" && rest==="atemporal" && qs.get("acceso")==="invitado";
   const independentLogin = modo==="cliente" || standaloneStaff;
   const origin = location.origin;
   const embedded = window.parent !== window;
@@ -19,7 +20,7 @@
   const icon = name => { const ns="http://www.w3.org/2000/svg",s=document.createElementNS(ns,"svg"),u=document.createElementNS(ns,"use");s.setAttribute("viewBox","0 0 24 24");s.setAttribute("class","gc-svg");s.setAttribute("fill","none");s.setAttribute("stroke","currentColor");s.setAttribute("stroke-width","1.8");s.setAttribute("stroke-linecap","round");s.setAttribute("stroke-linejoin","round");s.setAttribute("aria-hidden","true");u.setAttribute("href","#gc-i-"+name);s.append(u);return s; };
   let restaurantName="Atemporal Coffee", restaurantLogo="assets/inicio/ghost.webp";
   const presence = (node,on,text) => {node.dataset.online=String(on);node.textContent=text;};
-  function menuURL(order=false){const u=new URL("index.html",location.href);u.searchParams.set("ghost-chat","piloto");if(order)u.searchParams.set("ghost-pedido","1");u.hash="r="+rest;return u.href;}
+  function menuURL(order=false){const u=new URL("index.html",location.href);if(!guest&&(modo==="cliente"||standaloneStaff))u.searchParams.set("ghost-chat","piloto");if(order)u.searchParams.set("ghost-pedido","1");u.hash="r="+rest;return u.href;}
   function visitMenu(order=false){if(embedded){messageParent({type:"action",action:order?"pedido":"carta"});}else location.assign(menuURL(order));}
   function avatar(side,mine=false){const a=el("span","gc-avatar gc-initials gc-message-avatar"+(side==="restaurante"?" gc-coffee-avatar":""));a.setAttribute("aria-hidden","true");a.append(icon(side==="restaurante"?"coffee":"user"));return a;}
   function setWorkspace(ready){document.body.classList.toggle("gc-ready",ready);}
@@ -141,7 +142,7 @@
     try {
       const side=await rpc("ghost_chat_lado",{p_restaurante:rest});
       if(g!==generation)return;
-      if(side!==modo){unavailable("Acceso al piloto no autorizado o desactivado.");return;}
+      if(side!==modo){unavailable("El acceso al chat ya no está disponible.");return;}
       const inbox=await rpc("ghost_chat_bandeja",{p_restaurante:rest});
       if(g!==generation)return;
       rows=inbox||[];
@@ -214,13 +215,28 @@
       .subscribe();
     timer=setInterval(refresh,5000);
   }
+  async function guestSession() {
+    const response=await fetch(SUPABASE_URL+"/functions/v1/ghost-chat-invitado",{
+      method:"POST",headers:{apikey:SUPABASE_ANON_KEY,Authorization:"Bearer "+SUPABASE_ANON_KEY,"X-Ghost-Chat-Key":SUPABASE_ANON_KEY},cache:"no-store"
+    });
+    if(!response.ok)throw Error("No pudimos abrir el chat. Intenta de nuevo en un momento.");
+    const tokens=await response.json();
+    const login=await sb.auth.setSession(tokens);
+    if(login.error)throw login.error;
+    return login.data.session;
+  }
   async function bootSession() {
     clearPrivate();status("Comprobando acceso…");
     const result=await sb.auth.getSession();
-    user=result.data?.session?.user||null;
+    let session=result.data?.session;
+    if(guest && (!session || await rpc("ghost_chat_lado",{p_restaurante:rest})!=="cliente")) {
+      status("Abriendo el chat de Atemporal Coffee…");
+      session=await guestSession();
+    }
+    user=session?.user||null;
     $("gcLogin").hidden=true;
     if(!user) {
-      if(independentLogin){$("gcLogin").hidden=false;status("Ingresa con tu cuenta de prueba.");}
+      if(independentLogin&&!guest){$("gcLogin").hidden=false;status("Ingresa con tu cuenta de prueba.");}
       else status("Inicia sesión en el panel de Servicio Ghost y vuelve a abrir Mensajes.");
       return;
     }
@@ -231,10 +247,10 @@
       status("Supervisión técnica · sin acceso a conversaciones");return;
     }
     const side=await rpc("ghost_chat_lado",{p_restaurante:rest});
-    if(side!==modo){unavailable("Cuenta sin autorización para este piloto.");if(independentLogin){$("gcLogin").hidden=false;}return;}
+    if(side!==modo){unavailable("Esta cuenta no tiene acceso al chat.");if(independentLogin&&!guest){$("gcLogin").hidden=false;}return;}
     $("gcWorkspace").hidden=false;setWorkspace(true);
     $("gcWorkspace").classList.remove("gc-thread-open");
-    $("gcInbox").hidden=modo==="cliente";$("gcNav").hidden=modo==="cliente";$("gcStaffTop").hidden=modo==="cliente";$("gcEmpty").hidden=modo==="cliente";$("gcCustomerActions").hidden=modo!=="cliente";$("gcCustomerBack").hidden=modo!=="cliente";$("gcAdminLinks").hidden=modo!=="restaurante"||!embedded||standaloneStaff;$("gcStaffMenu").hidden=modo!=="restaurante";$("gcOptions").hidden=!independentLogin||modo!=="cliente";
+    $("gcInbox").hidden=modo==="cliente";$("gcNav").hidden=modo==="cliente";$("gcStaffTop").hidden=modo==="cliente";$("gcEmpty").hidden=modo==="cliente";$("gcCustomerActions").hidden=modo!=="cliente";$("gcCustomerBack").hidden=modo!=="cliente";$("gcAdminLinks").hidden=modo!=="restaurante"||!embedded||standaloneStaff;$("gcStaffMenu").hidden=modo!=="restaurante";$("gcOptions").hidden=guest||!independentLogin||modo!=="cliente";
     $("gcWorkspace").classList.toggle("gc-customer",modo==="cliente");
     $("gcStaffMenu").href=menuURL();$("gcMenu").href=menuURL();$("gcOrder").href=menuURL(true);$("gcLoginBack").href=menuURL();
     $("gcSignOut").hidden=!independentLogin;
@@ -333,10 +349,13 @@
     if(!/^[a-z0-9-]{1,80}$/.test(rest)||!window.supabase||typeof SUPABASE_URL!=="string"||typeof SUPABASE_ANON_KEY!=="string")throw Error("Configuración no disponible");
     $("gcLoginIntro").textContent=standaloneStaff?"Gestiona las conversaciones de Atemporal Coffee. Esta cuenta solo tiene acceso al chat de prueba.":"Habla directamente con tu restaurante. Ingresa con tu cuenta de prueba autorizada.";
     $("gcLoginBack").href=menuURL();
-    const options=independentLogin?{auth:{storageKey:standaloneStaff?"ghost-chat-aliado-piloto-auth-v1":"ghost-chat-cliente-auth-v1",detectSessionInUrl:false}}:{auth:{detectSessionInUrl:false}};
+    const options=independentLogin?{auth:{storageKey:standaloneStaff?"ghost-chat-aliado-piloto-auth-v1":guest?"ghost-chat-invitado-auth-v1":"ghost-chat-cliente-auth-v1",detectSessionInUrl:false}}:{auth:{detectSessionInUrl:false}};
     sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,options);
     sb.auth.onAuthStateChange((event)=>{if(event==="SIGNED_OUT"){user=null;clearPrivate();status("Sesión cerrada.");}});
     messageParent({type:"ready"});
-    bootSession().catch(()=>unavailable("Chat no disponible. Verifica la migración y el acceso del piloto."));
+    bootSession().catch(()=>{
+      unavailable("No pudimos abrir el chat. Ciérralo y vuelve a intentar.");
+      if(guest)messageParent({type:"retry"});
+    });
   }catch(_){status("No pudimos conectar Ghost Chat.");}
 })();

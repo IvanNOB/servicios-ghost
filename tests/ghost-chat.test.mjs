@@ -5,7 +5,10 @@ import { chromium } from "playwright";
 import { iniciarServidor } from "./servidor.mjs";
 const ID="c0000000-0000-0000-0000-000000000001";
 const mock=`window.supabase={createClient(){
- const side=new URLSearchParams(location.search).get("modo")==="aliado"?"restaurante":"cliente";
+ const options=new URLSearchParams(location.search);
+ const side=options.get("modo")==="aliado"?"restaurante":"cliente";
+ const session={access_token:"mock-token",user:{id:side==="cliente"?"10000000-0000-0000-0000-000000000001":"10000000-0000-0000-0000-000000000003"}};
+ let active=options.get("acceso")==="invitado"?null:session;
  const req=async(action,args={})=>{const r=await fetch("/__ghost-chat-mock",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({side,action,args})});return r.json()};
  const builder=(table)=>{const args={table};const q={
  select(){return q},eq(k,v){args[k]=v;return q},gt(k,v){args.gt=v;return q},lt(k,v){args.lt=v;return q},
@@ -14,7 +17,7 @@ const mock=`window.supabase={createClient(){
  };return q};
  const channel={on(){return channel},subscribe(){return channel}};
  return {rpc:(name,args)=>req(name,args),from:builder,channel:()=>channel,removeChannel:async()=>{},realtime:{setAuth:async()=>{}},
- auth:{getSession:async()=>({data:{session:{access_token:"mock-token",user:{id:side==="cliente"?"10000000-0000-0000-0000-000000000001":"10000000-0000-0000-0000-000000000003"}}}}),onAuthStateChange:()=>{},signOut:async()=>({})},
+ auth:{getSession:async()=>({data:{session:active}}),setSession:async()=>({data:{session:active=session}}),onAuthStateChange:()=>{},signOut:async()=>({})},
  functions:{invoke:async(name,o)=>{const uid=side==="cliente"?"10000000-0000-0000-0000-000000000001":"10000000-0000-0000-0000-000000000003";
  const path=o.headers["X-Ghost-Chat-Conversacion"]+"/"+uid+"/"+o.headers["X-Ghost-Chat-Clave"]+".jpg";
  return req("upload",{path,size:o.body.size,type:o.body.type});}},
@@ -22,6 +25,7 @@ const mock=`window.supabase={createClient(){
 }};`;
 test("Ghost Chat: cliente y aliado conversan, lectura, foto y búsqueda sin recargar", {timeout:65000}, async()=>{
  const s=await iniciarServidor();const browser=await chromium.launch();const context=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:"block"});
+ let altas=0;
  const rows=[];const reads={cliente:0,restaurante:0};const files=new Set();const errors=[];
  await context.route("**/js/vendor/supabase-js.js",r=>r.fulfill({contentType:"application/javascript",body:mock}));
  await context.route("**/__ghost-chat-mock",async route=>{
@@ -45,15 +49,23 @@ test("Ghost Chat: cliente y aliado conversan, lectura, foto y búsqueda sin reca
    }
    await route.fulfill({contentType:"application/json",body:JSON.stringify({data,error})});
  });
+ await context.route("**/functions/v1/ghost-chat-invitado", async route=>{
+   altas++;
+   await route.fulfill({json:{access_token:"mock-token",refresh_token:"mock-refresh"},headers:{"Access-Control-Allow-Origin":"*"}});
+ });
  const client=await context.newPage();const staff=await context.newPage();
  for(const p of [client,staff])p.on("pageerror",e=>errors.push(e.message));
  try{
-   await client.goto(s.url+"ghost-chat.html?restaurante=atemporal");
+   await client.goto(s.url+"ghost-chat.html?restaurante=atemporal&acceso=invitado");
    await staff.goto(s.url+"ghost-chat.html?modo=aliado&restaurante=atemporal");
    await client.bringToFront();
    await client.locator("#gcCustomerActions").waitFor({state:"visible"});
+   assert.equal(altas,1);
+   assert.equal(await client.locator("#gcLogin").isVisible(),false);
    assert.equal(await client.locator("#gcOrder").getAttribute("href").then(h=>new URL(h).searchParams.get("ghost-pedido")),"1");
-   assert.equal(await client.locator("#gcMenu").getAttribute("href").then(h=>new URL(h).hash),"#r=atemporal");
+   const menu=new URL(await client.locator("#gcMenu").getAttribute("href"));
+   assert.equal(menu.hash,"#r=atemporal");
+   assert.equal(menu.search,"");
    assert.equal(await client.locator("#gcMap").getAttribute("href").then(h=>new URL(h).hostname),"www.google.com");
    await client.locator("#gcEmoji").click();await client.locator("[data-gc-emoji='☕']").click();assert.equal(await client.locator("#gcText").inputValue(),"☕");
    await client.locator("#gcText").fill("¿Tienen café helado? <script>prueba</script>");
