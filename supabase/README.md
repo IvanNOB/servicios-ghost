@@ -20,6 +20,8 @@ Supabase → **SQL Editor → New query → pegar → Run**.
 
 | 013 | `migraciones/013_ghost_chat.sql` | Ghost Chat: conversaciones privadas, permisos, lectura, Realtime y fotos. Piloto inactivo por defecto. Ver `GHOST-CHAT.md`. |
 
+| 014 | `migraciones/014_ghost_chat_piloto_cuentas.sql` | Acceso temporal solo al chat, sin perfiles administrativos. |
+
 Todas se pueden volver a ejecutar sin borrar datos (`create or replace`,
 `if not exists`, `drop … if exists`). Una migración posterior puede
 redefinir una función de una anterior: **la versión vigente es la del
@@ -32,6 +34,6 @@ Ejecuta `verificar.sql` (solo lee). Muestra cada migración como `OK` o
 
 ## Cambios nuevos
 
-Crea el siguiente número (`014_descripcion.sql`), escríbelo para que se
+Crea el siguiente número (`015_descripcion.sql`), escríbelo para que se
 pueda ejecutar varias veces y añade una línea en `verificar.sql` con un
 objeto que solo exista después de aplicarlo.

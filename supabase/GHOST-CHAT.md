@@ -78,3 +78,7 @@ El futuro envío de productos se diseñará como una referencia de catálogo (id
 ## Prueba integral con Supabase local
 
 El workflow `Ghost Chat - Supabase real de pruebas` usa la CLI oficial para levantar Auth, PostgreSQL, PostgREST, Realtime, Storage y Edge en un runner descartable, aplica las migraciones existentes y crea cuentas sintéticas. El script `supabase/tests/ghost_chat_e2e.mjs` rechaza URL remotas; no usa datos o credenciales de producción. Comprueba WebSocket real, RLS, respuesta humana, adjuntos, invalidación de cargas directas y persistencia. Las pruebas no requieren contratar otro proyecto de Supabase. La publicación sigue condicionada al resultado real de estas verificaciones.
+
+## Acceso de prueba sin perfil administrativo
+
+La migración 014 permite autorizar una cuenta de restaurante exclusivamente para Ghost Chat mediante `solo_chat=true` y `vence_en` obligatorio en la autorización. Debe carecer de perfil admin o aliado. El acceso independiente es `ghost-chat.html?modo=aliado&acceso=piloto&restaurante=atemporal` y usa su propia sesión. Las cuentas cliente pueden tener igualmente una fecha de expiración. No se conceden permisos sobre pedidos reales. Los aliados de producción conservan el requisito de perfil y autorización individual. No guardar contraseñas de prueba en GitHub.

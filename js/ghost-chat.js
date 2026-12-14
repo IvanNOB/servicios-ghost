@@ -5,6 +5,8 @@
   const qs = new URLSearchParams(location.search);
   const modo = qs.get("modo") === "aliado" ? "restaurante" : qs.get("modo") === "supervision" ? "supervision" : "cliente";
   const rest = qs.get("restaurante") || "atemporal";
+  const standaloneStaff = modo==="restaurante" && qs.get("acceso")==="piloto";
+  const independentLogin = modo==="cliente" || standaloneStaff;
   const origin = location.origin;
   const embedded = window.parent !== window;
   let active = !embedded, sb, user, conv, channel, timer, heartbeatAt = 0, present = false, generation = 0;
@@ -206,7 +208,7 @@
     user=result.data?.session?.user||null;
     $("gcLogin").hidden=true;
     if(!user) {
-      if(modo==="cliente"){$("gcLogin").hidden=false;status("Ingresa con tu cuenta de prueba.");}
+      if(independentLogin){$("gcLogin").hidden=false;status("Ingresa con tu cuenta de prueba.");}
       else status("Inicia sesión en el panel de Servicio Ghost y vuelve a abrir Mensajes.");
       return;
     }
@@ -217,11 +219,12 @@
       status("Supervisión técnica · sin acceso a conversaciones");return;
     }
     const side=await rpc("ghost_chat_lado",{p_restaurante:rest});
-    if(side!==modo){unavailable("Cuenta sin autorización para este piloto.");if(modo==="cliente"){$("gcLogin").hidden=false;}return;}
+    if(side!==modo){unavailable("Cuenta sin autorización para este piloto.");if(independentLogin){$("gcLogin").hidden=false;}return;}
     $("gcWorkspace").hidden=false;
     $("gcInbox").hidden=modo==="cliente";
     $("gcWorkspace").classList.toggle("gc-customer",modo==="cliente");
-    $("gcSignOut").hidden=modo!=="cliente";
+    $("gcSignOut").hidden=!independentLogin;
+    $("gcPilotSignOut").hidden=!standaloneStaff;
     if(modo==="cliente") {
       conv=await rpc("ghost_chat_abrir",{p_restaurante:rest});
       const r=await sb.from("restaurantes").select("nombre,logo").eq("id",rest).single();
@@ -286,7 +289,9 @@
     catch(_){status("No pudimos iniciar sesión. Revisa tus credenciales y acceso de prueba.");}
     finally{b.disabled=false;}
   });
-  $("gcSignOut").addEventListener("click",async()=>{await sb.auth.signOut({scope:"local"});location.reload();});
+  async function signOut(){await sb.auth.signOut({scope:"local"});location.reload();}
+  $("gcSignOut").addEventListener("click",signOut);
+  $("gcPilotSignOut").addEventListener("click",signOut);
   $("gcSearch").addEventListener("input",renderList);$("gcPending").addEventListener("change",renderList);
   $("gcBack").addEventListener("click",()=>{$("gcWorkspace").classList.remove("gc-thread-open");$("gcThread").hidden=true;conv=null;messages.clear();rendered="";receipt=0;renderList();});
   $("gcOlder").addEventListener("click",async()=>{
@@ -305,7 +310,7 @@
   addEventListener("pagehide",()=>{if(channel)sb.removeChannel(channel);if(timer)clearInterval(timer);});
   try {
     if(!/^[a-z0-9-]{1,80}$/.test(rest)||!window.supabase||typeof SUPABASE_URL!=="string"||typeof SUPABASE_ANON_KEY!=="string")throw Error("Configuración no disponible");
-    const options=modo==="cliente"?{auth:{storageKey:"ghost-chat-cliente-auth-v1",detectSessionInUrl:false}}:{auth:{detectSessionInUrl:false}};
+    const options=independentLogin?{auth:{storageKey:standaloneStaff?"ghost-chat-aliado-piloto-auth-v1":"ghost-chat-cliente-auth-v1",detectSessionInUrl:false}}:{auth:{detectSessionInUrl:false}};
     sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,options);
     sb.auth.onAuthStateChange((event)=>{if(event==="SIGNED_OUT"){user=null;clearPrivate();status("Sesión cerrada.");}});
     messageParent({type:"ready"});
