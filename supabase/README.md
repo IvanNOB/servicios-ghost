@@ -18,6 +18,8 @@ Supabase → **SQL Editor → New query → pegar → Run**.
 | 011 | `migraciones/011_seguridad_roles_medios.sql` | Reduce privilegios y restringe fotos y datos de entrega. |
 | 012 | `migraciones/012_seguridad_seguimiento.sql` | Límite de pedidos por minuto y seguimiento sin datos sensibles. |
 
+| 013 | `migraciones/013_ghost_chat.sql` | Ghost Chat: conversaciones privadas, permisos, lectura, Realtime y fotos. Piloto inactivo por defecto. Ver `GHOST-CHAT.md`. |
+
 Todas se pueden volver a ejecutar sin borrar datos (`create or replace`,
 `if not exists`, `drop … if exists`). Una migración posterior puede
 redefinir una función de una anterior: **la versión vigente es la del
@@ -30,6 +32,6 @@ Ejecuta `verificar.sql` (solo lee). Muestra cada migración como `OK` o
 
 ## Cambios nuevos
 
-Crea el siguiente número (`013_descripcion.sql`), escríbelo para que se
+Crea el siguiente número (`014_descripcion.sql`), escríbelo para que se
 pueda ejecutar varias veces y añade una línea en `verificar.sql` con un
 objeto que solo exista después de aplicarlo.

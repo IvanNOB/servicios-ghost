@@ -116,7 +116,7 @@ create policy ghost_chat_foto_delete on storage.objects for delete to authentica
 );
 -- Restricciones incluso si existen otras políticas permisivas de storage.
 drop policy if exists ghost_chat_foto_guardia_insert on storage.objects;
-create policy ghost_chat_foto_guardia_insert on storage.objects as restrictive for insert to authenticated with check (bucket_id<>'ghost-chat' or public.ghost_chat_puede_foto(name,true));
+create policy ghost_chat_foto_guardia_insert on storage.objects as restrictive for insert to anon,authenticated with check (bucket_id<>'ghost-chat' or public.ghost_chat_puede_foto(name,true));
 drop policy if exists ghost_chat_foto_guardia_select on storage.objects;
 create policy ghost_chat_foto_guardia_select on storage.objects as restrictive for select to anon,authenticated using (bucket_id<>'ghost-chat' or (auth.uid() is not null and public.ghost_chat_puede_foto(name,false)));
 drop policy if exists ghost_chat_foto_guardia_update on storage.objects;

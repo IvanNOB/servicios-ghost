@@ -45,7 +45,7 @@
   }
   function unavailable(msg) { clearPrivate();status(msg); }
   function safeLogo(value) {
-    try { const u=new URL(value,location.href);return u.origin===origin || u.origin===new URL(SUPABASE_URL).origin?u.href:"assets/inicio/ghost.webp"; }
+    try { if(!value)return "assets/inicio/ghost.webp";const u=new URL(value,location.href);return u.origin===origin || u.origin===new URL(SUPABASE_URL).origin?u.href:"assets/inicio/ghost.webp"; }
     catch (_) { return "assets/inicio/ghost.webp"; }
   }
   function renderList() {
@@ -116,6 +116,10 @@
     if(before!==undefined)q=q.lt("id",before);
     const r=await q;if(r.error)throw r.error;return r.data||[];
   }
+  async function getNewMessages(target,after) {
+    const result=await sb.from("ghost_chat_mensajes").select("id,conversacion_id,lado,texto,foto,creado_en").eq("conversacion_id",target).gt("id",after).order("id",{ascending:true}).limit(50);
+    if(result.error)throw result.error;return result.data||[];
+  }
   async function refresh() {
     if(!user||modo==="supervision")return;
     if(refreshing){again=true;return;}
@@ -134,10 +138,22 @@
       if(modo==="restaurante")renderList();
       if(conv && !rows.some(r=>r.id===conv)) {unavailable("Esta conversación ya no está disponible.");return;}
       if(conv) {
-        const target=conv, latest=await getMessages(target);
-        if(g!==generation||target!==conv)return;
-        if(messages.size===0)older=latest.length===50;
-        for(const m of latest)messages.set(m.id,m);
+        const target=conv;
+        if(!messages.size) {
+          const latest=await getMessages(target);
+          if(g!==generation||target!==conv)return;
+          older=latest.length===50;
+          for(const m of latest)messages.set(m.id,m);
+        } else {
+          // No perder mensajes aunque lleguen más de cincuenta entre dos sincronizaciones.
+          for(let page=0;page<10;page++) {
+            const cursor=Math.max(...Array.from(messages.keys()).map(Number));
+            const latest=await getNewMessages(target,cursor);
+            if(g!==generation||target!==conv)return;
+            for(const m of latest)messages.set(m.id,m);
+            if(latest.length<50)break;
+          }
+        }
         renderThread();
         await markRead();
       }
