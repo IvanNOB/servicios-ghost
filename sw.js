@@ -10,6 +10,9 @@ var CACHE = "ghost-eff3019adc";
 var BASICOS = [
   "./",
   "index.html",
+  "assets/inicio/aviso-whatsapp.webp",
+  "css/aviso-continuidad.css?v=c7afdbe919",
+  "js/aviso-continuidad.js?v=d14b606786",
   "css/carga.min.css?v=a6c45146df",
   "css/fuentes.min.css?v=252e691cb1",
   "assets/fuentes/dmsans-latin.woff2",
