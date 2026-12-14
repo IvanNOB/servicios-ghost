@@ -55,6 +55,13 @@ jobs:
           source /tmp/ghost-local.env
           set +a
           node supabase/tests/ghost_chat_e2e.mjs
+      - name: Diagnóstico Realtime y Edge si falla la prueba
+        if: failure()
+        run: |
+          docker ps --format '{{.Names}}' | grep -E 'supabase_(realtime|edge_runtime)' | while read -r name; do
+            echo "Contenedor: $name"
+            docker logs --tail 100 "$name" 2>&1 | sed -E 's/eyJ[A-Za-z0-9_.-]+/[JWT oculto]/g; s/sb_secret_[A-Za-z0-9_-]+/[secreto oculto]/g; s/sb_publishable_[A-Za-z0-9_-]+/[clave publica oculta]/g'
+          done
       - name: Detener instancia temporal
         if: always()
         run: supabase stop

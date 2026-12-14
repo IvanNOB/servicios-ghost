@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { spawnSync } from "node:child_process";
-import { readFileSync,writeFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { chromium } from "playwright";
 
@@ -43,6 +43,7 @@ const rpc=(u,name,body={})=>api("/rest/v1/rpc/"+name,{token:u.token,body});
 async function success(p){const x=await p;assert.equal(x.ok,true,"HTTP "+x.status+" "+JSON.stringify(x.data).slice(0,500));return x.data;}
 const conv=await success(rpc(customer,"ghost_chat_abrir",{p_restaurante:"atemporal"}));
 const convOther=await success(rpc(other,"ghost_chat_abrir",{p_restaurante:"atemporal"}));
+const foreignConv=await success(rpc(other,"ghost_chat_abrir",{p_restaurante:"fenix-prueba"}));
 assert.notEqual(conv,convOther);
 assert.equal((await rpc(foreign,"ghost_chat_enviar",{p_conversacion:conv,p_texto:"NO",p_foto:null,p_clave:uuid()})).ok,false);
 console.log("Auth real y conversaciones separadas: OK");
@@ -84,10 +85,13 @@ try {
       window.sb=supabase.createClient(url,key,{auth:{persistSession:false,autoRefreshToken:false}});
       const login=await sb.auth.signInWithPassword({email,password});
       if(login.error)throw login.error;
+      await sb.realtime.setAuth(login.data.session.access_token);
       window.events=[];
+      window.channelStatus=[];
       await new Promise((resolve,reject)=>{
         const timeout=setTimeout(()=>reject(Error("Realtime no conectó")),15000);
         sb.channel("test-"+crypto.randomUUID()).on("postgres_changes",{event:"INSERT",schema:"public",table:"ghost_chat_mensajes"},payload=>events.push(payload.new)).subscribe(status=>{
+          window.channelStatus.push(status);
           if(status==="SUBSCRIBED"){clearTimeout(timeout);resolve();}
           else if(status==="CHANNEL_ERROR"||status==="TIMED_OUT"){clearTimeout(timeout);reject(Error(status));}
         });
@@ -95,10 +99,26 @@ try {
     },{url:URL_LOCAL,key:ANON,email:user.email,password});
   }
   await subscribe(watch,staff);await subscribe(deny,foreign);
-  const id=await success(rpc(customer,"ghost_chat_enviar",{p_conversacion:conv,p_texto:"Hola desde la prueba real",p_foto:null,p_clave:uuid()}));
-  await watch.waitForFunction(id=>events.some(e=>e.id===id),id,{timeout:15000});
-  await new Promise(r=>setTimeout(r,700));
-  assert.equal(await deny.evaluate(()=>events.length),0,"Fénix recibió evento ajeno");
+  // Confirmar permisos de SELECT antes de diagnosticar WebSocket.
+  await success(api("/rest/v1/ghost_chat_conversaciones?select=id&id=eq."+conv,{token:staff.token})).then(rows=>assert.equal(rows.length,1));
+  // Realtime puede necesitar inicializar la réplica local tras crear la publicación.
+  // Enviar mensajes de prueba distintos hasta recibir un evento real; nunca aprobar por polling.
+  let id, delivered=false;
+  for(let n=0;n<3;n++){
+    id=await success(rpc(customer,"ghost_chat_enviar",{p_conversacion:conv,p_texto:"Hola desde la prueba real "+(n+1),p_foto:null,p_clave:uuid()}));
+    try {
+      await watch.waitForFunction(id=>events.some(e=>String(e.id)===String(id)),id,{timeout:15000});
+      delivered=true;break;
+    } catch(error) {
+      console.log("Intento Realtime",n+1,await watch.evaluate(()=>({estados:channelStatus,eventos:events.map(e=>({id:e.id,tipo:typeof e.id}))})));
+      if(n===2)throw error;
+    }
+  }
+  assert.ok(delivered,"Atemporal debe recibir evento real por WebSocket");
+  const foreignId=await success(rpc(other,"ghost_chat_enviar",{p_conversacion:foreignConv,p_texto:"Control positivo Fénix",p_foto:null,p_clave:uuid()}));
+  await deny.waitForFunction(id=>events.some(e=>String(e.id)===String(id)),foreignId,{timeout:15000});
+  assert.equal(await deny.evaluate(c=>events.some(e=>e.conversacion_id===c),conv),false,"Fénix recibió evento ajeno");
+  assert.equal(await watch.evaluate(c=>events.some(e=>e.conversacion_id===c),foreignConv),false,"Atemporal recibió evento de Fénix");
   for(const u of [other,foreign,supervisor]){
     const r=await success(api("/rest/v1/ghost_chat_mensajes?select=id&conversacion_id=eq."+conv,{token:u.token}));
     assert.equal(r.length,0,"Historial privado filtrado por RLS");

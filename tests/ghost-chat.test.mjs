@@ -13,8 +13,8 @@ const mock=`window.supabase={createClient(){
  then(ok,bad){return req("select",args).then(ok,bad)}
  };return q};
  const channel={on(){return channel},subscribe(){return channel}};
- return {rpc:(name,args)=>req(name,args),from:builder,channel:()=>channel,removeChannel:async()=>{},
- auth:{getSession:async()=>({data:{session:{user:{id:side==="cliente"?"10000000-0000-0000-0000-000000000001":"10000000-0000-0000-0000-000000000003"}}}}),onAuthStateChange:()=>{},signOut:async()=>({})},
+ return {rpc:(name,args)=>req(name,args),from:builder,channel:()=>channel,removeChannel:async()=>{},realtime:{setAuth:async()=>{}},
+ auth:{getSession:async()=>({data:{session:{access_token:"mock-token",user:{id:side==="cliente"?"10000000-0000-0000-0000-000000000001":"10000000-0000-0000-0000-000000000003"}}}}),onAuthStateChange:()=>{},signOut:async()=>({})},
  functions:{invoke:async(name,o)=>{const uid=side==="cliente"?"10000000-0000-0000-0000-000000000001":"10000000-0000-0000-0000-000000000003";
  const path=o.headers["X-Ghost-Chat-Conversacion"]+"/"+uid+"/"+o.headers["X-Ghost-Chat-Clave"]+".jpg";
  return req("upload",{path,size:o.body.size,type:o.body.type});}},

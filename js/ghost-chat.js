@@ -183,7 +183,17 @@
     $("gcThread").hidden=false;$("gcWorkspace").classList.add("gc-thread-open");$("gcBack").hidden=false;
     $("gcMessages").replaceChildren();renderList();refresh();
   }
-  function startRealtime() {
+  async function startRealtime() {
+    const g=generation;
+    try {
+      const session=await sb.auth.getSession();
+      if(session.error)throw session.error;
+      if(!session.data?.session?.access_token)throw Error("Sesión no disponible");
+      await sb.realtime.setAuth(session.data.session.access_token);
+    } catch (_) {
+      if(g===generation)status("Sin conexión en tiempo real; sincronizando mensajes.");
+    }
+    if(g!==generation)return;
     channel=sb.channel("ghost-chat-"+crypto.randomUUID())
       .on("postgres_changes",{event:"INSERT",schema:"public",table:"ghost_chat_mensajes"},refresh)
       .on("postgres_changes",{event:"UPDATE",schema:"public",table:"ghost_chat_conversaciones"},refresh)
@@ -219,7 +229,7 @@
       $("gcName").textContent=r.data.nombre;$("gcLogo").src=safeLogo(r.data.logo);$("gcLogo").hidden=false;$("gcAvatar").hidden=true;
       $("gcThread").hidden=false;
     }
-    startRealtime();await refresh();
+    await startRealtime();await refresh();
   }
   // Validación de tipo real + decodificación + recodificación sin metadatos.
   async function validatePhoto(file) {
