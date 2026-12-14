@@ -24,9 +24,9 @@ const mock=`window.supabase={createClient(){
  return req("upload",{path,size:o.body.size,type:o.body.type});}},
  storage:{from:()=>({createSignedUrl:async(path)=>req("photo",{path})})}};
 }};`;
-test("Ghost Chat: cliente y aliado conversan, lectura, foto y búsqueda sin recargar", {timeout:65000}, async()=>{
+test("Ghost Chat: cliente y aliado conversan, lectura, foto y búsqueda sin recargar y pedido confirmado", {timeout:110000}, async()=>{
  const s=await iniciarServidor();const browser=await chromium.launch();const context=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:"block"});
- let altas=0;
+ let altas=0,ventas=0;
  const rows=[];const reads={cliente:0,restaurante:0};const files=new Set();const errors=[];
  await context.route("**/js/vendor/supabase-js.js",r=>r.fulfill({contentType:"application/javascript",body:mock}));
  await context.route("**/__ghost-chat-mock",async route=>{
@@ -37,6 +37,34 @@ test("Ghost Chat: cliente y aliado conversan, lectura, foto y búsqueda sin reca
     case "ghost_chat_latido":data=true;break;
     case "ghost_chat_bandeja":{
       const last=rows.at(-1);data=[{id:ID,nombre:"Cliente de prueba",ultimo:last?.texto||"",ultimo_en:last?.creado_en||null,cliente_leido:reads.cliente,restaurante_leido:reads.restaurante,sin_leer:rows.filter(x=>x.lado!==side&&x.id>reads[side]).length}];break;
+    }
+    case "ghost_chat_pedido":{
+      assert.equal(args.p_conversacion,ID);
+      if(args.p_accion==="carta"){
+        data={id:"antojo-house",nombre:"Antojo House",abierto:true,tarifa:3000,barrios:[],carta:[
+          {sec:"Salados",items:[{n:"Panini",id:"pan",p:12000,opciones:[{nombre:"Tamaño",opciones:[{n:"Sencillo"},{n:"Doble",precio:6500}]}]},
+            {n:"Agotado",id:"fuera",p:3000,agotado:true}],adiciones:[{n:"Queso extra",precio:2500}]},
+          {sec:"Postres",items:[{n:"Torta",id:"torta",p:7500}]}
+        ]}; break;
+      }
+      const previous=rows.filter(m=>m.pedido).at(-1);
+      assert.equal(args.p_anterior,previous?.id||0);
+      const req=args.p_datos;
+      let pedido=previous?.pedido;
+      if(["solicitar","proponer"].includes(args.p_accion)){
+        const staffAction=args.p_accion==="proponer";
+        assert.equal(side,staffAction?"restaurante":"cliente");
+        pedido={estado:staffAction?"propuesto":"solicitado",items:req.items,entrega:req.entrega,subtotal:req.items.reduce((n,x)=>n+x.subtotal,0)};
+      }else if(args.p_accion==="cambios")pedido={...pedido,estado:"cambios",cambios:req.texto};
+      else if(args.p_accion==="confirmar"){
+        assert.equal(side,"cliente");assert.deepEqual(Object.keys(req).sort(),["nombre","telefono"]);
+        assert.equal(pedido.estado,"propuesto");assert.equal(pedido.subtotal,14500);
+        assert.equal(pedido.entrega.domicilio,3000);assert.equal(pedido.items[0].nota,"Sin salsa");
+        assert.equal(pedido.items[0].plato_id,"pan--sencillo-mas-queso-extra");
+        pedido={...pedido,estado:"confirmado",codigo:"GH-ABCDEFGHJK"};ventas++;
+      }else throw Error("Acción de pedido inesperada");
+      data={id:rows.length+1,codigo:pedido.codigo};
+      rows.push({id:data.id,conversacion_id:ID,lado:side,texto:args.p_accion,pedido,creado_en:new Date().toISOString()});break;
     }
     case "ghost_chat_enviar":
       if(args.p_foto&&!files.has(args.p_foto)){error={code:"22023"};break;}
@@ -96,6 +124,31 @@ test("Ghost Chat: cliente y aliado conversan, lectura, foto y búsqueda sin reca
    assert.equal(await client.locator(".gc-message.gc-own").first().isVisible(),true);
    assert.equal(await client.locator(".gc-message-row").count(),3);
    assert.equal(await client.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+   // La solicitud no sale del chat. Solo la confirmación final registra la venta.
+   const btn=(p,name)=>p.getByRole("button",{name,exact:typeof name==="string"});
+   await client.bringToFront();await client.locator("#gcOrder").click();
+   assert.equal(await btn(client,/Agotado/).isDisabled(),true);
+   await btn(client,"Postres").click();assert.equal(await btn(client,/Panini/).count(),0);
+   await client.getByRole("searchbox",{name:"Buscar producto"}).fill("panini");
+   await btn(client,/Panini/).click();await client.getByRole("radio",{name:"Sencillo"}).check();
+   await client.getByRole("checkbox",{name:/Queso extra/}).check();
+   await client.getByPlaceholder("Ej. Sin cebolla").fill("Sin salsa");
+   await btn(client,"Agregar una unidad de Panini").click();await btn(client,"Agregar al pedido").click();
+   await btn(client,"Pedir por chat").click();
+   await staff.bringToFront();await staff.getByText("Solicitud de pedido",{exact:true}).waitFor({timeout:12000});
+   await btn(staff,"Tomar pedido").click();await btn(staff,"Editar entrega y pago").click();
+   await staff.getByLabel("Dirección de entrega").fill("Parque principal");await btn(staff,"Guardar cambios").click();
+   await btn(staff,"Enviar resumen").click();
+   await client.bringToFront();await btn(client,"Pedir cambios").click({timeout:12000});
+   await client.getByLabel("¿Qué quieres cambiar?").fill("Solo uno");await btn(client,"Enviar al restaurante").click();
+   await staff.bringToFront();await staff.getByText("Solo uno",{exact:true}).waitFor({timeout:12000});
+   assert.equal(ventas,0);await btn(staff,"Tomar pedido").click();
+   await btn(staff,/Quitar una unidad/).click();await btn(staff,"Enviar resumen").click();
+   await client.bringToFront();await btn(client,"Confirmar pedido").click({timeout:12000});
+   await client.getByRole("dialog").getByLabel("Nombre").fill("Cliente de prueba");
+   await client.getByLabel("Celular de 10 dígitos").fill("3000000000");await btn(client,"Confirmar y enviar").click();
+   await client.getByText("GH-ABCDEFGHJK",{exact:true}).waitFor({timeout:12000});
+   assert.equal(ventas,1);assert.equal(await btn(client,"Confirmar pedido").count(),0);
    assert.deepEqual(errors,[]);
  }finally{await browser.close();await s.cerrar();}
 });

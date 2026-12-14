@@ -1,4 +1,4 @@
-/* Ghost Chat — mensajería humana, sin relación con carrito o pedidos. */
+/* Ghost Chat — mensajería y pedidos entre el cliente y su restaurante. */
 (function () {
   "use strict";
   const $ = id => document.getElementById(id);
@@ -42,7 +42,11 @@
     if(r.error) throw r.error;
     return r.data;
   }
+  const pedidos = (guest || (modo==="restaurante" && !standaloneStaff)) && window.GhostPedidos
+    ? window.GhostPedidos({$, rpc, el, icon, rest, modo, safeLogo, refresh, scrollBottom, thread:()=>conv,
+        isActive:permitted}) : null;
   function clearPrivate() {
+    pedidos?.reset();
     generation++;
     if(timer) clearInterval(timer);
     timer=null;
@@ -100,9 +104,11 @@
     rendered=signature;list.replaceChildren();
     if(!sorted.length)list.append(el("p","gc-thread-empty","Envía tu primer mensaje. Estás en una conversación privada con el restaurante."));
     const g=generation;let lastDay="";const dayFormat=new Intl.DateTimeFormat("es-CO",{timeZone:"America/Bogota",day:"numeric",month:"long",year:"numeric"});
+    pedidos?.sync(sorted);
     for(const m of sorted) {
       const mine=m.lado===modo;
       const day=fmt(m.creado_en,dayFormat);if(day&&day!==lastDay){list.append(el("div","gc-date-chip",day));lastDay=day;}
+      if(pedidos?.display(m,list))continue;
       const row=el("div","gc-message-row"+(mine?" gc-row-own":""));row.append(avatar(m.lado,mine));
       const item=el("article","gc-message"+(mine?" gc-own":""));row.append(item);list.append(row);
       if(m.texto)item.append(el("p","",m.texto));
@@ -126,12 +132,12 @@
     catch(_){/* La próxima actualización reintenta. */}
   }
   async function getMessages(target,before) {
-    let q=sb.from("ghost_chat_mensajes").select("id,conversacion_id,lado,texto,foto,creado_en").eq("conversacion_id",target).order("id",{ascending:false}).limit(50);
+    let q=sb.from("ghost_chat_mensajes").select("id,conversacion_id,lado,texto,foto,creado_en,pedido").eq("conversacion_id",target).order("id",{ascending:false}).limit(50);
     if(before!==undefined)q=q.lt("id",before);
     const r=await q;if(r.error)throw r.error;return r.data||[];
   }
   async function getNewMessages(target,after) {
-    const result=await sb.from("ghost_chat_mensajes").select("id,conversacion_id,lado,texto,foto,creado_en").eq("conversacion_id",target).gt("id",after).order("id",{ascending:true}).limit(50);
+    const result=await sb.from("ghost_chat_mensajes").select("id,conversacion_id,lado,texto,foto,creado_en,pedido").eq("conversacion_id",target).gt("id",after).order("id",{ascending:true}).limit(50);
     if(result.error)throw result.error;return result.data||[];
   }
   async function refresh() {
@@ -158,6 +164,13 @@
           if(g!==generation||target!==conv)return;
           older=latest.length===50;
           for(const m of latest)messages.set(m.id,m);
+          if(pedidos && older && !latest.some(m=>m.pedido)){
+            const prev=await sb.from("ghost_chat_mensajes").select("id,conversacion_id,lado,texto,creado_en,pedido")
+              .eq("conversacion_id",target).not("pedido","is",null).order("id",{ascending:false}).limit(1);
+            if(g!==generation||target!==conv)return;
+            if(prev.error){messages.clear();throw prev.error;}
+            pedidos.previous(prev.data?.[0]);
+          }
         } else {
           // No perder mensajes aunque lleguen más de cincuenta entre dos sincronizaciones.
           for(let page=0;page<10;page++) {
@@ -169,6 +182,7 @@
           }
         }
         renderThread();
+        pedidos?.reload();
         await markRead();
       }
       if(Date.now()-heartbeatAt>20000) {
@@ -190,7 +204,7 @@
   }
   function selectThread(id) {
     if(!rows.some(r=>r.id===id))return;
-    conv=id;messages.clear();rendered="";receipt=0;older=true;selectedFile=null;attempt=null;
+    pedidos?.reset();conv=id;messages.clear();rendered="";receipt=0;older=true;selectedFile=null;attempt=null;
     $("gcText").value="";$("gcPhoto").value="";$("gcAttachment").hidden=true;
     const r=rows.find(x=>x.id===id);
     $("gcName").textContent=r.nombre;$("gcLogo").hidden=true;$("gcAvatar").hidden=false;$("gcAvatar").replaceChildren(icon("user"));
@@ -328,12 +342,13 @@
   $("gcPilotSignOut").addEventListener("click",signOut);
   $("gcSearch").addEventListener("input",renderList);$("gcPending").addEventListener("change",renderList);$("gcAll").addEventListener("click",()=>{$("gcPending").checked=false;renderList();});
   $("gcCustomerBack").addEventListener("click",()=>visitMenu());
-  for(const id of ["gcMenu","gcOrder"]){$(id).addEventListener("click",e=>{e.preventDefault();visitMenu(id==="gcOrder");});}
+  $("gcMenu").addEventListener("click",e=>{e.preventDefault();visitMenu();});
+  $("gcOrder").addEventListener("click",e=>{e.preventDefault();if(pedidos)pedidos.open();else visitMenu(true);});
   $("gcNavChat").addEventListener("click",()=>{if(conv)$("gcBack").click();else $("gcSearch").focus();});
   document.querySelectorAll("[data-gc-admin]").forEach(b=>b.addEventListener("click",()=>messageParent({type:"admin-tab",tab:b.dataset.gcAdmin})));
   $("gcEmoji").addEventListener("click",()=>{const panel=$("gcEmojiPanel");panel.hidden=!panel.hidden;$("gcEmoji").setAttribute("aria-expanded",String(!panel.hidden));});
   $("gcEmojiPanel").addEventListener("click",e=>{const b=e.target.closest("[data-gc-emoji]");if(!b)return;const input=$("gcText");const start=input.selectionStart??input.value.length,end=input.selectionEnd??start;if(input.value.length-(end-start)+b.dataset.gcEmoji.length<=2000)input.setRangeText(b.dataset.gcEmoji,start,end,"end");$("gcEmojiPanel").hidden=true;$("gcEmoji").setAttribute("aria-expanded","false");input.focus();});
-  $("gcBack").addEventListener("click",()=>{$("gcWorkspace").classList.remove("gc-thread-open");$("gcThread").hidden=true;$("gcEmpty").hidden=false;conv=null;messages.clear();rendered="";receipt=0;renderList();});
+  $("gcBack").addEventListener("click",()=>{pedidos?.reset();$("gcWorkspace").classList.remove("gc-thread-open");$("gcThread").hidden=true;$("gcEmpty").hidden=false;conv=null;messages.clear();rendered="";receipt=0;renderList();});
   $("gcOlder").addEventListener("click",async()=>{
     const target=conv,g=generation;if(!target||!messages.size)return;
     const before=Math.min(...Array.from(messages.values()).map(m=>Number(m.id)));const h=$("gcHistory"),oldHeight=h.scrollHeight,oldScroll=h.scrollTop;

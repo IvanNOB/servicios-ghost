@@ -8,7 +8,15 @@ Aplicar las migraciones en orden y desplegar la función `ghost-chat-invitado` c
 
 Los pasos siguientes corresponden al entorno de pruebas privado.
 
-## Estado y alcance
+## Pedidos desde la conversación
+
+La migración 017 habilita la carta en el chat de invitados y el botón **Tomar pedido** del aliado. El cliente puede solicitar productos. El aliado elige la entrega y el pago y envía una propuesta. Una corrección invalida la propuesta anterior. Solo el cliente de ese hilo puede confirmar la última propuesta. La confirmación solicita nombre y celular y registra la venta una vez mediante el checkout habitual. El campo total del panel sigue siendo el subtotal de productos y el domicilio se almacena aparte.
+
+Las tarjetas se generan con la columna de mensajes protegida por RLS. La entrada de texto no se interpreta como un pedido. El carrito convencional sigue independiente. La recogida fuera de Atemporal requiere la propuesta exacta del aliado. Las cuentas privadas de prueba y supervisión no pueden registrar ventas desde Ghost Chat.
+
+Para probar la integración con PostgreSQL, ejecutar `supabase/tests/ghost_chat_pedidos.sql` tras las migraciones en la base de pruebas. El bloque revierte sus datos de ejemplo.
+
+## Estado y alcance del piloto original
 
 Rama de desarrollo: `ghost-chat-piloto`. No activar en producción hasta completar la lista de salida. El módulo no modifica carrito, pedidos, productos, pagos, reparto, roles existentes ni registros de cartas. No hay IA, mensajes automáticos ni servicios externos adicionales.
 
