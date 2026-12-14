@@ -15,7 +15,10 @@ const mock=`window.supabase={createClient(){
  const channel={on(){return channel},subscribe(){return channel}};
  return {rpc:(name,args)=>req(name,args),from:builder,channel:()=>channel,removeChannel:async()=>{},
  auth:{getSession:async()=>({data:{session:{user:{id:side==="cliente"?"10000000-0000-0000-0000-000000000001":"10000000-0000-0000-0000-000000000003"}}}}),onAuthStateChange:()=>{},signOut:async()=>({})},
- storage:{from:()=>({upload:async(path,blob)=>req("upload",{path,size:blob.size,type:blob.type}),createSignedUrl:async(path)=>req("photo",{path})})}};
+ functions:{invoke:async(name,o)=>{const uid=side==="cliente"?"10000000-0000-0000-0000-000000000001":"10000000-0000-0000-0000-000000000003";
+ const path=o.headers["X-Ghost-Chat-Conversacion"]+"/"+uid+"/"+o.headers["X-Ghost-Chat-Clave"]+".jpg";
+ return req("upload",{path,size:o.body.size,type:o.body.type});}},
+ storage:{from:()=>({createSignedUrl:async(path)=>req("photo",{path})})}};
 }};`;
 test("Ghost Chat: cliente y aliado conversan, lectura, foto y búsqueda sin recargar", {timeout:65000}, async()=>{
  const s=await iniciarServidor();const browser=await chromium.launch();const context=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:"block"});

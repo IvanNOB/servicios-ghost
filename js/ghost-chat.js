@@ -251,7 +251,10 @@
         const blob=await validatePhoto(file);
         if(g!==generation||target!==conv)return;
         a.path=a.path||target+"/"+user.id+"/"+a.key+".jpg";
-        const up=await sb.storage.from("ghost-chat").upload(a.path,blob,{contentType:"image/jpeg",upsert:false});
+        const up=await sb.functions.invoke("ghost-chat-foto",{
+          body:blob,headers:{"Content-Type":"image/jpeg","X-Ghost-Chat-Conversacion":target,"X-Ghost-Chat-Clave":a.key}
+        });
+        if(!up.error && up.data?.path!==a.path)throw Error("El servidor devolvió un adjunto inesperado.");
         if(up.error) {
           // Un timeout puede haber completado la carga; comprobar acceso al objeto antes de reintentar.
           const check=await sb.storage.from("ghost-chat").createSignedUrl(a.path,30);

@@ -43,6 +43,18 @@ create table if not exists public.ghost_chat_presencia (
   visto_en timestamptz not null default now(),
   primary key(restaurante_id,user_id)
 );
+-- Reservas limitadas para que el servidor valide y almacene fotografías.
+create table if not exists public.ghost_chat_cargas (
+  ruta text primary key,
+  conversacion_id uuid not null references public.ghost_chat_conversaciones(id) on delete cascade,
+  usuario_id uuid not null references auth.users(id) on delete cascade,
+  clave uuid not null,
+  creado_en timestamptz not null default now(),
+  unique(usuario_id,clave)
+);
+create index if not exists ghost_chat_cargas_usuario on public.ghost_chat_cargas(usuario_id,creado_en desc);
+alter table public.ghost_chat_cargas enable row level security;
+revoke all on public.ghost_chat_cargas from public,anon,authenticated;
 -- No se exponen las listas de cuentas ni se concede escritura directa a clientes.
 alter table public.ghost_chat_pilotos enable row level security;
 alter table public.ghost_chat_accesos enable row level security;
@@ -83,6 +95,27 @@ begin
  return v_id;
 end $$;
 
+-- Reservar una ruta vinculada al remitente y al mensaje; solo el servidor carga el archivo.
+create or replace function public.ghost_chat_reservar_foto(p_conversacion uuid,p_clave uuid)
+returns text language plpgsql security definer set search_path=pg_catalog,public as $
+declare v_ruta text; v_anterior text;
+begin
+ if not public.ghost_chat_participante(p_conversacion) or p_clave is null then raise exception 'Adjunto no autorizado' using errcode='42501'; end if;
+ v_ruta:=p_conversacion::text||'/'||auth.uid()::text||'/'||p_clave::text||'.jpg';
+ perform pg_advisory_xact_lock(hashtextextended('ghostchat:foto:'||auth.uid()::text,0));
+ select ruta into v_anterior from public.ghost_chat_cargas where usuario_id=auth.uid() and clave=p_clave;
+ if found then
+   if v_anterior<>v_ruta then raise exception 'Clave de adjunto inválida' using errcode='22023'; end if;
+   return v_ruta;
+ end if;
+ if (select count(*) from public.ghost_chat_cargas where usuario_id=auth.uid() and creado_en>now()-interval '1 minute')>=5
+   or (select count(*) from public.ghost_chat_cargas where usuario_id=auth.uid() and creado_en>now()-interval '1 day')>=30 then
+   raise exception 'Límite de fotografías alcanzado' using errcode='22023';
+ end if;
+ insert into public.ghost_chat_cargas(ruta,conversacion_id,usuario_id,clave) values(v_ruta,p_conversacion,auth.uid(),p_clave);
+ return v_ruta;
+end $;
+
 -- Bucket privado: sin lectura anónima, sin enlaces públicos, sin sobrescritura.
 insert into storage.buckets(id,name,public,file_size_limit,allowed_mime_types)
 values('ghost-chat','ghost-chat',false,5242880,array['image/jpeg','image/png','image/webp'])
@@ -97,32 +130,24 @@ returns boolean language sql stable security definer set search_path=pg_catalog,
    or (not p_subir and exists(select 1 from public.ghost_chat_mensajes m where m.conversacion_id=c.id and m.foto=p_path)))
  ),false)
 $$;
+-- Las cargas directas se retiran; solo la función Edge con service-role puede subir.
 drop policy if exists ghost_chat_foto_insert on storage.objects;
-create policy ghost_chat_foto_insert on storage.objects for insert to authenticated with check (
- bucket_id='ghost-chat' and public.ghost_chat_puede_foto(name,true)
-);
 drop policy if exists ghost_chat_foto_select on storage.objects;
 create policy ghost_chat_foto_select on storage.objects for select to authenticated using (
  bucket_id='ghost-chat' and public.ghost_chat_puede_foto(name,false)
 );
--- No borrar adjuntos publicados; solo el propietario puede retirar una carga fallida.
-create or replace function public.ghost_chat_foto_sin_mensaje(p_path text)
-returns boolean language sql stable security definer set search_path=pg_catalog,public as $$
- select public.ghost_chat_puede_foto(p_path,true) and not exists(select 1 from public.ghost_chat_mensajes where foto=p_path)
-$$;
+-- Evitar que se borre una imagen al mismo tiempo que se registra su mensaje.
+-- La limpieza de huérfanos queda a cargo de mantenimiento con privilegios.
 drop policy if exists ghost_chat_foto_delete on storage.objects;
-create policy ghost_chat_foto_delete on storage.objects for delete to authenticated using (
- bucket_id='ghost-chat' and public.ghost_chat_foto_sin_mensaje(name)
-);
 -- Restricciones incluso si existen otras políticas permisivas de storage.
 drop policy if exists ghost_chat_foto_guardia_insert on storage.objects;
-create policy ghost_chat_foto_guardia_insert on storage.objects as restrictive for insert to anon,authenticated with check (bucket_id<>'ghost-chat' or public.ghost_chat_puede_foto(name,true));
+create policy ghost_chat_foto_guardia_insert on storage.objects as restrictive for insert to anon,authenticated with check (bucket_id<>'ghost-chat');
 drop policy if exists ghost_chat_foto_guardia_select on storage.objects;
 create policy ghost_chat_foto_guardia_select on storage.objects as restrictive for select to anon,authenticated using (bucket_id<>'ghost-chat' or (auth.uid() is not null and public.ghost_chat_puede_foto(name,false)));
 drop policy if exists ghost_chat_foto_guardia_update on storage.objects;
 create policy ghost_chat_foto_guardia_update on storage.objects as restrictive for update to anon,authenticated using(bucket_id<>'ghost-chat') with check(bucket_id<>'ghost-chat');
 drop policy if exists ghost_chat_foto_guardia_delete on storage.objects;
-create policy ghost_chat_foto_guardia_delete on storage.objects as restrictive for delete to anon,authenticated using(bucket_id<>'ghost-chat' or (auth.uid() is not null and public.ghost_chat_foto_sin_mensaje(name)));
+create policy ghost_chat_foto_guardia_delete on storage.objects as restrictive for delete to anon,authenticated using(bucket_id<>'ghost-chat');
 
 create or replace function public.ghost_chat_enviar(p_conversacion uuid,p_texto text,p_foto text,p_clave uuid)
 returns bigint language plpgsql security definer set search_path=pg_catalog,public as $$
@@ -138,9 +163,12 @@ begin
  select restaurante_id into v_rest from public.ghost_chat_conversaciones where id=p_conversacion for update;
  v_lado:=public.ghost_chat_lado(v_rest);
  if p_foto is not null then
-   if split_part(p_foto,'/',1)<>p_conversacion::text or not public.ghost_chat_puede_foto(p_foto,true) then raise exception 'Adjunto no autorizado' using errcode='42501'; end if;
+   if p_foto<>p_conversacion::text||'/'||auth.uid()::text||'/'||p_clave::text||'.jpg'
+     or not public.ghost_chat_puede_foto(p_foto,true)
+     or not exists(select 1 from public.ghost_chat_cargas where ruta=p_foto and conversacion_id=p_conversacion and usuario_id=auth.uid() and clave=p_clave)
+   then raise exception 'Adjunto no autorizado' using errcode='42501'; end if;
    select metadata into v_meta from storage.objects where bucket_id='ghost-chat' and name=p_foto;
-   if not found or coalesce(v_meta->>'mimetype','') not in ('image/jpeg','image/png','image/webp') or coalesce(v_meta->>'size','') !~ '^[0-9]+$' then raise exception 'Adjunto inválido' using errcode='22023'; end if;
+   if not found or coalesce(v_meta->>'mimetype','')<>'image/jpeg' or coalesce(v_meta->>'size','') !~ '^[0-9]+$' then raise exception 'Adjunto inválido' using errcode='22023'; end if;
    if (v_meta->>'size')::numeric not between 1 and 5242880 then raise exception 'Adjunto demasiado grande' using errcode='22023'; end if;
  end if;
  insert into public.ghost_chat_mensajes(conversacion_id,remitente,lado,texto,foto,clave)
@@ -193,10 +221,10 @@ language sql stable security definer set search_path=pg_catalog,public as $$
  from public.ghost_chat_pilotos p where exists(select 1 from public.perfiles f where f.user_id=auth.uid() and f.rol='admin')
 $$;
 -- Todas las funciones tienen permisos explícitos.
-revoke all on function public.ghost_chat_lado(text),public.ghost_chat_participante(uuid),public.ghost_chat_abrir(text),public.ghost_chat_puede_foto(text,boolean),public.ghost_chat_foto_sin_mensaje(text),public.ghost_chat_enviar(uuid,text,text,uuid),public.ghost_chat_leer(uuid,bigint),public.ghost_chat_bandeja(text),public.ghost_chat_latido(text),public.ghost_chat_supervision() from public,anon,authenticated;
-grant execute on function public.ghost_chat_lado(text),public.ghost_chat_participante(uuid),public.ghost_chat_abrir(text),public.ghost_chat_puede_foto(text,boolean),public.ghost_chat_foto_sin_mensaje(text),public.ghost_chat_enviar(uuid,text,text,uuid),public.ghost_chat_leer(uuid,bigint),public.ghost_chat_bandeja(text),public.ghost_chat_latido(text),public.ghost_chat_supervision() to authenticated;
+revoke all on function public.ghost_chat_lado(text),public.ghost_chat_participante(uuid),public.ghost_chat_abrir(text),public.ghost_chat_puede_foto(text,boolean),public.ghost_chat_reservar_foto(uuid,uuid),public.ghost_chat_enviar(uuid,text,text,uuid),public.ghost_chat_leer(uuid,bigint),public.ghost_chat_bandeja(text),public.ghost_chat_latido(text),public.ghost_chat_supervision() from public,anon,authenticated;
+grant execute on function public.ghost_chat_lado(text),public.ghost_chat_participante(uuid),public.ghost_chat_abrir(text),public.ghost_chat_puede_foto(text,boolean),public.ghost_chat_reservar_foto(uuid,uuid),public.ghost_chat_enviar(uuid,text,text,uuid),public.ghost_chat_leer(uuid,bigint),public.ghost_chat_bandeja(text),public.ghost_chat_latido(text),public.ghost_chat_supervision() to authenticated;
 -- Las políticas restrictivas de storage pueden ser evaluadas para anon.
-grant execute on function public.ghost_chat_puede_foto(text,boolean),public.ghost_chat_foto_sin_mensaje(text) to anon;
+grant execute on function public.ghost_chat_puede_foto(text,boolean) to anon;
 
 -- Realtime hereda las políticas SELECT de RLS. No se publica la lista de accesos.
 do $$

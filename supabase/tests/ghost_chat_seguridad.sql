@@ -59,10 +59,22 @@ select public.ghost_chat_leer(:'chat_a',:'msg_a');
 select pg_temp.check_true((select sin_leer from public.ghost_chat_bandeja('atemporal') where id=:'chat_a')=0,'confirmación de lectura');
 select public.ghost_chat_enviar(:'chat_a','Respuesta humana',null,'20000000-0000-0000-0000-000000000003') as respuesta \gset
 select pg_temp.check_true(public.ghost_chat_latido('atemporal'),'presencia de aliado');
-select (:'chat_a'||'/10000000-0000-0000-0000-000000000003/30000000-0000-0000-0000-000000000001.jpg') as foto \gset
+select public.ghost_chat_reservar_foto(:'chat_a','20000000-0000-0000-0000-000000000004') as foto \gset
+select pg_temp.check_true(public.ghost_chat_reservar_foto(:'chat_a','20000000-0000-0000-0000-000000000004')=:'foto','reserva idempotente');
+select set_config('ghost.test.foto',:'foto',true);
+do $ begin
+ insert into storage.objects(bucket_id,name,metadata) values('ghost-chat',current_setting('ghost.test.foto'),'{"mimetype":"image/jpeg","size":1234}');
+ raise exception 'Se permitió cargar un adjunto sin pasar por el servidor';
+exception when insufficient_privilege then null; end $;
+reset role;
+-- Simular la escritura del servidor privilegiado DESPUÉS de validar bytes.
 insert into storage.objects(bucket_id,name,metadata) values ('ghost-chat',:'foto','{"mimetype":"image/jpeg","size":1234}');
-select pg_temp.check_true(public.ghost_chat_puede_foto(:'foto',true),'aliado puede cargar su fotografía');
+set local role authenticated;
+select set_config('request.jwt.claim.sub','10000000-0000-0000-0000-000000000003',true);
+select pg_temp.check_true(public.ghost_chat_puede_foto(:'foto',true),'aliado tiene permiso sobre su ruta');
 select public.ghost_chat_enviar(:'chat_a','',:'foto','20000000-0000-0000-0000-000000000004');
+delete from storage.objects where name=:'foto';
+select pg_temp.check_true((select count(*) from storage.objects where name=:'foto')=1,'el aliado no puede borrar fotos publicadas');
 select set_config('request.jwt.claim.sub','10000000-0000-0000-0000-000000000001',true);
 select pg_temp.check_true((select count(*) from storage.objects where name=:'foto')=1,'cliente participante lee foto publicada');
 select pg_temp.check_true(not public.ghost_chat_puede_foto(:'foto',true),'cliente no suplanta carga de aliado');

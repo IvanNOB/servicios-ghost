@@ -17,7 +17,7 @@ El cliente de chat usa Supabase Auth con una clave de almacenamiento de sesión 
 
 El historial vive en PostgreSQL. Supabase Realtime avisa de nuevos mensajes y cambios de lectura, con consultas de respaldo cada cinco segundos; los recibos se marcan al visualizar la conversación en primer plano. La presencia de un aliado significa un latido reciente del panel de chat (75 s); no equivale al horario de apertura ni garantiza atención inmediata. Las notificaciones son indicadores dentro de la plataforma mientras el chat está abierto o cargado en una pestaña. No son notificaciones push con navegador cerrado.
 
-Adjuntos: JPEG, PNG y WebP, máximo 5 MB; el cliente valida firma binaria, decodifica, reduce a 1600 px y recodifica a JPEG sin metadatos. El bucket privado limita tamaño y tipo declarado; la RPC comprueba el objeto, ruta, propietario lógico y metadatos. Las URL firmadas duran 60 segundos. Antes de liberar públicamente, validar en Supabase real la protección de Storage y añadir/verificar una validación de bytes del lado servidor frente a clientes manipulados; los metadatos MIME no garantizan por sí solos el contenido real. Considerar limpieza de cargas huérfanas y límites de almacenamiento por cuenta. No eliminar conversaciones ni archivos automáticamente durante el piloto.
+Adjuntos: JPEG, PNG y WebP, máximo 5 MB; el cliente valida firma binaria, decodifica, reduce a 1600 px y recodifica a JPEG sin metadatos. El servidor Edge de Supabase vuelve a decodificar y recodificar el JPEG, impone límites de dimensiones y bytes, autentica al remitente y solicita una reserva limitada por usuario (5 nuevas por minuto, 30 por día). El bucket privado rechaza escrituras directas de clientes y aliados; la RPC comprueba el objeto, ruta, reserva, remitente y metadatos. Las URL firmadas duran 60 segundos. Validar el flujo completo de Edge, Auth y Storage en Supabase real antes de liberar públicamente. El mantenimiento de cargas huérfanas y el presupuesto de almacenamiento se deben definir antes de abrir a todos. No eliminar conversaciones ni archivos automáticamente durante el piloto.
 
 ## Preparar un entorno de pruebas (NO producción)
 
@@ -35,10 +35,12 @@ values ('atemporal','UUID_CLIENTE_PRUEBA','cliente','Cliente de prueba'),
 update public.ghost_chat_pilotos set activo=true where restaurante_id='atemporal';
 ```
 
-4. Configurar `js/supabase-config.js` localmente con el URL y clave pública del entorno de pruebas (nunca publicar service-role ni credenciales privadas). Ajustar los orígenes permitidos en la CSP de `ghost-chat.html` a ese mismo entorno. Servir la rama por HTTPS o localhost, no abrir archivos directamente.
-5. Cliente: `index.html?ghost-chat=piloto#r=atemporal`; abrir Hablar con el restaurante y entrar con la cuenta de prueba. Alternativa de diagnóstico: `ghost-chat.html?restaurante=atemporal`.
-6. Aliado: `admin.html?ghost-chat=piloto`; iniciar sesión como aliado de prueba y abrir Mensajes. Administrador: mismo enlace con su cuenta de prueba, opción Supervisión Ghost Chat.
-7. En dos navegadores o perfiles distintos, enviar y responder, comprobar historial, lectura, búsqueda, imagen, presencia, reconexión y que Fénix u otro cliente no pueda acceder. Cerrar y reabrir el chat; los mensajes deben persistir.
+4. Desplegar la función `ghost-chat-foto` **solo en el Supabase de pruebas** con el CLI oficial (inicializar configuración local con `supabase init` si es necesario; `supabase functions deploy ghost-chat-foto --project-ref REF_PRUEBAS`). La función obtiene las claves anon y service-role del entorno protegido de Supabase; jamás enviarlas al navegador. Configurar el secreto `GHOST_CHAT_ORIGINS` con los orígenes HTTPS/localhost exactos autorizados, separados por comas. Revisar cuotas del plan existente: no se contrata otro proveedor.
+
+5. Configurar `js/supabase-config.js` localmente con el URL y clave pública del entorno de pruebas (nunca publicar service-role ni credenciales privadas). Ajustar los orígenes permitidos en la CSP de `ghost-chat.html` a ese mismo entorno. Servir la rama por HTTPS o localhost, no abrir archivos directamente.
+6. Cliente: `index.html?ghost-chat=piloto#r=atemporal`; abrir Hablar con el restaurante y entrar con la cuenta de prueba. Alternativa de diagnóstico: `ghost-chat.html?restaurante=atemporal`.
+7. Aliado: `admin.html?ghost-chat=piloto`; iniciar sesión como aliado de prueba y abrir Mensajes. Administrador: mismo enlace con su cuenta de prueba, opción Supervisión Ghost Chat.
+8. En dos navegadores o perfiles distintos, enviar y responder, comprobar historial, lectura, búsqueda, imagen, presencia, reconexión y que Fénix u otro cliente no pueda acceder. Cerrar y reabrir el chat; los mensajes deben persistir.
 
 ## Pruebas
 
@@ -57,7 +59,7 @@ La CI de esta rama usa PostgreSQL desechable con funciones y tablas simuladas de
 - CI de seguridad y regresión sin errores, incluidos todos los pedidos existentes.
 - Verificar migración, Auth, RLS, Realtime y Storage en un entorno Supabase de pruebas, incluyendo intentos directos con dos restaurantes y dos clientes, carga manipulada, MIME/tamaño inválido y URL firmada.
 - Verificar que ningún usuario real puede acceder al piloto, que al desactivar el piloto se cierra el acceso y que los historiales no se mezclan.
-- Revisar adjuntos del lado servidor, cuotas, retención, notificaciones con la pestaña abierta y manejo de reconexión.
+- Verificar la función de validación de adjuntos en Supabase, cuotas, retención, notificaciones con la pestaña abierta y manejo de reconexión.
 - Revisar diseño móvil/escritorio y regresión de checkout, pagos, domicilios y cartas.
 - Solo cuando estén superadas estas pruebas: decidir incorporación a `main` y configuración de lanzamiento. La migración inicial mantiene el piloto desactivado y el enlace solo aparece con el parámetro de piloto.
 
