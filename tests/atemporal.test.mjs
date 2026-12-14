@@ -3,7 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import vm from "node:vm";
-import { abrirTienda, registrarOk } from "./ayuda.mjs";
+import { abrirTienda, registrarOk, cerrarComunicado } from "./ayuda.mjs";
 
 const NUMERO_ATEMPORAL = "573232277727";
 const NUMERO_GHOST = "573214286626";
@@ -41,6 +41,7 @@ test("Atemporal: un regalo va a su WhatsApp con mensaje, indicación sin duplica
   const p = t.pagina;
   try {
     await p.goto(t.url + "#r=atemporal");
+    await cerrarComunicado(p);
     await agregarPrimero(p, "Sin hielo");
     await p.getByRole("button", { name: /^Regalo/ }).click();
     await p.fill("input[name=nombre]", "Cliente de prueba");
@@ -71,12 +72,14 @@ test("pedido mixto: Atemporal y otro local se envían por separado, Atemporal pr
   const p = t.pagina;
   try {
     await p.goto(t.url + "#r=chino-el-fenix");
+    await cerrarComunicado(p);
     const tarjeta = p.locator("article, li, div")
       .filter({ has: p.getByText("Arroz chino", { exact: true }) })
       .filter({ has: p.getByRole("button", { name: /Agregar/ }) }).last();
     await tarjeta.getByRole("button", { name: /Agregar/ }).click();
     await p.getByRole("button", { name: /Agregar al pedido/ }).click();
     await p.goto(t.url + "#r=atemporal");
+    await cerrarComunicado(p);
     await p.getByRole("button", { name: /Agregar/ }).first().click();
     await p.getByRole("button", { name: /Agregar al pedido/ }).click();
     await p.locator("#cartBar").click();

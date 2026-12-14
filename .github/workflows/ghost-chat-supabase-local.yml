@@ -1,0 +1,67 @@
+name: Ghost Chat - Supabase real de pruebas
+on:
+  push:
+    branches: [ghost-chat-piloto]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ghost-chat-supabase-local
+  cancel-in-progress: true
+jobs:
+  supabase-integracion:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+      - uses: supabase/setup-cli@v3.2.0
+        with:
+          version: '3.6.0' # Misma CLI de la prueba integral aprobada
+      - name: Preparar Supabase local (sin proyecto remoto)
+        run: |
+          supabase --version
+          supabase init --help
+          supabase start --help
+          supabase init
+          supabase start
+          supabase status --help
+          supabase status -o env > /tmp/ghost-local.env
+      - name: Aplicar migraciones existentes y chat a base desechable
+        shell: bash
+        run: |
+          set -a
+          source /tmp/ghost-local.env
+          set +a
+          test -n "$DB_URL"
+          case "$DB_URL" in *127.0.0.1*|*localhost*) ;; *) echo "Base no local"; exit 1;; esac
+          for file in supabase/migraciones/*.sql; do
+            psql "$DB_URL" -v ON_ERROR_STOP=1 -f "$file"
+          done
+      - name: Preparar navegador y función Edge local
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+          supabase functions serve --help
+          echo 'GHOST_CHAT_ORIGINS=http://127.0.0.1:8789' > /tmp/ghost-functions.env
+          supabase functions serve ghost-chat-foto --env-file /tmp/ghost-functions.env > /tmp/ghost-functions.log 2>&1 &
+      - name: Auth, RLS, Realtime, Storage, Edge y persistencia reales
+        shell: bash
+        run: |
+          set -a
+          source /tmp/ghost-local.env
+          set +a
+          node supabase/tests/ghost_chat_e2e.mjs
+      - name: Diagnóstico Realtime y Edge si falla la prueba
+        if: failure()
+        run: |
+          docker ps --format '{{.Names}}' | grep -E 'supabase_(realtime|edge_runtime)' | while read -r name; do
+            echo "Contenedor: $name"
+            docker logs --tail 100 "$name" 2>&1 | sed -E 's/eyJ[A-Za-z0-9_.-]+/[JWT oculto]/g; s/sb_secret_[A-Za-z0-9_-]+/[secreto oculto]/g; s/sb_publishable_[A-Za-z0-9_-]+/[clave publica oculta]/g'
+          done
+      - name: Detener instancia temporal
+        if: always()
+        run: supabase stop

@@ -27,7 +27,14 @@ with esperado(migracion, tipo, nombre) as (values
   ('010_seguridad_checkout',     'funcion', 'ghost_validar_menu_catalogo'),
   ('010_seguridad_checkout',     'trigger', 'ghost_verificar_catalogo_checkout'),
   ('011_seguridad_roles_medios', 'trigger', 'ghost_validar_datos_entrega'),
-  ('012_seguridad_seguimiento',  'trigger', 'ghost_limite_global_pedidos')
+  ('012_seguridad_seguimiento',  'trigger', 'ghost_limite_global_pedidos'),
+  ('013_ghost_chat',             'tabla',   'ghost_chat_conversaciones'),
+  ('013_ghost_chat',             'tabla',   'ghost_chat_mensajes'),
+  ('013_ghost_chat',             'tabla',   'ghost_chat_accesos'),
+  ('013_ghost_chat',             'funcion', 'ghost_chat_enviar'),
+  ('013_ghost_chat',             'funcion', 'ghost_chat_participante'),
+  ('013_ghost_chat',             'tabla',   'ghost_chat_cargas'),
+  ('013_ghost_chat',             'funcion', 'ghost_chat_reservar_foto')
 ),
 revisado as (
   select e.*,
