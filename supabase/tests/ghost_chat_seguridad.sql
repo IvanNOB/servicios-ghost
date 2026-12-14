@@ -62,7 +62,7 @@ select pg_temp.check_true(public.ghost_chat_latido('atemporal'),'presencia de al
 select public.ghost_chat_reservar_foto(:'chat_a','20000000-0000-0000-0000-000000000004') as foto \gset
 select pg_temp.check_true(public.ghost_chat_reservar_foto(:'chat_a','20000000-0000-0000-0000-000000000004')=:'foto','reserva idempotente');
 select set_config('ghost.test.foto',:'foto',true);
-do $ begin
+do $$ begin
  insert into storage.objects(bucket_id,name,metadata) values('ghost-chat',current_setting('ghost.test.foto'),'{"mimetype":"image/jpeg","size":1234}');
  raise exception 'Se permitió cargar un adjunto sin pasar por el servidor';
 exception when insufficient_privilege then null; end $$;
