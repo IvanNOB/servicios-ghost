@@ -64,5 +64,5 @@ jobs:
           deno-version: v2.x
       - name: Comprobar tipos y contenido real de fotografías
         run: |
-          deno check supabase/functions/ghost-chat-foto/index.ts
-          deno test supabase/functions/ghost-chat-foto/image_test.ts
+          deno check --config supabase/functions/ghost-chat-foto/deno.json supabase/functions/ghost-chat-foto/index.ts
+          deno test --config supabase/functions/ghost-chat-foto/deno.json supabase/functions/ghost-chat-foto/image_test.ts
