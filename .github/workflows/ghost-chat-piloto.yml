@@ -30,7 +30,7 @@ jobs:
       PGPASSWORD: ghost_test
       PGDATABASE: ghost_test
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7.0.1
       - name: Crear base desechable y ejecutar migración dos veces
         run: |
           psql -v ON_ERROR_STOP=1 -f supabase/tests/ghost_chat_fixture.sql
@@ -42,8 +42,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-node@v7.2.0
         with:
           node-version: 22
           cache: npm
@@ -58,8 +58,8 @@ jobs:
   adjuntos-servidor:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: denoland/setup-deno@v2
+      - uses: actions/checkout@v7.0.1
+      - uses: denoland/setup-deno@v2.0.5
         with:
           deno-version: v2.x
       - name: Comprobar tipos y contenido real de fotografías
