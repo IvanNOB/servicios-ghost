@@ -1,0 +1,46 @@
+/* Aviso temporal de continuidad del servicio ante fallas de WhatsApp. */
+.sg-continuidad {
+  box-sizing: border-box;
+  position: relative;
+  z-index: 4;
+  margin: 0;
+  padding: 14px 48px 14px 20px;
+  border-bottom: 1px solid rgba(255,213,79,.4);
+  background: linear-gradient(110deg, #172d48 0%, #102036 100%);
+  color: #fff;
+  font-family: inherit;
+  text-align: center;
+}
+.sg-continuidad[hidden] { display: none !important; }
+.sg-continuidad__inner { max-width: 960px; margin: 0 auto; }
+.sg-continuidad__title {
+  display: block;
+  margin: 0 0 5px;
+  color: #ffda67;
+  font-size: 1rem;
+  font-weight: 800;
+  line-height: 1.3;
+}
+.sg-continuidad__text { margin: 0; font-size: .9rem; line-height: 1.5; color: #fff; }
+.sg-continuidad__link { color: #ffe08a; font-weight: 750; text-decoration: underline; text-underline-offset: 3px; }
+.sg-continuidad__close {
+  position: absolute;
+  top: 8px;
+  right: 12px;
+  width: 32px;
+  height: 32px;
+  border: 1px solid rgba(255,255,255,.3);
+  border-radius: 50%;
+  background: rgba(255,255,255,.12);
+  color: #fff;
+  font: inherit;
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+}
+.sg-continuidad__close:focus-visible, .sg-continuidad__link:focus-visible { outline: 2px solid #ffda67; outline-offset: 3px; }
+@media (max-width: 600px) {
+  .sg-continuidad { padding: 12px 46px 12px 12px; }
+  .sg-continuidad__title { font-size: .9rem; }
+  .sg-continuidad__text { font-size: .82rem; }
+}
