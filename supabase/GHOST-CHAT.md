@@ -1,10 +1,10 @@
 # Ghost Chat
 
-## Acceso desde la carta de Atemporal Coffee
+## Acceso desde las cartas
 
-La carta normal abre el chat como invitado. La función `ghost-chat-invitado` emite una sesión aislada y con límite de altas. El acceso de esa sesión a Atemporal vence a los 30 días. El aliado responde desde **Mensajes** en su panel habitual. Las cuentas de prueba no pueden consultar las conversaciones de invitados.
+Las cartas con un aliado asignado abren Ghost Chat como invitado. El aliado responde desde **Mensajes** en el panel de su propio restaurante. La sesión de invitado dura 30 días y se reutiliza al abrir otra carta, con una conversación privada por restaurante. Las cuentas de prueba quedan aisladas de las conversaciones públicas.
 
-Aplicar `015_ghost_chat_invitados.sql`, desplegar la función con verificación JWT y habilitar `invitados` solo para `atemporal` en `ghost_chat_pilotos`. Para pausar el acceso público, establecer `invitados=false`.
+Aplicar las migraciones en orden y desplegar la función `ghost-chat-invitado` con verificación JWT. La migración 016 habilita la disponibilidad según la asignación del aliado y conserva las pausas existentes. Para pausar una carta, guardar su fila en `ghost_chat_pilotos` con `invitados=false`; si aún no tiene fila, insertarla con `activo=true` e `invitados=false`.
 
 Los pasos siguientes corresponden al entorno de pruebas privado.
 

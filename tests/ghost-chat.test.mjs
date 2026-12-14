@@ -3,6 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
 import { iniciarServidor } from "./servidor.mjs";
+import { abrirTienda, cerrarComunicado } from "./ayuda.mjs";
 const ID="c0000000-0000-0000-0000-000000000001";
 const mock=`window.supabase={createClient(){
  const options=new URLSearchParams(location.search);
@@ -42,29 +43,30 @@ test("Ghost Chat: cliente y aliado conversan, lectura, foto y búsqueda sin reca
       data=rows.length+1;rows.push({id:data,conversacion_id:ID,lado:side,texto:args.p_texto,foto:args.p_foto,creado_en:new Date().toISOString()});break;
     case "ghost_chat_leer":reads[side]=Math.max(reads[side],args.p_hasta);break;
     case "select":
-      data=args.table==="restaurantes"?{nombre:"Atemporal Coffee",logo:"assets/inicio/ghost.webp"}:rows.filter(x=>(args.lt===undefined||x.id<args.lt)&&(args.gt===undefined||x.id>args.gt)).sort((a,b)=>args.asc?a.id-b.id:b.id-a.id).slice(0,args.limit||50);break;
+      data=args.table==="restaurantes"?{nombre:"Antojo House",logo:"assets/inicio/ghost.webp"}:rows.filter(x=>(args.lt===undefined||x.id<args.lt)&&(args.gt===undefined||x.id>args.gt)).sort((a,b)=>args.asc?a.id-b.id:b.id-a.id).slice(0,args.limit||50);break;
     case "upload":assert.equal(args.type,"image/jpeg");files.add(args.path);data={path:args.path};break;
     case "photo":data={signedUrl:s.url+"assets/inicio/ghost.webp"};break;
     default:error={message:"RPC no prevista: "+action};
    }
    await route.fulfill({contentType:"application/json",body:JSON.stringify({data,error})});
  });
- await context.route("**/functions/v1/ghost-chat-invitado", async route=>{
+ await context.route(/\/functions\/v1\/ghost-chat-invitado(?:\?|$)/, async route=>{
    altas++;
+   assert.equal(new URL(route.request().url()).searchParams.get("restaurante"),"antojo-house");
    await route.fulfill({json:{access_token:"mock-token",refresh_token:"mock-refresh"},headers:{"Access-Control-Allow-Origin":"*"}});
  });
  const client=await context.newPage();const staff=await context.newPage();
  for(const p of [client,staff])p.on("pageerror",e=>errors.push(e.message));
  try{
-   await client.goto(s.url+"ghost-chat.html?restaurante=atemporal&acceso=invitado");
-   await staff.goto(s.url+"ghost-chat.html?modo=aliado&restaurante=atemporal");
+   await client.goto(s.url+"ghost-chat.html?restaurante=antojo-house&acceso=invitado");
+   await staff.goto(s.url+"ghost-chat.html?modo=aliado&restaurante=antojo-house");
    await client.bringToFront();
    await client.locator("#gcCustomerActions").waitFor({state:"visible"});
    assert.equal(altas,1);
    assert.equal(await client.locator("#gcLogin").isVisible(),false);
    assert.equal(await client.locator("#gcOrder").getAttribute("href").then(h=>new URL(h).searchParams.get("ghost-pedido")),"1");
    const menu=new URL(await client.locator("#gcMenu").getAttribute("href"));
-   assert.equal(menu.hash,"#r=atemporal");
+   assert.equal(menu.hash,"#r=antojo-house");
    assert.equal(menu.search,"");
    assert.equal(await client.locator("#gcMap").getAttribute("href").then(h=>new URL(h).hostname),"www.google.com");
    await client.locator("#gcEmoji").click();await client.locator("[data-gc-emoji='☕']").click();assert.equal(await client.locator("#gcText").inputValue(),"☕");
@@ -96,4 +98,24 @@ test("Ghost Chat: cliente y aliado conversan, lectura, foto y búsqueda sin reca
    assert.equal(await client.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
    assert.deepEqual(errors,[]);
  }finally{await browser.close();await s.cerrar();}
+});
+
+test("Ghost Chat: la carta normal muestra el acceso del aliado correspondiente", {timeout:20000}, async()=>{
+ const tienda=await abrirTienda({supabase:{
+   ghost_chat_disponible:(ruta,{p_restaurante})=>ruta.fulfill({json:p_restaurante==="antojo-house"})
+ }});
+ const {pagina,url}=tienda;
+ try{
+   await pagina.goto(url+"#r=antojo-house");
+   await cerrarComunicado(pagina);
+   const chat=pagina.getByRole("button",{name:"Hablar con el restaurante"});
+   await chat.click();
+   const frame=new URL(await pagina.locator("iframe[title='Conversaciones de Ghost Chat']").getAttribute("src"));
+   assert.equal(frame.searchParams.get("restaurante"),"antojo-house");
+   assert.equal(frame.searchParams.get("acceso"),"invitado");
+   await pagina.getByRole("button",{name:"Cerrar ×"}).click();
+   await pagina.evaluate(()=>location.hash="r=tricarne");
+   await pagina.getByRole("heading",{name:"Tricarne",level:1}).waitFor();
+   await chat.waitFor({state:"detached"});
+ }finally{await tienda.cerrar();}
 });

@@ -6,7 +6,7 @@
   const modo = qs.get("modo") === "aliado" ? "restaurante" : qs.get("modo") === "supervision" ? "supervision" : "cliente";
   const rest = qs.get("restaurante") || "atemporal";
   const standaloneStaff = modo==="restaurante" && qs.get("acceso")==="piloto";
-  const guest=modo==="cliente" && rest==="atemporal" && qs.get("acceso")==="invitado";
+  const guest=modo==="cliente" && qs.get("acceso")==="invitado";
   const independentLogin = modo==="cliente" || standaloneStaff;
   const origin = location.origin;
   const embedded = window.parent !== window;
@@ -18,7 +18,7 @@
   const signed = new Map();
   const status = msg => { const n=$("gcStatus"); if(n.textContent!==msg)n.textContent=msg;n.dataset.normal=String(msg==="Conectado · mensajes privados"); };
   const icon = name => { const ns="http://www.w3.org/2000/svg",s=document.createElementNS(ns,"svg"),u=document.createElementNS(ns,"use");s.setAttribute("viewBox","0 0 24 24");s.setAttribute("class","gc-svg");s.setAttribute("fill","none");s.setAttribute("stroke","currentColor");s.setAttribute("stroke-width","1.8");s.setAttribute("stroke-linecap","round");s.setAttribute("stroke-linejoin","round");s.setAttribute("aria-hidden","true");u.setAttribute("href","#gc-i-"+name);s.append(u);return s; };
-  let restaurantName="Atemporal Coffee", restaurantLogo="assets/inicio/ghost.webp";
+  let restaurantName="Restaurante", restaurantLogo="assets/inicio/ghost.webp";
   const presence = (node,on,text) => {node.dataset.online=String(on);node.textContent=text;};
   function menuURL(order=false){const u=new URL("index.html",location.href);if(!guest&&(modo==="cliente"||standaloneStaff))u.searchParams.set("ghost-chat","piloto");if(order)u.searchParams.set("ghost-pedido","1");u.hash="r="+rest;return u.href;}
   function visitMenu(order=false){if(embedded){messageParent({type:"action",action:order?"pedido":"carta"});}else location.assign(menuURL(order));}
@@ -216,7 +216,7 @@
     timer=setInterval(refresh,5000);
   }
   async function guestSession() {
-    const response=await fetch(SUPABASE_URL+"/functions/v1/ghost-chat-invitado",{
+    const response=await fetch(SUPABASE_URL+"/functions/v1/ghost-chat-invitado?restaurante="+encodeURIComponent(rest),{
       method:"POST",headers:{apikey:SUPABASE_ANON_KEY,Authorization:"Bearer "+SUPABASE_ANON_KEY,"X-Ghost-Chat-Key":SUPABASE_ANON_KEY},cache:"no-store"
     });
     if(!response.ok)throw Error("No pudimos abrir el chat. Intenta de nuevo en un momento.");
@@ -229,9 +229,12 @@
     clearPrivate();status("Comprobando acceso…");
     const result=await sb.auth.getSession();
     let session=result.data?.session;
-    if(guest && (!session || await rpc("ghost_chat_lado",{p_restaurante:rest})!=="cliente")) {
-      status("Abriendo el chat de Atemporal Coffee…");
-      session=await guestSession();
+    if(guest){
+      status("Abriendo el chat del restaurante…");
+      if(session && await rpc("ghost_chat_lado",{p_restaurante:rest})!=="cliente"){
+        if(!await rpc("ghost_chat_acceder_invitado",{p_restaurante:rest}))session=null;
+      }
+      if(!session)session=await guestSession();
     }
     user=session?.user||null;
     $("gcLogin").hidden=true;

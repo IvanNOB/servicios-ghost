@@ -36,7 +36,9 @@ with esperado(migracion, tipo, nombre) as (values
   ('013_ghost_chat',             'tabla',   'ghost_chat_cargas'),
   ('013_ghost_chat',             'funcion', 'ghost_chat_reservar_foto'),
   ('014_ghost_chat_piloto_cuentas','funcion','ghost_chat_lado'),
-  ('015_ghost_chat_invitados', 'funcion', 'ghost_chat_reservar_invitado')
+  ('015_ghost_chat_invitados', 'funcion', 'ghost_chat_reservar_invitado'),
+  ('016_ghost_chat_restaurantes','funcion','ghost_chat_disponible'),
+  ('016_ghost_chat_restaurantes','funcion','ghost_chat_acceder_invitado')
 ),
 revisado as (
   select e.*,
