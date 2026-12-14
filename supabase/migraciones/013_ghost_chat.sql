@@ -97,7 +97,7 @@ end $$;
 
 -- Reservar una ruta vinculada al remitente y al mensaje; solo el servidor carga el archivo.
 create or replace function public.ghost_chat_reservar_foto(p_conversacion uuid,p_clave uuid)
-returns text language plpgsql security definer set search_path=pg_catalog,public as $
+returns text language plpgsql security definer set search_path=pg_catalog,public as $$
 declare v_ruta text; v_anterior text;
 begin
  if not public.ghost_chat_participante(p_conversacion) or p_clave is null then raise exception 'Adjunto no autorizado' using errcode='42501'; end if;
@@ -114,7 +114,7 @@ begin
  end if;
  insert into public.ghost_chat_cargas(ruta,conversacion_id,usuario_id,clave) values(v_ruta,p_conversacion,auth.uid(),p_clave);
  return v_ruta;
-end $;
+end $$;
 
 -- Bucket privado: sin lectura anónima, sin enlaces públicos, sin sobrescritura.
 insert into storage.buckets(id,name,public,file_size_limit,allowed_mime_types)

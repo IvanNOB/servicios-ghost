@@ -65,7 +65,7 @@ select set_config('ghost.test.foto',:'foto',true);
 do $ begin
  insert into storage.objects(bucket_id,name,metadata) values('ghost-chat',current_setting('ghost.test.foto'),'{"mimetype":"image/jpeg","size":1234}');
  raise exception 'Se permitió cargar un adjunto sin pasar por el servidor';
-exception when insufficient_privilege then null; end $;
+exception when insufficient_privilege then null; end $$;
 reset role;
 -- Simular la escritura del servidor privilegiado DESPUÉS de validar bytes.
 insert into storage.objects(bucket_id,name,metadata) values ('ghost-chat',:'foto','{"mimetype":"image/jpeg","size":1234}');
