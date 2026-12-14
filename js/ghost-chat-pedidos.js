@@ -294,10 +294,7 @@ window.GhostPedidos=function({$,rpc,el,icon,rest,modo,safeLogo,refresh,scrollBot
       check.onchange=redraw;
       return {line,check,op,cost};
     }
-    const groups=list(item.opciones).slice();
-    if(rest==="granizados-dbarrio"&&/^gd-(8|12|16|fruta)$/.test(item.id)&&groups.length===1&&groups[0].nombre==="Empaque"){
-      groups.push({nombre:"Sabor",opciones:["Sabor por confirmar","Alpinito Cremoso","Tote D’Barrio","Eclipse (fresa con uva)","Frutos Amarillos","Mango Biche sin licor","Uva sin licor"].map(n=>({n}))});
-    }
+    const groups=list(item.opciones);
     groups.forEach((g,i)=>{
       const field=el("fieldset","gp-options");
       const required=!item.menu||g.obligatorio||list(g.opciones).some(o=>Number(o.precio)>0);
@@ -384,7 +381,10 @@ window.GhostPedidos=function({$,rpc,el,icon,rest,modo,safeLogo,refresh,scrollBot
   async function load(){
     const data=await call("carta");
     if(!data||data.id!==rest)throw Error("Carta no disponible");
-    return data;
+    // Las mismas reglas de la carta pública (empaques, sabores y promos del día).
+    const day=new Date(data.fecha+"T12:00:00Z").getUTCDay();
+    return window.GhostNegocios.prepararCatalogo({...data,carta:list(data.carta),
+      promo:{empaques:data.empaques}},day,cash);
   }
   async function open(){
     if(!thread()||busy)return;
