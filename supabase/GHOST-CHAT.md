@@ -74,3 +74,7 @@ El módulo deja de autorizar acceso. Para retirar la interfaz, eliminar únicame
 ## Segunda etapa
 
 El futuro envío de productos se diseñará como una referencia de catálogo (id de restaurante y producto), validada por el backend y entregada al carrito existente. Esta rama no crea carritos, pedidos, precios paralelos ni convierte conversaciones en pedidos automáticamente.
+
+## Prueba integral con Supabase local
+
+El workflow `Ghost Chat - Supabase real de pruebas` usa la CLI oficial para levantar Auth, PostgreSQL, PostgREST, Realtime, Storage y Edge en un runner descartable, aplica las migraciones existentes y crea cuentas sintéticas. El script `supabase/tests/ghost_chat_e2e.mjs` rechaza URL remotas; no usa datos o credenciales de producción. Comprueba WebSocket real, RLS, respuesta humana, adjuntos, invalidación de cargas directas y persistencia. Las pruebas no requieren contratar otro proyecto de Supabase. La publicación sigue condicionada al resultado real de estas verificaciones.

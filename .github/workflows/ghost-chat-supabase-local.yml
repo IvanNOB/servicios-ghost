@@ -1,0 +1,60 @@
+name: Ghost Chat - Supabase real de pruebas
+on:
+  push:
+    branches: [ghost-chat-piloto]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ghost-chat-supabase-local
+  cancel-in-progress: true
+jobs:
+  supabase-integracion:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - name: Preparar Supabase local (sin proyecto remoto)
+        run: |
+          supabase --version
+          supabase init --help
+          supabase start --help
+          supabase init
+          supabase start
+          supabase status --help
+          supabase status -o env > /tmp/ghost-local.env
+      - name: Aplicar migraciones existentes y chat a base desechable
+        shell: bash
+        run: |
+          set -a
+          source /tmp/ghost-local.env
+          set +a
+          test -n "$DB_URL"
+          case "$DB_URL" in *127.0.0.1*|*localhost*) ;; *) echo "Base no local"; exit 1;; esac
+          for file in supabase/migraciones/*.sql; do
+            psql "$DB_URL" -v ON_ERROR_STOP=1 -f "$file"
+          done
+      - name: Preparar navegador y función Edge local
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+          supabase functions serve --help
+          echo 'GHOST_CHAT_ORIGINS=http://127.0.0.1:8789' > /tmp/ghost-functions.env
+          supabase functions serve ghost-chat-foto --env-file /tmp/ghost-functions.env > /tmp/ghost-functions.log 2>&1 &
+      - name: Auth, RLS, Realtime, Storage, Edge y persistencia reales
+        shell: bash
+        run: |
+          set -a
+          source /tmp/ghost-local.env
+          set +a
+          node supabase/tests/ghost_chat_e2e.mjs
+      - name: Detener instancia temporal
+        if: always()
+        run: supabase stop
