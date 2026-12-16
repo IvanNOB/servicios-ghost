@@ -1661,29 +1661,31 @@ const RESTAURANTES = [
       {
         sec: "Birriamen",
         items: [
-          { id: "dc-bi-birriamen", n: "Birriamen", d: "Ramen sumergido en consomé de birria, servido con carne deshebrada, cebolla, cilantro fresco y rodaja de limón.", p: 22000 },
+          { id: "dc-bi-birriamen", foto: "assets/doble-capricho/birriamen.webp", n: "Birriamen", d: "Ramen sumergido en consomé de birria, servido con carne deshebrada, cebolla, cilantro fresco y rodaja de limón.", p: 22000 },
         ],
       },
       {
         sec: "Quesabirrias",
         items: [
-          { id: "dc-qb-x3", n: "Quesabirrias x3", d: "Incluye 3 quesabirrias, consomé de birria y salsa.", p: 24000 },
-          { id: "dc-qb-familiar", n: "Quesabirrias combo familiar", d: "Incluye 7 quesabirrias, consomé de birria y salsa.", p: 50000 },
+          { id: "dc-qb-x3", foto: "assets/doble-capricho/quesabirrias-x3.webp", n: "Quesabirrias x3", d: "Incluye 3 quesabirrias, consomé de birria y salsa.", p: 24000 },
+          { id: "dc-qb-familiar", foto: "assets/doble-capricho/quesabirrias-x7.webp", n: "Quesabirrias combo familiar x7", d: "Incluye 7 quesabirrias, consomé de birria y salsa.", p: 50000 },
         ],
       },
       {
         sec: "Sushi",
         items: [
-          { id: "dc-su-crunchy-chicken", n: "Crunchy chicken roll", d: "Rollo crocante con pollo en panko, queso crema y aguacate.", p: 32000 },
-          { id: "dc-su-camaron-crispy", n: "Roll camarón crispy", d: "Rollo de camarón tempura, queso crema y aguacate.", p: 34000 },
+          {"id": "dc-su-sushi", "n": "Sushi", "d": "10 bocados crocantes con proteína a elección, queso crema, aguacate, pepino y salsa Tampico. Solo fines de semana o por encargo.", "p": 34000, "foto": "assets/doble-capricho/sushi.webp", "opciones": [{"nombre": "Proteína", "opciones": [{"n": "Crunchy Chicken Roll"}, {"n": "Roll camarón Crispy"}]}]},
         ],
       },
       {
         sec: "Enchiladas",
         items: [
-          { id: "dc-en-pollo", n: "Enchiladas de pollo", d: "3 enchiladas rellenas de pollo, bañadas en salsa roja, queso mozzarella, acompañadas de pico de gallo, salsa agria y aguacate.", p: 24000 },
+          {"id": "dc-en-pollo", "n": "Enchiladas de pollo", "d": "Flautas de tortilla rellenas de pollo, bañadas en salsa roja con queso mozzarella derretido. Con salsa agria, pico de gallo y aguacate.", "p": 24000, "foto": "assets/doble-capricho/enchiladas.webp"},
         ],
       },
+      { sec: "Burritos", items: [
+          {"id": "dc-bu-burrito", "n": "Burrito Doble Capricho", "d": "Tortilla con carne a la birria, pollo en salsa roja, quesillo, maíz tierno, pico de gallo y guacamole.", "p": 26000, "foto": "assets/doble-capricho/burrito.webp"},
+        ] },
       {
         sec: "Totopos",
         items: [
@@ -1693,7 +1695,7 @@ const RESTAURANTES = [
       {
         sec: "Tenders",
         items: [
-          { id: "dc-te-pollo", n: "Tenders de pollo", d: "Cinco tenders de pechuga de pollo en panko con papas a la francesa, 2 salsas y un vaso personal de Coca-Cola.", p: 26000 },
+          {"id": "dc-te-pollo", "n": "Tender de pollo", "d": "5 tenders de pechuga en panko crujiente con papas a la francesa, 2 salsas y un vaso de gaseosa.", "p": 26000, "foto": "assets/doble-capricho/tenders.webp"},
         ],
       },
       {
@@ -1711,14 +1713,14 @@ const RESTAURANTES = [
       {
         sec: "Jugos naturales",
         items: [
-          { id: "dc-ju-agua", n: "Jugos en agua", d: "Frutos rojos, guanábana, maracuyá-lulo, maracuyá-mango, naranja-piña o mango.", p: 7000 },
-          { id: "dc-ju-leche", n: "Jugos en leche", d: "Frutos rojos, guanábana, maracuyá-lulo, maracuyá-mango, naranja-piña o mango.", p: 8000 },
+          {"id": "dc-ju-agua", "n": "Jugos naturales en agua", "d": "Naranja piña, Maracuyá mango, Maracuyá lulo, Frutos rojos.", "p": 7000, "foto": "assets/doble-capricho/jugo-agua.webp", "opciones": [{"nombre": "Sabor", "opciones": [{"n": "Naranja piña"}, {"n": "Maracuyá mango"}, {"n": "Maracuyá lulo"}, {"n": "Frutos rojos"}]}]},
+          {"id": "dc-ju-leche", "n": "Jugos naturales en leche", "d": "Frutos rojos, Fresa, Mango.", "p": 8000, "foto": "assets/doble-capricho/jugo-leche.webp", "opciones": [{"nombre": "Sabor", "opciones": [{"n": "Frutos rojos"}, {"n": "Fresa"}, {"n": "Mango"}]}]},
         ],
       },
       {
         sec: "Sodas saborizadas",
         items: [
-          { id: "dc-so-saborizadas", n: "Sodas saborizadas", d: "Sandía lychee, cereza, lulo, sandía, maracuyá o mango biche.", p: 12000 },
+          {"id": "dc-so-saborizadas", "n": "Sodas saborizadas", "d": "Sandía Lychee, Mango biche, Maracuyá, Sandía.", "p": 12000, "foto": "assets/doble-capricho/soda-sandia-lychee.webp", "opciones": [{"nombre": "Sabor", "opciones": [{"n": "Sandía Lychee", "foto": "assets/doble-capricho/soda-sandia-lychee.webp"}, {"n": "Mango biche", "foto": "assets/doble-capricho/soda-mango-biche.webp"}, {"n": "Maracuyá", "foto": "assets/doble-capricho/soda-maracuya.webp"}, {"n": "Sandía", "foto": "assets/doble-capricho/soda-sandia.webp"}]}]},
         ],
       },
       {
@@ -1737,10 +1739,7 @@ const RESTAURANTES = [
       {
         sec: "Limonadas",
         items: [
-          { id: "dc-li-coco", n: "Limonada de coco", d: "", p: 12000 },
-          { id: "dc-li-cereza", n: "Limonada de cereza", d: "", p: 12000 },
-          { id: "dc-li-sandia", n: "Limonada de sandía", d: "", p: 12000 },
-          { id: "dc-li-hierbabuena", n: "Limonada de hierbabuena", d: "", p: 12000 },
+          {"id": "dc-li-sabores", "n": "Limonadas", "d": "Sandía, Cereza, Hierbabuena, Coco.", "p": 12000, "foto": "assets/doble-capricho/limonada-sandia.webp", "opciones": [{"nombre": "Sabor", "opciones": [{"n": "Sandía", "foto": "assets/doble-capricho/limonada-sandia.webp"}, {"n": "Cereza", "foto": "assets/doble-capricho/limonada-cereza.webp"}, {"n": "Hierbabuena", "foto": "assets/doble-capricho/limonada-hierbabuena.webp"}, {"n": "Coco", "foto": "assets/doble-capricho/limonada-coco.webp"}]}]},
           { id: "dc-li-natural-vaso", n: "Limonada casera natural (vaso personal)", d: "", p: 4000 },
           { id: "dc-li-natural-jarra", n: "Limonada casera natural (jarra)", d: "", p: 10000 },
         ],

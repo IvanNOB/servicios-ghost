@@ -136,6 +136,7 @@
       quitarIlustraciones(nube);
       if (opciones && opciones.completarCartaPublica) {
         completarCartaCroasanBloom(nube, base);
+        completarDobleCapricho(nube, base);
         agregarFotosObleas(nube);
       }
       var idsNube = {};
@@ -146,6 +147,54 @@
       console.warn("Supabase no respondió, uso data.js:", e && e.message);
       return base;
     }
+  }
+
+  // Actualiza la carta anterior sin cambiar datos de despacho, horarios ni extras locales.
+  function completarDobleCapricho(nube, base) {
+    var actual = nube.find(r => r.id === "doble-capricho");
+    var fuente = base.find(r => r.id === "doble-capricho");
+    if (!actual || !fuente) return;
+    var anteriores = new Map(actual.carta.flatMap(sec => sec.items || []).map(it => [it.id, it]));
+    var migrar = anteriores.has("dc-su-crunchy-chicken") || anteriores.has("dc-li-coco");
+    var grupos = {
+      "dc-su-sushi": ["dc-su-crunchy-chicken", "dc-su-camaron-crispy"],
+      "dc-li-sabores": ["dc-li-sandia", "dc-li-cereza", "dc-li-hierbabuena", "dc-li-coco"]
+    };
+    var reemplazados = new Set(Object.values(grupos).flat());
+    if (migrar) actual.carta = actual.carta.map(sec => ({
+      ...sec, items: sec.items.filter(it => !reemplazados.has(it.id))
+    }));
+    fuente.carta.forEach(sec => sec.items.forEach(it => {
+      if (!it.foto) return;
+      var previo = anteriores.get(it.id);
+      if (previo) {
+        if (migrar && !previo.opciones?.length) {
+          Object.assign(previo, it, {p: previo.p || it.p});
+        } else {
+          if (!previo.foto) previo.foto = it.foto;
+          previo.opciones?.[0]?.opciones?.forEach(op => {
+            var original = it.opciones?.[0]?.opciones.find(o => o.n === op.n);
+            if (original?.foto && !op.foto) op.foto = original.foto;
+          });
+        }
+        return;
+      }
+      if (!migrar || (!grupos[it.id] && it.id !== "dc-bu-burrito")) return;
+      var destino = actual.carta.find(s => s.sec === sec.sec);
+      if (!destino) {
+        destino = {sec: sec.sec, items: []};
+        actual.carta.push(destino);
+      }
+      var nuevo = JSON.parse(JSON.stringify(it));
+      if (grupos[it.id]) {
+        var opciones = nuevo.opciones[0].opciones;
+        opciones.forEach((op, i) => {
+          op.agotado = !!anteriores.get(grupos[it.id][i])?.agotado;
+        });
+        nuevo.agotado = opciones.every(op => op.agotado);
+      }
+      destino.items.unshift(nuevo);
+    }));
   }
 
   // Completa la carta publicada de Croasan Bloom con sus fotos y los salados
@@ -213,6 +262,7 @@
         nombre: g && g.nombre ? String(g.nombre) : "Opción",
         opciones: Array.isArray(g && g.opciones) ? g.opciones.map(function (op) {
           var o = { n: String(op.n || ""), agotado: !!op.agotado };
+          if (/^assets\/doble-capricho\/[a-z0-9-]+\.webp$/.test(op.foto || "")) o.foto = op.foto;
           if (Number(op.precio) > 0) o.precio = Number(op.precio);
           return o;
         }) : [],
@@ -332,7 +382,8 @@
           tipo: g && g.tipo ? String(g.tipo) : "unico",
           opciones: Array.isArray(g && g.opciones) ? g.opciones.map(function (op) {
             var o = { n: String(op.n || ""), agotado: !!op.agotado };
-            if (Number(op.precio) > 0) o.precio = Number(op.precio);
+            if (/^assets\/doble-capricho\/[a-z0-9-]+\.webp$/.test(op.foto || "")) o.foto = op.foto;
+          if (Number(op.precio) > 0) o.precio = Number(op.precio);
             return o;
           }) : [],
         };

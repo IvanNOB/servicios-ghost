@@ -1301,7 +1301,7 @@
       d: it.d || "",
       p: it.p + extra,
       _combo: true,
-      foto: it.foto || "",
+      foto: grupos[0]?.opciones?.find(o => o.n === valores[0])?.foto || it.foto || "",
       _base: it.id,
       _surtido: mezcla,
       _elec: valores,
@@ -1549,6 +1549,13 @@
     cont.querySelectorAll("select[data-opc], input[data-opc]:checked").forEach(function (sel) {
       var g = (it.opciones || [])[Number(sel.getAttribute("data-opc"))] || {};
       var op = (g.opciones || []).filter(function (o) { return o.n === sel.value; })[0];
+      if (op?.foto && r.id === "doble-capricho" && detalleProducto.contains(cont)) {
+        var imagen = detalleProducto.querySelector(".detalle-foto");
+        if (imagen) {
+          imagen.src = op.foto;
+          imagen.alt = it.n + " · " + op.n;
+        }
+      }
       total += op ? Number(op.precio) || 0 : 0;
     });
     if (selectorTarjetas && cont.querySelector("[data-precio-tamano]")) {
