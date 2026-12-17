@@ -494,13 +494,13 @@ const RESTAURANTES = [
       {
         sec: "Hamburguesas",
         items: [
-          { id: "do-ha-clasica", n: "Clásica", d: "150g de carne de res, queso, jamón, vegetales, ripio.", p: 16000 },
-          { id: "do-ha-doble", n: "Doble carne", d: "150g de carne de res o pechuga, queso, jamón, vegetales, ripio.", p: 21000 },
+          { id: "do-ha-clasica", foto: "assets/donatello/burguer-clasica.webp", n: "Clásica", d: "150g de carne de res, queso, jamón, vegetales, ripio.", p: 16000 },
+          { id: "do-ha-doble", foto: "assets/donatello/burguer-doble-carne.webp", n: "Doble carne", d: "150g de carne de res o pechuga, queso, jamón, vegetales, ripio.", p: 21000 },
           { id: "do-ha-criolla", n: "Criolla", d: "150g de carne de res, huevo frito, jamón, queso, vegetales, ripio.", p: 20000 },
-          { id: "do-ha-especial", n: "Especial", d: "150g de carne de res, chorizo, tocineta, jamón, queso, vegetales, ripio.", p: 21000 },
+          { id: "do-ha-especial", foto: "assets/donatello/burguer-especial.webp", n: "Especial", d: "150g de carne de res, chorizo, tocineta, jamón, queso, vegetales, ripio.", p: 21000 },
           { id: "do-ha-mexicana", n: "Mexicana", d: "150g de carne de res, ají, jalapeños, jamón, queso, vegetales, ripio.", p: 17000 },
-          { id: "do-ha-hawaiana", n: "Hawaiana", d: "150g de carne de res, piña, jamón, queso, vegetales, ripio.", p: 17000 },
-          { id: "do-ha-marinera", n: "Marinera", d: "150g de carne de res, tocineta, camarones, queso, jamón, vegetales, ripio.", p: 32000 },
+          { id: "do-ha-hawaiana", foto: "assets/donatello/burguer-hawaiana.webp", n: "Hawaiana", d: "150g de carne de res, piña, jamón, queso, vegetales, ripio.", p: 17000 },
+          { id: "do-ha-marinera", foto: "assets/donatello/burguer-marinera.webp", n: "Marinera", d: "150g de carne de res, tocineta, camarones, queso, jamón, vegetales, ripio.", p: 32000 },
         ],
       },
       {
@@ -531,9 +531,9 @@ const RESTAURANTES = [
       {
         sec: "Alitas BBQ",
         items: [
-          { id: "do-al-3", n: "3 alitas", d: "Acompañadas de papa a la francesa.", p: 20000 },
-          { id: "do-al-6", n: "6 alitas", d: "Acompañadas de papa a la francesa.", p: 30000 },
-          { id: "do-al-10", n: "10 alitas", d: "Acompañadas de papa a la francesa.", p: 45000 },
+          { id: "do-al-3", foto: "assets/donatello/alitas.webp", n: "3 alitas", d: "Acompañadas de papa a la francesa.", p: 20000 },
+          { id: "do-al-6", foto: "assets/donatello/alitas.webp", n: "6 alitas", d: "Acompañadas de papa a la francesa.", p: 30000 },
+          { id: "do-al-10", foto: "assets/donatello/alitas.webp", n: "10 alitas", d: "Acompañadas de papa a la francesa.", p: 45000 },
         ],
       },
       {
@@ -548,8 +548,8 @@ const RESTAURANTES = [
         sec: "Salchipapas",
         items: [
           { id: "do-sa-sencilla", n: "Sencilla", d: "Papa a la francesa, salchicha ranchera, queso.", p: 15000 },
-          { id: "do-sa-especial", n: "Especial", d: "Papa a la francesa, salchicha ranchera, tocineta, queso.", p: 18000 },
-          { id: "do-sa-salchiduo", n: "Salchidúo", d: "Papa a la francesa, salchicha ranchera, lechuga, ripio, carne de cerdo al barril, pollo en trozos, costilla ahumada, pollo desmechado, queso, maíz tierno.", p: 44000 },
+          { id: "do-sa-especial", foto: "assets/donatello/salchipapa-especial.webp", n: "Especial", d: "Papa a la francesa, salchicha ranchera, tocineta, queso.", p: 18000 },
+          { id: "do-sa-salchiduo", foto: "assets/donatello/salchi-duo.webp", n: "Salchidúo", d: "Papa a la francesa, salchicha ranchera, lechuga, ripio, carne de cerdo al barril, pollo en trozos, costilla ahumada, pollo desmechado, queso, maíz tierno.", p: 44000 },
           { id: "do-sa-salchicucharable", n: "Salchi-cucharable", d: "A base de papa criolla, salchicha caramelizada, queso, huevo codorniz.", p: 13000 },
         ],
       },
@@ -581,7 +581,7 @@ const RESTAURANTES = [
         sec: "Pizzas Familiares",
         items: [
           { id: "do-pzf-hawaiana6", n: "Hawaiana 6 porciones 30x30cm", d: "Pizza familiar.", p: 35000 },
-          { id: "do-pzf-mixta6", n: "Mixta 6 porciones 30x30cm", d: "Mitad hawaiana, mitad carne.", p: 40000 },
+          { id: "do-pzf-mixta6", foto: "assets/donatello/pizza-familiar-mixta-6.webp", n: "Mixta 6 porciones 30x30cm", d: "Mitad hawaiana, mitad carne.", p: 40000 },
           { id: "do-pzf-hawaiana8", n: "Hawaiana 8 porciones 40x40cm", d: "Pizza familiar.", p: 50000 },
           { id: "do-pzf-mixta8", n: "Mixta 8 porciones 40x40cm", d: "Mitad hawaiana, mitad carne.", p: 55000 },
         ],
@@ -594,12 +594,12 @@ const RESTAURANTES = [
           { id: "do-pe-pechuga-hawaiana", n: "Pechuga hawaiana", d: "Piña, jamón, queso, papa a la francesa, lechuga, tomate.", p: 35000 },
           { id: "do-pe-pechuga-marinera", n: "Pechuga marinera", d: "Papa a la francesa, lechuga, tomate, camarones.", p: 45000 },
           { id: "do-pe-costilla-ahumada", n: "Costilla ahumada", d: "Papa a la francesa, lechuga, tomate.", p: 35000 },
-          { id: "do-pe-lomo-cerdo", n: "Lomo de cerdo al barril", d: "Papa a la francesa, lechuga, tomate.", p: 35000 },
+          { id: "do-pe-lomo-cerdo", foto: "assets/donatello/lomo-de-cerdo.webp", n: "Lomo de cerdo al barril", d: "Papa a la francesa, lechuga, tomate.", p: 35000 },
           { id: "do-pe-picadas", n: "Picadas carne asada al barril", d: "Carne de cerdo al barril, pechuga, costilla ahumada, chorizo brisa, papa a la francesa, platanitos.", p: 35000 },
           { id: "do-pe-patacon-mixto", n: "Patacón mixto", d: "Carne de cerdo, pechuga, chorizo brisa, costilla ahumada, lechuga, maíz tierno, queso.", p: 30000 },
           { id: "do-pe-patacon-pollo", n: "Patacón con pollo", d: "Pollo desmechado, maíz tierno, ripio, lechuga, queso.", p: 25000 },
           { id: "do-pe-chorizo-brisa", n: "Chorizo brisa", d: "Papa a la francesa gratinada con maíz tierno, lechuga, tomate.", p: 16000 },
-          { id: "do-pe-ceviche-camaron", n: "Ceviche de camarón", d: "Acompañado de platanitos.", p: 30000 },
+          { id: "do-pe-ceviche-camaron", foto: "assets/donatello/ceviche-camaron.webp", n: "Ceviche de camarón", d: "Acompañado de platanitos.", p: 30000 },
         ],
       },
       {
@@ -608,7 +608,7 @@ const RESTAURANTES = [
           { id: "do-la-ranchera", n: "Ranchera", d: "Res, pollo, salchicha ranchera, queso.", p: 25000 },
           { id: "do-la-marinera", n: "Marinera", d: "Res, pollo, camarones, queso.", p: 35000 },
           { id: "do-la-pollo-champ", n: "Pollo con champiñones", d: "Pollo, champiñones, queso.", p: 25000 },
-          { id: "do-la-mixta", n: "Mixta", d: "Res, pollo, queso.", p: 25000 },
+          { id: "do-la-mixta", foto: "assets/donatello/lasana-mixta.webp", n: "Mixta", d: "Res, pollo, queso.", p: 25000 },
         ],
       },
       {
@@ -622,14 +622,14 @@ const RESTAURANTES = [
       {
         sec: "Bebidas",
         items: [
-          { id: "do-be-michelada", n: "Michelada con ginger", d: "Mango biche, maracuyá, cereza, maracumango, tropical.", p: 14000 },
+          { id: "do-be-michelada", foto: "assets/donatello/michelada-maracuya.webp", n: "Michelada con ginger", d: "Mango biche, maracuyá, cereza, maracumango, tropical.", p: 14000 },
           { id: "do-be-limonada-casa", n: "Limonada de la casa", d: "Jarra. Vaso $4.000 / jarra 1lt $7.000 / jarra 2lt $10.000.", p: 5000 },
-          { id: "do-be-cerezada", n: "Cerezada", d: "Bebida de cereza.", p: 13000 },
+          { id: "do-be-cerezada", foto: "assets/donatello/limonada-cerezada.webp", n: "Cerezada", d: "Bebida de cereza.", p: 13000 },
           { id: "do-be-coco", n: "Coco", d: "Bebida de coco.", p: 13000 },
           { id: "do-be-hierbabuena", n: "Hierbabuena", d: "Bebida de hierbabuena.", p: 13000 },
           { id: "do-be-citrica", n: "Cítrica", d: "Bebida cítrica.", p: 7000 },
           { id: "do-be-granizado-agua", n: "Granizado / Jugo en agua", d: "Café, fresa, mango, maracuyá, mora, guanábana, lulo.", p: 12000 },
-          { id: "do-be-milo-frio", n: "Milo frío", d: "Vaso de Milo frío.", p: 11000 },
+          { id: "do-be-milo-frio", foto: "assets/donatello/milo-frio.webp", n: "Milo frío", d: "Vaso de Milo frío.", p: 11000 },
           { id: "do-be-coca-personal", n: "Coca Cola personal", d: "Gaseosa personal.", p: 5000 },
           { id: "do-be-coca-15", n: "Coca Cola 1.5", d: "Para compartir.", p: 10000 },
           { id: "do-be-hit", n: "Jugo Hit", d: "Jugo Hit.", p: 3000 },
