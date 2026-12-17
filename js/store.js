@@ -285,6 +285,8 @@
             p: Number(it.p) || 0,
             agotado: !!it.agotado,
           };
+          // Oculto para el cliente sin borrarlo (sabores del día de D'Barrio).
+          if (it.oculto) plato.oculto = true;
           if (it.foto) plato.foto = String(it.foto);
           // Mensaje del negocio en el producto ("🔥 El más pedido"), que puede apagar sin borrarlo.
           if (it.msg && String(it.msg.texto || "").trim()) plato.msg = { texto: String(it.msg.texto).trim().slice(0, 60), mostrar: it.msg.mostrar !== false };

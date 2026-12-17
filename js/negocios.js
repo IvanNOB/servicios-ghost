@@ -76,8 +76,17 @@
   }
 
   // Orden en que se aplican las reglas a cada restaurante.
+  // Productos ocultos (oculto: true): siguen guardados en la carta y el panel,
+  // pero el cliente no los ve. Sirve para los sabores del día de D'Barrio.
+  // Las secciones que quedan vacías tampoco se muestran.
+  function sinOcultos(r) {
+    if (!(r.carta || []).some(sec => (sec.items || []).some(it => it && it.oculto))) return r;
+    return {...r, carta:(r.carta || []).map(sec => ({...sec, items:(sec.items || []).filter(it => !(it && it.oculto))}))
+      .filter(sec => sec.items.length)};
+  }
+
   function prepararCatalogo(r, dia, precioTxt) {
-    return promocionesTricarne(cartaCliente(prepararVasoDbarrio(r)), dia, precioTxt);
+    return promocionesTricarne(cartaCliente(prepararVasoDbarrio(sinOcultos(r))), dia, precioTxt);
   }
 
   global.GhostNegocios = Object.freeze({
@@ -87,6 +96,7 @@
     prepararVasoDbarrio: prepararVasoDbarrio,
     promocionesTricarne: promocionesTricarne,
     cartaCliente: cartaCliente,
+    sinOcultos: sinOcultos,
     prepararCatalogo: prepararCatalogo,
   });
 })(typeof window !== "undefined" ? window : globalThis);

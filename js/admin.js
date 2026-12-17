@@ -1351,6 +1351,7 @@
         var p = previos[it.id];
         if (p && p.foto && !it.foto) it.foto = p.foto;
         if (p && p.agotado) it.agotado = true;
+        if (p && p.oculto) it.oculto = true;
         if (p && p.msg && !it.msg) it.msg = p.msg;
         if (p && p.ded && !it.ded) it.ded = p.ded;
       });
