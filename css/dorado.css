@@ -762,6 +762,8 @@ html:not([data-ghost-maintenance]) #ghostLoading,html[data-ghost-maintenance="ch
   aspect-ratio:2/1;max-height:230px;object-fit:contain;
 }
 #vistaCarta .carta-grupo .dishes > .dish[data-rest="atemporal"]:not(.vaso-dbarrio) > img.dish__foto {background:#faf9f7}
+/* Platos sin foto: el mismo marco que los que tienen foto, para que las filas queden parejas */
+#vistaCarta .carta-grupo .dishes > .dish:not(.vaso-dbarrio) > .dish__foto.producto-ilustrado {aspect-ratio:2/1;max-height:230px}
 #vistaCarta .carta-grupo .dish__pie {margin-top:auto}
 #vistaCarta .carta-grupo .dish .dish__action .add-btn {border-radius:9px}
 #productoDetalle .sg-dialog-head {display:flex;align-items:center;justify-content:flex-start;gap:7px;padding:6px 0}

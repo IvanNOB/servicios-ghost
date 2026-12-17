@@ -907,8 +907,9 @@
       var sec = r.carta[s];
       var abierto = abiertos ? abiertos.includes("sec-" + s) : true;
       var platos = "";
-      for (var i = 0; i < sec.items.length; i++) {
-        platos += dishHTML(r, sec.items[i], sec.sec, s === 0 && i < 2 ? "eager" : "lazy");
+      var itemsSeccion = ordenarConFotoPrimero(r, sec.items);
+      for (var i = 0; i < itemsSeccion.length; i++) {
+        platos += dishHTML(r, itemsSeccion[i], sec.sec, s === 0 && i < 2 ? "eager" : "lazy");
       }
       secciones +=
         '<details class="section carta-grupo" id="sec-' + s + '" data-sec="' + s + '"' + (abierto ? " open" : "") + '>' +
@@ -1017,6 +1018,15 @@
   function opcionesEnTarjetas(restId) {
     var locales = AJUSTES.vitrina?.opcionesEnTarjetas;
     return Array.isArray(locales) && locales.includes(restId);
+  }
+
+  // En estos negocios los platos con foto van primero dentro de cada sección,
+  // sin cambiar el orden entre ellos ni el de la carta guardada.
+  var FOTOS_PRIMERO = { donatello: true };
+  function ordenarConFotoPrimero(r, items) {
+    if (!FOTOS_PRIMERO[r.id]) return items;
+    return items.filter(function (it) { return it.foto; })
+      .concat(items.filter(function (it) { return !it.foto; }));
   }
 
   function dishHTML(r, it, seccion, carga) {

@@ -83,6 +83,12 @@
   html:not(.modo-panel) body:not(.modo-panel) #vistaCarta .carta-grupo .dishes > .dish:not(.vaso-dbarrio) > img.dish__foto {
     aspect-ratio:4/3; max-height:none; object-fit:contain;
   }
+  html:not(.modo-panel) body:not(.modo-panel) #vistaCarta .carta-grupo .dishes > .dish:not(.vaso-dbarrio) > .dish__foto.producto-ilustrado {
+    aspect-ratio:4/3; max-height:none;
+  }
+  html:not(.modo-panel) body:not(.modo-panel) #vistaCarta .carta-grupo .dishes > .dish[data-rest="donatello"]:not(.vaso-dbarrio) > img.dish__foto {
+    object-fit:cover;
+  }
   html:not(.modo-panel) body:not(.modo-panel) > .sg-dock {
     left:50%; right:auto; translate:-50% 0; width:min(760px,calc(100% - 48px));
     padding:4px 16px; border:1px solid #75603a; border-bottom:0; border-radius:18px 18px 0 0;
