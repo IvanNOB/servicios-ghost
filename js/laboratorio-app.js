@@ -449,7 +449,7 @@
   }
 
   function vaciarCarrito(atemporal) {
-    ubicacion = null; _ubiEstado = ""; modoEntrega = "personal";
+    borrarUbicacion(); modoEntrega = "personal";
     mensajeAtemporal = null;
     if (atemporal) {
       // La vitrina puede ocultar otros locales. Sus productos no forman parte de este pedido.
@@ -2133,7 +2133,46 @@
   /* ---------------- Ubicación del cliente (opcional) ---------------- */
   // El cliente puede mandar su ubicación GPS con el pedido. Solo se guarda en
   // memoria mientras arma este pedido (no en el celular) y vence a los 30 min.
-  var ubicacion = null;          // { lat, lng, acc, t }
+  // Límites de referencia del mapa de Ghost, en [longitud, latitud]. El cálculo
+  // se hace aquí, sin enviar coordenadas a servicios de geocodificación.
+  // Los importes siempre vienen de Ajustes, igual que en la validación del pedido.
+  var SECTORES_GPS = [
+    { nombre: "Centro", puntos: [[-74.843388,1.336029],[-74.842526,1.336543],[-74.842016,1.33757],[-74.840772,1.336478],[-74.839815,1.334969],[-74.839273,1.334648],[-74.83889,1.333717],[-74.839879,1.333043],[-74.841538,1.332305],[-74.842622,1.332979],[-74.843483,1.333749],[-74.843866,1.334745]] },
+    { nombre: "Camilo Torres", puntos: [[-74.848428,1.337409],[-74.847662,1.337827],[-74.846609,1.337409],[-74.845525,1.33773],[-74.844185,1.337281],[-74.843037,1.337698],[-74.842016,1.33757],[-74.842526,1.336543],[-74.843388,1.336029],[-74.843866,1.334745],[-74.845046,1.334424],[-74.846992,1.334905],[-74.848364,1.334456],[-74.848842,1.335804]] },
+    { nombre: "Comuneros", puntos: [[-74.847407,1.341069],[-74.845844,1.340973],[-74.844121,1.340267],[-74.843196,1.339239],[-74.842016,1.33757],[-74.843037,1.337698],[-74.844185,1.337281],[-74.845525,1.33773],[-74.846609,1.337409],[-74.847662,1.337827],[-74.847056,1.339143],[-74.847535,1.339946]] },
+    { nombre: "15 de Junio", puntos: [[-74.851554,1.339143],[-74.85082,1.340235],[-74.850182,1.341326],[-74.849161,1.341069],[-74.84846,1.341487],[-74.847407,1.341069],[-74.847535,1.339946],[-74.847056,1.339143],[-74.847662,1.337827],[-74.848428,1.337409],[-74.849512,1.337795],[-74.849863,1.338308],[-74.850852,1.338019]] },
+    { nombre: "Bellavista", puntos: [[-74.848364,1.334456],[-74.846992,1.334905],[-74.845046,1.334424],[-74.843866,1.334745],[-74.843483,1.333749],[-74.843834,1.332915],[-74.843324,1.331759],[-74.844536,1.330764],[-74.845334,1.329255],[-74.846833,1.329833],[-74.847439,1.330571],[-74.848236,1.330892],[-74.848491,1.332112],[-74.849321,1.332947]] },
+    { nombre: "Primavera", puntos: [[-74.843483,1.333749],[-74.842622,1.332979],[-74.841538,1.332305],[-74.839879,1.333043],[-74.83889,1.333717],[-74.83838,1.332979],[-74.83838,1.331695],[-74.839528,1.330154],[-74.840389,1.329255],[-74.841984,1.329383],[-74.843133,1.328709],[-74.845334,1.329255],[-74.844536,1.330764],[-74.843324,1.331759],[-74.843834,1.332915]] }
+  ];
+  function sectorDeUbicacion(u) {
+    if (!Number.isFinite(u.acc) || u.acc <= 0 || u.acc > 100) return { aviso: "precision" };
+    var sector = "";
+    for (var zona of SECTORES_GPS) {
+      var dentro = false, puntos = zona.puntos;
+      for (var i = 0, j = puntos.length - 1; i < puntos.length; j = i++) {
+        var a = puntos[j], b = puntos[i];
+        // Proyección local en metros alrededor de Cartagena del Chairá.
+        var x = (a[0] - u.lng) * 111290, y = (a[1] - u.lat) * 110575;
+        var dx = (b[0] - a[0]) * 111290, dy = (b[1] - a[1]) * 110575;
+        var t = Math.max(0, Math.min(1, -(x*dx + y*dy) / (dx*dx + dy*dy || 1)));
+        // El círculo de precisión alcanza un límite. No inventar un barrio.
+        if (Math.hypot(x + t*dx, y + t*dy) <= u.acc) return { aviso: "limite" };
+        if ((a[1] > u.lat) !== (b[1] > u.lat) && x - y*dx/dy > 0) dentro = !dentro;
+      }
+      if (dentro) {
+        if (sector) return { aviso: "limite" };
+        sector = zona.nombre;
+      }
+    }
+    return sector ? { sector: sector } : { aviso: "fuera" };
+  }
+  var ubicacion = null, solicitudGPS = 0, venceGPS;
+  function borrarUbicacion() {
+    solicitudGPS++;
+    clearTimeout(venceGPS);
+    ubicacion = null;
+    _ubiEstado = "";
+  }
   var _ubiEstado = "";           // "", "buscando", "error:<texto>"
   var UBI_VENCE_MS = 30 * 60 * 1000;
   function ubicacionVigente() {
@@ -2141,64 +2180,96 @@
   }
   function enlaceMapa(u) { return "https://maps.google.com/?q=" + u.lat + "," + u.lng; }
   function ubicacionHTML() {
-    var u = ubicacionVigente();
-    var cuerpo;
-    if (u) {
-      cuerpo = '<div class="ubi__ok">' +
-          '<span>✓ Ubicación agregada <small class="muted">(precisión ±' + u.acc + " m)</small></span>" +
-          '<a class="btn-link" href="' + esc(enlaceMapa(u)) + '" target="_blank" rel="noopener">Ver</a>' +
-          '<button type="button" class="btn-link" data-ubi-quitar>Quitar</button>' +
-        "</div>" +
-        (u.acc > 100 ? '<p class="ubi__aviso">La señal está débil. Si puedes, acércate a una ventana o sal un momento y toca <button type="button" class="btn-link" data-ubi-pedir>actualizar</button>.</p>' : "");
-    } else if (_ubiEstado === "buscando") {
-      cuerpo = '<button type="button" class="ubi__btn" disabled><span class="spinner"></span> Buscando tu ubicación…</button>';
+    var u = ubicacionVigente(), cuerpo;
+    if (_ubiEstado === "buscando") {
+      cuerpo = '<button type="button" class="ubi__btn" disabled><span class="spinner"></span> Calculando tu domicilio…</button>';
+    } else if (u) {
+      cuerpo = '<div class="ubi__precio" role="status" aria-live="polite"></div>' +
+        '<div class="ubi__acciones"><a class="btn-link" href="' + esc(enlaceMapa(u)) + '" target="_blank" rel="noopener noreferrer">Ver ubicación</a>' +
+        '<button type="button" class="btn-link" data-ubi-pedir>Actualizar</button>' +
+        '<button type="button" class="btn-link" data-ubi-quitar>Quitar</button></div>';
     } else {
-      cuerpo = '<button type="button" class="ubi__btn" data-ubi-pedir>📍 Estoy en el lugar de entrega: enviar mi ubicación</button>' +
-        (_ubiEstado.indexOf("error:") === 0 ? '<p class="ubi__aviso">' + esc(_ubiEstado.slice(6)) + "</p>" : "");
+      cuerpo = '<button type="button" class="ubi__btn" data-ubi-pedir>' + iconoInicio("envio") + 'Calcular domicilio con mi ubicación</button>' +
+        '<small class="muted ubi__ayuda">Úsala si estás en el lugar de entrega. La ubicación se incluirá en tu pedido.</small>';
     }
-    return '<div class="ubi" id="ubiBox">' + cuerpo +
-      '<small class="muted ubi__ayuda">Opcional. Ayuda al domiciliario a llegar más rápido.</small></div>';
+    if (_ubiEstado.indexOf("error:") === 0) cuerpo += '<p role="alert" class="ubi__aviso">' + esc(_ubiEstado.slice(6)) + '</p>';
+    return '<div class="ubi" id="ubiBox">' + cuerpo + '</div>';
+  }
+  function pintarPrecioGPS(form, datos) {
+    var el = form.querySelector(".ubi__precio"), u = datos.ubicacion;
+    if (!el || !u) return;
+    var zona = u.zona;
+    var avisos = {
+      precision: "El GPS tiene poca precisión. Actualiza tu ubicación o escribe la dirección.",
+      limite: "Estás cerca de un límite. Confirma el barrio con el restaurante.",
+      fuera: "Punto fuera del mapa de sectores. Confirma la cobertura y el precio antes de pagar."
+    };
+    var detalle = zona.sector ? "Sector estimado · " + zona.sector : avisos[zona.aviso];
+    var valor = datos.domicilio == null ? "Por confirmar" : datos.domicilio > 0 ? money(datos.domicilio) : "Gratis";
+    var titulo = datos.domicilio == null ? "Domicilio" : datos.estimadoGPS ? "Domicilio estimado" : "Tu domicilio";
+    var texto = '<div><span>' + titulo + '</span><strong>' + esc(valor) + '</strong></div>' +
+      '<small>' + esc(detalle) + '</small>' +
+      (datos.domicilio == null ? '<small>Sin tarifa disponible. Confirma el valor con el restaurante.</small>' : '') +
+      '<small class="muted">Ubicación agregada · Precisión ±' + u.acc + ' m</small>';
+    if (el._precioGPS !== texto) { el.innerHTML = texto; el._precioGPS = texto; }
   }
   function pintarUbicacion() {
     var box = document.getElementById("ubiBox");
-    if (box) {
-      box.outerHTML = ubicacionHTML();
-      var form = $("#pedidoForm[data-atemporal]");
-      if (form) form.dispatchEvent(new Event("input"));
-    }
+    if (!box) return;
+    var form = box.closest("form");
+    box.outerHTML = ubicacionHTML();
+    if (form) form.dispatchEvent(new Event("actualizar-tarifa"));
   }
   function pedirUbicacion() {
+    if (enviandoPedido || _ubiEstado === "buscando") return;
     if (!("geolocation" in navigator) || window.isSecureContext === false) {
       _ubiEstado = "error:Este navegador no permite compartir la ubicación. Escribe tu dirección y referencias.";
       pintarUbicacion();
       return;
     }
+    borrarUbicacion();
+    var solicitud = solicitudGPS;
     _ubiEstado = "buscando";
     pintarUbicacion();
-    window.GhostLab.geolocation.getCurrentPosition(function (pos) {
-      ubicacion = {
-        lat: Math.round(pos.coords.latitude * 1e6) / 1e6,
-        lng: Math.round(pos.coords.longitude * 1e6) / 1e6,
-        acc: Math.max(1, Math.round(pos.coords.accuracy || 0)),
-        t: Date.now(),
-      };
-      _ubiEstado = "";
-      pintarUbicacion();
-    }, function (err) {
+    function fallo(err) {
+      if (solicitud !== solicitudGPS) return;
       var msg = err && err.code === 1
-        ? "No diste permiso. Para activarlo, toca el candado 🔒 junto a la dirección de la página → Ubicación → Permitir. O sigue con la dirección escrita."
+        ? "No diste permiso. Puedes escribir tu dirección o permitir la ubicación en el navegador."
         : err && err.code === 3
-          ? "Tardó demasiado en encontrar tu ubicación. Intenta de nuevo, idealmente cerca de una ventana."
-          : "No pudimos obtener tu ubicación. Revisa que el GPS esté encendido e intenta de nuevo.";
+          ? "La búsqueda tardó demasiado. Vuelve a intentarlo cerca de una ventana o escribe tu dirección."
+          : "No pudimos obtener tu ubicación. Comprueba el GPS o escribe tu dirección.";
       _ubiEstado = "error:" + msg;
       pintarUbicacion();
-    }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
+    }
+    function recibir(pos) {
+      if (solicitud !== solicitudGPS) return;
+      var c = pos && pos.coords;
+      if (!c || !Number.isFinite(c.latitude) || !Number.isFinite(c.longitude) ||
+          Math.abs(c.latitude) > 90 || Math.abs(c.longitude) > 180 || !Number.isFinite(c.accuracy) || c.accuracy < 0) return fallo();
+      ubicacion = {
+        lat: Math.round(c.latitude * 1e6) / 1e6, lng: Math.round(c.longitude * 1e6) / 1e6,
+        acc: Math.max(1, Math.ceil(c.accuracy)), t: Date.now()
+      };
+      ubicacion.zona = sectorDeUbicacion(ubicacion);
+      _ubiEstado = "";
+      venceGPS = setTimeout(caducarUbicacion, UBI_VENCE_MS);
+      pintarUbicacion();
+    }
+    try {
+      window.GhostLab.geolocation.getCurrentPosition(recibir, fallo, { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
+    } catch (err) { fallo(err); }
+  }
+  function caducarUbicacion() {
+    if (!ubicacion || ubicacionVigente()) return;
+    borrarUbicacion();
+    _ubiEstado = "error:La ubicación venció. Actualízala o escribe la dirección de entrega.";
+    pintarUbicacion();
   }
   document.addEventListener("click", function (e) {
     var t = e.target;
-    if (!t || !t.closest) return;
+    if (!t || !t.closest || enviandoPedido) return;
     if (t.closest("[data-ubi-pedir]")) { e.preventDefault(); pedirUbicacion(); return; }
-    if (t.closest("[data-ubi-quitar]")) { e.preventDefault(); ubicacion = null; _ubiEstado = ""; pintarUbicacion(); }
+    if (t.closest("[data-ubi-quitar]")) { e.preventDefault(); borrarUbicacion(); pintarUbicacion(); }
   });
 
   // Qué datos imprescindibles faltan para poder enviar (se avisa antes de WhatsApp).
@@ -2227,7 +2298,11 @@
     var regalo = v("modo") === "regalo";
     var recoger = v("entrega") === "recoger";
     if (regalo || recoger) barrio = "";  // a quien recibe no se le pide barrio: el domicilio se confirma
-    var tarifa = tarifaDomicilio(barrio);
+    var u = regalo || recoger ? null : ubicacionVigente();
+    // Respetar el barrio escrito y calcular con el sector solo si hace falta.
+    // No guardar la inferencia GPS en los datos recordados del comprador.
+    var barrioEntrega = barrio || u?.zona.sector || "";
+    var tarifa = tarifaDomicilio(barrioEntrega);
     var mensaje = textoAtemporal(v("r_mensaje"));
     return {
       modo: regalo ? "regalo" : "personal",
@@ -2235,7 +2310,8 @@
       recoger: recoger, direccion: regalo || recoger ? "" : v("direccion"), barrio: barrio,
       pago: v("pago") || "Efectivo", notas: v("notas"),
       domicilio: recoger ? 0 : tarifa, // número, o null si se confirma por WhatsApp
-      ubicacion: regalo || recoger ? null : ubicacionVigente(),
+      ubicacion: u, barrioEntrega: barrioEntrega,
+      estimadoGPS: !!u && (!u.zona.sector || groupedCart().length > 1),
       destinatario: regalo ? {
         nombre: v("r_nombre"), telefono: telCol(v("r_telefono")) || v("r_telefono"),
         referencia: recoger ? "" : v("r_referencia"),
@@ -2263,6 +2339,11 @@
     if (!el) return;
     var sel = el.closest("form")?.querySelector('input[name="pago"]:checked');
     if (!sel || sel.value !== "Transferencia") { el.hidden = true; el.textContent = ""; return; }
+    var entrega = leerFormulario(el.closest("form"));
+    if (entrega.ubicacion && (entrega.estimadoGPS || entrega.domicilio == null)) {
+      el.textContent = "Confirma la cobertura y el valor del domicilio antes de transferir.";
+      return;
+    }
     var lista = datosTransferencia();
     el.hidden = false;
     if(hayPorConfirmar()){el.textContent="Hay productos con precio por confirmar. No transfieras hasta que el restaurante confirme el valor completo.";return;}
@@ -2288,11 +2369,13 @@
       return html + (empaques?'<div class="cart-total cart-total--grande"><span>Subtotal sin domicilio</span><span>'+esc(money(productos))+"</span></div>":"") + '<p class="cart-note">Domicilio: se confirma por WhatsApp.</p>';
     }
     if (datos && datos.domicilio != null) {
-      var etiqueta = datos.barrio && (!atemporal || tarifaHorario() == null)
-        ? "Domicilio (" + esc(datos.barrio) + ")" : "Domicilio (horario actual)";
+      var etiqueta = datos.ubicacion
+        ? (datos.estimadoGPS ? "Domicilio estimado" : "Domicilio · " + esc(datos.ubicacion.zona.sector))
+        : datos.barrio && (!atemporal || tarifaHorario() == null)
+          ? "Domicilio (" + esc(datos.barrio) + ")" : "Domicilio (horario actual)";
       html += '<div class="cart-total cart-total--sub"><span>' + etiqueta + "</span><span>" +
         esc(datos.domicilio > 0 ? money(datos.domicilio) : "Gratis") + "</span></div>" +
-        '<div class="cart-total cart-total--grande"><span>Total a pagar</span><span>' +
+        '<div class="cart-total cart-total--grande"><span>' + (datos.estimadoGPS ? "Total estimado" : "Total a pagar") + '</span><span>' +
         esc(money(productos + datos.domicilio) + (hayPorConfirmar() ? " + por confirmar" : "")) + "</span></div>";
       if (groupedCart().length > 1) html += '<p class="cart-note">Pides de varios restaurantes: el domicilio puede variar, te confirmamos por WhatsApp.</p>';
     } else {
@@ -2636,7 +2719,7 @@
     function validar(mostrar) {
       var datos = leerFormulario(form);
       var faltan = faltantesEntrega(datos);
-      btnWa.disabled = enviandoPedido || faltan.length > 0;
+      btnWa.disabled = enviandoPedido || faltan.length > 0 || _ubiEstado === "buscando";
       // Pista junto a cada teléfono (solo celulares colombianos).
       form.querySelectorAll("[data-tel-hint]").forEach(function (h) {
         var campo = form.querySelector('[name="' + h.getAttribute("data-tel-hint") + '"]');
@@ -2659,6 +2742,11 @@
       modoEntrega = form.elements.modo.value === "regalo" ? "regalo" : "personal";
       var regalo = modoEntrega === "regalo";
       var recoger = form.elements.entrega.value === "recoger";
+      if ((regalo || recoger) && (ubicacion || _ubiEstado)) {
+        borrarUbicacion();
+        var box = form.querySelector("#ubiBox");
+        if (box) box.outerHTML = ubicacionHTML();
+      }
       form.querySelectorAll("[data-modo-sec]").forEach(function (el) {
         el.hidden = el.getAttribute("data-modo-sec") !== modoEntrega || (recoger && !regalo);
       });
@@ -2685,6 +2773,8 @@
         if (esOtro && document.activeElement === fBarrio) fOtro.focus();
       }
       var datos = leerFormulario(form);
+      form._tarifaMostrada = datos.domicilio;
+      pintarPrecioGPS(form, datos);
       var cont = $("#resumenTotales");
       if (cont) cont.innerHTML = resumenTotalesHTML(datos, atemporal);
       var direccion = form.querySelector(".entrega-direccion");
@@ -2710,14 +2800,18 @@
       validar(true);
       actualizarTotales();
     });
-    if (atemporal) form.addEventListener("actualizar-tarifa", actualizarTotales);
+    form.addEventListener("actualizar-tarifa", function () {
+      actualizarTotales();
+      pintarTransferencia();
+      validar(false);
+    });
     form.addEventListener("change", function (e) {
       if (e.target && ["modo","entrega"].includes(e.target.name)) {
         aplicarModo();
         validar(true);
         if (datosAbiertos && modoEntrega === "regalo") { var rn = $("#fRNombre"); if (rn && !rn.value) rn.focus(); }
       }
-      if (e.target && (e.target.name === "pago" || atemporal && e.target.name === "modo")) pintarTransferencia();
+      if (e.target && ["pago","modo","entrega","barrio"].includes(e.target.name)) pintarTransferencia();
       actualizarTotales();
     });
     aplicarModo();
@@ -2730,6 +2824,12 @@
       if (!pasoEntrega || !datosAbiertos || btnWa.disabled || enviandoPedido) return;
       if (!window.GhostMaintenance?.canOrder()) { toast("Tienda no disponible para pedidos reales."); return; }
       var datos=leerFormulario(form), grupos=groupedCart();
+      if (datos.ubicacion && form._tarifaMostrada !== datos.domicilio) {
+        actualizarTotales();
+        pintarTransferencia();
+        toast("Cambió la tarifa de domicilio. Revisa el total antes de enviar.");
+        return;
+      }
       if(faltantesEntrega(datos).length){validar(true);return;}
       if(!grupos.length||grupos.some(g=>!abiertoAhora(g.rest)||g.items.some(x=>x.item.agotado))){toast("Revisa la disponibilidad de los productos.");return;}
       var etiqueta=btnWa.textContent, codigo, destinos, payload, intento;
@@ -2811,7 +2911,7 @@
     return {
       cliente: {
         nombre: datos.nombre, telefono: datos.telefono, direccion: datos.direccion,
-        barrio: datos.barrio, pago: datos.pago, notas: datos.recoger ? ["Para recoger en el establecimiento", datos.notas].filter(Boolean).join(" · ") : datos.notas,
+        barrio: datos.barrioEntrega, pago: datos.pago, notas: datos.recoger ? ["Para recoger en el establecimiento", datos.notas].filter(Boolean).join(" · ") : datos.notas,
         entrega: datos.recoger ? "recoger" : undefined,
         domicilio: datos.domicilio, // null = se confirma por WhatsApp
         ubicacion: datos.ubicacion ? { lat: datos.ubicacion.lat, lng: datos.ubicacion.lng, precision: datos.ubicacion.acc } : undefined,
@@ -2926,20 +3026,21 @@
         (porConfirmar ? " (+ precios por confirmar)" : ""));
       if(importeEmpaques)lines.push("Empaques: "+money(importeEmpaques));
       if (!datos.recoger && (atemporal || dom != null)) {
-        lines.push("Domicilio: " + (dom == null ? "Por confirmar" : dom > 0 ? money(dom) : "Gratis"));
+        lines.push((datos.estimadoGPS && dom != null ? "Domicilio estimado: " : "Domicilio: ") + (dom == null ? "Por confirmar" : dom > 0 ? money(dom) : "Gratis"));
       }
     }
     var totalPagar = productos + (dom != null ? dom : 0);
     if (atemporal) {
-      lines.push((totalPendiente ? "*Subtotal conocido:* " : "*Total a pagar:* ") + money(totalPagar));
+      lines.push((totalPendiente ? "*Subtotal conocido:* " : datos.estimadoGPS ? "*Total estimado:* " : "*Total a pagar:* ") + money(totalPagar));
     } else {
-      lines.push((porConfirmar?"SUBTOTAL CONOCIDO (faltan precios por confirmar): ":"TOTAL A PAGAR: ") + money(totalPagar) +
+      lines.push((porConfirmar?"SUBTOTAL CONOCIDO (faltan precios por confirmar): ":datos.estimadoGPS?"TOTAL ESTIMADO: ":"TOTAL A PAGAR: ") + money(totalPagar) +
         (datos.recoger ? "" : parcial ? " (domicilio por coordinar)" : dom == null ? " (más domicilio)" : ""));
     }
+    if (datos.estimadoGPS || (datos.ubicacion && dom == null)) lines.push("Confirmar cobertura y domicilio antes de pagar.");
     lines.push((atemporal ? "Método de pago: " : "Método de Pago: ") + (datos.pago || "Efectivo"));
     if (datos.pago === "Transferencia" && totalPendiente) lines.push("Confirma el valor final con el local antes de transferir.");
     else if (datos.pago === "Transferencia" && porConfirmar) lines.push("No transferir hasta confirmar todos los precios.");
-    if (datos.pago === "Transferencia" && !porConfirmar && !totalPendiente) {
+    if (datos.pago === "Transferencia" && !porConfirmar && !totalPendiente && !datos.estimadoGPS && !(datos.ubicacion && dom == null)) {
       var transf = datosTransferencia(groups);
       if (transf.length) {
         lines.push("🏦 *DATOS PARA TRANSFERENCIA:*");
@@ -4871,7 +4972,8 @@
     }
     aplicarVitrina();  // la vitrina empieza o termina sola a la hora fijada
     renderEstados();
-    if (!enviandoPedido && !elSheet.hidden) $("#pedidoForm[data-atemporal]")?.dispatchEvent(new Event("actualizar-tarifa"));
+    caducarUbicacion();
+    if (!enviandoPedido && !elSheet.hidden) $("#pedidoForm")?.dispatchEvent(new Event("actualizar-tarifa"));
     if (!elVistaInicio.hidden) { renderMenuDia(); actualizarVista(); }
     if (dialogoExplorar.open && ["lista","detalle","ofertas"].includes(recorrido.at(-1)?.vista)) pintarExplorador();
   }

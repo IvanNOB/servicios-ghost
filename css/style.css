@@ -1873,12 +1873,18 @@ a:focus-visible, button:focus-visible, input:focus-visible, .chip:focus-visible 
 }
 .ubi__btn:hover { border-style: solid; }
 .ubi__btn:disabled { opacity: .8; cursor: wait; }
-.ubi__ok {
-  display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; padding: 10px 12px; border-radius: 12px;
-  font-weight: 700; color: var(--success);
-  background: color-mix(in srgb, var(--success) 12%, transparent); border: 1px solid color-mix(in srgb, var(--success) 40%, transparent);
+.ubi__btn svg { flex: 0 0 21px; width: 21px; height: 21px; }
+.ubi__precio {
+  padding: 12px 14px; border: 1px solid color-mix(in srgb, var(--primary) 48%, transparent);
+  border-radius: 12px; background: color-mix(in srgb, var(--primary) 9%, transparent);
+  color: var(--text); display: grid; gap: 4px; text-align: left; line-height: 1.35;
 }
-.ubi__ok span { flex: 1 1 auto; }
+.ubi__precio > div, .ubi__acciones { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; justify-content: space-between; }
+.ubi__precio > div { font-size: .94rem; font-weight: 650; }
+.ubi__precio strong { color: var(--dorado-claro, #ffda78); font-size: 1.16rem; white-space: nowrap; }
+.ubi__precio small { font-size: .84rem; }
+.ubi__precio .muted { font-size: .77rem; }
+.ubi__acciones .btn-link { min-height: 36px; display: inline-flex; align-items: center; font-size: .84rem; padding: 0 2px; }
 .ubi__aviso { margin: 0; font-size: 0.8rem; color: var(--advertencia); }
 .ubi__ayuda { font-size: 0.74rem; }
 .ubi__btn .spinner { width: 14px; height: 14px; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; animation: ubi-gira .7s linear infinite; }
