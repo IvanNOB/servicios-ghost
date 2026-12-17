@@ -193,6 +193,7 @@
     aplicarRol();
     cambiarTab(inicioPanel());
     mostrar("panel");
+    if(location.hash==="#mapa" && perfil.rol==="admin") abrirMapaGhost();
     await recargarLista();
     if (!esAliado()) { cargarVitrinaPrincipal(); revisarSql(); if(tabActual()==="resumen") cargarOperacion("resumen",$("#tabResumen")); }
     else if (perfil.restaurante_id === "atemporal") cambiarTab("especial");
@@ -2601,6 +2602,7 @@
   } catch (e) { /* navegador sin historial */ }
   window.addEventListener("popstate", function () {
     try { history.pushState({ ghostPanel: "panel" }, ""); } catch (e) { /* nada */ }
+    if(mapaDialogo){cerrarMapaGhost();return;}
     var c = capaAbierta();
     if (c === "alm") { cerrarPublicarAlmuerzo(); return; }
     if (c === "ali") { cerrarAli(); return; }
@@ -3400,6 +3402,67 @@
 
   /* Administración general: navegación agrupada y resumen con datos reales. */
   var gaVitrinaVista="portada", gaAjustesVista="general", gaResumenVersion=0;
+  // Mapa privado. Solo se carga al abrirlo desde una sesión de administración.
+  // Los borradores no sustituyen las tarifas que valida el servidor de pedidos.
+  var mapaDialogo = null;
+  function cerrarMapaGhost(){
+    if(!mapaDialogo)return;
+    var modal=mapaDialogo;
+    if(modal.puedeCerrar && !modal.puedeCerrar())return;
+    mapaDialogo=null;
+    modal.close();modal.remove();
+    document.documentElement.style.overflow=modal.overflowAnterior;
+    if(location.hash==="#mapa")history.replaceState(history.state,"",location.pathname+location.search);
+  }
+  async function abrirMapaGhost(){
+    if(perfil?.rol!=="admin" || elVistaPanel.hidden || mapaDialogo)return;
+    document.body.classList.remove("ga-menu-open");
+    $("#gaMenu")?.setAttribute("aria-expanded","false");
+    var modal=document.createElement("dialog");
+    mapaDialogo=modal;
+    modal.id="gaMapa";
+    modal.setAttribute("aria-label","Mapa de domicilios");
+    modal.style.cssText="position:fixed;inset:0;margin:0;padding:0;width:100%;height:100%;max-width:none;max-height:none;border:0;border-radius:0;background:#101216;color:white;overflow:hidden;box-sizing:border-box";
+    modal.innerHTML='<div style="padding:20px"><button type="button" class="btn-copy">Volver al panel</button> <span role="status">Cargando mapa…</span></div>';
+    modal.querySelector("button").onclick=cerrarMapaGhost;
+    modal.addEventListener("cancel",function(e){e.preventDefault();cerrarMapaGhost();});
+    modal.overflowAnterior=document.documentElement.style.overflow;
+    document.documentElement.style.overflow="hidden";
+    document.body.appendChild(modal);modal.showModal();
+    if(location.hash!=="#mapa")history.replaceState(history.state,"","#mapa");
+    var clave="mapa_sectores",datos=await window.Store.leerAjustes(true).catch(()=>null);
+    if(mapaDialogo!==modal||perfil?.rol!=="admin"||elVistaPanel.hidden)return;
+    var marco=document.createElement("iframe");
+    marco.title="Editor del mapa de domicilios";
+    marco.style.cssText="position:absolute;inset:0;width:100%;height:100%;border:0;display:block;visibility:hidden";
+    var revision=datos?.[clave]?.revision || null;
+    marco.mapaGhost={
+      datos:datos?.[clave]?.sectores, conectado:!!datos,
+      listo:function(puedeCerrar){
+        modal.puedeCerrar=puedeCerrar;
+        modal.querySelector("div").hidden=true;
+        marco.style.visibility="visible";marco.focus();
+      },
+      cerrar:cerrarMapaGhost,
+      guardar:async function(sectores){
+        if(mapaDialogo!==modal||perfil?.rol!=="admin"||elVistaPanel.hidden)throw Error("sesion");
+        var actual=await window.Store.leerAjustes(true);
+        if(!actual)throw Error("conexion");
+        if((actual[clave]?.revision||null)!==revision)throw Error("conflicto");
+        var siguiente=new Date().toISOString();
+        await window.Store.guardarAjuste(clave,{revision:siguiente,sectores:sectores});
+        revision=siguiente;
+      }
+    };
+    marco.srcdoc='<!doctype html><html lang="es-CO"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="css/mapa-admin.css?v=cb5d9d1161"></head><body><script src="js/mapa-admin.js?v=99e21354cd"></script></body></html>';
+    modal.appendChild(marco);
+    setTimeout(function(){if(mapaDialogo===modal&&!modal.puedeCerrar)modal.querySelector("span").textContent="El mapa está tardando. Revisa tu conexión y vuelve a abrirlo.";},10000);
+  }
+  window.addEventListener("hashchange",function(){
+    if(location.hash==="#mapa")abrirMapaGhost();
+    else if(mapaDialogo)cerrarMapaGhost();
+  });
+
   function configurarAdminGeneral(){
     var nav=$(".panel-nav__principal");if(!nav||nav.dataset.gaOrganizado)return;
     nav.dataset.gaOrganizado="1";
@@ -3420,7 +3483,7 @@
     });
     var tienda=nav.querySelectorAll(".ga-nav-group")[2], admin=nav.querySelectorAll(".ga-nav-group")[4];
     function extra(box,label,icon,attr,value){var b=document.createElement("button");b.type="button";b.className="tab";b.setAttribute(attr,value);b.innerHTML="<i>"+gaIcon(icon)+"</i><span>"+label+"</span>";box.appendChild(b);}
-    extra(tienda,"Especial de la semana","star","data-ga-vitrina","especial");extra(admin,"Tarifas","tag","data-ga-settings","tarifas");extra(admin,"Permisos","shield","data-ga-settings","permisos");
+    extra(tienda,"Especial de la semana","star","data-ga-vitrina","especial");extra(admin,"Mapa de domicilios","mapa","data-ga-mapa","abrir");extra(admin,"Tarifas","tag","data-ga-settings","tarifas");extra(admin,"Permisos","shield","data-ga-settings","permisos");
     // Mantener el acceso existente desde la ficha del establecimiento y los accesos rápidos.
     var disp=nav.querySelector('[data-acceso="disp"]');if(disp)disp.classList.add("ga-redundante");
     var right=$("#headerRight"),bar=document.createElement("div");bar.className="ga-header-tools";
@@ -3448,6 +3511,7 @@
   }
   document.addEventListener("click",function(e){
     if(perfil?.rol!=="admin")return;
+    if(e.target.closest("[data-ga-mapa]")){abrirMapaGhost();return;}
     if(e.target.closest("[data-ga-alertas]")){document.querySelector(".ga-alert-card")?.scrollIntoView({behavior:"smooth",block:"center"});return;}
     var v=e.target.closest("[data-ga-vitrina]");
     if (v) { cambiarTab("vitrina", v.dataset.gaVitrina); window.scrollTo(0,0); return; }
@@ -3465,6 +3529,7 @@
   }
   function gaIcon(name){
     var paths={
+      mapa:'<path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3V6Zm6-3v15m6-12v15"/>',
       home:'<path d="m3 10 9-7 9 7v10h-6v-7H9v7H3z"/>',cart:'<path d="M2 3h3l3 13h12l3-10H6M9 20h.01M19 20h.01"/><circle cx="9" cy="20" r="1.5"/><circle cx="19" cy="20" r="1.5"/>',
       bike:'<circle cx="5" cy="18" r="4"/><circle cx="19" cy="18" r="4"/><path d="m5 18 5-9 5 9h4l-4-13h4M8 9h5"/>',store:'<path d="M3 9l3-6h12l3 6M3 9v3a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0V9zM5 15v7h14v-7M10 22v-6h4v6"/>',cloche:'<path d="M2 18h20M4 16a8 8 0 0 1 16 0M12 5v2M2 21h20"/>',
       image:'<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8" cy="8" r="2"/><path d="m3 18 6-6 4 4 3-3 5 5"/>',play:'<circle cx="12" cy="12" r="9"/><path d="m10 8 6 4-6 4z"/>',star:'<path d="m12 2 3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z"/>',chart:'<path d="M4 20V12M10 20V7M16 20V3M22 20H2"/>',users:'<circle cx="9" cy="7" r="3"/><path d="M2 20v-3a7 7 0 0 1 14 0v3M17 4a3 3 0 0 1 0 6M22 20v-3a6 6 0 0 0-4-5"/>',eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>',settings:'<circle cx="12" cy="12" r="3"/><path d="m9 2-1 4-4 1-2 4 3 3-1 4 4 3 4-2 4 2 4-3-1-4 3-3-2-4-4-1-1-4z"/>',tag:'<path d="M3 3h9l9 9-9 9-9-9z"/><circle cx="8" cy="8" r="1"/>',shield:'<path d="m12 2 9 4v6c0 5-5 8-9 10-4-2-9-5-9-10V6zM8 12l3 3 5-6"/>',alert:'<path d="M12 3 2 21h20zM12 9v5M12 17h.01"/>',box:'<path d="m12 2 10 5v10l-10 5-10-5V7zM2 7l10 5 10-5M12 12v10M7 4.5l10 5"/>',bolt:'<path d="m13 2-9 12h7l-1 8 10-13h-7z"/>',book:'<path d="M12 5C8 2 4 3 2 4v16c4-2 7-1 10 1 3-2 6-3 10-1V4c-2-1-6-2-10 1zM12 5v16"/>',megaphone:'<path d="m3 9 15-6v18L3 15zM3 9v6H1V9zM6 16l2 6h4l-2-5M21 9v6"/>',calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 2v6M17 2v6M3 10h18"/>',tool:'<path d="m14 7 4-4a6 6 0 0 1-7 8L3 19l2 2 8-8a6 6 0 0 0 8-7l-4 4z"/>',bell:'<path d="M4 17h16l-2-3V8a6 6 0 0 0-12 0v6zM10 21h4"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/>',plus:'<path d="M12 4v16M4 12h16"/>'};
@@ -3737,6 +3802,7 @@
       portadaEnlaceHTML() +
       // Domicilios
       '<section class="aj-card">' +
+        '<button type="button" class="btn-copy btn-sm" data-ga-mapa="abrir">Ver mapa de domicilios</button>' +
         "<h3>🛵 Domicilio por barrio</h3>" +
         '<p class="muted">El cliente elige su barrio al pedir y ve el valor del domicilio y el total a pagar. ' +
           "Si su barrio no está en la lista, se confirma por WhatsApp. Déjala vacía para confirmar siempre por WhatsApp.</p>" +
