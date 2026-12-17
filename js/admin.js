@@ -3454,7 +3454,7 @@
         revision=siguiente;
       }
     };
-    marco.srcdoc='<!doctype html><html lang="es-CO"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="css/mapa-admin.css?v=cb5d9d1161"></head><body><script src="js/mapa-admin.js?v=99e21354cd"></script></body></html>';
+    marco.srcdoc='<!doctype html><html lang="es-CO"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="css/mapa-admin.css?v=5ad936542b"></head><body><script src="js/mapa-admin.js?v=b9f7364418"></script></body></html>';
     modal.appendChild(marco);
     setTimeout(function(){if(mapaDialogo===modal&&!modal.puedeCerrar)modal.querySelector("span").textContent="El mapa está tardando. Revisa tu conexión y vuelve a abrirlo.";},10000);
   }

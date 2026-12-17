@@ -214,6 +214,82 @@ body.editing #lessLabels{display:none}
  body.editing .perspective{display:none}
 }
 @media(max-height:580px) and (max-width:760px){.perspective{left:auto;right:72px;top:17px}#buildings{display:none}}
+.switch #walk{color:#16140b;background:var(--gold);font-weight:750}
+.switch #walk:hover{background:#ffdc84}
+body.editing #walk{display:none}
+#tour{position:fixed;box-sizing:border-box;inset:0;width:100%;height:100%;max-width:none;max-height:none;padding:0;border:0;margin:0;background:#121923;overflow:hidden;border-radius:0;user-select:none;color:#fafcff;--edge:clamp(16px,2.1vw,36px)}
+#tour[open]{display:block}
+#tour::backdrop{background:#0e141b}
+#vista{display:block;width:100%;height:100%;outline:0;cursor:grab;touch-action:none}
+#vista:active{cursor:grabbing}
+.tourHead,.walkLinks,#walkControls,#miniMap,.walkCredits,#walkMessage,#walkEmpty{position:absolute}
+.tourHead{top:var(--edge);left:var(--edge);display:flex;gap:12px;align-items:flex-start;max-width:calc(100% - 270px)}
+#walkPlace,#walkBack,#walkKeys,#walkHints,.walkLinks a,#walkMessage,#walkEmpty{background:#0c111bed;border:1px solid #ffffff30;box-shadow:0 6px 20px #09162535;border-radius:15px}
+#walkBack{height:46px;padding:0 16px;flex:none;gap:8px}
+#walkPlace{padding:13px 18px;min-width:0;max-width:375px}
+.walkTop,#walkZone,.walkLinks a,#walkKeys{display:flex;align-items:center}
+.walkTop{color:#ffd064;font-size:.74rem;font-weight:780;letter-spacing:1.25px;text-transform:uppercase;gap:6px}
+.walkTop svg{width:16px;height:16px}
+#walkStreet{display:block;font-size:clamp(1.15rem,1.8vw,1.55rem);line-height:1.22;letter-spacing:-.4px;margin:4px 0;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+#walkZone{gap:7px;font-size:.87rem}
+#walkZone i{background:var(--sector,#ffcc50);border-radius:3px;width:10px;height:10px;flex:none}
+#walkZone span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#walkZone b{color:var(--sector,#ffcc50);white-space:nowrap}
+#miniMap{top:var(--edge);right:var(--edge);width:clamp(154px,16vw,228px);aspect-ratio:1.15;overflow:hidden;background:#18212d;border:2px solid #fffc;box-shadow:0 4px 24px #12132255;border-radius:18px;touch-action:manipulation;cursor:crosshair}
+#mini{display:block;width:100%;height:100%}
+#miniMap span{position:absolute;top:6px;right:6px;color:#fff;padding:4px 6px;border-radius:7px;background:#0b1019d6;font-size:.67rem}
+.walkLinks{right:var(--edge);top:calc(var(--edge) + clamp(134px,13.92vw,198px) + 10px);display:grid;justify-items:end;gap:4px}
+.walkLinks a{padding:11px 14px;font-weight:650;gap:8px;font-size:.9rem;color:white;text-decoration:none}
+.walkLinks svg:first-child{color:var(--gold)}.walkLinks svg:last-child{width:14px}
+.walkLinks small{color:#fff;background:#101827bc;border-radius:7px;padding:4px 8px;font-size:.72rem}
+#walkControls{bottom:max(34px,env(safe-area-inset-bottom));display:grid;justify-items:center;gap:12px;left:50%;transform:translateX(-50%);width:max-content}
+#walkHints{font-size:.86rem;padding:8px 15px;background:#0a101ace;font-weight:540}
+#walkKeys{padding:7px;gap:6px;border-radius:21px}
+#walkKeys button{width:57px;height:53px;touch-action:none;border-radius:14px;background:#ffffff12;color:white}
+#walkKeys button[data-move=up]{background:var(--gold);color:#14141a;width:74px}
+#walkKeys svg{width:25px;height:25px;stroke-width:2.1}
+#walkKeys button:hover,#walkBack:hover,.walkLinks a:hover{background:#303e50}
+#walkKeys button.pushed{box-shadow:inset 0 0 0 2px white;transform:scale(.94)}
+.walkCredits{bottom:0;left:0;color:white;background:#0f1726c9;font-size:.74rem;padding:5px 10px;border-radius:0 9px 0 0}
+.walkCredits a{color:inherit}
+#walkMessage{left:50%;transform:translateX(-50%);top:17%;max-width:78%;width:max-content;padding:10px 16px;text-align:center;font-size:.9rem;pointer-events:none}
+#walkEmpty{top:50%;left:50%;transform:translate(-50%,-50%);display:grid;justify-items:center;gap:10px;padding:24px;text-align:center;max-width:340px;width:90%}
+#walkEmpty>svg{height:28px;width:28px;color:var(--gold)}
+#walkEmpty span{font-size:.9rem;line-height:1.45;color:#c9d3de}
+#walkAgain{background:var(--gold);color:#161713;padding:11px 17px}
+#tour.busy :is(#miniMap,#walkControls,#walkPlace){display:none}
+#tour.busy .walkLinks{top:var(--edge)}
+@media(max-width:760px){
+ .switch button{padding:0 8px}.switch #walk{gap:4px}#lessLabels{padding:0 5px}
+ #tour{--edge:12px}.tourHead{flex-direction:column;gap:8px;max-width:calc(100% - 146px)}
+ #walkBack{height:38px;padding:0 12px;font-size:.84rem;border-radius:12px}
+ #walkPlace{padding:10px 12px;max-width:100%;border-radius:12px}.walkTop{font-size:.62rem}.walkTop svg{height:13px;width:13px}
+ #walkStreet{font-size:1.05rem}#walkZone{font-size:.74rem;gap:5px}
+ #miniMap{width:114px;height:110px;border-radius:14px}.walkLinks{top:130px}
+ .walkLinks a{font-size:.75rem;gap:5px;padding:7px 9px;border-radius:11px}.walkLinks svg:first-child{width:16px}.walkLinks svg:last-child{width:12px}
+ .walkLinks small{font-size:.61rem;padding:3px 6px}
+ #walkKeys{gap:5px;padding:6px}#walkKeys button{width:53px;height:51px}#walkKeys button[data-move=up]{width:68px}
+ #walkHints{max-width:92vw;font-size:.76rem;text-align:center;padding:8px 10px}
+ #walkMessage{top:27%;font-size:.8rem}.walkCredits{font-size:.65rem}
+}
+@media(max-width:432px){
+ .switch button{padding:0 6px;gap:4px}.switch svg{width:14px}#lessLabels{padding:0 4px}
+}
+@media(max-width:378px){
+ .switch #street svg,.switch #model svg{display:none}
+}
+@media(max-width:336px){.switch button{font-size:.75rem;padding:0 4px}}
+@media(max-height:540px){
+ .tourHead{flex-direction:row;max-width:calc(100% - 130px)}
+ #walkHints,.walkLinks small{display:none}#miniMap{width:111px;height:95px}.walkLinks{top:123px}
+ #walkControls{bottom:19px}#walkKeys button{width:46px;height:40px}
+ #walkPlace{padding:9px 14px}#walkStreet{font-size:1rem}#walkZone{font-size:.78rem}
+ #walkMessage{top:41%}
+}
+#walkMeters{font-variant-numeric:tabular-nums;white-space:nowrap;text-transform:none;letter-spacing:0;font-weight:600;color:#e0e5eb;margin-left:auto;padding-left:5px}
+.walkTop{white-space:nowrap}
+@media(max-width:360px){.walkTop{letter-spacing:.35px;gap:4px}.walkTop svg{display:none}#walkMeters{padding:0}}
+@media(max-height:540px) and (max-width:540px){.tourHead{flex-direction:column}.walkLinks{top:110px}#walkPlace{padding:5px 10px}}
 
 #return{background:#1a1d22;padding:10px 13px;border:1px solid #343840;color:#eff1f5}
 #return svg{width:18px;height:18px}
