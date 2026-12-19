@@ -3,21 +3,21 @@
   // pescados", "Café y Repostería"...). Las agrupamos en pocas y claras.
   // cat = se busca en la categoría; sec = en los nombres de las secciones de la carta.
   var GRUPOS = [
-    { k: "rapida", t: "🍔 Comida rápida", cat: /rapida|hamburgues|burger/, sec: /hamburgues|perro|salchipap|burger|alitas|paninis?|sandwich/ },
-    { k: "pizza", t: "🍕 Pizza", cat: /pizza/, sec: /pizza/ },
-    { k: "parrilla", t: "🥩 Parrilla", cat: /parrill|asad/, sec: /parrill|picada|al barril/ },
-    { k: "mar", t: "🐟 Pescados y mar", cat: /pescad|marisc/, sec: /pescad|marisc|camaron|de mar/ },
-    { k: "china", t: "🥡 China", cat: /china|chino/, sec: /arroz chino/ },
-    { k: "mexicana", t: "🌮 Mexicana", cat: /mexican/, sec: /taco|birria|quesadill|enchilad|burrito/ },
-    { k: "helados", t: "🍦 Helados y postres", cat: /helad|postre|reposter/, sec: /helad|oblea|copas?$/ },
-    { k: "cafe", t: "☕ Café", cat: /caf[e]|panader/, sec: /^cafes?$|capuchin|capuccin/ },
+    { k: "rapida", t: "Comida rápida", cat: /rapida|hamburgues|burger/, sec: /hamburgues|perro|salchipap|burger|alitas|paninis?|sandwich/ },
+    { k: "pizza", t: "Pizza", cat: /pizza/, sec: /pizza/ },
+    { k: "parrilla", t: "Parrilla", cat: /parrill|asad/, sec: /parrill|picada|al barril/ },
+    { k: "mar", t: "Pescados y mar", cat: /pescad|marisc/, sec: /pescad|marisc|camaron|de mar/ },
+    { k: "china", t: "China", cat: /china|chino/, sec: /arroz chino/ },
+    { k: "mexicana", t: "Mexicana", cat: /mexican/, sec: /taco|birria|quesadill|enchilad|burrito/ },
+    { k: "helados", t: "Helados y postres", cat: /helad|postre|reposter/, sec: /helad|oblea|copas?$/ },
+    { k: "cafe", t: "Café", cat: /caf[e]|panader/, sec: /^cafes?$|capuchin|capuccin/ },
   ];
   var ESPECIALES = {
     todos: "Todos",
-    abiertos: "🟢 Abiertos ahora",
-    promos: "🔥 Promos",
-    desayuno: "🍳 Desayunos",
-    almuerzo: "🍲 Almuerzos",
+    abiertos: "Abiertos ahora",
+    promos: "Promos",
+    desayuno: "Desayunos",
+    almuerzo: "Almuerzos",
   };
 
   function norm(t) {
@@ -129,7 +129,7 @@
     cont.innerHTML = res.lista.map(function (x) {
       var img = x.it.foto
         ? '<img class="res__img" src="' + esc(fotoMiniatura(x.it.foto)) + '" alt="" loading="lazy" decoding="async" />'
-        : imagenProductoSinFoto(x.it, x.r, "res__img");
+        : imagenProductoSinFoto(x.r, "res__img");
       var precio = x.it.p > 0 ? (tieneOpciones(x.it) ? "desde " : "") + money(x.it.p) : precioTxt(0);
       return '<button type="button" class="res' + (x.it.agotado || !abiertoAhora(x.r) ? " res--off" : "") + '" data-ir-rest="' + esc(x.r.id) + '" data-ir-item="' + esc(x.it.id) + '">' +
           img +

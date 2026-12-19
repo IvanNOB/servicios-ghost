@@ -102,11 +102,11 @@
       var foto = fotoPlatoPortada(r, it);
       var imagen = foto
         ? '<img class="recomendado-card__foto" src="' + esc(fotoMiniatura(foto)) + '" alt="" loading="lazy" decoding="async" />'
-        : imagenProductoSinFoto(it, r, "recomendado-card__ilustracion");
+        : imagenProductoSinFoto(r, "recomendado-card__ilustracion");
       var estado = estadoApertura(r);
       var precio = (tieneOpciones(it) ? "Desde " : "") + money(it.p);
       var tarjeta = '<button type="button" class="recomendado-card" data-ir-rest="' + esc(r.id) + '" data-ir-item="' + esc(it.id) + '">' +
-        '<span class="recomendado-card__portada">' + imagen + (foto ? '' : '<small class="recomendado-card__sin-foto">Sin foto del plato</small>') + "</span>" +
+        '<span class="recomendado-card__portada">' + imagen + "</span>" +
         '<span class="recomendado-card__info"><strong>' + esc(it.n).replace(/\//g, "/<wbr>") + "</strong>" +
         '<span class="recomendado-card__local">' + esc(r.nombre) + "</span>" +
         (!estado.abierto ? '<span class="recomendado-card__local">' + esc(estado.detalle || estado.texto) + "</span>" : "") +

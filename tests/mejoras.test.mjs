@@ -167,3 +167,25 @@ test("el panel guarda horarios, arma el informe y entrega pedidos en lote", asyn
     assert.deepEqual(t.registro.errores, []);
   } finally { await t.cerrar(); }
 });
+
+test("los platos sin foto van solo con texto, sin emojis ni dibujos de relleno", async () => {
+  const t = await abrirTienda();
+  try {
+    await t.pagina.setViewportSize({ width: 360, height: 800 });
+    await conAjustes(t);
+    await t.pagina.goto(t.url + "#r=tricarne");
+    const plato = t.pagina.locator("#vistaCarta .dish--sin-foto").first();
+    await plato.waitFor();
+    assert.equal(await t.pagina.locator("#vistaCarta .dish--sin-foto .dish__foto, #vistaCarta .producto-ilustrado").count(), 0);
+    assert.doesNotMatch(await plato.innerText(), /\p{Extended_Pictographic}/u);
+    const boton = await plato.locator(".add-btn").boundingBox();
+    assert.ok(boton.height >= 44 && boton.x + boton.width <= 360, "botón cómodo y dentro de la pantalla");
+    assert.equal(await t.pagina.evaluate(() => document.documentElement.scrollWidth), 360);
+    await t.pagina.goto(t.url);
+    await t.pagina.locator("#buscador").fill("hamburguesa");
+    await t.pagina.locator(".res").first().waitFor();
+    for (const txt of await t.pagina.locator(".res__img.producto-ilustrado").allInnerTexts()) {
+      assert.doesNotMatch(txt, /\p{Extended_Pictographic}/u);
+    }
+  } finally { await t.cerrar(); }
+});

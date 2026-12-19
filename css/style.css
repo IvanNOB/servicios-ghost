@@ -1887,20 +1887,17 @@ a:focus-visible, button:focus-visible, input:focus-visible, .chip:focus-visible 
 /* Aviso de datos que faltan antes de enviar el pedido */
 .copy-msg--falta { color: var(--advertencia, #f59e0b); }
 
-/* Ilustraciones de categoría para productos sin foto */
+/* Productos sin foto fuera de la carta: logo o iniciales del restaurante */
 .producto-ilustrado {
   display: grid;
   place-items: center;
-  font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
-  font-size: 1.45rem;
+  font-family: var(--font-title);
+  font-size: 1.2rem;
+  font-weight: 800;
   line-height: 1;
-  background: radial-gradient(ellipse at 50% 40%, #503922, #252019 74%);
+  color: var(--primary);
+  background: var(--surface-2);
 }
-.producto-ilustrado--frio { background: radial-gradient(ellipse at 50% 40%, #284653, #19252b 74%); }
-.producto-ilustrado--dulce { background: radial-gradient(ellipse at 50% 40%, #53303e, #2c1e27 74%); }
-.producto-ilustrado--fresco { background: radial-gradient(ellipse at 50% 40%, #354932, #20291f 74%); }
-.dishes .dish--ilustrado { grid-template-columns: 48px minmax(0, 1fr); }
-.dish__foto.producto-ilustrado { width: 48px; height: 48px; flex-basis: 48px; cursor: default; }
 .recomendado-card__ilustracion {
   width: 100%;
   height: 100%;
@@ -2570,7 +2567,6 @@ body:has(#vistaCarta:not([hidden])) .carta-count:not([hidden]) {
   align-content: center;
 }
 .carta-grupo .dish__foto { width: clamp(54px, 17vw, 84px); height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 10px; }
-.carta-grupo .dish__foto.producto-ilustrado { max-width: 100%; }
 .carta-grupo .dish--opciones.dish--foto { grid-template-columns: clamp(54px, 17vw, 84px) minmax(0, 1fr); }
 .carta-grupo .dish--foto:not(.dish--opciones) .dish__pie { display: contents; }
 .carta-grupo .dish__pie .dish__price { grid-area: precio; }
@@ -2581,24 +2577,24 @@ body:has(#vistaCarta:not([hidden])) .carta-count:not([hidden]) {
 .carta-grupo .vaso-dbarrio { margin-block: 10px; grid-column: 1 / -1; }
 
 /* Las fotos reales tienen más espacio sin estrechar el nombre ni el precio. */
-.carta-grupo .dish--foto:not(.dish--ilustrado) {
+.carta-grupo .dish--foto {
   --carta-foto: clamp(100px, 31vw, 144px);
 }
-.carta-grupo .dish--foto:not(.dish--ilustrado) > .dish__foto {
+.carta-grupo .dish--foto > .dish__foto {
   width: var(--carta-foto);
   max-width: 100%;
   object-fit: contain;
 }
-.carta-grupo .dish--foto:not(.dish--ilustrado):not(.dish--opciones) {
+.carta-grupo .dish--foto:not(.dish--opciones) {
   grid-template-columns: var(--carta-foto) minmax(0, 1fr);
   grid-template-areas: "foto info" "foto pie";
 }
-.carta-grupo .dish--foto:not(.dish--ilustrado):not(.dish--opciones) .dish__pie {
+.carta-grupo .dish--foto:not(.dish--opciones) .dish__pie {
   display: flex;
   flex-wrap: wrap;
   gap: 5px 8px;
 }
-.carta-grupo .dish--opciones.dish--foto:not(.dish--ilustrado) {
+.carta-grupo .dish--opciones.dish--foto {
   grid-template-columns: var(--carta-foto) minmax(0, 1fr);
 }
 /* La preparación fotográfica sigue a la selección del cliente. */

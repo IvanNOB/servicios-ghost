@@ -33,7 +33,7 @@
       '<details class="at-recomendaciones"><summary>Recomendaciones Atemporal</summary><div class="at-grid">' +
       elegidos.map(function (it) {
         return '<article class="at-product">' +
-          (it.foto ? '<img class="at-photo" src="' + esc(fotoMiniatura(it.foto)) + '" alt="' + esc(it.n) + '" loading="lazy" decoding="async">' : '<span class="at-photo at-placeholder" aria-hidden="true">☕</span>') +
+          (it.foto ? '<img class="at-photo" src="' + esc(fotoMiniatura(it.foto)) + '" alt="' + esc(it.n) + '" loading="lazy" decoding="async">' : '<span class="at-photo at-placeholder" aria-hidden="true">' + esc(iniciales(r.nombre)) + '</span>') +
           '<div class="at-info"><strong>' + esc(it.n) + '</strong>' +
           (it.d ? '<p class="at-desc">' + esc(it.d) + '</p>' : '') +
           '<span class="at-price">' + esc((tieneOpciones(it) ? "Desde " : "") + money(it.p)) + '</span>' +

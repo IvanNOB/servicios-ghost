@@ -6,19 +6,19 @@
    para que la app abra igual y se pueda mirar la carta.
    No toca nada de otros dominios (Supabase, WhatsApp, fuentes).
    ===================================================================== */
-var CACHE = "ghost-553bf73926";
+var CACHE = "ghost-83f5558b61";
 var BASICOS = [
   "./",
   "index.html",
   "css/carga.min.css?v=a6c45146df",
   "css/fuentes.min.css?v=252e691cb1",
   "assets/fuentes/dmsans-latin.woff2",
-  "css/style.min.css?v=d440f65ec3",
+  "css/style.min.css?v=f3a0725c07",
   "css/barra-dbarrio.min.css?v=e47eb5c013",
-  "css/distribucion.min.css?v=16b2f8a268",
+  "css/distribucion.min.css?v=235510e91d",
   "css/estados.min.css?v=f18455c83b",
   "css/portada.min.css?v=c237a9d55f",
-  "css/dorado.min.css?v=da561e9602",
+  "css/dorado.min.css?v=1643d2b162",
   "css/checkout-atemporal.min.css?v=b0a2edd3ab",
   "assets/inicio/ghost.webp",
   "assets/inicio/confirmacion-ghost.webp",
@@ -34,7 +34,7 @@ var BASICOS = [
   "js/visitas.min.js?v=909d59daaf",
   "js/mantenimiento.min.js?v=40a1e1df1e",
   "js/negocios.min.js?v=a3251a7dbc",
-  "js/app.min.js?v=4fda699b79",
+  "js/app.min.js?v=0b3831443c",
   "js/barra-dbarrio.js?v=077469de3d",
   "js/hielo-dbarrio.js?v=756e557e2b",
   "assets/icon-192.png",

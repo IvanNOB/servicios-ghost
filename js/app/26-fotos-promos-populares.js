@@ -76,7 +76,7 @@
       var foto = fotoPlatoPortada(x.rest, x.item);
       var img = foto
         ? '<img class="pop__img" src="' + esc(fotoMiniatura(foto)) + '" alt="" loading="lazy" decoding="async" />'
-        : imagenProductoSinFoto(x.item, x.rest, "pop__img");
+        : imagenProductoSinFoto(x.rest, "pop__img");
       return '<button type="button" class="pop" data-ir-rest="' + esc(x.rest.id) + '" data-ir-item="' + esc(x.item.id) + '">' +
           '<span class="pop__rank">#' + (i + 1) + "</span>" + img +
           '<span class="pop__info">' +

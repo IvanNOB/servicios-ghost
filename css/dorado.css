@@ -203,9 +203,6 @@ body .header .header__cart,body:has(#vistaInicio:not([hidden])) .header .header_
   object-fit:contain;object-position:center;border:0;border-radius:0;
   background:var(--foto-fondo);
 }
-#vistaCarta .carta-grupo .dishes > .dish .producto-ilustrado__logo {
-  object-fit:contain;padding:5%;
-}
 #vistaCarta .carta-grupo .dish > .dish__info { padding:0 8px; }
 #vistaCarta .carta-grupo .dish__name { font-size:clamp(.88rem,3.35vw,1.16rem);line-height:1.12; }
 #vistaCarta .carta-grupo .dish__desc { margin-top:3px;font-size:.74rem;line-height:1.19; }
@@ -538,10 +535,6 @@ body:has(#vistaCarta:not([hidden])) #cartBar:not([hidden]) { display:flex; }
   position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
 }
 #vistaInicio #recomendado .producto-ilustrado__logo {width:100%;height:100%;padding:0;object-fit:cover}
-#vistaInicio #recomendado .recomendado-card__sin-foto {
-  position:absolute;bottom:5px;left:5px;right:5px;width:max-content;max-width:calc(100% - 10px);
-  padding:3px 6px;border-radius:5px;background:#111e;color:#e5e0d5;font-size:.65rem;line-height:1.15;
-}
 #vistaInicio #recomendado .recomendado-card__info {flex:1;gap:5px;padding:9px;min-width:0}
 #vistaInicio #recomendado .recomendado-card__info strong {font-size:.95rem;line-height:1.22}
 #vistaInicio #recomendado .recomendado-card__local {font-size:.76rem;line-height:1.2}
@@ -759,8 +752,22 @@ html:not([data-ghost-maintenance]) #ghostLoading,html[data-ghost-maintenance="ch
   aspect-ratio:2/1;max-height:230px;object-fit:contain;
 }
 #vistaCarta .carta-grupo .dishes > .dish[data-rest="atemporal"]:not(.vaso-dbarrio) > img.dish__foto {background:#faf9f7}
-/* Platos sin foto: el mismo marco que los que tienen foto, para que las filas queden parejas */
-#vistaCarta .carta-grupo .dishes > .dish:not(.vaso-dbarrio) > .dish__foto.producto-ilustrado {display:grid;place-items:center;aspect-ratio:auto;height:64px;font-size:2rem}
+/* Platos sin foto: solo texto, sin dibujo de relleno */
+#vistaCarta .carta-grupo .dishes > .dish--sin-foto:not(.vaso-dbarrio) {
+  grid-template-areas:"info" "pie";grid-template-rows:1fr auto;padding:12px 4px 10px;
+}
+/* Sección sin ninguna foto: se lee como la carta de un restaurante, un plato por renglón */
+#vistaCarta .carta-grupo > .dishes:not(:has(> .dish--foto,> .vaso-dbarrio)) {grid-template-columns:minmax(0,1fr);gap:0}
+#vistaCarta .carta-grupo > .dishes:not(:has(> .dish--foto,> .vaso-dbarrio)) > .dish--sin-foto {
+  grid-template-areas:"info pie";grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto;
+  align-items:center;gap:12px;padding:14px 2px;
+  background:none;border:0;border-bottom:1px solid var(--dorado-borde);border-radius:0;
+}
+#vistaCarta .carta-grupo > .dishes:not(:has(> .dish--foto,> .vaso-dbarrio)) > .dish--sin-foto .dish__pie {
+  flex-direction:column;align-items:flex-end;gap:7px;margin:0;padding:0;
+}
+#vistaCarta .carta-grupo .dishes > .dish--sin-foto .dish__action {display:flex;justify-content:inherit}
+#vistaCarta .carta-grupo > .dishes:not(:has(> .dish--foto,> .vaso-dbarrio)) > .dish--sin-foto .dish__action {width:100%;justify-content:flex-end}
 #vistaCarta .carta-grupo .dish__pie {margin-top:auto}
 #vistaCarta .carta-grupo .dish .dish__action .add-btn {border-radius:9px}
 #productoDetalle .sg-dialog-head {display:flex;align-items:center;justify-content:flex-start;gap:7px;padding:6px 0}

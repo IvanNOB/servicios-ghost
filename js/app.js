@@ -538,21 +538,21 @@
   // pescados", "Café y Repostería"...). Las agrupamos en pocas y claras.
   // cat = se busca en la categoría; sec = en los nombres de las secciones de la carta.
   var GRUPOS = [
-    { k: "rapida", t: "🍔 Comida rápida", cat: /rapida|hamburgues|burger/, sec: /hamburgues|perro|salchipap|burger|alitas|paninis?|sandwich/ },
-    { k: "pizza", t: "🍕 Pizza", cat: /pizza/, sec: /pizza/ },
-    { k: "parrilla", t: "🥩 Parrilla", cat: /parrill|asad/, sec: /parrill|picada|al barril/ },
-    { k: "mar", t: "🐟 Pescados y mar", cat: /pescad|marisc/, sec: /pescad|marisc|camaron|de mar/ },
-    { k: "china", t: "🥡 China", cat: /china|chino/, sec: /arroz chino/ },
-    { k: "mexicana", t: "🌮 Mexicana", cat: /mexican/, sec: /taco|birria|quesadill|enchilad|burrito/ },
-    { k: "helados", t: "🍦 Helados y postres", cat: /helad|postre|reposter/, sec: /helad|oblea|copas?$/ },
-    { k: "cafe", t: "☕ Café", cat: /caf[e]|panader/, sec: /^cafes?$|capuchin|capuccin/ },
+    { k: "rapida", t: "Comida rápida", cat: /rapida|hamburgues|burger/, sec: /hamburgues|perro|salchipap|burger|alitas|paninis?|sandwich/ },
+    { k: "pizza", t: "Pizza", cat: /pizza/, sec: /pizza/ },
+    { k: "parrilla", t: "Parrilla", cat: /parrill|asad/, sec: /parrill|picada|al barril/ },
+    { k: "mar", t: "Pescados y mar", cat: /pescad|marisc/, sec: /pescad|marisc|camaron|de mar/ },
+    { k: "china", t: "China", cat: /china|chino/, sec: /arroz chino/ },
+    { k: "mexicana", t: "Mexicana", cat: /mexican/, sec: /taco|birria|quesadill|enchilad|burrito/ },
+    { k: "helados", t: "Helados y postres", cat: /helad|postre|reposter/, sec: /helad|oblea|copas?$/ },
+    { k: "cafe", t: "Café", cat: /caf[e]|panader/, sec: /^cafes?$|capuchin|capuccin/ },
   ];
   var ESPECIALES = {
     todos: "Todos",
-    abiertos: "🟢 Abiertos ahora",
-    promos: "🔥 Promos",
-    desayuno: "🍳 Desayunos",
-    almuerzo: "🍲 Almuerzos",
+    abiertos: "Abiertos ahora",
+    promos: "Promos",
+    desayuno: "Desayunos",
+    almuerzo: "Almuerzos",
   };
 
   function norm(t) {
@@ -664,7 +664,7 @@
     cont.innerHTML = res.lista.map(function (x) {
       var img = x.it.foto
         ? '<img class="res__img" src="' + esc(fotoMiniatura(x.it.foto)) + '" alt="" loading="lazy" decoding="async" />'
-        : imagenProductoSinFoto(x.it, x.r, "res__img");
+        : imagenProductoSinFoto(x.r, "res__img");
       var precio = x.it.p > 0 ? (tieneOpciones(x.it) ? "desde " : "") + money(x.it.p) : precioTxt(0);
       return '<button type="button" class="res' + (x.it.agotado || !abiertoAhora(x.r) ? " res--off" : "") + '" data-ir-rest="' + esc(x.r.id) + '" data-ir-item="' + esc(x.it.id) + '">' +
           img +
@@ -714,7 +714,7 @@
       '<details class="at-recomendaciones"><summary>Recomendaciones Atemporal</summary><div class="at-grid">' +
       elegidos.map(function (it) {
         return '<article class="at-product">' +
-          (it.foto ? '<img class="at-photo" src="' + esc(fotoMiniatura(it.foto)) + '" alt="' + esc(it.n) + '" loading="lazy" decoding="async">' : '<span class="at-photo at-placeholder" aria-hidden="true">☕</span>') +
+          (it.foto ? '<img class="at-photo" src="' + esc(fotoMiniatura(it.foto)) + '" alt="' + esc(it.n) + '" loading="lazy" decoding="async">' : '<span class="at-photo at-placeholder" aria-hidden="true">' + esc(iniciales(r.nombre)) + '</span>') +
           '<div class="at-info"><strong>' + esc(it.n) + '</strong>' +
           (it.d ? '<p class="at-desc">' + esc(it.d) + '</p>' : '') +
           '<span class="at-price">' + esc((tieneOpciones(it) ? "Desde " : "") + money(it.p)) + '</span>' +
@@ -1013,13 +1013,13 @@
     var arrozChino = /comida chin[ao]|restaurante chin[ao]/.test(norm(r.cat + " " + r.nombre)) ||
       /arroz chino/.test(norm(it.n + " " + seccion));
     var estiloCompacto = arrozChino || r.id === "zz-chicken-wings";
-    var imagenClase = (estiloCompacto ? " dish--compacto" : "") + (it.foto ? " dish--foto" : " dish--foto dish--ilustrado");
+    var imagenClase = (estiloCompacto ? " dish--compacto" : "") + (it.foto ? " dish--foto" : " dish--sin-foto");
     var agotadoClase = it.agotado ? " dish--agotado" : "";
     var etiqueta = it.agotado ? ' <span class="agotado-tag">Agotado</span>' : "";
     var sePuedePedir = !it.agotado && abiertoAhora(r);
     return (
       '<div class="dish' + agotadoClase + imagenClase + '" data-dish data-rest="' + esc(r.id) + '" data-item="' + esc(it.id) + '">' +
-        fotoHTML(it, r, seccion, carga) +
+        fotoHTML(it, carga) +
         '<div class="dish__info">' +
           msgHTML(it) +
           '<div class="dish__name">' + esc(it.n) + etiqueta + "</div>" +
@@ -1040,38 +1040,14 @@
     return '<span class="dish__msg">' + esc(String(m.texto).trim()) + "</span>";
   }
 
-  var ICONOS_PRODUCTO = [
-    [/granizado|frappe|smoothie|malteada|batido|limonada|refresco|soda|gaseosa|jugo|iced|bebidas? frias/, "🥤", "frio"],
-    [/croas[ae]n|croissant|medialuna/, "🥐", "horno"],
-    [/cafe|latte|capuc+h?ino|espresso|dalgona|chocolisto|bebidas? calientes/, "☕", "horno"],
-    [/pizza/, "🍕", "horno"],
-    [/hamburgues|burger/, "🍔", "horno"],
-    [/sandwich|panini|tostada/, "🥪", "horno"],
-    [/taco|burrito|quesadilla|enchilada|mexican/, "🌮", "horno"],
-    [/helado|sundae/, "🍨", "dulce"],
-    [/postre|brownie|torta|crepe|dulces|cuchareable/, "🍰", "dulce"],
-    [/ensalada/, "🥗", "fresco"],
-    [/sopa|caldo/, "🥣", "horno"],
-    [/pollo|alitas/, "🍗", "horno"],
-    [/asado|parrill|carne/, "🥩", "horno"],
-    [/arroz/, "🍚", "horno"],
-  ];
-
-  function imagenProductoSinFoto(it, r, clase, seccion) {
-    var tipo = ICONOS_PRODUCTO.find(function (icono) { return icono[0].test(norm(it.n)); });
-    if (!tipo) {
-      var grupo = seccion || (r.carta.find(function (s) { return s.items.indexOf(it) !== -1; }) || {}).sec;
-      tipo = ICONOS_PRODUCTO.find(function (icono) { return icono[0].test(norm(grupo)); });
-    }
-    var figura = tipo ? tipo[1] : "🍽️";
-    var tono = tipo ? tipo[2] : "horno";
-    // En la carta no se repite el logo en cada plato: parecía la misma foto 70 veces.
-    var logo = r.logo && !/dish__foto/.test(clase)
+  // Sin foto del plato: el logo del restaurante o sus iniciales. Nunca un dibujo de relleno.
+  function imagenProductoSinFoto(r, clase) {
+    var logo = r.logo
       ? '<img class="producto-ilustrado__logo" src="' + esc(r.logo) +
         '" alt="" loading="lazy" decoding="async" onerror="this.hidden=true" />'
       : "";
-    return '<span class="' + clase + ' producto-ilustrado producto-ilustrado--' + tono +
-      '" aria-hidden="true"><span>' + figura + "</span>" + logo + "</span>";
+    return '<span class="' + clase + ' producto-ilustrado" aria-hidden="true"><span>' +
+      esc(iniciales(r.nombre)) + "</span>" + logo + "</span>";
   }
 
   var miniaturasObleas = new Set("bf-lim-cerezada bf-lim-hierbabuena bf-lim-maracuya bf-michelada bs-helado he-affogato he-crujiente he-ensalada he-fantasia he-festival he-fresas-crema he-frutal he-frutos-amarillos he-frutos-rojos he-malteada he-maracumango he-michelada-mango he-queso he-sunday mi-oceano mi-osito mi-payasito ob-nachos sa-deditos sa-panzerotti sa-sandwich-ranchero so-queso sp-especial wa-especial".split(" "));
@@ -1090,9 +1066,9 @@
   }, true);
 
   // Foto del plato (si la subieron en el panel). Carga diferida: no gasta datos
-  // hasta que el cliente baja hasta ese plato.
-  function fotoHTML(it, r, seccion, carga) {
-    if (!it.foto) return imagenProductoSinFoto(it, r, "dish__foto", seccion);
+  // hasta que el cliente baja hasta ese plato. Sin foto, el plato va solo con texto.
+  function fotoHTML(it, carga) {
+    if (!it.foto) return "";
     var atributo = carga === "plegado" ? "data-src" : "src";
     return '<img class="dish__foto" ' + atributo + '="' + esc(fotoMiniatura(it.foto)) + '" alt="' + esc(it.n) +
       '" loading="' + (carga === "eager" ? "eager" : "lazy") + '" decoding="async" width="96" height="96" data-foto-ver="' + esc(it.foto) + '" title="Ver foto" />';
@@ -3892,7 +3868,7 @@
       var foto = fotoPlatoPortada(x.rest, x.item);
       var img = foto
         ? '<img class="pop__img" src="' + esc(fotoMiniatura(foto)) + '" alt="" loading="lazy" decoding="async" />'
-        : imagenProductoSinFoto(x.item, x.rest, "pop__img");
+        : imagenProductoSinFoto(x.rest, "pop__img");
       return '<button type="button" class="pop" data-ir-rest="' + esc(x.rest.id) + '" data-ir-item="' + esc(x.item.id) + '">' +
           '<span class="pop__rank">#' + (i + 1) + "</span>" + img +
           '<span class="pop__info">' +
@@ -4693,11 +4669,11 @@
       var foto = fotoPlatoPortada(r, it);
       var imagen = foto
         ? '<img class="recomendado-card__foto" src="' + esc(fotoMiniatura(foto)) + '" alt="" loading="lazy" decoding="async" />'
-        : imagenProductoSinFoto(it, r, "recomendado-card__ilustracion");
+        : imagenProductoSinFoto(r, "recomendado-card__ilustracion");
       var estado = estadoApertura(r);
       var precio = (tieneOpciones(it) ? "Desde " : "") + money(it.p);
       var tarjeta = '<button type="button" class="recomendado-card" data-ir-rest="' + esc(r.id) + '" data-ir-item="' + esc(it.id) + '">' +
-        '<span class="recomendado-card__portada">' + imagen + (foto ? '' : '<small class="recomendado-card__sin-foto">Sin foto del plato</small>') + "</span>" +
+        '<span class="recomendado-card__portada">' + imagen + "</span>" +
         '<span class="recomendado-card__info"><strong>' + esc(it.n).replace(/\//g, "/<wbr>") + "</strong>" +
         '<span class="recomendado-card__local">' + esc(r.nombre) + "</span>" +
         (!estado.abierto ? '<span class="recomendado-card__local">' + esc(estado.detalle || estado.texto) + "</span>" : "") +
