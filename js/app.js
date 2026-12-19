@@ -1,3 +1,4 @@
+/* ARCHIVO GENERADO: no editar. Edita las partes de js/app/ y ejecuta node scripts/construir.mjs. */
 /* =====================================================================
    Servicios Ghost — Lógica de la aplicación (vanilla JS)
    Depende de las constantes definidas en js/data.js:
@@ -13,37 +14,13 @@
 
   /* ------------------------- Utilidades --------------------------- */
 
-  // Formatea pesos colombianos sin decimales: 12000 -> "$12.000"
-  var pesos;
-  try {
-    pesos = new Intl.NumberFormat("es-CO", {
-      style: "currency",
-      currency: "COP",
-      maximumFractionDigits: 0,
-    });
-  } catch (e) {
-    pesos = null;
-  }
-  function money(n) {
-    if (pesos) return pesos.format(n);
-    // Respaldo por si Intl falla: "$12.000"
-    return "$" + String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
-  }
+  // Compartidas con el panel: js/comun.js
+  const { money, esc, iniciales, slug, hoyISO, promoVigente, limitarPorLocal } = window.GhostComun;
 
   // Precio para mostrar: si el restaurante aún no lo ha definido (0), no
   // decimos "$0" (parece gratis) sino que se confirma por WhatsApp.
   function precioTxt(n) {
     return n > 0 ? money(n) : "Precio a confirmar";
-  }
-
-  // Escapa texto para evitar inyección de HTML.
-  function esc(value) {
-    return String(value)
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;")
-      .replace(/'/g, "&#39;");
   }
 
   // Celular colombiano: 10 dígitos que empiezan por 3. Acepta +57/57 delante
@@ -54,17 +31,6 @@
     return /^3\d{9}$/.test(d) ? d : "";
   }
 
-  // Iniciales del nombre de un restaurante (máx. 2 letras).
-  function iniciales(nombre) {
-    return String(nombre)
-      .split(/\s+/)
-      .filter(Boolean)
-      .slice(0, 2)
-      .map(function (w) { return w[0]; })
-      .join("")
-      .toUpperCase();
-  }
-
   // Fondo (degradado del color del negocio) para cuando no hay foto de perfil.
   // Las fotos se pintan con LogoGhost (js/logo.js).
   function coverStyle(r) {
@@ -73,7 +39,6 @@
   }
 
   // Promoción propia del negocio (vigente hoy).
-  function promoVigente(r) { var p = r && r.promo; return !!(p && p.texto && (!p.hasta || p.hasta >= hoyISO())); }
 
   // Busca un restaurante por id (incluye el que se está viendo en vista previa).
   function findRest(id) {
@@ -172,9 +137,6 @@
       fecha: d.getFullYear() + "-" + dos(d.getMonth() + 1) + "-" + dos(d.getDate()) };
   }
 
-  // Fecha de hoy en Colombia (YYYY-MM-DD).
-  function hoyISO() { return ahoraColombia().fecha; }
-
   function aMin(hhmm) { var p = String(hhmm).split(":"); return Number(p[0]) * 60 + Number(p[1]); }
   function horaBonita(min) {
     min = ((min % 1440) + 1440) % 1440;
@@ -191,11 +153,12 @@
   // Estado de apertura de un restaurante en este momento:
   // { abierto: bool, texto: "Abierto" | "Cerrado", detalle: "Cierra 10 pm" ... }
   // - "abierto: false" en el panel = cerrado sin importar el horario.
-  // - Sin horario configurado = abierto/cerrado según el interruptor.
+  // - Sin horario configurado = nunca decimos "Abierto": sale "Horario por
+  //   confirmar" y solo recibe pedidos mientras Ghost hace domicilios.
   function estadoApertura(r) {
     if (!r) return { abierto: false, texto: "Cerrado", detalle: "" };
     if (!r.abierto) return { abierto: false, texto: "Cerrado", detalle: tieneHorario(r) ? "Temporalmente" : "" };
-    if (!tieneHorario(r)) return { abierto: true, texto: "Abierto", detalle: "" };
+    if (!tieneHorario(r)) return estadoSinHorario();
 
     var h = r.horario, ahora = ahoraColombia(), t = ahora.min;
     var hoy = h[CLAVES_DIA[ahora.dia]];
@@ -220,12 +183,27 @@
     }
     return { abierto: false, texto: "Cerrado", detalle: "" };
   }
+  // Las horas en que Ghost reparte salen de Ajustes → Domicilio por horario.
+  // Si no hay ninguna configurada, no se restringe la hora.
+  function estadoSinHorario() {
+    var rangos = horariosDomicilio().map(function (h) { return minutosDeHora(h.desde); })
+      .filter(function (m) { return m != null; }).sort(function (a, b) { return a - b; });
+    if (rangos.length && tarifaHorario() == null) {
+      var ahora = ahoraColombia().min;
+      var proximo = rangos.find(function (m) { return m > ahora; }) ?? rangos[0];
+      return { abierto: false, texto: "Cerrado", detalle: "Domicilios desde las " + horaBonita(proximo) };
+    }
+    return { abierto: true, texto: "Horario por confirmar", detalle: "", porConfirmar: true };
+  }
   function abiertoHasta(cierre, t) {
     var faltan = cierre - t;
     return { abierto: true, texto: faltan <= 30 ? "Cierra pronto" : "Abierto",
       detalle: "Hasta las " + horaBonita(cierre), pronto: faltan <= 30 };
   }
+  // ¿Puede recibir pedidos ahora?
   function abiertoAhora(r) { return estadoApertura(r).abierto; }
+  // ¿Sabemos con certeza que está abierto? (tiene horario y está dentro de él)
+  function abiertoSeguro(r) { var e = estadoApertura(r); return e.abierto && !e.porConfirmar; }
 
   // Menús del día: el desayuno y el almuerzo funcionan igual (se publican a
   // diario desde el panel → pestaña "Menú del día" y se ocultan solos al día siguiente).
@@ -593,7 +571,7 @@
 
   function cumpleFiltro(r, f) {
     if (!f || f === "todos") return true;
-    if (f === "abiertos") return abiertoAhora(r);
+    if (f === "abiertos") return abiertoSeguro(r);
     if (f === "promos") return promoVigente(r);
     if (f === "desayuno") return menuVigente(r, "desayuno");
     if (f === "almuerzo") return almuerzoVigente(r);
@@ -608,7 +586,7 @@
 
   function categorias() {
     var cats = ["todos"];
-    var abiertos = DATA.filter(abiertoAhora).length;
+    var abiertos = DATA.filter(abiertoSeguro).length;
     if (abiertos && abiertos < DATA.length) cats.push("abiertos");
     if (DATA.some(promoVigente)) cats.push("promos");
     if (DATA.some(function (r) { return menuVigente(r, "desayuno"); })) cats.push("desayuno");
@@ -820,11 +798,12 @@
   // Etiqueta "Abierto · Hasta las 10 pm" / "Cerrado · Abre mañana 11 am".
   function estadoHTML(r, mostrarDetalle) {
     var e = estadoApertura(r);
-    var clase = e.abierto ? (e.pronto ? "state--soon" : "state--open") : "state--closed";
+    var clase = e.abierto ? (e.pronto || e.porConfirmar ? "state--soon" : "state--open") : "state--closed";
     return '<span class="state ' + clase + '"><span class="state__dot"></span>' + esc(e.texto) +
       (mostrarDetalle !== false && e.detalle ? '<span class="state__det"> · ' + esc(e.detalle) + "</span>" : "") + "</span>";
   }
 
+  var LOCALES_EN_INICIO = 6;
   function renderGrid() {
     // Los abiertos primero (sin cambiar el orden entre ellos).
     var lista = restaurantesFiltrados();
@@ -839,7 +818,7 @@
     }
     elSinResultados.hidden = true;
 
-    if (!enModoFiltro()) lista = lista.slice(0, 3);
+    if (!enModoFiltro()) lista = lista.slice(0, LOCALES_EN_INICIO);
     var html = "";
     for (var i = 0; i < lista.length; i++) {
       var r = lista[i];
@@ -941,6 +920,7 @@
           '<h1 class="rest-head__name">' + esc(r.nombre) + "</h1>" + botonFavorito(r) +
           (r.cat || r.desc ? '<p class="rest-head__desc">' + esc(r.cat || r.desc) + "</p>" : "") +
           '<div class="rest-head__meta"><span>⏱ ' + esc(r.tiempo) + "</span>" +
+            (domicilioVisible() ? '<span class="rest-head__domicilio">🛵 ' + esc(domicilioVisible()) + "</span>" : "") +
             estadoHTML(r) +
             (r.visible === false ? "" : '<button type="button" class="btn-link" data-compartir="' + esc(r.id) + '">Compartir</button>') +
           "</div>" +
@@ -1085,7 +1065,8 @@
     }
     var figura = tipo ? tipo[1] : "🍽️";
     var tono = tipo ? tipo[2] : "horno";
-    var logo = r.logo
+    // En la carta no se repite el logo en cada plato: parecía la misma foto 70 veces.
+    var logo = r.logo && !/dish__foto/.test(clase)
       ? '<img class="producto-ilustrado__logo" src="' + esc(r.logo) +
         '" alt="" loading="lazy" decoding="async" onerror="this.hidden=true" />'
       : "";
@@ -1597,11 +1578,6 @@
   });
 
   // slug sencillo para construir ids de combinación.
-  function slug(txt) {
-    return String(txt).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
-      .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "x";
-  }
-
   // Los botones llevan data-* con el restaurante y el plato, para que la
   // delegación de eventos sepa a qué actuar sin necesidad de re-enganchar.
   function controlHTML(r, it, qty) {
@@ -1983,6 +1959,14 @@
     return nombre ? tarifaBarrio(nombre) : null;
   }
 
+  // Lo que el cliente ve antes de dar su dirección: "Domicilio $ 3.000".
+  function domicilioVisible() {
+    var ahora = tarifaHorario();
+    if (ahora != null) return "Domicilio " + (ahora > 0 ? money(ahora) : "gratis");
+    var precios = barriosDomicilio().map(function (b) { return Number(b.p) || 0; });
+    return precios.length ? "Domicilio desde " + money(Math.min.apply(null, precios)) : "";
+  }
+
   // Código del pedido que se está armando (el mismo para copiar y enviar).
   var codigoActual = null, enviandoPedido = false;
   ["click","change","submit","keydown"].forEach(t=>document.addEventListener(t,function(e){if(enviandoPedido){e.preventDefault();e.stopImmediatePropagation();}},true));
@@ -2025,6 +2009,14 @@
     elSheetBody.scrollTop = 0;
   }
 
+  // Si el negocio no contesta, el cliente nunca queda solo: responde Ghost.
+  var MINUTOS_SIN_RESPUESTA = 10;
+  function ayudaSinRespuestaHTML(codigo) {
+    var texto = "Hola, hice el pedido " + codigo + " y todavía no me responden. ¿Me ayudan?";
+    return '<p class="sin-respuesta">¿No te responden en ' + MINUTOS_SIN_RESPUESTA + ' minutos? <a class="btn-link" href="https://wa.me/' +
+      WHATSAPP + "?text=" + encodeURIComponent(texto) + '" target="_blank" rel="noopener">Escríbele a Servicios Ghost</a> y lo resolvemos.</p>';
+  }
+
   // Pantalla de confirmación tras enviar el pedido (dentro de la hoja).
   function mostrarConfirmacion(destinos, codigo, datos) {
     _mostrandoConfirmacion = true;
@@ -2038,10 +2030,10 @@
       return '<a class="btn-whatsapp' + "" + '" href="' + esc(d.url) + '" target="_blank" rel="noopener" data-wa-destino>' +
         (varios ? (i + 1) + ". " : "") + "Enviar a " + esc(d.esGhost ? NOMBRE_NEGOCIO : d.nombre) +
         '<span class="btn-whatsapp__ok" aria-hidden="true">' + "" + "</span></a>";
-    }).join("");
+    }).join("") + ayudaSinRespuestaHTML(codigo);
     if (!varios) {
       // No hay un segundo paso obligatorio. Solo recuperación si la app no abrió.
-      botones = '<details class="confirm__recuperacion"><summary>¿No se abrió WhatsApp?</summary>' +
+      botones = ayudaSinRespuestaHTML(codigo) + '<details class="confirm__recuperacion"><summary>¿No se abrió WhatsApp?</summary>' +
         '<a class="btn-link" href="' + esc(destinos[0].url) + '">Abrir el mismo pedido en WhatsApp</a>' +
         '<p>Utiliza este enlace solo si aún no enviaste el mensaje.</p></details>';
     }
@@ -2096,10 +2088,13 @@
 
   function avisosCerrados(groups) {
     var cerrados = groups.filter(function (g) { return !abiertoAhora(g.rest); });
-    if (!cerrados.length) return "";
+    var dudosos = groups.filter(function (g) { return estadoApertura(g.rest).porConfirmar; });
+    var duda = dudosos.length ? '<p class="cart-note">🕒 ' + esc(dudosos.map(function (g) { return g.rest.nombre; }).join(", ")) +
+      ": horario por confirmar. Te responden por WhatsApp si están atendiendo. No transfieras antes de esa respuesta.</p>" : "";
+    if (!cerrados.length) return duda;
     return '<p class="cart-warn">⏰ ' + esc(cerrados.map(function (g) { return g.rest.nombre; }).join(", ")) +
       (cerrados.length === 1 ? " está cerrado" : " están cerrados") +
-      " en este momento. Puedes enviar el pedido y te confirmamos por WhatsApp.</p>";
+      " en este momento. Guardamos tu pedido aquí para que lo envíes cuando abra.</p>" + duda;
   }
 
   function campoBarrioHTML(guardado, sinPrecios) {
@@ -2410,6 +2405,19 @@
     return html + "</div>";
   }
 
+  // Antes de enviar: quién contesta, a quién se le paga y a quién se le reclama.
+  function quienRespondeHTML(groups) {
+    var directos = groups.filter(function (g) { return window.Store?.normalizarWhatsapp?.(g.rest.whatsapp); })
+      .map(function (g) { return g.rest.nombre; });
+    var ghost = directos.length < groups.length;
+    var responde = directos.concat(ghost ? [NOMBRE_NEGOCIO] : []).join(" y ");
+    return '<details class="quien-responde"><summary>¿Quién me responde y cómo pago?</summary><ul>' +
+      "<li><b>Te responde:</b> " + esc(responde) + ", por WhatsApp.</li>" +
+      "<li><b>Pago:</b> confirma primero el total y a quién le pagas. No transfieras antes de que te respondan.</li>" +
+      "<li><b>Reclamos:</b> escríbele a " + esc(NOMBRE_NEGOCIO) + " con el código de tu pedido.</li></ul></details>" +
+      '<p class="form__hint">Al enviar aceptas la <a href="privacidad.html" target="_blank" rel="noopener">política de datos</a> y los <a href="terminos.html" target="_blank" rel="noopener">términos</a>.</p>';
+  }
+
   // Lo que el cliente ya escribió (aunque no haya enviado) para no borrarlo
   // cuando el carrito se repinta al cambiar cantidades o de tipo de pedido.
   function leerDestinatario(form) {
@@ -2693,6 +2701,7 @@
         "</div>" +
         (groups.length === 1 && groups[0].rest.tiempo ? '<p class="pedido-tiempo">' + iconoInicio("reloj") + '<span>Tiempo estimado <b>' + esc(groups[0].rest.tiempo) + '</b></span></p>' : '') +
         (atemporal ? '<div class="cart-note cart-note--transferencia" id="datosTransferencia" hidden></div>' : '') +
+        quienRespondeHTML(groups) +
         '<div class="actions">' +
           '<button type="submit" class="btn-whatsapp" id="btnWhatsapp" disabled><span aria-hidden="true">🟢</span> Enviar pedido por WhatsApp</button>' +
           '<button type="button" class="btn-copy" data-copy>Copiar el pedido</button>' +
@@ -3609,7 +3618,7 @@
     var meta = franjas[tipo];
     $("#tituloDia").innerHTML = iconoInicio(meta.icono) + esc(meta.titulo);
     document.querySelectorAll("[data-franja]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.franja === tipo)); });
-    var lista = restaurantesDia(tipo).filter(function (r) { return platoDestacado(r, tipo); })
+    var lista = rotarPorDia(restaurantesDia(tipo)).filter(function (r) { return platoDestacado(r, tipo); })
       .sort(function (a,b) {
         // Primero los abiertos; entre ellos, los que tienen foto real del plato.
         return Number(abiertoAhora(b)) - Number(abiertoAhora(a)) ||
@@ -3864,6 +3873,7 @@
 
   /* ------------------------- Lo más pedido ------------------------ */
   // El panel calcula los platos más vendidos y los publica en Ajustes.
+  var MAX_POPULARES_POR_LOCAL = 2; // ningún negocio ocupa toda la sección
   function renderPopulares() {
     var sec = document.getElementById("populares");
     var cont = document.getElementById("gridPopulares");
@@ -3875,8 +3885,9 @@
         var it = r ? findItem(r.id, p.item) : null;
         return r && it && !it.agotado ? { rest: r, item: it, veces: p.veces } : null;
       })
-      .filter(Boolean).slice(0, 8);
-    if (lista.length < 3) { sec.hidden = true; cont.innerHTML = ""; return; }
+      .filter(Boolean);
+    lista = limitarPorLocal(lista, MAX_POPULARES_POR_LOCAL, function (x) { return x.rest.id; }).slice(0, 8);
+    if (lista.length < 2) { sec.hidden = true; cont.innerHTML = ""; return; }
     sec.hidden = false;
     cont.innerHTML = lista.map(function (x, i) {
       var foto = fotoPlatoPortada(x.rest, x.item);
@@ -4060,7 +4071,7 @@
           '<a class="btn-whatsapp" href="' + esc(waAyuda) + '" target="_blank" rel="noopener">Preguntar por WhatsApp</a>';
         return;
       }
-      out.innerHTML = lineaDeTiempo(p) +
+      out.innerHTML = lineaDeTiempo(p) + (p.estado === "recibido" ? ayudaSinRespuestaHTML(codigo) : "") +
         '<a class="btn-copy track-wa" href="' + esc(waAyuda) + '" target="_blank" rel="noopener">💬 Escribirnos por este pedido</a>';
       // Actualiza solo mientras el pedido sigue en curso.
       if (_trackTimer) clearInterval(_trackTimer);
@@ -4573,7 +4584,7 @@
   function conectarEnlacesWa() {
     var url = "https://wa.me/" + WHATSAPP + "?text=" +
       encodeURIComponent("Hola " + NOMBRE_NEGOCIO + ", quiero hacer un pedido.");
-    ["heroWa", "ctaWa"].forEach(function (id) {
+    ["heroWa", "ctaWa", "headerWa"].forEach(function (id) {
       var el = document.getElementById(id);
       if (el) el.setAttribute("href", url);
     });
@@ -4620,6 +4631,13 @@
     }, []);
   }
 
+  // Cada día empieza un negocio distinto: todos pasan por el primer lugar.
+  function rotarPorDia(lista) {
+    if (lista.length < 2) return lista;
+    var dia = Math.floor(Date.parse(hoyISO() + "T00:00:00Z") / 86400000) % lista.length;
+    return lista.slice(dia).concat(lista.slice(0, dia));
+  }
+
   // Respeta el orden de popularidad del panel y alterna locales en cada pasada.
   function seleccionarRecomendados(locales, populares) {
     var grupos = locales.map(function (r) {
@@ -4639,6 +4657,7 @@
       return items.filter(function (x) { return fotoPlatoPortada(x.r, x.it); });
     }).filter(function (items) { return items.length; });
     if (conFoto.length) grupos = conFoto;
+    grupos = rotarPorDia(grupos);
 
     var lista = [];
     for (var turno = 0; turno < (grupos.length === 1 ? 3 : 2) && lista.length < 6; turno++) {
@@ -4905,6 +4924,15 @@
   pintarTodo();
   if (!esperaNube || document.documentElement.dataset.arranque !== "carta") mostrarRutaInicial();
 
+  // Cambia cuando el local abre o cierra, o cuando cambia la tarifa.
+  function firmaCarta() {
+    var r = vistaActual && findRest(vistaActual);
+    if (!r) return "";
+    var e = estadoApertura(r);
+    return [e.abierto, e.texto, e.detalle, domicilioVisible()].join("|");
+  }
+  var _firmaCarta = "";
+
   // Luego traemos los datos de la nube (restaurantes + ajustes) y repintamos.
   if (window.Store && typeof window.Store.listar === "function") {
     window.Store.listar({ completarCartaPublica: true })
@@ -4931,11 +4959,11 @@
       .then(function (a) {
         if (!a) { nubeLista("aj"); return; }
         var cartaAbierta = vistaActual;
-        var estiloPrevio = cartaAbierta && opcionesEnTarjetas(cartaAbierta);
+        var estiloPrevio = cartaAbierta && opcionesEnTarjetas(cartaAbierta) + firmaCarta();
         AJUSTES = a;
         recordarVitrina(a.vitrina);
         aplicarVitrina();
-        if (cartaAbierta && vistaActual === cartaAbierta && estiloPrevio !== opcionesEnTarjetas(cartaAbierta)) {
+        if (cartaAbierta && vistaActual === cartaAbierta && estiloPrevio !== opcionesEnTarjetas(cartaAbierta) + firmaCarta()) {
           var posicionCarta = window.scrollY;
           abrirCarta(cartaAbierta);
           window.scrollTo(0,posicionCarta);
@@ -4974,6 +5002,14 @@
     renderEstados();
     caducarUbicacion();
     if (!enviandoPedido && !elSheet.hidden) $("#pedidoForm")?.dispatchEvent(new Event("actualizar-tarifa"));
+    var firma = firmaCarta();
+    // No se repinta mientras el cliente escribe o elige opciones en la carta.
+    if (_firmaCarta && firma && firma !== _firmaCarta && !elVistaCarta.contains(document.activeElement)) {
+      var y = window.scrollY;
+      abrirCarta(vistaActual);
+      window.scrollTo(0, y);
+    }
+    _firmaCarta = firma;
     if (!elVistaInicio.hidden) { renderMenuDia(); actualizarVista(); }
     if (dialogoExplorar.open && ["lista","detalle","ofertas"].includes(recorrido.at(-1)?.vista)) pintarExplorador();
   }

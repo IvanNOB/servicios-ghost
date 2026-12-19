@@ -1008,3 +1008,11 @@ body.modo-aliado .tablero { gap: 12px; }
 .estado-galeria__grid img {width:100%;aspect-ratio:1;object-fit:cover;border-radius:5px}
 .estado-galeria__grid span {padding:1px 3px;font-size:.78rem;line-height:1.25;overflow-wrap:anywhere}
 .estado-editor__preview {aspect-ratio:4/5;align-self:start}
+
+/* ---- Operación: horarios rápidos, alertas e informe ---- */
+.op-horario {display:grid;gap:8px;padding:12px 0;border-top:1px solid var(--border)}
+.op-dias,.op-horas {display:flex;flex-wrap:wrap;gap:8px 14px;align-items:end}
+.op-dias label {display:inline-flex;align-items:center;gap:5px;min-height:36px}
+.op-horas .field__input {width:auto}
+.op-alerta {display:block;color:var(--advertencia);font-style:normal;font-weight:700;font-size:.85rem}
+#cajaInforme {margin-top:18px}

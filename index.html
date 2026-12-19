@@ -83,13 +83,13 @@
     }
   </script>
   <link rel="stylesheet" href="css/carga.min.css?v=a6c45146df">
-  <link rel="stylesheet" href="css/style.min.css?v=103b125a5a">
-  <link rel="stylesheet" href="css/barra-dbarrio.min.css?v=5bd394f7ef">
-  <link rel="stylesheet" href="css/distribucion.min.css?v=a616247237">
-  <link rel="stylesheet" href="css/estados.min.css?v=cbce6bfe85">
-  <link rel="stylesheet" href="css/portada.min.css?v=d0601dc6d9">
-  <link rel="stylesheet" href="css/dorado.min.css?v=a3b775c6e0">
-  <link rel="stylesheet" href="css/escritorio.min.css?v=7e201923c4" media="screen and (min-width: 1024px)">
+  <link rel="stylesheet" href="css/style.min.css?v=d440f65ec3">
+  <link rel="stylesheet" href="css/barra-dbarrio.min.css?v=e47eb5c013">
+  <link rel="stylesheet" href="css/distribucion.min.css?v=16b2f8a268">
+  <link rel="stylesheet" href="css/estados.min.css?v=f18455c83b">
+  <link rel="stylesheet" href="css/portada.min.css?v=c237a9d55f">
+  <link rel="stylesheet" href="css/dorado.min.css?v=da561e9602">
+  <link rel="stylesheet" href="css/escritorio.min.css?v=d045b0b80d" media="screen and (min-width: 1024px)">
   <link rel="stylesheet" href="css/checkout-atemporal.min.css?v=b0a2edd3ab">
   <link rel="stylesheet" href="css/ghost-chat.css">
   <script defer src="js/ghost-chat-integracion.js"></script>
@@ -97,10 +97,10 @@
 <body>
 <div id="ghostLoading" role="status" aria-live="polite"><span class="gm-load-brand"><img src="assets/inicio/ghost.webp" alt="" width="104" height="90"><span>Servicios <b>Ghost</b></span></span><span class="gm-spinner" aria-hidden="true"></span><span class="gm-load-label">Preparando tu experiencia…</span><span class="gm-load-caption">Un momento, estamos conectando la tienda.</span></div>
 <section id="ghostMaintenance" role="status" aria-live="polite" hidden>
-  <div class="gm-card"><img src="assets/logo-sm.webp" alt="Servicios Ghost" width="96" height="96"><span class="gm-brand">SERVICIOS <b>GHOST</b></span>
+  <div class="gm-card"><img src="assets/inicio/ghost.webp" alt="Servicios Ghost" width="132" height="96"><span class="gm-brand">SERVICIOS <b>GHOST</b></span>
     <span class="gm-kicker">✦ Actualización de la plataforma</span>
     <h1 data-maint-title>Preparando Servicios Ghost</h1><p data-maint-message>Estamos comprobando la disponibilidad de la tienda.</p>
-    <div class="gm-actions"><button type="button" data-maint-retry hidden>Volver a intentar</button><a href="admin.html">Acceso de administradores y restaurantes</a></div>
+    <div class="gm-actions"><button type="button" data-maint-retry hidden>Volver a intentar</button><a class="gm-whatsapp" data-maint-whatsapp hidden href="https://wa.me/573214286626?text=Hola%20Servicios%20Ghost%2C%20quiero%20hacer%20un%20pedido." target="_blank" rel="noopener">Pedir por WhatsApp</a><a href="admin.html">Acceso de administradores y restaurantes</a></div>
     <small>Cartagena del Chairá · Servicios Ghost</small>
   </div></section>
 <div id="ghostMaintenancePreview" hidden>⚒ Vista de prueba · Mantenimiento activo · Pedidos reales deshabilitados <a href="admin.html">Volver al panel</a></div>
@@ -157,6 +157,7 @@
         <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
         <span class="header__cart-text">Mi pedido</span><span class="header__importe" id="pedidoInicioTotal"></span><span id="cartaCount" class="carta-count" aria-hidden="true" hidden></span>
       </button>
+      <a class="header-wa" id="headerWa" href="https://wa.me/573214286626" target="_blank" rel="noopener" aria-label="Pedir por WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-4A8 8 0 1 1 8.4 19z"/><path d="M9 8.5c0 3.5 3 6.5 6.5 6.5l1-1.8-2.2-1.2-1 .9a5 5 0 0 1-2.200-2.200l.9-1L10.800 7.500z"/></svg></a>
       <button class="sg-menu sg-alertas" data-destino="promos" aria-label="Promociones"><svg class="sg-icon" aria-hidden="true"><use href="#sg-campana"/></svg></button>
       <button class="sg-menu sg-perfil" data-destino="cuenta" aria-label="Mi cuenta"><svg class="sg-icon" aria-hidden="true"><use href="#sg-cuenta"/></svg></button>
     </div>
@@ -371,7 +372,7 @@
     <div class="fab__menu" id="fabMenu" role="menu" aria-label="¿Qué quieres hacer?" hidden></div>
     <span class="fab__pista" id="fabPista" hidden>¡Tócame! 👻 Aquí está todo</span>
     <button type="button" class="logo-flotante" id="fabBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="fabMenu" aria-label="Abrir menú: qué puedo hacer">
-      <img src="assets/logo-sm.webp" width="64" height="64" alt="" onerror="this.style.display='none'" />
+      <img src="assets/inicio/ghost.webp" width="64" height="47" alt="" onerror="this.style.display='none'" />
       <span class="fab__badge" id="fabBadge" hidden>0</span>
     </button>
   </div>
@@ -380,7 +381,12 @@
     <div class="footer__inner">
       <span class="footer__brand"><span class="gold">SERVICIOS</span> GHOST</span>
       <span class="footer__meta">Cartagena del Chairá · WhatsApp 321 428 6626</span>
-      <a class="footer__link" href="#" data-track-open="">📦 Seguir mi pedido</a>
+      <nav class="footer__legal" aria-label="Información">
+        <a class="footer__link" href="#" data-track-open="">📦 Seguir mi pedido</a>
+        <a class="footer__link" href="restaurantes/">Restaurantes</a>
+        <a class="footer__link" href="privacidad.html">Privacidad</a>
+        <a class="footer__link" href="terminos.html">Términos</a>
+      </nav>
     </div>
   </footer>
 
@@ -388,13 +394,14 @@
        bloqueador de anuncios o el antivirus bloquee los CDN. Si faltara,
        la tienda usa los restaurantes de respaldo de data.js. -->
   <script defer src="js/vendor/supabase-js.js?v=ee3be8de19"></script>
+  <script defer src="js/comun.min.js?v=415fb2466f"></script>
   <script defer src="js/data.min.js?v=44b9b65569"></script>
   <script defer src="js/supabase-config.js?v=35fd075a23"></script>
   <script defer src="js/logo.min.js?v=34ff431f94"></script>
-  <script defer src="js/store.min.js?v=551cd4ae77"></script>
+  <script defer src="js/store.min.js?v=98f8a74e4b"></script>
   <script defer src="js/visitas.min.js?v=909d59daaf"></script>
-  <script defer src="js/mantenimiento.min.js?v=5dd869826c"></script>
+  <script defer src="js/mantenimiento.min.js?v=40a1e1df1e"></script>
   <script defer src="js/negocios.min.js?v=a3251a7dbc"></script>
-  <script defer src="js/app.min.js?v=1530588769" onerror="document.documentElement.dataset.arranque='error'"></script>
+  <script defer src="js/app.min.js?v=e63e183ae2" onerror="document.documentElement.dataset.arranque='error'"></script>
 </body>
 </html>

@@ -17,9 +17,13 @@ css/admin.css          Estilos del panel de admin
 js/data.js             Datos de respaldo (si Supabase no está configurado)
 js/supabase-config.js  👈 Tus credenciales de Supabase
 js/store.js            Capa de datos (Supabase o respaldo)
-js/app.js              Lógica de la tienda
+js/app/                Lógica de la tienda, por temas (se une en js/app.js)
+js/comun.js            Funciones que comparten la tienda y el panel
 js/negocios.js         Reglas de carta de negocios concretos (D'Barrio, Tricarne, empaques)
-js/admin.js            Lógica del panel de admin
+js/admin/              Lógica del panel, por temas (se une en js/admin.js)
+restaurantes/          Páginas para Google (scripts/restaurantes.mjs)
+CLAUDE.md              Reglas para cualquier persona o IA que cambie el código
+OPERACION.md           Pendientes y operación diaria
 supabase/migraciones/  SQL numerado de la base de datos (ejecutar en orden)
 supabase/verificar.sql Consulta que dice qué migraciones faltan en Supabase
 scripts/               Herramientas: versiones de caché, CSP, laboratorio, verificación

@@ -6,19 +6,19 @@
    para que la app abra igual y se pueda mirar la carta.
    No toca nada de otros dominios (Supabase, WhatsApp, fuentes).
    ===================================================================== */
-var CACHE = "ghost-5b14cf1127";
+var CACHE = "ghost-a3a5d44e10";
 var BASICOS = [
   "./",
   "index.html",
   "css/carga.min.css?v=a6c45146df",
   "css/fuentes.min.css?v=252e691cb1",
   "assets/fuentes/dmsans-latin.woff2",
-  "css/style.min.css?v=103b125a5a",
-  "css/barra-dbarrio.min.css?v=5bd394f7ef",
-  "css/distribucion.min.css?v=a616247237",
-  "css/estados.min.css?v=cbce6bfe85",
-  "css/portada.min.css?v=d0601dc6d9",
-  "css/dorado.min.css?v=a3b775c6e0",
+  "css/style.min.css?v=d440f65ec3",
+  "css/barra-dbarrio.min.css?v=e47eb5c013",
+  "css/distribucion.min.css?v=16b2f8a268",
+  "css/estados.min.css?v=f18455c83b",
+  "css/portada.min.css?v=c237a9d55f",
+  "css/dorado.min.css?v=da561e9602",
   "css/checkout-atemporal.min.css?v=b0a2edd3ab",
   "assets/inicio/ghost.webp",
   "assets/inicio/confirmacion-ghost.webp",
@@ -26,17 +26,17 @@ var BASICOS = [
   "assets/inicio/entrega-recoger.webp",
   "assets/inicio/hora.webp",
   "js/vendor/supabase-js.js?v=ee3be8de19",
+  "js/comun.min.js?v=415fb2466f",
   "js/data.min.js?v=44b9b65569",
   "js/supabase-config.js?v=35fd075a23",
   "js/logo.min.js?v=34ff431f94",
-  "js/store.min.js?v=551cd4ae77",
+  "js/store.min.js?v=98f8a74e4b",
   "js/visitas.min.js?v=909d59daaf",
-  "js/mantenimiento.min.js?v=5dd869826c",
+  "js/mantenimiento.min.js?v=40a1e1df1e",
   "js/negocios.min.js?v=a3251a7dbc",
-  "js/app.min.js?v=1530588769",
+  "js/app.min.js?v=e63e183ae2",
   "js/barra-dbarrio.js?v=077469de3d",
   "js/hielo-dbarrio.js?v=756e557e2b",
-  "assets/logo-sm.webp",
   "assets/icon-192.png",
   "manifest.webmanifest",
 ];

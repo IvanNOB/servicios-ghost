@@ -1,8 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url>
-    <loc>https://servicioghost.es/</loc>
-    <changefreq>daily</changefreq>
-    <priority>1.0</priority>
-  </url>
+  <url><loc>https://servicioghost.es/</loc></url>
+  <url><loc>https://servicioghost.es/restaurantes/</loc></url>
+  <url><loc>https://servicioghost.es/restaurantes/atemporal.html</loc></url>
+  <url><loc>https://servicioghost.es/restaurantes/tricarne.html</loc></url>
+  <url><loc>https://servicioghost.es/restaurantes/granizados-dbarrio.html</loc></url>
+  <url><loc>https://servicioghost.es/restaurantes/cakes-and-coffee.html</loc></url>
+  <url><loc>https://servicioghost.es/restaurantes/lucarnes.html</loc></url>
+  <url><loc>https://servicioghost.es/restaurantes/ricuras-de-nana.html</loc></url>
+  <url><loc>https://servicioghost.es/restaurantes/donatello.html</loc></url>
+  <url><loc>https://servicioghost.es/restaurantes/barril-de-migue.html</loc></url>
+  <url><loc>https://servicioghost.es/restaurantes/croasan-bloom.html</loc></url>
+  <url><loc>https://servicioghost.es/restaurantes/doble-capricho.html</loc></url>
+  <url><loc>https://servicioghost.es/restaurantes/zz-chicken-wings.html</loc></url>
+  <url><loc>https://servicioghost.es/restaurantes/que-chingon.html</loc></url>
 </urlset>

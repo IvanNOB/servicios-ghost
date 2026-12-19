@@ -1,0 +1,48 @@
+# Servicios Ghost: reglas del proyecto
+
+Tienda de domicilios en Cartagena del Chairá (https://servicioghost.es). La usan
+clientes reales, casi siempre desde el celular. HTML, CSS y JavaScript puro, más
+Supabase. `main` se publica sola en GitHub Pages.
+
+## Antes de tocar algo
+1. Trabaja en una rama. A `main` solo llega lo que Ivan aprueba.
+2. **Un tema por archivo, máximo 300 líneas.** Si una parte crece, divídela.
+3. **Antes de crear una función, busca si ya existe** (`grep -rn "function nombre" js/`).
+   Lo que usan la tienda y el panel va en `js/comun.js`.
+4. No inventes productos, precios, fotos, horarios, reseñas ni formas de pago.
+5. Pregunta antes de cambiar la base de datos, borrar información o publicar.
+6. No mezcles este proyecto con GestionPro ni con `IvanNOB/map`.
+
+## Qué se edita y qué se genera
+| Edita esto | Se genera esto (nunca a mano) |
+|---|---|
+| `js/app/NN-tema.js` (tienda) | `js/app.js`, `js/app.min.js`, `js/laboratorio-app.js` |
+| `js/admin/NN-tema.js` (panel) | `js/admin.js` |
+| `css/*.css` | `css/*.min.css` |
+| carta en el panel (Supabase) | `restaurantes/*.html`, `sitemap.xml` |
+
+Las partes de `js/app/` son trozos de un mismo bloque, unidos en orden de número:
+comparten variables y no llevan `import`. `js/data.js` es solo el respaldo sin internet.
+
+## Después de cambiar algo
+```bash
+node scripts/construir.mjs    # une las partes, minifica y pone versiones
+node scripts/verificar.mjs    # sintaxis, construcción, enlaces rotos, legales
+npm test                      # recorrido del pedido en navegador
+```
+Agrega una prueba en `tests/` para cada comportamiento nuevo.
+
+## Reglas de la tienda
+- Pruébala a 360 px. Botones de acción de 44 px o más y nada desbordado.
+- Nunca decir "Abierto" sin horario cargado: sale "Horario por confirmar" y solo
+  recibe pedidos en las horas de domicilio (`estadoSinHorario`).
+- El cliente siempre tiene salida a WhatsApp, también si la tienda se cae.
+- Máximo 2 platos por negocio en "Lo más pedido".
+- Estilos: no repitas un selector en otro archivo; cambia el que ya existe.
+  Los colores salen de las variables de `css/style.css` y `css/dorado.css`.
+- Mascota dentro de la tienda: fantasma blanco (`assets/inicio/ghost.webp`).
+- Las reglas de un negocio concreto van en `js/negocios.js`.
+
+## Todavía por mejorar
+- `js/admin/15-clics.js` pasa de 300 líneas porque es una sola función.
+- `js/mapa-admin.js`, `js/store.js` y `css/style.css` siguen grandes.

@@ -81,10 +81,10 @@
     grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;
   }
   html:not(.modo-panel) body:not(.modo-panel) #vistaCarta .carta-grupo .dishes > .dish:not(.vaso-dbarrio) > img.dish__foto {
-    aspect-ratio:4/3; max-height:none; object-fit:contain;
+    aspect-ratio:auto; max-height:none; object-fit:contain;
   }
   html:not(.modo-panel) body:not(.modo-panel) #vistaCarta .carta-grupo .dishes > .dish:not(.vaso-dbarrio) > .dish__foto.producto-ilustrado {
-    aspect-ratio:4/3; max-height:none;
+    aspect-ratio:auto; max-height:none;
   }
   html:not(.modo-panel) body:not(.modo-panel) #vistaCarta .carta-grupo .dishes > .dish[data-rest="donatello"]:not(.vaso-dbarrio) > img.dish__foto {
     object-fit:cover;

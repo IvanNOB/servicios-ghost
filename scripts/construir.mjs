@@ -10,6 +10,8 @@
                                              falta ejecutarlo)
 
    Hace, en orden:
+   0. Une las partes de js/app/ en js/app.js y las de js/admin/ en
+      js/admin.js. Se editan SIEMPRE las partes, nunca el archivo unido.
    1. Genera la copia del laboratorio (js/laboratorio-app.js y el cuerpo
       de laboratorio-vista.html) a partir de js/app.js e index.html.
    2. Genera las copias minificadas (.min.js / .min.css) que usa la
@@ -38,7 +40,7 @@ const PAGINAS = ["index.html", "admin.html", "laboratorio-vista.html"];
 // Archivos de la tienda (index.html) que se sirven minificados. El panel
 // y el laboratorio usan los originales para que sea fácil depurarlos.
 const MINIFICAR = [
-  "js/data.js", "js/logo.js", "js/store.js", "js/visitas.js", "js/mantenimiento.js", "js/negocios.js", "js/app.js",
+  "js/comun.js", "js/data.js", "js/logo.js", "js/store.js", "js/visitas.js", "js/mantenimiento.js", "js/negocios.js", "js/app.js",
   "css/carga.css", "css/fuentes.css", "css/style.css", "css/barra-dbarrio.css", "css/distribucion.css",
   "css/estados.css", "css/portada.css", "css/dorado.css", "css/escritorio.css", "css/checkout-atemporal.css",
 ];
@@ -68,6 +70,17 @@ function bytes(ruta) {
 }
 const sha = (datos, formato = "hex") => createHash("sha256").update(datos).digest(formato);
 const huella = (ruta) => sha(bytes(ruta)).slice(0, 10);
+
+/* ------------------------- 0. Unir las partes ------------------------ */
+// Cada parte es un trozo del mismo bloque (comparten variables), en orden
+// alfabético: 01-…, 02-…. Así cada tema vive en su archivo.
+const UNIDOS = { "js/app.js": "js/app", "js/admin.js": "js/admin" };
+for (const [salida, carpeta] of Object.entries(UNIDOS)) {
+  const partes = readdirSync(join(RAIZ, carpeta)).filter((f) => f.endsWith(".js")).sort();
+  if (!partes.length) throw new Error("No hay partes en " + carpeta);
+  escribir(salida, "/* ARCHIVO GENERADO: no editar. Edita las partes de " + carpeta + "/ y ejecuta node scripts/construir.mjs. */\n" +
+    partes.map((f) => readFileSync(join(RAIZ, carpeta, f), "utf8")).join(""));
+}
 
 /* ------------------------- 1. Laboratorio ---------------------------- */
 const lab = generarLaboratorio({

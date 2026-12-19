@@ -84,11 +84,11 @@ body .header .header__cart,body:has(#vistaInicio:not([hidden])) .header .header_
 }
 #vistaInicio .chips .chip[aria-pressed="true"],.carta-chips .chip[aria-pressed="true"] { background:var(--dorado-fondo);color:#171006;border-color:var(--dorado-claro); }
 .chip__n { display:none; }
-#vistaInicio #gridRestaurantes { grid-template-columns:1fr;gap:7px; }
+#vistaInicio #gridRestaurantes {gap:7px; }
 #vistaInicio #gridRestaurantes .card {
   --ancho-logo-local:clamp(48px,15vw,60px);
-  display:grid;grid-template-columns:var(--ancho-logo-local) minmax(0,1fr);align-items:center;gap:8px;min-height:90px;
-  overflow:hidden;padding:0 8px;border:1px solid var(--dorado-borde);border-radius:13px;background:var(--dorado-panel);
+  display:grid;grid-template-columns:var(--ancho-logo-local) minmax(0,1fr);gap:8px;min-height:90px;
+  overflow:hidden;border:1px solid var(--dorado-borde);border-radius:13px;background:var(--dorado-panel);
   text-align:left;opacity:1;
 }
 #vistaInicio #gridRestaurantes .card:has(.card__plato) {
@@ -192,7 +192,7 @@ body .header .header__cart,body:has(#vistaInicio:not([hidden])) .header .header_
 #vistaCarta .rest-head__desc { margin:2px 0;font-size:.85rem; }
 .carta-chips { margin-bottom:7px; }
 #vistaCarta .carta-grupo.section { background:none;border:0;margin-bottom:8px; }
-#vistaCarta .carta-grupo__titulo { border:1px solid var(--dorado-borde);border-radius:13px;background:var(--dorado-panel);font-size:.92rem;margin-bottom:6px; }
+#vistaCarta .carta-grupo__titulo {border-radius:13px;font-size:.92rem;margin-bottom:6px; }
 #vistaCarta .carta-grupo > .dishes { grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:0;border:0; }
 #vistaCarta .carta-grupo .dishes > .dish:not(.vaso-dbarrio) {
   grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr auto;grid-template-areas:"foto" "info" "pie";
@@ -228,7 +228,7 @@ body .header .header__cart,body:has(#vistaInicio:not([hidden])) .header .header_
 .detalle-precio { display:flex;justify-content:space-between;align-items:center;gap:8px;margin-block:9px; }
 .detalle-precio strong { font-size:1.45rem; }
 .detalle-precio input { width:58px;margin-left:4px;border:1px solid var(--dorado);border-radius:9px;background:#161616;color:white;padding:5px; }
-#productoDetalle .dish-opc { display:grid;gap:9px;margin:0; }
+#productoDetalle .dish-opc { display:grid;margin:0; }
 #productoDetalle fieldset { margin:0;padding:0;border:0;min-width:0; }
 #productoDetalle legend,.detalle-nota { font-weight:800;margin-block:5px; }
 #productoDetalle .opciones-tarjetas__opciones,.checkout-pack-options { grid-template-columns:repeat(2,minmax(0,1fr)); }
@@ -247,7 +247,7 @@ body .header .header__cart,body:has(#vistaInicio:not([hidden])) .header .header_
 .pedido-cantidad { display:flex;width:max-content;align-items:center;gap:6px;margin:0 0 7px auto;padding:3px 8px;font-size:.8rem; }
 #sheet .cart-group { background:none;border:0;padding:0;margin-bottom:9px; }
 #sheet .cart-group__name { color:#e7ddc5;padding:0 0 4px;font-size:.78rem; }
-#sheet .cart-line { position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;padding:7px;margin:0 0 6px;min-height:70px;border:1px solid var(--dorado-borde);border-radius:13px;background:var(--dorado-panel); }
+#sheet .cart-line { position:relative;margin:0 0 6px;min-height:70px;border:1px solid var(--dorado-borde);border-radius:13px;background:var(--dorado-panel); }
 .cart-line .sg-mini-pedido { float:left;width:clamp(47px,19vw,104px);aspect-ratio:1;margin:0 7px 3px 0;object-fit:contain;background:var(--foto-fondo); }
 .cart-line__desc { margin:3px 0;font-size:.73rem;color:#e4e3e2;line-height:1.2; }
 .cart-line .cart-line__name { line-height:1.1;overflow-wrap:anywhere; }
@@ -261,7 +261,7 @@ body .header .header__cart,body:has(#vistaInicio:not([hidden])) .header .header_
 .entrega-subtitulo { margin:3px 0 7px;color:#e3e2df; }
 .entrega-opciones { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;border:0;padding:0;margin:0 0 10px;min-width:0; }
 .entrega-opciones label { position:relative;display:grid;gap:4px;align-content:start;padding:12px 8px;min-width:0;cursor:pointer; }
-.entrega-opciones label .sg-icon { width:36px;height:36px;color:var(--dorado); }
+.entrega-opciones label .sg-icon {color:var(--dorado); }
 .entrega-opciones label input { position:absolute;right:8px;top:8px;accent-color:var(--dorado); }
 .entrega-opciones label span { color:#ddd;font-size:.76rem; }
 .confirm__hero { display:grid;grid-template-columns:minmax(68px,30%) minmax(0,1fr);align-items:center;gap:10px;text-align:left; }
@@ -324,7 +324,7 @@ body .header .header__cart,body:has(#vistaInicio:not([hidden])) .header .header_
 }
 
 body:has(#vistaCarta:not([hidden])) #cartBar:not([hidden]) { display:flex; }
-#vistaCarta .carta-grupo .dishes > .dish .dish__action .add-btn { width:auto;min-height:30px;padding:3px 7px;font-size:.73rem; }
+#vistaCarta .carta-grupo .dishes > .dish .dish__action .add-btn { width:auto;min-height:44px;padding:6px 10px;font-size:.8rem; }
 #vistaCarta .carta-grupo .dishes > .dish .dish__desc { font-size:.75rem;line-height:1.22; }
 #vistaCarta .carta-grupo .dishes > .dish .dish__price { color:var(--dorado);font-size:.91rem; }
 #restaurantes .bloque__head::after { content:none; }
@@ -351,7 +351,7 @@ body:has(#vistaCarta:not([hidden])) #cartBar:not([hidden]) { display:flex; }
 .detalle-stepper input { width:37px;border:0;margin:0;text-align:center;appearance:textfield;-moz-appearance:textfield;background:none;font-weight:800; }
 .detalle-stepper input::-webkit-inner-spin-button { display:none; }
 #sheet .sg-dock { position:relative;inset:auto;z-index:auto;padding-inline:3px;flex:none; }
-#sheet .pedido-marca { display:flex;align-items:center;gap:6px;padding:8px 14px 2px;font-size:.95rem;font-weight:800; }
+#sheet .pedido-marca { display:flex;align-items:center;gap:6px;font-size:.95rem;font-weight:800; }
 #sheet .pedido-marca img { object-fit:contain;mix-blend-mode:screen; }
 #sheet .pedido-marca b { color:var(--dorado); }
 #sheet [data-sheet-close] { color:var(--dorado);background:none;border:1px solid var(--dorado);border-radius:11px; }
@@ -389,11 +389,10 @@ body:has(#vistaCarta:not([hidden])) #cartBar:not([hidden]) { display:flex; }
   background:var(--dorado-fondo);border-radius:29px;color:#171005;
 }
 @media(min-width:740px) {
-  #vistaInicio #gridRestaurantes { grid-template-columns:repeat(2,minmax(0,1fr));gap:10px; }
+  #vistaInicio #gridRestaurantes {gap:10px; }
   #vistaInicio #gridRestaurantes .card:has(.card__plato) { grid-template-columns:27% clamp(32px,4vw,43px) minmax(0,1fr); }
 }
 @media(min-width:1000px) {
-  #vistaInicio #gridRestaurantes { grid-template-columns:repeat(3,minmax(0,1fr)); }
 }
 #sheet .entrega-opciones label input {
   appearance:none;right:9.4%;top:4px;transform:translateX(50%);width:25px;height:25px;
@@ -469,7 +468,7 @@ body:has(#vistaCarta:not([hidden])) #cartBar:not([hidden]) { display:flex; }
   height:auto;aspect-ratio:1;padding:0;
 }
 #vistaInicio #gridRestaurantes .card__cover > .card__foto {
-  width:100%;height:100%;object-fit:contain;object-position:center;padding:3px;
+  width:100%;height:100%;object-position:center;
 }
 #vistaInicio #gridRestaurantes .card__body {
   grid-column:3;grid-row:1;min-width:0;align-self:center;
@@ -523,7 +522,6 @@ body:has(#vistaCarta:not([hidden])) #cartBar:not([hidden]) { display:flex; }
   #vistaCarta .carta-grupo .dishes > .dish:not(.vaso-dbarrio) > img.dish__foto {object-fit:cover;object-position:center}
 }
 @media(min-width:1000px) {
-  #vistaInicio #gridRestaurantes {grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 
 /* Todos los recomendados comparten una misma cuadrícula, con o sin foto. */
@@ -568,20 +566,19 @@ body:has(#vistaCarta:not([hidden])) #cartBar:not([hidden]) { display:flex; }
   #vistaInicio #populares summary {min-height:34px;margin-bottom:3px}
   #populares .sg-home-swipe {display:block;color:#bcb5a8;font-size:.72rem;margin:0 0 9px}
   #populares .pop-grid {
-    display:grid;grid-template-columns:none;grid-auto-flow:column;
-    grid-auto-columns:min(80%,252px);gap:9px;overflow-x:auto;overflow-y:hidden;
+    display:grid;grid-template-columns:none;grid-auto-flow:column;overflow-x:auto;overflow-y:hidden;
     scroll-snap-type:x proximity;scrollbar-width:none;padding:0 0 4px;
   }
   #populares .pop-grid::-webkit-scrollbar {display:none}
   #populares .pop {
-    position:relative;display:grid;grid-template-columns:88px minmax(0,1fr);
-    grid-template-rows:1fr;gap:0;min-width:0;min-height:104px;
+    position:relative;display:grid;
+    grid-template-rows:1fr;gap:0;min-width:0;
     align-items:stretch;scroll-snap-align:start;border-color:#63543a;
   }
-  #populares .pop__img {width:88px;height:100%;min-height:104px;max-height:none;aspect-ratio:auto;object-fit:cover}
+  #populares .pop__img {height:100%;max-height:none;aspect-ratio:auto;object-fit:cover}
   #populares .pop__img.producto-ilustrado .producto-ilustrado__logo {padding:0;object-fit:cover}
   #populares .pop__rank {position:absolute;top:5px;left:5px;z-index:1}
-  #populares .pop__info {padding:8px;gap:4px;justify-content:center;min-width:0}
+  #populares .pop__info {gap:4px;justify-content:center;min-width:0}
   #populares .pop__plato {font-size:.84rem;line-height:1.16}
   #populares .pop__rest {font-size:.69rem;line-height:1.15}
   #populares .pop__precio {font-size:.83rem;line-height:1.15;margin-top:4px}
@@ -763,7 +760,7 @@ html:not([data-ghost-maintenance]) #ghostLoading,html[data-ghost-maintenance="ch
 }
 #vistaCarta .carta-grupo .dishes > .dish[data-rest="atemporal"]:not(.vaso-dbarrio) > img.dish__foto {background:#faf9f7}
 /* Platos sin foto: el mismo marco que los que tienen foto, para que las filas queden parejas */
-#vistaCarta .carta-grupo .dishes > .dish:not(.vaso-dbarrio) > .dish__foto.producto-ilustrado {aspect-ratio:2/1;max-height:230px}
+#vistaCarta .carta-grupo .dishes > .dish:not(.vaso-dbarrio) > .dish__foto.producto-ilustrado {display:grid;place-items:center;aspect-ratio:auto;height:64px;font-size:2rem}
 #vistaCarta .carta-grupo .dish__pie {margin-top:auto}
 #vistaCarta .carta-grupo .dish .dish__action .add-btn {border-radius:9px}
 #productoDetalle .sg-dialog-head {display:flex;align-items:center;justify-content:flex-start;gap:7px;padding:6px 0}
@@ -789,7 +786,7 @@ html:not([data-ghost-maintenance]) #ghostLoading,html[data-ghost-maintenance="ch
 #sheet .cart-line__info {grid-area:datos;align-self:center}
 #sheet .cart-line__right {grid-area:controles;display:flex;flex-direction:column;align-items:end;gap:5px}
 #sheet .cart-line__right .stepper {flex:none}
-#sheet .cart-line__right .stepper__btn {width:27px;height:27px;min-height:27px}
+#sheet .cart-line__right .stepper__btn {width:36px;height:36px;min-height:36px}
 #sheet .cart-line__sub {min-width:0}
 #sheet .cart-line [data-editor-origen] {grid-area:editor;margin:0}
 #sheet .cart-line__name {font-size:.95rem;overflow-wrap:normal;word-break:normal}
@@ -827,6 +824,7 @@ html:not([data-ghost-maintenance]) #ghostLoading,html[data-ghost-maintenance="ch
   #sheet .cart-line:has(.sg-mini-pedido) {grid-template-columns:30% minmax(0,1fr);grid-template-areas:"foto datos" "foto controles" "editor editor"}
   #sheet .cart-line__right {display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between}
   #sheet .cart-line__quitar {position:absolute;top:5px;right:5px}
+  #sheet .cart-line:not(:has(.sg-mini-pedido)) {grid-template-columns:minmax(0,1fr);grid-template-areas:"datos" "controles" "editor"}
   #sheet .cart-line__name {padding-right:24px}
   #sheet .cart-line__price {font-size:.85rem}
 }
@@ -934,7 +932,7 @@ body:has(#sheet:not([hidden])) .toast-app--producto {display:none}
   #vistaCarta .carta-grupo .dish > .dish__info {padding-inline:14px}
   #vistaCarta .carta-grupo .dishes > .dish .dish__desc {font-size:.9rem;line-height:1.4}
   #vistaCarta .carta-grupo .dish .dish__pie {padding:5px 14px 10px}
-  #vistaCarta .carta-grupo .dishes > .dish .dish__action .add-btn {min-height:40px;padding:6px 12px;font-size:.85rem}
+  #vistaCarta .carta-grupo .dishes > .dish .dish__action .add-btn {padding:6px 12px;font-size:.85rem}
   #productoDetalle[open] {width:min(760px,calc(100% - 48px));max-height:calc(100dvh - 48px);padding:16px 20px 20px}
   #productoDetalle .sg-dialog-head {top:-16px}
   #productoDetalle .detalle-foto {max-height:310px}
@@ -949,3 +947,17 @@ body:has(#sheet:not([hidden])) .toast-app--producto {display:none}
 @media (min-width:1280px) {
   #vistaInicio #gridRestaurantes {grid-template-columns:repeat(3,minmax(0,1fr))}
 }
+
+/* ---- WhatsApp en la cabecera, ayudas del pedido y pie ---- */
+.header-wa {display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:50%;background:#128c4a;color:#fff}
+.header-wa svg {width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+:is(html[data-arranque="carta"] body,body:has(#vistaCarta:not([hidden]))) .header-wa {display:none}
+.rest-head__domicilio {color:var(--dorado-claro)}
+.sin-respuesta {margin:10px 0;padding:10px 12px;border:1px solid var(--dorado-borde);border-radius:12px;font-size:.92rem}
+.quien-responde {padding:4px 12px;border:1px solid var(--dorado-borde);border-radius:12px;font-size:.92rem}
+.quien-responde summary {min-height:40px;display:flex;align-items:center;cursor:pointer;font-weight:700}
+.quien-responde ul {margin:0 0 10px;padding-left:18px;display:grid;gap:6px}
+.form__hint a {color:var(--dorado-claro)}
+.footer__legal {display:flex;flex-wrap:wrap;gap:4px 18px}
+.footer__legal .footer__link {min-height:44px;display:inline-flex;align-items:center}
+#ghostMaintenance .gm-whatsapp:not([hidden]) {background:#128c4a;color:#fff;border-color:#128c4a}

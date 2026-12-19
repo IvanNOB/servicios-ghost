@@ -8,12 +8,15 @@
    2. Que scripts/construir.mjs esté al día (versiones, CSP, laboratorio).
    3. Que las migraciones estén numeradas sin huecos y que cada una tenga
       su comprobación en supabase/verificar.sql.
+   4. Que no haya enlaces ni imágenes locales rotos.
+   5. Si faltan datos en los textos legales (solo avisa).
    Las pruebas del checkout en navegador van aparte: npm test.
    ===================================================================== */
 import { spawnSync } from "node:child_process";
 import { readdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { enlacesRotos } from "./enlaces.mjs";
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..");
 const fallos = [];
@@ -48,8 +51,18 @@ for (const archivo of js) {
   });
 }
 
+// 4. Enlaces e imágenes locales.
+const enlaces = enlacesRotos(RAIZ);
+if (enlaces.rotos.length) fallos.push("Enlaces rotos:\n  " + enlaces.rotos.join("\n  "));
+
+// 5. Textos legales sin terminar: avisa, no bloquea.
+for (const f of ["privacidad.html", "terminos.html"]) {
+  const faltan = (readFileSync(join(RAIZ, f), "utf8").match(/\[COMPLETAR/g) || []).length;
+  if (faltan) console.warn(`⚠ ${f}: faltan ${faltan} datos por completar antes de publicarlo.`);
+}
+
 if (fallos.length) {
   console.error("✗ Verificación con problemas:\n\n" + fallos.join("\n\n"));
   process.exit(1);
 }
-console.log(`✓ ${js.length} archivos JS sin errores de sintaxis, construcción al día y migraciones en orden.`);
+console.log(`✓ ${js.length} archivos JS sin errores de sintaxis, construcción al día, migraciones en orden y ${enlaces.total} enlaces revisados.`);

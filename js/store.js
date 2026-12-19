@@ -514,6 +514,15 @@
     return _ajustesPromesa;
   }
 
+  // Cambia SOLO el horario: no toca la carta ni nada más del negocio.
+  async function guardarHorario(id, horario) {
+    var sb = client();
+    if (!sb) throw new Error("Supabase no está configurado.");
+    var res = await sb.from("restaurantes").update({ horario: normalizarHorario(horario) }).eq("id", id).select("id");
+    if (res.error) throw res.error;
+    if (!res.data || !res.data.length) throw new Error("No tienes permiso para cambiar este negocio.");
+  }
+
   async function guardarAjuste(clave, valor) {
     var sb = client();
     if (!sb) throw new Error("Supabase no está configurado.");
@@ -827,6 +836,7 @@
     eliminar: eliminar,
     leerAjustes: leerAjustes,
     guardarAjuste: guardarAjuste,
+    guardarHorario: guardarHorario,
     ajustesDisponibles: function () { return ajustesDisponibles; },
     _ajustesCache: function () { return _ajustes || {}; },
     // Solo las que la base de datos rechazó al guardar (seguro).

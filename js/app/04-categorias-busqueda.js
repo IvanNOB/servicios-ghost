@@ -1,0 +1,146 @@
+  /* ---------------------- Categorías y búsqueda ---------------------- */
+  // Las categorías que escribe cada negocio son muy variadas ("Comida rápida y
+  // pescados", "Café y Repostería"...). Las agrupamos en pocas y claras.
+  // cat = se busca en la categoría; sec = en los nombres de las secciones de la carta.
+  var GRUPOS = [
+    { k: "rapida", t: "🍔 Comida rápida", cat: /rapida|hamburgues|burger/, sec: /hamburgues|perro|salchipap|burger|alitas|paninis?|sandwich/ },
+    { k: "pizza", t: "🍕 Pizza", cat: /pizza/, sec: /pizza/ },
+    { k: "parrilla", t: "🥩 Parrilla", cat: /parrill|asad/, sec: /parrill|picada|al barril/ },
+    { k: "mar", t: "🐟 Pescados y mar", cat: /pescad|marisc/, sec: /pescad|marisc|camaron|de mar/ },
+    { k: "china", t: "🥡 China", cat: /china|chino/, sec: /arroz chino/ },
+    { k: "mexicana", t: "🌮 Mexicana", cat: /mexican/, sec: /taco|birria|quesadill|enchilad|burrito/ },
+    { k: "helados", t: "🍦 Helados y postres", cat: /helad|postre|reposter/, sec: /helad|oblea|copas?$/ },
+    { k: "cafe", t: "☕ Café", cat: /caf[e]|panader/, sec: /^cafes?$|capuchin|capuccin/ },
+  ];
+  var ESPECIALES = {
+    todos: "Todos",
+    abiertos: "🟢 Abiertos ahora",
+    promos: "🔥 Promos",
+    desayuno: "🍳 Desayunos",
+    almuerzo: "🍲 Almuerzos",
+  };
+
+  function norm(t) {
+    return String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  }
+
+  // Grupos a los que pertenece un restaurante (se calcula una vez).
+  function gruposDe(r) {
+    if (r._grupos) return r._grupos;
+    var cat = norm(r.cat), secs = (r.carta || []).map(function (s) { return norm(s.sec); });
+    r._grupos = GRUPOS.filter(function (g) {
+      return g.cat.test(cat) || secs.some(function (x) { return g.sec.test(x); });
+    }).map(function (g) { return g.k; });
+    return r._grupos;
+  }
+
+  function cumpleFiltro(r, f) {
+    if (!f || f === "todos") return true;
+    if (f === "abiertos") return abiertoSeguro(r);
+    if (f === "promos") return promoVigente(r);
+    if (f === "desayuno") return menuVigente(r, "desayuno");
+    if (f === "almuerzo") return almuerzoVigente(r);
+    return gruposDe(r).indexOf(f) !== -1;
+  }
+
+  function etiquetaFiltro(f) {
+    if (ESPECIALES[f]) return ESPECIALES[f];
+    var g = GRUPOS.filter(function (x) { return x.k === f; })[0];
+    return g ? g.t : "Todos";
+  }
+
+  function categorias() {
+    var cats = ["todos"];
+    var abiertos = DATA.filter(abiertoSeguro).length;
+    if (abiertos && abiertos < DATA.length) cats.push("abiertos");
+    if (DATA.some(promoVigente)) cats.push("promos");
+    if (DATA.some(function (r) { return menuVigente(r, "desayuno"); })) cats.push("desayuno");
+    if (DATA.some(almuerzoVigente)) cats.push("almuerzo");
+    GRUPOS.forEach(function (g) {
+      if (DATA.some(function (r) { return gruposDe(r).indexOf(g.k) !== -1; })) cats.push(g.k);
+    });
+    return cats;
+  }
+
+  function renderChips() {
+    var cats = categorias();
+    if (cats.indexOf(filtroCategoria) === -1) filtroCategoria = "todos";
+    elChips.innerHTML = cats.map(function (k) {
+      var n = k === "todos" ? 0 : DATA.filter(function (r) { return cumpleFiltro(r, k); }).length;
+      return '<button type="button" class="chip" data-chip="' + esc(k) + '" aria-pressed="' + (k === filtroCategoria) + '">' +
+        iconoInicio(k === "todos" ? "menus" : /rapida|hamburg/.test(k) ? "rapida" : "restaurantes") + esc(etiquetaFiltro(k)) + (n ? ' <span class="chip__n">' + n + "</span>" : "") + "</button>";
+    }).join("");
+  }
+
+  /* --------------------- Lista de restaurantes -------------------- */
+
+  function matchBusqueda(r, q) {
+    if (!q) return true;
+    if (norm(r.nombre).indexOf(q) !== -1 || norm(r.cat).indexOf(q) !== -1) return true;
+    for (var s = 0; s < r.carta.length; s++) {
+      if (norm(r.carta[s].sec).indexOf(q) !== -1) return true;
+      var items = r.carta[s].items;
+      for (var i = 0; i < items.length; i++) {
+        if (norm(items[i].n).indexOf(q) !== -1) return true;
+      }
+    }
+    return false;
+  }
+
+  function restaurantesFiltrados() {
+    var q = norm(termino.trim());
+    return DATA.filter(function (r) { return cumpleFiltro(r, filtroCategoria) && matchBusqueda(r, q); });
+  }
+
+  // Platos de TODOS los restaurantes que coinciden con lo que se escribe.
+  function platosQueCoinciden(q, max) {
+    var out = [];
+    DATA.forEach(function (r) {
+      if (!cumpleFiltro(r, filtroCategoria)) return;
+      (r.carta || []).forEach(function (s) {
+        (s.items || []).forEach(function (it) {
+          var n = norm(it.n), d = norm(it.d), sec = norm(s.sec);
+          var peso = n.indexOf(q) === 0 ? 0 : n.indexOf(q) !== -1 ? 1 : sec.indexOf(q) !== -1 ? 2 : d.indexOf(q) !== -1 ? 3 : -1;
+          if (peso < 0) return;
+          out.push({ r: r, it: it, peso: peso + (abiertoAhora(r) ? 0 : 10) + (it.agotado ? 20 : 0) });
+        });
+      });
+    });
+    out.sort(function (a, b) { return a.peso - b.peso || (a.it.p || 0) - (b.it.p || 0); });
+    return { lista: out.slice(0, max), total: out.length };
+  }
+
+  function resaltar(texto, q) {
+    var t = String(texto || ""), i = norm(t).indexOf(q);
+    if (!q || i < 0) return esc(t);
+    return esc(t.slice(0, i)) + "<mark>" + esc(t.slice(i, i + q.length)) + "</mark>" + esc(t.slice(i + q.length));
+  }
+
+  function renderResultadosPlatos() {
+    var sec = document.getElementById("resultados");
+    var cont = document.getElementById("resultadosPlatos");
+    if (!sec || !cont) return;
+    var q = norm(termino.trim());
+    if (q.length < 2) { sec.hidden = true; cont.innerHTML = ""; return; }
+    var res = platosQueCoinciden(q, 24);
+    sec.hidden = !res.total;
+    document.getElementById("resultadosTitulo").textContent =
+      res.total + (res.total === 1 ? " plato" : " platos") + " con “" + termino.trim() + "”";
+    cont.innerHTML = res.lista.map(function (x) {
+      var img = x.it.foto
+        ? '<img class="res__img" src="' + esc(fotoMiniatura(x.it.foto)) + '" alt="" loading="lazy" decoding="async" />'
+        : imagenProductoSinFoto(x.it, x.r, "res__img");
+      var precio = x.it.p > 0 ? (tieneOpciones(x.it) ? "desde " : "") + money(x.it.p) : precioTxt(0);
+      return '<button type="button" class="res' + (x.it.agotado || !abiertoAhora(x.r) ? " res--off" : "") + '" data-ir-rest="' + esc(x.r.id) + '" data-ir-item="' + esc(x.it.id) + '">' +
+          img +
+          '<span class="res__info"><span class="res__plato">' + resaltar(x.it.n, q) + "</span>" +
+            '<span class="res__rest">' + esc(x.r.nombre) + (x.it.agotado ? " · Agotado" : !abiertoAhora(x.r) ? " · Cerrado" : "") + "</span></span>" +
+          '<span class="res__precio">' + esc(precio) + "</span>" +
+        "</button>";
+    }).join("") +
+      (res.total > res.lista.length ? '<p class="muted res__mas">Y ' + (res.total - res.lista.length) + " más. Escribe algo más específico para encontrarlo.</p>" : "");
+  }
+
+  // ¿El cliente está buscando o filtrando? Entonces mostramos solo resultados.
+  function enModoFiltro() { return !!termino.trim() || filtroCategoria !== "todos"; }
+

@@ -1,3 +1,4 @@
+/* ARCHIVO GENERADO: no editar. Edita las partes de js/admin/ y ejecuta node scripts/construir.mjs. */
 /* =====================================================================
    Servicios Ghost — Panel de administración
    Requiere: supabase-js (CDN), supabase-config.js, store.js
@@ -6,20 +7,9 @@
   "use strict";
 
   function $(s) { return document.querySelector(s); }
-  function esc(v) {
-    return String(v)
-      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
-  }
-  function iniciales(n) {
-    return String(n).split(/\s+/).filter(Boolean).slice(0, 2)
-      .map(function (w) { return w[0]; }).join("").toUpperCase();
-  }
-  function slug(txt) {
-    return String(txt).toLowerCase().trim()
-      .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
-      .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || ("r-" + Date.now());
-  }
+  // Compartidas con la tienda: js/comun.js
+  const { money, esc, iniciales, fechaColombia, hoyISO, promoVigente, limitarPorLocal } = window.GhostComun;
+  function slug(txt) { return window.GhostComun.slug(txt, "r-" + Date.now()); }
 
   var elAvisoConfig = $("#avisoConfig");
   var elVistaLogin = $("#vistaLogin");
@@ -30,20 +20,6 @@
   var elEditorSheet = $("#editorSheet");
   var elEditorBody = $("#editorBody");
   var elEditorTitle = $("#editorTitle");
-
-  // Fecha YYYY-MM-DD en Colombia (igual que la tienda, sin importar la zona del PC).
-  function fechaColombia(d) {
-    try {
-      return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Bogota", year: "numeric", month: "2-digit", day: "2-digit" })
-        .format(d || new Date());
-    } catch (e) {
-      d = d || new Date();
-      var m = String(d.getMonth() + 1); if (m.length < 2) m = "0" + m;
-      var dd = String(d.getDate()); if (dd.length < 2) dd = "0" + dd;
-      return d.getFullYear() + "-" + m + "-" + dd;
-    }
-  }
-  function hoyISO() { return fechaColombia(); }
 
   // Perfil del usuario con sesión: { rol: "admin" } o { rol: "aliado", restaurante_id }.
   var perfil = null;
@@ -1718,7 +1694,6 @@
 
   function restPorId(id) { return restaurantes.filter(function (x) { return x.id === id; })[0]; }
   function enlaceTienda(id) { return location.href.replace(/admin\.html.*$/, "index.html") + "#r=" + encodeURIComponent(id); }
-  function promoVigente(r) { var p = r && r.promo; return !!(p && p.texto && (!p.hasta || p.hasta >= hoyISO())); }
   function fechaBonita(iso) {
     try { return new Date(iso + "T12:00:00-05:00").toLocaleDateString("es-CO", { weekday: "short", day: "numeric", month: "short" }); }
     catch (e) { return iso; }
@@ -2649,23 +2624,15 @@
     if (cual === "empaques") pintarEmpaques();
     if (cual === "almuerzos") pintarAlmuerzos();
     if (["resumen","repartos","clientes"].includes(cual) && !(cual==="resumen" && elVistaPanel.hidden)) cargarOperacion(cual, $("#"+paneles[cual]));
-    if (cual === "ventas") cargarVentas();
+    if (cual === "ventas") { cargarVentas(); prepararInforme(); }
     if (cual === "visitas") cargarVisitas();
-    if (cual === "ajustes") pintarAjustes();
+    if (cual === "ajustes") { pintarHorariosRapidos(); pintarAjustes(); }
     if (cual === "pedidos") recargarPedidos();
     if (cual === "laboratorio") window.GhostLabAdmin?.abrir($("#tabLaboratorio"));
     else window.GhostLabAdmin?.cerrar();
   }
 
   /* ------------------------- Pedidos ------------------------------ */
-  function money(n) {
-    try {
-      return new Intl.NumberFormat("es-CO", { style: "currency", currency: "COP", maximumFractionDigits: 0 }).format(n);
-    } catch (e) {
-      return "$" + String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
-    }
-  }
-
   async function recargarPedidos() {
     var cont = document.getElementById("listaPedidos");
     if (cont) cont.innerHTML = '<p class="muted">Cargando pedidos…</p>';
@@ -3070,7 +3037,8 @@
       var importe = money((Number(p.total) || 0) + (Number(dom) || 0)) + (dom == null ? " + dom." : "");
       html += '<details class="pedido-ficha" data-pedido-detalle="' + esc(p.id) + '"' + (desplegados.has(p.id) ? " open" : "") + '><summary>' +
         '<span><strong>' + esc(p.codigo || p.id.slice(0, 6)) + '</strong> · ' + esc(locales.join(", ")) +
-        '<small>' + esc(ESTADO_LABEL[p.estado] || p.estado) + ' · ' + esc(haceCuanto(p.creado_en) || fechaCorta(p.creado_en)) + '</small></span>' +
+        '<small>' + esc(ESTADO_LABEL[p.estado] || p.estado) + ' · ' + esc(haceCuanto(p.creado_en) || fechaCorta(p.creado_en)) + '</small>' +
+        (pedidoSinRespuesta(p) ? '<em class="op-alerta">⏰ Sin respuesta: llama al negocio</em>' : '') + '</span>' +
         '<b>' + esc(importe) + '</b></summary>' + pedidoHTML(p, pedRest) + '</details>';
     });
     cont.innerHTML = html;
@@ -3544,7 +3512,7 @@
     function card(cls,ico,title,tab,html){return '<section class="ga-card '+cls+'"><header><h3><i>'+gaIcon(ico)+'</i>'+title+'</h3>'+(tab?link("Ver todos",tab):"")+'</header>'+html+'</section>';}
     var rows=lista.slice().sort((a,b)=>new Date(b.creado_en)-new Date(a.creado_en)).slice(0,5).map(function(p){var nombres=Array.from(new Set((p.items||[]).map(it=>it.restaurante||it.restaurante_id).filter(Boolean)));return '<tr><td><b>'+esc(p.codigo||"—")+'</b></td><td>'+esc(nombres.join(", ")||"—")+'</td><td>'+esc(p.cliente?.nombre||"—")+'</td><td>'+esc(money(Number(p.total)||0))+'</td><td><span class="ga-status ga-status-'+esc(p.estado)+'">'+esc(ESTADO_LABEL[p.estado]||p.estado)+'</span></td><td><button class="ga-eye" data-tab-ir="pedidos" aria-label="Ver pedidos">'+gaIcon("eye")+'</button></td></tr>';}).join("");
     var tabla='<div class="ga-table-wrap"><table class="ga-table"><thead><tr><th># Pedido</th><th>Establecimiento</th><th>Cliente</th><th>Total</th><th>Estado</th><th></th></tr></thead><tbody>'+(rows||'<tr><td colspan="6" class="ga-empty-row">No hay pedidos de hoy.</td></tr>')+'</tbody></table></div>';
-    var avisos=[["Pedidos nuevos",recibidos.length,"pedidos"],["Productos agotados",agotados,"restaurantes"],["Productos sin precio",sinPrecio,"restaurantes"]].filter(a=>a[1]);
+    var avisos=[["Sin respuesta hace más de "+MINUTOS_SIN_RESPUESTA+" min",recibidos.filter(pedidoSinRespuesta).length,"pedidos"],["Locales sin horario",localesSinHorario().length,"ajustes"],["Pedidos nuevos",recibidos.length,"pedidos"],["Productos agotados",agotados,"restaurantes"],["Productos sin precio",sinPrecio,"restaurantes"]].filter(a=>a[1]);
     var alertas=avisos.length?avisos.map(a=>'<button class="ga-alert" data-tab-ir="'+a[2]+'"><span>'+esc(a[0])+'</span><b>'+a[1]+' ›</b></button>').join(""):'<p class="ga-empty">Sin alertas de operación.</p>';
     var localesHTML=abiertos.length?'<div class="ga-local-grid">'+abiertos.slice(0,5).map(r=>'<button type="button" class="ga-local-tile" data-tab-ir="restaurantes"><i class="ga-live-dot"></i>'+(r.logo?'<img loading="lazy" src="'+esc(r.logo)+'" alt="">':gaIcon("store"))+'<b>'+esc(r.nombre)+'</b></button>').join("")+'<button class="ga-local-tile" data-tab-ir="restaurantes"><strong>···</strong><b>Ver todos</b></button></div>':'<p class="ga-empty">No hay establecimientos habilitados.</p>';
     var repHTML=reparto.length?reparto.slice(0,3).map(p=>'<div class="ga-local"><span>'+gaIcon("bike")+'<b>'+esc(p.codigo||"Pedido")+'</b></span><small>'+esc(ESTADO_LABEL[p.estado])+'</small></div>').join(""):'<div class="ga-reparto-empty">'+gaIcon("bike")+'<span>No hay pedidos listos ni en camino hoy.</span></div>';
@@ -3723,7 +3691,9 @@
     }
     var v = calcularVentas(lista);
     var top = Object.keys(v.porPlato).map(function (k) { return v.porPlato[k]; })
-      .sort(function (a, b) { return b.unidades - a.unidades; }).slice(0, 8)
+      .sort(function (a, b) { return b.unidades - a.unidades; });
+    // Máximo 2 por negocio: la portada se reparte entre todos.
+    top = limitarPorLocal(top, 2, function (P) { return P.rest; }).slice(0, 8)
       .map(function (P) { return { rest: P.rest, item: P.item, veces: P.unidades }; });
     if (top.length < 3) { if (nota) nota.textContent = "Con al menos 3 platos vendidos aparecerá “Lo más pedido” en la tienda."; return; }
     var antes = JSON.stringify(cacheAjustes().populares || []);
@@ -3934,7 +3904,7 @@
       '<p class="muted">Es la imagen que sale cuando compartes el enlace de la tienda por WhatsApp, Facebook o Instagram. ' +
         "Se recorta sola a 1200 × 630 (horizontal). Pon lo importante en el centro.</p>" +
       '<figure class="og-prev"><img id="ajPortadaImg" src="' + esc(url ? url + "?t=" + Date.now() : "assets/og.jpg") + '" alt="Portada actual del enlace" ' +
-        'onerror="this.onerror=null;this.src=\'assets/og.jpg\';" />' +
+        'data-respaldo="assets/og.jpg" />' +
         '<figcaption class="og-prev__txt"><strong>Servicios Ghost · Domicilios en Cartagena del Chairá</strong>' +
         "<span>ivannob.github.io</span></figcaption></figure>" +
       '<div class="inline-actions">' +
@@ -4549,6 +4519,178 @@
       toast(ex && ex.message ? ex.message : "No se pudo quitar", true);
     }
   }
+
+  /* ---------------- Operación: horarios, entregas e informes ---------------- */
+  var MINUTOS_SIN_RESPUESTA = 10; // igual que en la tienda (js/app/14-confirmacion.js)
+
+  // Pedido recibido hace rato y que nadie ha movido: hay que llamar al negocio.
+  function pedidoSinRespuesta(p) {
+    if (p.estado !== "recibido") return false;
+    var minutos = (Date.now() - Date.parse(p.creado_en)) / 60000;
+    return minutos >= MINUTOS_SIN_RESPUESTA && minutos < 1440;
+  }
+
+  /* ---- Marcar varios pedidos como entregados ---- */
+  async function entregarSeleccionados(boton) {
+    var lista = pedidos.filter(function (p) {
+      return pedSel[p.id] && p.estado !== "entregado" && p.estado !== "cancelado";
+    });
+    if (!lista.length) { toast("Selecciona pedidos que no estén entregados ni cancelados", true); return; }
+    if (!confirm("¿Marcar " + lista.length + (lista.length === 1 ? " pedido" : " pedidos") + " como ENTREGADO?\n\n" +
+      "Hazlo solo si de verdad se entregaron: entran a Ventas y a los informes de los negocios.")) return;
+    boton.disabled = true;
+    var listos = 0, fallos = 0;
+    for (var i = 0; i < lista.length; i += 5) {
+      var res = await Promise.allSettled(lista.slice(i, i + 5).map(function (p) {
+        return window.Store.actualizarEstadoPedido(p.id, "entregado").then(function (fila) {
+          if (!fila) throw new Error("sin permiso");
+          delete pedSel[p.id];
+        });
+      }));
+      res.forEach(function (r) { if (r.status === "fulfilled") listos++; else fallos++; });
+      boton.textContent = "Guardando " + (listos + fallos) + " de " + lista.length + "…";
+    }
+    boton.disabled = false;
+    boton.textContent = "✓ Marcar entregados";
+    toast(listos + " entregados ✓" + (fallos ? " · " + fallos + " no se pudieron guardar" : ""), fallos > 0);
+    await recargarPedidos();
+  }
+
+  /* ---- Horarios de todos los locales en una sola pantalla ---- */
+  function tieneHorarioAdm(r) {
+    return !!r.horario && DIAS_H.some(function (d) { return r.horario[d[0]]; });
+  }
+  function localesSinHorario() {
+    return restaurantes.filter(function (r) { return r.visible !== false && !tieneHorarioAdm(r); });
+  }
+  function enlaceWaLocal(r, texto) {
+    var num = window.Store.normalizarWhatsapp(r.whatsapp) || "";
+    return "https://wa.me/" + num + "?text=" + encodeURIComponent(texto);
+  }
+  function horariosRapidosHTML() {
+    var faltan = localesSinHorario();
+    if (!faltan.length) return '<p class="muted">✓ Todos los locales publicados tienen horario.</p>';
+    return '<details class="editor-section op-horarios" open><summary class="editor-section__title">🕒 Locales sin horario (' + faltan.length + ")</summary>" +
+      '<p class="muted">Mientras no tengan horario, la tienda dice “Horario por confirmar”. Marca los días y las horas que te confirme cada negocio.</p>' +
+      faltan.map(function (r) {
+        var pregunta = "Hola " + r.nombre + ", somos Servicios Ghost 👻. Para mostrar bien tu negocio en la página, ¿qué días abres y a qué hora abres y cierras?";
+        return '<form class="op-horario" data-op-horario="' + esc(r.id) + '"><strong>' + esc(r.nombre) + "</strong>" +
+          '<div class="op-dias">' + DIAS_H.map(function (d) {
+            return '<label><input type="checkbox" name="dia" value="' + d[0] + '" checked> ' + d[1].slice(0, 3) + "</label>";
+          }).join("") + "</div>" +
+          '<div class="op-horas"><label>Abre <input class="field__input" type="time" name="abre" required></label>' +
+          '<label>Cierra <input class="field__input" type="time" name="cierra" required></label>' +
+          '<button type="submit" class="btn-primary">Guardar</button>' +
+          '<a class="btn-copy" href="' + esc(enlaceWaLocal(r, pregunta)) + '" target="_blank" rel="noopener">Preguntar por WhatsApp</a></div></form>';
+      }).join("") + "</details>";
+  }
+  function pintarHorariosRapidos() {
+    var cont = $("#contHorarios");
+    if (cont) cont.innerHTML = esAliado() ? "" : horariosRapidosHTML();
+  }
+  async function guardarHorarioRapido(form) {
+    var r = restPorId(form.getAttribute("data-op-horario"));
+    var datos = new FormData(form), dias = datos.getAll("dia"), abre = datos.get("abre"), cierra = datos.get("cierra");
+    if (!r || !dias.length || !abre || !cierra) { toast("Marca al menos un día y las dos horas", true); return; }
+    if (abre === cierra) { toast("La hora de abrir y la de cerrar no pueden ser iguales", true); return; }
+    var horario = {};
+    DIAS_H.forEach(function (d) { horario[d[0]] = dias.includes(d[0]) ? { abre: abre, cierra: cierra } : null; });
+    var boton = form.querySelector("[type=submit]");
+    boton.disabled = true;
+    try {
+      await window.Store.guardarHorario(r.id, horario);
+      r.horario = horario;
+      toast("Horario de " + r.nombre + " guardado ✓");
+      // Se quita solo esta fila: las demás pueden tener horas a medio escribir.
+      form.remove();
+      if (!localesSinHorario().length) pintarHorariosRapidos();
+    } catch (ex) {
+      boton.disabled = false;
+      toast("No se pudo guardar: " + (ex && ex.message ? ex.message : "error"), true);
+    }
+  }
+
+  /* ---- Informe mensual para cada negocio ---- */
+  function mesesInforme() {
+    var hoy = hoyISO(), a = Number(hoy.slice(0, 4)), m = Number(hoy.slice(5, 7)), out = [];
+    for (var i = 0; i < 6; i++) {
+      out.push(a + "-" + String(m).padStart(2, "0"));
+      if (--m === 0) { m = 12; a--; }
+    }
+    return out;
+  }
+  function nombreMes(mes) {
+    return new Date(mes + "-15T12:00:00Z").toLocaleDateString("es-CO", { month: "long", year: "numeric", timeZone: "UTC" });
+  }
+  function calcularInforme(lista, mes) {
+    var porLocal = {};
+    lista.forEach(function (p) {
+      if (p.estado === "cancelado" || fechaColombia(new Date(p.creado_en)).slice(0, 7) !== mes) return;
+      var vistos = {};
+      (p.items || []).forEach(function (it) {
+        var id = restDeItem(it);
+        var L = porLocal[id] || (porLocal[id] = { id: id, nombre: it.restaurante || id, pedidos: 0, entregados: 0, ventas: 0, platos: {} });
+        if (!vistos[id]) { vistos[id] = true; L.pedidos++; if (p.estado === "entregado") L.entregados++; }
+        L.ventas += Number(it.subtotal) || 0;
+        var plato = String(it.plato || "").replace(/\s*\(.*\)\s*$/, "");
+        L.platos[plato] = (L.platos[plato] || 0) + (Number(it.cantidad) || 0);
+      });
+    });
+    return Object.values(porLocal).sort(function (a, b) { return b.pedidos - a.pedidos; });
+  }
+  function textoInforme(L, mes) {
+    var top = Object.entries(L.platos).sort(function (a, b) { return b[1] - a[1]; }).slice(0, 3)
+      .map(function (x) { return "• " + x[0] + " (" + x[1] + ")"; }).join("\n");
+    return "Hola " + L.nombre + " 👋 Este es tu resumen de " + nombreMes(mes) + " en Servicios Ghost:\n\n" +
+      "🛵 Pedidos enviados desde la página: " + L.pedidos + "\n" +
+      "💰 Valor de esos pedidos: " + money(L.ventas) + " (sin domicilio)\n\n" +
+      "⭐ Lo que más te pidieron:\n" + top + "\n\n¡Gracias por trabajar con nosotros!";
+  }
+  async function pintarInforme() {
+    var cont = $("#contInforme"), mes = ($("#mesInforme") || {}).value;
+    if (!cont || !mes || esAliado()) return;
+    cont.innerHTML = '<p class="muted">Calculando…</p>';
+    try {
+      var desde = new Date(mes + "-01T00:00:00-05:00").toISOString();
+      var filas = calcularInforme(await window.Store.listarPedidos("todos", desde), mes);
+      if (($("#mesInforme") || {}).value !== mes) return; // cambió de mes mientras cargaba
+      cont.innerHTML = !filas.length ? '<p class="muted">No hay pedidos en ' + esc(nombreMes(mes)) + ".</p>" :
+        '<p class="muted">Cuenta los pedidos enviados desde la página que no se cancelaron. “Entregados” son los que se marcaron así.</p>' +
+        '<div class="tabla-scroll"><table class="tabla"><thead><tr><th>Negocio</th><th>Pedidos</th><th>Entregados</th><th>Valor</th><th></th></tr></thead><tbody>' +
+        filas.map(function (L) {
+          return "<tr><td>" + esc(L.nombre) + "</td><td>" + L.pedidos + "</td><td>" + L.entregados + "</td><td>" + esc(money(L.ventas)) +
+            '</td><td><a class="btn-copy btn-sm" href="' + esc(enlaceWaLocal(restPorId(L.id) || {}, textoInforme(L, mes))) +
+            '" target="_blank" rel="noopener">Enviar</a></td></tr>';
+        }).join("") + "</tbody></table></div>";
+    } catch (ex) {
+      cont.innerHTML = '<p class="muted">No se pudo calcular el informe. Toca otra vez el mes para reintentar.</p>';
+    }
+  }
+  function prepararInforme() {
+    var sel = $("#mesInforme");
+    if (!sel || esAliado()) return;
+    if (!sel.options.length) sel.innerHTML = mesesInforme().map(function (m) {
+      return '<option value="' + m + '">' + esc(nombreMes(m)) + "</option>";
+    }).join("");
+    pintarInforme();
+  }
+
+  // Imagen que no carga: usa la de respaldo (la CSP bloquea onerror en el HTML).
+  document.addEventListener("error", function (e) {
+    var img = e.target;
+    if (!img || !img.dataset || !img.dataset.respaldo) return;
+    img.src = img.dataset.respaldo;
+    img.removeAttribute("data-respaldo");
+  }, true);
+  document.addEventListener("submit", function (e) {
+    var f = e.target;
+    if (f && f.matches && f.matches("[data-op-horario]")) { e.preventDefault(); guardarHorarioRapido(f); }
+  });
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest("[data-ped-entregar-sel]");
+    if (b) entregarSeleccionados(b);
+  });
+  document.addEventListener("change", function (e) { if (e.target.id === "mesInforme") pintarInforme(); });
 
   /* ------------------- Avisos de pedidos nuevos ------------------- */
   var LS_AVISOS = "ghost_admin_avisos";

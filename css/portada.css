@@ -5,20 +5,19 @@
   --sg-linea:#494131;
   --sg-panel:#151412;
 }
-body {background:#090909}
 .sg-sprite {position:absolute;width:0;height:0;overflow:hidden;pointer-events:none}
 .sg-icon {width:1.3em;height:1.3em;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 :is(.sg-tabs,.sg-franjas,.sg-dock,.sg-categorias,.sg-filtros,.sg-mas) button,
 :is(.sg-menu,.sg-fila,.sg-plato,.sg-enlace,.sg-primario,.sg-secundario,.sg-favorito,.sg-iconbtn) {
   color:inherit;font:inherit;cursor:pointer
 }
-.header {background:radial-gradient(ellipse at 15% -180%,#84580c 0,transparent 72%),#080808;border-color:#302b21}
-.header__inner {max-width:1100px;gap:12px;padding-block:10px}
+.header {border-color:#302b21}
+.header__inner {gap:12px;padding-block:10px}
 .header__nav {margin-inline:auto}
 .logo {gap:7px}
 .logo__mark img {width:clamp(43px,6vw,59px);height:auto;mix-blend-mode:screen}
-.logo__name {display:grid;color:white;font-size:1.02rem;line-height:.95;letter-spacing:-.03em}
-.logo__name b {color:var(--sg-oro);font-size:1.44em}
+.logo__name {display:grid;color:white;line-height:.95;letter-spacing:-.03em}
+.logo__name b {font-size:1.44em}
 .logo__tag {margin-top:4px;letter-spacing:.06em;font-size:.63rem}
 .sg-menu,.sg-iconbtn,.sg-favorito {display:grid;place-items:center;width:44px;height:44px;padding:0;border:1px solid #514d44;border-radius:13px;background:#181715}
 body:has(#vistaInicio:not([hidden])) .header__cart {
@@ -26,7 +25,7 @@ body:has(#vistaInicio:not([hidden])) .header__cart {
 }
 body:has(#vistaInicio:not([hidden])) .carta-count:not([hidden]) {background:#be2222;color:white;border-color:#ffcb72}
 body:has(#vistaCarta:not([hidden])) .sg-menu,html[data-arranque="carta"] .sg-menu {display:none}
-#vistaInicio .directorio__buscar {position:static;gap:7px;margin:0 0 12px}
+#vistaInicio .directorio__buscar {position:static;gap:7px}
 #vistaInicio .directorio__buscar .search__input {border-radius:24px;background:#151513;border-color:#48453e;padding-inline-start:39px}
 #vistaInicio .directorio__filtro {border-radius:50%;width:46px;height:46px;padding:0;font-size:0;gap:0}
 #vistaInicio .bloque__head {align-items:center;justify-content:space-between;gap:10px}
@@ -37,9 +36,9 @@ body:has(#vistaCarta:not([hidden])) .sg-menu,html[data-arranque="carta"] .sg-men
 .sg-tabs button {display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;line-height:1.12;border:1px solid #504b3e;border-radius:14px;background:linear-gradient(150deg,#1b1915,#0c0c0c);min-height:68px;padding:7px 3px;font-weight:700;font-size:clamp(.78rem,2vw,.98rem)}
 .sg-tabs .sg-icon {width:25px;height:25px}
 .sg-tabs [aria-current="page"],.sg-tabs button:hover {background:linear-gradient(130deg,#3c2b0c,#151009);color:var(--sg-amarillo);border-color:var(--sg-oro);box-shadow:inset 0 0 12px #f6b4001f,0 0 9px #ffcb3426}
-#vistaInicio #estadosLocales {padding:13px 0 10px;border:0}
-#estadosLista {gap:clamp(9px,2.4vw,22px);padding:3px 2px 6px;scrollbar-width:thin}
-#estadosLista button {flex-basis:clamp(60px,16vw,84px);font-size:clamp(.76rem,2vw,.88rem);font-weight:650}
+#vistaInicio #estadosLocales {border:0}
+#estadosLista {padding:3px 2px 6px;scrollbar-width:thin}
+#estadosLista button {font-size:clamp(.76rem,2vw,.88rem);font-weight:650}
 #estadosLista .estado-medio {display:grid;place-items:center;width:clamp(54px,14.4vw,72px);border:2px solid var(--estado-color,#b3965a);box-shadow:none;background:#151410}
 #estadosLista .sg-local {border-color:#746348}
 #estadosLista .sg-novedades {border-color:#ffce4f;background:#030303}
@@ -76,7 +75,6 @@ body:has(#vistaCarta:not([hidden])) .sg-menu,html[data-arranque="carta"] .sg-men
 #vistaInicio .recomendados-fotos .recomendado-card,#gridRestaurantes .card {border-color:#423b2e;border-radius:16px;background:#161512}
 #vistaInicio #tituloRestaurantes {font-size:clamp(1.35rem,3.4vw,2rem)}
 #vistaInicio.inicio--filtrado :is(.sg-ciudad,.sg-tabs) {display:none}
-.sg-dock {display:none}
 #fabBtn,.fab__pista {display:none!important}
 #explorador {width:min(500px,calc(100% - 24px));max-height:85dvh;margin:auto;padding:0;overflow:auto;overscroll-behavior:contain;border:1px solid #625438;border-radius:21px;color:#faf8f2;background:#11110f;box-shadow:0 18px 75px #000b}
 #explorador::backdrop {background:#000b}

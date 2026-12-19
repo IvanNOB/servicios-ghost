@@ -1,0 +1,170 @@
+/* Horarios, carrito en celular, ayudas al cliente, portada repartida y páginas. */
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { abrirTienda, agregarPlato, llenarParaRecoger, registrarOk } from "./ayuda.mjs";
+
+const AJUSTES = [
+  { clave: "domicilios", valor: { barrios: [], horarios: [{ desde: "08:00", hasta: "22:00", p: 3000 }, { desde: "22:00", hasta: "00:00", p: 4000 }] } },
+];
+async function conAjustes(t, ajustes = AJUSTES) {
+  await t.pagina.route(/\/rest\/v1\/ajustes/, (ruta) => ruta.fulfill({ status: 200, contentType: "application/json",
+    body: JSON.stringify(/clave=eq/.test(ruta.request().url()) ? [] : ajustes) }));
+}
+
+test("de madrugada un local sin horario sale cerrado y no recibe pedidos", async () => {
+  const t = await abrirTienda();
+  try {
+    await conAjustes(t);
+    await t.pagina.clock.setFixedTime(new Date("2026-12-19T01:50:00-05:00"));
+    await t.pagina.goto(t.url + "#r=tricarne");
+    await t.pagina.locator(".rest-head__meta", { hasText: "Domicilios desde las 8 am" }).waitFor();
+    assert.equal(await t.pagina.locator("#vistaCarta .add-btn:not([disabled])").count(), 0);
+  } finally { await t.cerrar(); }
+});
+
+test("de día un local sin horario no dice Abierto y muestra el domicilio", async () => {
+  const t = await abrirTienda();
+  try {
+    await conAjustes(t);
+    await t.pagina.goto(t.url + "#r=tricarne");
+    await t.pagina.locator(".rest-head .state", { hasText: "Horario por confirmar" }).waitFor();
+    assert.match(await t.pagina.locator(".rest-head__domicilio").innerText(), /Domicilio \$\s?3\.000/);
+    assert.ok(await t.pagina.locator("#vistaCarta .add-btn:not([disabled])").count() > 10);
+    assert.equal(await t.pagina.locator("#vistaCarta .producto-ilustrado__logo").count(), 0, "el logo no se repite en cada plato");
+  } finally { await t.cerrar(); }
+});
+
+for (const ancho of [360, 390, 412]) {
+  test(`carrito completo a ${ancho} px: barra dentro de la pantalla y × sin tapar el precio`, async () => {
+    const t = await abrirTienda();
+    try {
+      await t.pagina.setViewportSize({ width: ancho, height: 800 });
+      await t.pagina.goto(t.url + "#r=tricarne");
+      await agregarPlato(t.pagina, "Tortuga");
+      const barra = await t.pagina.locator("#cartBar").boundingBox();
+      assert.ok(barra.x >= 0 && barra.x + barra.width <= ancho, JSON.stringify(barra));
+      const boton = await t.pagina.locator("#vistaCarta .add-btn:not([disabled])").first().boundingBox();
+      assert.ok(boton.height >= 44, "botón Agregar de " + boton.height);
+      await t.pagina.locator("#cartBar").click();
+      await t.pagina.waitForTimeout(400); // termina la animación de la hoja
+      const x = await t.pagina.locator(".cart-line__quitar").boundingBox();
+      const p = await t.pagina.locator(".cart-line__sub").boundingBox();
+      assert.ok(x.x >= p.x + p.width || p.x >= x.x + x.width || x.y >= p.y + p.height || p.y >= x.y + x.height, "la × tapa el precio");
+      assert.ok(await t.pagina.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "nada se desborda");
+    } finally { await t.cerrar(); }
+  });
+}
+
+test("antes y después de enviar se explica quién responde y qué hacer si no contestan", async () => {
+  const t = await abrirTienda({ supabase: { ghost_registrar_pedido: registrarOk } });
+  try {
+    await t.pagina.goto(t.url + "#r=tricarne");
+    await agregarPlato(t.pagina, "Tortuga");
+    await llenarParaRecoger(t.pagina);
+    assert.match(await t.pagina.locator(".quien-responde").textContent(), /Te responde/);
+    assert.equal(await t.pagina.locator('#pedidoForm a[href="privacidad.html"]').count(), 1);
+  } finally { await t.cerrar(); }
+});
+
+test("si la tienda no conecta, queda el botón de WhatsApp", async () => {
+  const t = await abrirTienda();
+  try {
+    await t.pagina.route(/\/rest\/v1\//, (r) => r.abort());
+    await t.pagina.goto(t.url);
+    const wa = t.pagina.locator("[data-maint-whatsapp]");
+    await wa.waitFor({ state: "visible" });
+    assert.match(await wa.getAttribute("href"), /^https:\/\/wa\.me\/573214286626/);
+  } finally { await t.cerrar(); }
+});
+
+test("ningún negocio ocupa toda la sección Lo más pedido", async () => {
+  const t = await abrirTienda();
+  try {
+    await t.pagina.goto(t.url);
+    await t.pagina.getByText("Piqueteadero Lucarnes").first().waitFor();
+    const ids = await t.pagina.evaluate(() => ["tricarne", "lucarnes"].flatMap((id) => {
+      const r = RESTAURANTES.find((x) => x.id === id);
+      return r.carta.flatMap((s) => s.items).slice(0, 5).map((it) => ({ rest: id, item: it.id, veces: 3 }));
+    }));
+    await conAjustes(t, [{ clave: "populares", valor: ids }]);
+    await t.pagina.reload();
+    await t.pagina.locator("#populares .pop").first().waitFor();
+    const locales = await t.pagina.locator("#populares .pop__rest").allInnerTexts();
+    assert.equal(locales.length, 4);
+    assert.equal(locales.filter((x) => x === locales[0]).length, 2);
+  } finally { await t.cerrar(); }
+});
+
+test("las páginas legales, la 404 y los restaurantes abren y caben en el celular", async () => {
+  const t = await abrirTienda();
+  try {
+    await t.pagina.setViewportSize({ width: 360, height: 740 });
+    for (const ruta of ["404.html", "privacidad.html", "terminos.html", "restaurantes/index.html", "restaurantes/tricarne.html"]) {
+      await t.pagina.goto(t.url + ruta);
+      assert.equal(await t.pagina.locator("h1").count(), 1, ruta);
+      assert.ok(await t.pagina.evaluate(() => document.documentElement.scrollWidth <= innerWidth), ruta + " se desborda");
+    }
+  } finally { await t.cerrar(); }
+});
+
+test("el panel guarda horarios, arma el informe y entrega pedidos en lote", async () => {
+  const t = await abrirTienda();
+  try {
+    const cambios = [];
+    const pedido = (id, estado) => ({ id, codigo: "GH-" + id, estado, total: 20000, creado_en: "2026-12-09T15:00:00Z", cliente: { nombre: "Prueba", telefono: "3001234567" },
+      items: [{ restaurante_id: "tricarne", restaurante: "Tricarne", plato: "Tortuga", plato_id: "t", cantidad: 1, precio_unit: 20000, subtotal: 20000 }] });
+    const usuario = { id: "u1", aud: "authenticated", role: "authenticated", email: "a@b.co" };
+    const local = { id: "tricarne", nombre: "Tricarne", cat: "Hamburguesas", tiempo: "30 min", abierto: true, visible: true, horario: null, whatsapp: "3001112233", orden: 1,
+      carta: [{ sec: "Uno", items: [{ id: "t", n: "Tortuga", p: 20000 }] }] };
+    await t.pagina.route(/\.supabase\.co\//, async (ruta) => {
+      const q = ruta.request(), u = q.url(), json = (b) => ruta.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*", "access-control-allow-headers": "*", "access-control-allow-methods": "*" }, body: JSON.stringify(b) });
+      if (q.method() === "OPTIONS") return json({});
+      if (/auth\/v1\/token/.test(u)) return json({ access_token: "a.b.c", refresh_token: "r", token_type: "bearer", expires_in: 3600, expires_at: 4102444800, user: usuario });
+      if (/auth\/v1/.test(u)) return json(usuario);
+      if (q.method() === "PATCH") { cambios.push({ u, cuerpo: q.postDataJSON() }); return json([{ id: "x" }]); }
+      if (/rpc\/mi_perfil|\/perfiles/.test(u)) return json(/rpc/.test(u) || /object/.test(q.headers().accept || "") ? { rol: "admin", user_id: "u1" } : [{ rol: "admin", user_id: "u1" }]);
+      if (/\/pedidos/.test(u)) return json([pedido("AAAAA1", "recibido"), pedido("AAAAA2", "entregado"), pedido("AAAAA3", "cancelado")]);
+      if (/\/restaurantes/.test(u)) return json([local]);
+      return json([]);
+    });
+    t.pagina.on("dialog", (d) => d.accept());
+    await t.pagina.goto(t.url + "admin.html");
+    await t.pagina.locator("#loginEmail").fill("a@b.co");
+    await t.pagina.locator("#loginForm input[type=password]").fill("clave-de-prueba");
+    await t.pagina.locator("#btnEntrar").click();
+    await t.pagina.locator("#vistaPanel").waitFor({ state: "visible" });
+    const ir = (tab) => t.pagina.evaluate((x) => document.querySelector('.panel-nav [data-tab="' + x + '"]').click(), tab);
+
+    await ir("ajustes");
+    const fila = t.pagina.locator('[data-op-horario="tricarne"]');
+    await fila.locator("[name=abre]").fill("17:00");
+    await fila.locator("[name=cierra]").fill("23:00");
+    await fila.locator("[value=lun]").uncheck();
+    await fila.locator("[type=submit]").click();
+    await fila.waitFor({ state: "detached" });
+    const h = cambios.at(-1);
+    assert.match(h.u, /restaurantes\?id=eq\.tricarne/);
+    assert.deepEqual(Object.keys(h.cuerpo), ["horario"], "solo cambia el horario");
+    assert.deepEqual(h.cuerpo.horario.mar, { abre: "17:00", cierra: "23:00" });
+    assert.ok(!h.cuerpo.horario.lun);
+
+    await ir("ventas");
+    const enviar = t.pagina.locator("#contInforme a", { hasText: "Enviar" });
+    await enviar.waitFor();
+    const texto = decodeURIComponent(await enviar.getAttribute("href"));
+    assert.match(texto, /wa\.me\/573001112233/);
+    assert.match(texto, /desde la página: 2\n/, "no cuenta el cancelado");
+
+    await ir("pedidos");
+    await t.pagina.evaluate(() => { const s = document.querySelector("#pedGrupo"); s.value = "todos"; s.dispatchEvent(new Event("change", { bubbles: true })); });
+    await t.pagina.evaluate(() => { const s = document.querySelector("#filtroFecha"); s.value = "todos"; s.dispatchEvent(new Event("change", { bubbles: true })); });
+    await t.pagina.locator('[data-ped-sel="AAAAA1"]').first().waitFor({ state: "attached" });
+    await t.pagina.evaluate(() => document.querySelector('[data-ped-sel="AAAAA1"]').click());
+    const antes = cambios.length;
+    await t.pagina.locator("[data-ped-entregar-sel]").click();
+    await t.pagina.waitForFunction(() => document.querySelector("#pedSelBar").hidden);
+    assert.equal(cambios.length, antes + 1);
+    assert.equal(cambios.at(-1).cuerpo.estado, "entregado");
+    assert.deepEqual(t.registro.errores, []);
+  } finally { await t.cerrar(); }
+});

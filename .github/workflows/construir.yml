@@ -46,6 +46,9 @@ jobs:
       - name: Instalar dependencias
         run: npm ci
 
+      - name: Páginas de restaurantes para Google
+        run: node scripts/restaurantes.mjs
+
       - name: Construir
         run: node scripts/construir.mjs
 

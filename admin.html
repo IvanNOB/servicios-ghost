@@ -11,8 +11,8 @@
   <link rel="stylesheet" href="css/fuentes.css?v=db348d5dc3" />
   <meta name="theme-color" content="#0B0B0B" />
   <!-- La versión (?v=) la pone scripts/construir.mjs según el contenido. -->
-  <link rel="stylesheet" href="css/style.css?v=0f3f549828" />
-  <link rel="stylesheet" href="css/admin.css?v=4654b82ebd" />
+  <link rel="stylesheet" href="css/style.css?v=ca9349d7ee" />
+  <link rel="stylesheet" href="css/admin.css?v=556b5d6495" />
 <link rel="stylesheet" href="css/establecimientos.css?v=02b74e08a6">
 <style>
 #ajEspecialAtemporal .at-editor{display:grid;grid-template-columns:1fr 1fr;gap:20px}
@@ -419,6 +419,11 @@ body.panel-activo.at-panel .admin-main{margin:0 auto;width:100%}
           </div>
         </div>
         <div id="contVentas" aria-live="polite"></div>
+        <div class="ventas-card" id="cajaInforme">
+          <div class="panel__row"><h3>📩 Informe mensual para cada negocio</h3>
+            <select id="mesInforme" class="field__select" aria-label="Mes del informe"></select></div>
+          <div id="contInforme" aria-live="polite"></div>
+        </div>
       </div>
 
       <!-- Pestaña Visitas (contador anónimo de la tienda) -->
@@ -443,6 +448,7 @@ body.panel-activo.at-panel .admin-main{margin:0 auto;width:100%}
       <!-- Pestaña Ajustes -->
       <div id="tabAjustes" class="tab-panel" hidden>
         <h2 class="panel__title">Ajustes del negocio</h2>
+        <div id="contHorarios"></div>
         <div id="contAjustes"></div>
       </div>
 
@@ -532,6 +538,7 @@ body.panel-activo.at-panel .admin-main{margin:0 auto;width:100%}
           <span id="pedSelTxt"></span>
           <button type="button" class="btn-link btn-sm" data-ped-sel-todos>Seleccionar todos</button>
           <button type="button" class="btn-link btn-sm" data-ped-sel-nada>Quitar selección</button>
+          <button type="button" class="btn-primary btn-sm" data-ped-entregar-sel>✓ Marcar entregados</button>
           <button type="button" class="btn-danger btn-sm" data-ped-borrar-sel>🗑 Borrar seleccionados</button>
         </div>
         <div id="listaPedidos" class="pedidos-list" aria-live="polite"></div>
@@ -578,15 +585,16 @@ body.panel-activo.at-panel .admin-main{margin:0 auto;width:100%}
   <!-- Librería local (misma web): el login funciona aunque un bloqueador de
        anuncios o el antivirus bloquee los CDN. -->
   <script src="js/vendor/supabase-js.js?v=ee3be8de19"></script>
-  <script src="js/laboratorio-admin.js?v=4d75484968"></script>
+  <script src="js/laboratorio-admin.js?v=30339b6e71"></script>
   <!-- La versión (?v=) la pone scripts/construir.mjs según el contenido. -->
+  <script src="js/comun.js?v=fe9a97f626"></script>
   <script src="js/data.js?v=b7a5901c5a"></script>
   <script src="js/supabase-config.js?v=35fd075a23"></script>
   <script src="js/logo.js?v=611c6884f9"></script>
-  <script src="js/store.js?v=093314e1ca"></script>
+  <script src="js/store.js?v=464ad7f274"></script>
   <script src="js/importar.js?v=cddf9edfd0"></script>
   <script src="js/directorio-admin.js?v=daed9252f5"></script>
   <script src="js/historias-admin.js?v=8bc8e27824"></script>
-  <script src="js/admin.js?v=5369636975"></script>
+  <script src="js/admin.js?v=f55ca8ac37"></script>
 </body>
 </html>

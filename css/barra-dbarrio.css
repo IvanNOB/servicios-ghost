@@ -2,8 +2,6 @@
   --barra-negro:#141414;
   --vaso-acento:#e4ff53;
   --vaso-secundario:#c1c0b8;
-  grid-template-columns:minmax(0,1fr);
-  background:var(--barra-negro);
   border:1px solid #47483d;
   gap:0;
   padding:0;
@@ -19,8 +17,6 @@
 .barra .vaso-dbarrio__foto-referencia {overflow:hidden}
 .barra .vaso-dbarrio__foto-referencia::before {
   content:"";position:absolute;inset:-18%;
-  background:linear-gradient(90deg,#15191175,transparent 60%,#1611186b),url("../assets/granizados-dbarrio/vaso-escarchado.webp") center 53% / cover;
-  filter:blur(19px) brightness(.72);
 }
 .barra .vaso-dbarrio__toma {
   width:min(100cqh,100%);top:50%;
@@ -34,7 +30,6 @@
   font:italic 900 clamp(1rem,3.8vw,1.6rem)/1 var(--font-title,sans-serif);
   letter-spacing:-.045em;pointer-events:none;
 }
-.barra .vaso-dbarrio__vistas {top:8px;right:8px}
 .barra .vaso-dbarrio__foto-referencia figcaption {
   padding:26px 14px 9px;background:linear-gradient(transparent,#100f0ec9);
   font-size:.9rem;
@@ -42,7 +37,7 @@
 .barra .vaso-dbarrio__foto-referencia figcaption small {display:none}
 .barra .vaso-dbarrio__controles {
   padding:clamp(13px,3vw,23px);border:0;
-  background:var(--barra-negro);align-content:start;gap:14px;
+  background:var(--barra-negro);align-content:start;
 }
 .barra-pasos {display:flex;gap:5px}
 .barra-pasos button {
@@ -57,16 +52,13 @@
 }
 .barra .vaso-dbarrio__medidas span {min-height:72px}
 .barra .vaso-dbarrio__medidas strong {font-size:1.05rem}
-.barra .vaso-dbarrio__sabores {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.barra .vaso-dbarrio__sabores .barra-sabor {
-  display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;
-  gap:5px;padding:0 0 7px;min-width:0;overflow:hidden;
-  background:#23251f;border:1px solid #45463d;border-radius:12px;
+.barra .vaso-dbarrio__sabores {display:grid}
+.barra .vaso-dbarrio__sabores .barra-sabor {flex-direction:column;justify-content:flex-start;min-width:0;overflow:hidden;border:1px solid #45463d;border-radius:12px;
   touch-action:manipulation;user-select:none;-webkit-touch-callout:none;
 }
 .barra .vaso-dbarrio__sabores .barra-sabor span {
-  flex:none;width:100%;height:auto;aspect-ratio:2.7;
-  border:0;border-radius:0;background-image:var(--foto-sabor);background-position:center 22%;background-size:cover;background-repeat:no-repeat;
+  flex:none;
+  border:0;background-image:var(--foto-sabor);background-repeat:no-repeat;
 }
 .barra .barra-sabor strong {padding:0 8px;color:#fff;text-wrap:balance}
 .barra .barra-sabor[aria-pressed=true] {outline:2px solid var(--sabor-a);outline-offset:-2px}
@@ -108,7 +100,6 @@
 #vistaInicio .section__title {margin-bottom:14px}
 #vistaInicio .grid {gap:18px}
 #vistaCarta .carta-grupo.section {margin-block:12px}
-#vistaCarta .carta-grupo__titulo {padding:15px 16px}
 #vistaCarta .dishes > .dish:not(.vaso-dbarrio) {padding-block:16px;row-gap:9px}
 #vistaCarta .carta-categorias {margin-block:24px 12px}
 #fab {text-align:center;padding:18px 0}
@@ -151,7 +142,7 @@ body:has(#vistaCarta:not([hidden])) #cartBar {display:none}
 .barra .barra-resumen {margin:0;padding:0;border:0}
 .barra .barra-resumen p {margin:0 0 12px;color:#fff;line-height:1.55}
 .barra .barra-para-llevar .barra-tapa,.barra .barra-tapa {display:block;left:23%;width:54%;top:-1%;height:27%;border:0;background: url("../assets/granizados-dbarrio/barra/tapa.webp") center / 100% 100% no-repeat;mix-blend-mode:screen;box-shadow:none;border-radius:0}
-.barra.barra-para-llevar[data-paso-barra="3"] .barra-tapa {display:block;opacity:1;transform:none;transition:transform .45s ease-out,opacity .3s}
+.barra.barra-para-llevar[data-paso-barra="3"] .barra-tapa {display:block;opacity:1}
 .barra .vaso-dbarrio__medidas span::before {content:"";display:block;width:100%;height:45px;background:url("../assets/granizados-dbarrio/barra/vacio.webp") center 44% / auto 56px no-repeat}
 .barra .vaso-dbarrio__medidas label:nth-child(1) span::before {background-size:auto 43px}
 .barra .vaso-dbarrio__medidas label:nth-child(3) span::before {background-size:auto 65px}

@@ -12,6 +12,8 @@
     screen.querySelector("[data-maint-title]").textContent=next==="checking"?"Preparando Servicios Ghost":next==="error"?"No pudimos conectar con la tienda":"Estamos mejorando para ti";
     screen.querySelector("[data-maint-message]").textContent=msg;
     screen.querySelector("[data-maint-retry]").hidden=next==="checking";
+    // Si la tienda no abre (caída o mantenimiento), siempre queda WhatsApp.
+    screen.querySelector("[data-maint-whatsapp]").hidden=next==="checking";
   }
   async function check(){
     if(busy)return;busy=true;
