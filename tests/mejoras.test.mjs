@@ -231,3 +231,25 @@ test("la portada no repite platos, ni logos, ni lleva flechas o emojis de rellen
     assert.doesNotMatch(await t.pagina.locator("#vistaInicio").innerText(), /[→✨]|\p{Emoji_Presentation}/u);
   } finally { await t.cerrar(); }
 });
+
+test("en el celular las fotos van de a dos y los platos sin foto van en tarjeta, debajo", async () => {
+  const t = await abrirTienda();
+  try {
+    await t.pagina.setViewportSize({ width: 360, height: 800 });
+    await conAjustes(t);
+    await t.pagina.goto(t.url + "#r=donatello");
+    await t.pagina.locator("#vistaCarta .dish--foto").first().waitFor();
+    const r = await t.pagina.evaluate(() => {
+      const sec = document.querySelector(".carta-grupo .dishes");
+      const caja = (n) => n.getBoundingClientRect();
+      const fotos = [...sec.querySelectorAll(".dish--foto")], texto = [...sec.querySelectorAll(".dish--sin-foto")];
+      return { pareja: caja(fotos[0]).top === caja(fotos[1]).top, foto: caja(fotos[0].querySelector("img")).width,
+        sola: caja(fotos.at(-1)).width, total: caja(sec).width, finFotos: caja(fotos.at(-1)).bottom, inicioTexto: caja(texto[0]).top,
+        borde: parseFloat(getComputedStyle(texto[0]).borderTopWidth), impar: fotos.length % 2 };
+    });
+    assert.ok(r.pareja, "dos fotos por fila");
+    assert.ok(r.foto > 150, "foto grande: " + r.foto);
+    if (r.impar) assert.equal(r.sola, r.total, "la que queda sola ocupa toda la fila");
+    assert.ok(r.inicioTexto >= r.finFotos && r.borde >= 1);
+  } finally { await t.cerrar(); }
+});
