@@ -90,7 +90,7 @@ function pagina({ titulo, desc, ruta, cuerpo, datosGoogle }) {
 <main>
 ${cuerpo}
 </main>
-<footer><a href="../">Ir a la tienda</a><a href="./">Todos los restaurantes</a></footer>
+<footer><a href="../">Ir a la tienda</a><a href="./">Todos los restaurantes</a><a href="../privacidad.html">Privacidad</a><a href="../terminos.html">Términos</a></footer>
 </div>
 </body>
 </html>

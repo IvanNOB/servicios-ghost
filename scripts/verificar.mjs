@@ -13,7 +13,7 @@
    Las pruebas del checkout en navegador van aparte: npm test.
    ===================================================================== */
 import { spawnSync } from "node:child_process";
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { enlacesRotos } from "./enlaces.mjs";
@@ -57,7 +57,6 @@ if (enlaces.rotos.length) fallos.push("Enlaces rotos:\n  " + enlaces.rotos.join(
 
 // 5. Textos legales sin terminar: avisa, no bloquea.
 for (const f of ["privacidad.html", "terminos.html"]) {
-  if (!existsSync(join(RAIZ, f))) continue; // aún sin publicar (rama textos-legales)
   const faltan = (readFileSync(join(RAIZ, f), "utf8").match(/\[COMPLETAR/g) || []).length;
   if (faltan) console.warn(`⚠ ${f}: faltan ${faltan} datos por completar antes de publicarlo.`);
 }
