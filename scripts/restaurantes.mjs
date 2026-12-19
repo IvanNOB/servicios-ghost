@@ -103,7 +103,8 @@ mkdirSync(carpeta, { recursive: true });
 const nuevos = new Map();
 for (const r of lista) {
   const ruta = `restaurantes/${r.id}.html`;
-  const secciones = (r.carta || []).map((s) => ({ sec: s.sec, items: (s.items || []).filter((it) => it.n && !it.oculto) })).filter((s) => s.items.length);
+  const secciones = (r.carta || []).map((s) => ({ sec: s.sec, items: (s.items || []).filter((it) => it.n && !it.oculto) }))
+    .filter((s) => s.items.length && !/^empaques$/i.test(limpio(s.sec))); // los empaques son internos: la tienda tampoco los muestra
   const muestra = secciones.flatMap((s) => s.items).slice(0, 4).map((it) => limpio(it.n)).join(", ");
   nuevos.set(`${r.id}.html`, pagina({
     titulo: `${r.nombre} · Carta y domicilios en Cartagena del Chairá`,
