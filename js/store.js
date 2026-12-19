@@ -115,6 +115,10 @@
     });
   }
 
+  // ¿La última lista vino de Supabase o es el respaldo de data.js?
+  var nubeRespondio = false;
+  function llegoDeLaNube() { return nubeRespondio; }
+
   // Lee todos los restaurantes. Combina Supabase + data.js: la nube manda y
   // se AÑADEN los de data.js cuyo id aún no exista en Supabase.
   async function listar(opciones) {
@@ -133,6 +137,7 @@
       // Qué columnas tiene la tabla (para avisar en el panel si falta alguna nueva).
       if (res.data && res.data[0]) columnasTabla = Object.keys(res.data[0]);
       var nube = (res.data || []).map(filaARestaurante);
+      nubeRespondio = nube.length > 0;
       quitarIlustraciones(nube);
       if (opciones && opciones.completarCartaPublica) {
         completarCartaCroasanBloom(nube, base);
@@ -862,6 +867,7 @@
     subirFoto: subirFoto,
     urlPortadaEnlace: urlPortadaEnlace,
     subirPortadaEnlace: subirPortadaEnlace,
+    llegoDeLaNube: llegoDeLaNube,
     sesionActual: sesionActual,
     entrar: entrar,
     salir: salir,

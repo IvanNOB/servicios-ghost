@@ -104,10 +104,11 @@
           Number(!!fotoDeHoy(b, tipo)) - Number(!!fotoDeHoy(a, tipo));
       }).slice(0, 2);
   }
-  // Para que "Recomendados" no repita el plato que el cliente acaba de ver arriba.
-  function saleEnElMenu(r, it) {
+  // Platos que el cliente acaba de ver arriba, para que "Recomendados" no los repita.
+  // Se calcula una sola vez por pintada: hacerlo plato por plato congela el celular.
+  function platosDelMenu() {
     var tipo = franjaActual();
-    return localesDelMenu(tipo).some(function (x) { return x.id === r.id && platoDestacado(x, tipo) === it; });
+    return localesDelMenu(tipo).map(function (r) { return platoDestacado(r, tipo); });
   }
   function renderMenuDia() {
     var tipo = franjaActual();

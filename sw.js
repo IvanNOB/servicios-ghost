@@ -6,7 +6,7 @@
    para que la app abra igual y se pueda mirar la carta.
    No toca nada de otros dominios (Supabase, WhatsApp, fuentes).
    ===================================================================== */
-var CACHE = "ghost-a2a323e6e4";
+var CACHE = "ghost-96ef018616";
 var BASICOS = [
   "./",
   "index.html",
@@ -28,15 +28,16 @@ var BASICOS = [
   "assets/inicio/entrega-recoger.webp",
   "assets/inicio/hora.webp",
   "js/vendor/supabase-js.js?v=ee3be8de19",
-  "js/comun.min.js?v=415fb2466f",
+  "js/comun.min.js?v=f64308c4ae",
   "js/data.min.js?v=a81c42cf63",
   "js/supabase-config.js?v=35fd075a23",
   "js/logo.min.js?v=34ff431f94",
-  "js/store.min.js?v=98f8a74e4b",
+  "js/store.min.js?v=e0dfb203ef",
   "js/visitas.min.js?v=909d59daaf",
-  "js/mantenimiento.min.js?v=40a1e1df1e",
+  "js/mantenimiento.min.js?v=f00687713b",
   "js/negocios.min.js?v=a3251a7dbc",
-  "js/app.min.js?v=ed06357cb5",
+  "js/logos-livianos.js?v=5185db9f8c",
+  "js/app.min.js?v=1c344efe3a",
   "js/barra-dbarrio.js?v=077469de3d",
   "js/hielo-dbarrio.js?v=756e557e2b",
   "assets/icon-192.png",
@@ -81,8 +82,13 @@ self.addEventListener("fetch", function (e) {
     return;
   }
   var opciones = req.mode === "navigate" || recursoInterfaz ? {cache:"no-cache"} : undefined;
-  e.respondWith(
-    fetch(req, opciones).then(function (res) {
+  // Con mala señal la página no se queda esperando: pasado 1,5 s abre la copia
+  // guardada. La carta y los precios se actualizan igual desde Supabase.
+  var red = pedirRed();
+  e.waitUntil(red.then(function () {}, function () {}));
+  e.respondWith(req.mode === "navigate" ? conCopiaSiTarda(clave, red) : red);
+  function pedirRed() {
+    return fetch(req, opciones).then(function (res) {
       if (res && res.ok && res.type === "basic") {
         var copia = res.clone();
         e.waitUntil(caches.open(CACHE).then(function (c) { return c.put(clave, copia); }).catch(function () {}));
@@ -100,6 +106,13 @@ self.addEventListener("fetch", function (e) {
             { headers: { "Content-Type": "text/html; charset=utf-8" } });
         });
       });
-    })
-  );
+    });
+  }
 });
+
+function conCopiaSiTarda(clave, red) {
+  var espera = new Promise(function (ok) { setTimeout(ok, 1500); }).then(function () {
+    return caches.open(CACHE).then(function (c) { return c.match(clave); });
+  }).then(function (copia) { return copia || red; });
+  return Promise.race([red, espera]);
+}

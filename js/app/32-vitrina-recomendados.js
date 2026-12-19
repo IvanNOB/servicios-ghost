@@ -48,8 +48,9 @@
 
   // Respeta el orden de popularidad del panel y alterna locales en cada pasada.
   function seleccionarRecomendados(locales, populares) {
+    var yaVistos = platosDelMenu();
     var grupos = locales.map(function (r) {
-      var disponibles = productosDisponibles(r).filter(function (it) { return it.p > 0 && !saleEnElMenu(r, it); });
+      var disponibles = productosDisponibles(r).filter(function (it) { return it.p > 0 && !yaVistos.includes(it); });
       var pedidos = populares.filter(function (p) { return p.rest === r.id; })
         .map(function (p) { return p.item; });
       var items = disponibles.map(function (it, i) {

@@ -89,6 +89,12 @@
 
   var catalogoCompleto;
   var diaPromociones;
+  // Copia liviana del logo (scripts/logos.mjs la crea al publicar). Si todavía
+  // no existe, se usa el original.
+  function logoLiviano(url) {
+    var nombre = (/\/fotos\/(?:.*\/)?([\w-]+)\.(?:jpe?g|png|webp)$/i.exec(url || "") || [])[1];
+    return nombre && (window.LOGOS_LIVIANOS || []).indexOf(nombre) !== -1 ? "assets/logos/" + nombre + ".webp" : url;
+  }
   function cargarRestaurantes(lista) {
     catalogoCompleto = lista;
     diaPromociones = ahoraColombia().dia;
@@ -100,7 +106,8 @@
       if (v && v.ids.indexOf(r.id) === -1) { _vitrinaOcultos[r.id] = true; return false; }
       return r.visible !== false || !!v?.gestionarCartas;
     }).map(function (r) {
-      return r.visible === false ? Object.assign({}, r, {visible:true}) : r;
+      var mini = logoLiviano(r.logo);
+      return r.visible === false || mini !== r.logo ? Object.assign({}, r, {visible:true, logo:mini}) : r;
     });
     var orden = AJUSTES?.vitrina?.orden;
     if (Array.isArray(orden) && orden.length) {

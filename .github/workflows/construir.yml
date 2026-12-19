@@ -49,6 +49,9 @@ jobs:
       - name: Páginas de restaurantes para Google
         run: node scripts/restaurantes.mjs
 
+      - name: Logos livianos
+        run: node scripts/logos.mjs
+
       - name: Construir
         run: node scripts/construir.mjs
 

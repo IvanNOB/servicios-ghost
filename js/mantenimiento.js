@@ -26,6 +26,7 @@
       var rows=await response.json();if(!Array.isArray(rows))throw Error("Configuración inválida");
       var cfg=rows[0]?.valor?.mantenimiento||{};
       known=true;active=cfg.activo===true;
+      window.GhostComun.guardarCopia("abierta",!active);
       if(!active){show("public","");return;}
       var autorizado=false;
       try{
@@ -42,7 +43,9 @@
     }finally{busy=false;}
   }
   screen.querySelector("[data-maint-retry]").addEventListener("click",check);
-  show("checking","Estamos comprobando la disponibilidad de la tienda.");
-  check();setInterval(check,20000);
+  // Si hace poco estaba abierta, se entra de una vez y se comprueba por detrás.
+  if(window.GhostComun.leerCopia("abierta",1)===true){known=true;show("public","");}
+  else show("checking","Estamos comprobando la disponibilidad de la tienda.");
+  check();setInterval(function(){if(!document.hidden)check();},60000);
   document.addEventListener("visibilitychange",function(){if(!document.hidden)check();});
 })();

@@ -15,6 +15,15 @@
   // Si la nube tarda más de 4 s o falla, se muestra la copia igual.
   var _nubeOk = { rest: false, aj: false };
   var esperaNube = !!(window.Store && window.Store.supabaseDisponible && window.Store.supabaseDisponible());
+  // Quien ya entró antes no espera: ve la última carta que bajó y los cambios llegan solos.
+  var copiaLocales = esperaNube && !MODO_PANEL && !PREVIA && window.GhostComun.leerCopia("locales", 7);
+  var copiaAjustes = copiaLocales && window.GhostComun.leerCopia("ajustes", 7);
+  var textoCopia = copiaAjustes ? JSON.stringify(copiaLocales) : "";
+  if (copiaLocales && copiaLocales.length && copiaAjustes) {
+    AJUSTES = copiaAjustes;
+    cargarRestaurantes(copiaLocales);
+    esperaNube = false;
+  }
   if (esperaNube) document.documentElement.classList.add("esperando-nube");
   var rutaResuelta = false;
   function mostrarRutaInicial() {
@@ -53,6 +62,10 @@
     window.Store.listar({ completarCartaPublica: true })
       .then(function (lista) {
         if (Array.isArray(lista) && lista.length) {
+          // Si la nube trae lo mismo que ya está en pantalla, no se repinta nada.
+          var igual = textoCopia && JSON.stringify(lista) === textoCopia;
+          if (window.Store.llegoDeLaNube()) window.GhostComun.guardarCopia("locales", lista);
+          if (igual) { limpiarHuerfanos(); nubeLista("rest"); return; }
           cargarRestaurantes(lista);
           // Si ya había una carta abierta (enlace directo o vista previa), se
           // vuelve a pintar con los datos reales: foto de portada, precios, etc.
@@ -73,6 +86,8 @@
     window.Store.leerAjustes()
       .then(function (a) {
         if (!a) { nubeLista("aj"); return; }
+        window.GhostComun.guardarCopia("ajustes", a);
+        if (copiaAjustes && JSON.stringify(a) === JSON.stringify(copiaAjustes)) { nubeLista("aj"); return; }
         var cartaAbierta = vistaActual;
         var estiloPrevio = cartaAbierta && opcionesEnTarjetas(cartaAbierta) + firmaCarta();
         AJUSTES = a;

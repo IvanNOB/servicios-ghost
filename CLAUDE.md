@@ -44,6 +44,9 @@ Agrega una prueba en `tests/` para cada comportamiento nuevo.
   `css/locales.css`. Las fotos de la carta miden siempre lo mismo.
 - Sin adornos de relleno: nada de emojis ni flechas en botones y títulos, ni el mismo ícono repetido.
   Plato sin foto = solo texto. El mensaje de WhatsApp sí conserva sus emojis.
+- Velocidad: la tienda abre con la copia guardada en el celular y se actualiza por detrás
+  (`GhostComun.leerCopia`). En una pintada, calcula las listas una sola vez y no por cada plato.
+- Los logos se muestran livianos desde `assets/logos/`; los crea `scripts/logos.mjs` al publicar.
 - Mascota dentro de la tienda: fantasma blanco (`assets/inicio/ghost.webp`).
 - Las reglas de un negocio concreto van en `js/negocios.js`.
 

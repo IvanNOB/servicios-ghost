@@ -63,6 +63,19 @@ window.GhostComun = (function () {
     });
   }
 
-  return { money: money, esc: esc, iniciales: iniciales, slug: slug, fechaColombia: fechaColombia,
+  // Última versión buena que llegó de la nube, guardada en el aparato: la tienda
+  // abre con ella al instante y se pone al día por detrás.
+  function leerCopia(clave, maxDias) {
+    try {
+      var c = JSON.parse(localStorage.getItem("ghost-copia-" + clave));
+      return c && Date.now() - c.t < maxDias * 86400000 ? c.v : null;
+    } catch (e) { return null; }
+  }
+  function guardarCopia(clave, valor) {
+    try { localStorage.setItem("ghost-copia-" + clave, JSON.stringify({ t: Date.now(), v: valor })); }
+    catch (e) { /* sin espacio o modo privado: se sigue usando la nube */ }
+  }
+
+  return { leerCopia: leerCopia, guardarCopia: guardarCopia, money: money, esc: esc, iniciales: iniciales, slug: slug, fechaColombia: fechaColombia,
     hoyISO: hoyISO, promoVigente: promoVigente, limitarPorLocal: limitarPorLocal };
 })();

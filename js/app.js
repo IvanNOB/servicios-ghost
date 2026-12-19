@@ -90,6 +90,12 @@
 
   var catalogoCompleto;
   var diaPromociones;
+  // Copia liviana del logo (scripts/logos.mjs la crea al publicar). Si todavía
+  // no existe, se usa el original.
+  function logoLiviano(url) {
+    var nombre = (/\/fotos\/(?:.*\/)?([\w-]+)\.(?:jpe?g|png|webp)$/i.exec(url || "") || [])[1];
+    return nombre && (window.LOGOS_LIVIANOS || []).indexOf(nombre) !== -1 ? "assets/logos/" + nombre + ".webp" : url;
+  }
   function cargarRestaurantes(lista) {
     catalogoCompleto = lista;
     diaPromociones = ahoraColombia().dia;
@@ -101,7 +107,8 @@
       if (v && v.ids.indexOf(r.id) === -1) { _vitrinaOcultos[r.id] = true; return false; }
       return r.visible !== false || !!v?.gestionarCartas;
     }).map(function (r) {
-      return r.visible === false ? Object.assign({}, r, {visible:true}) : r;
+      var mini = logoLiviano(r.logo);
+      return r.visible === false || mini !== r.logo ? Object.assign({}, r, {visible:true, logo:mini}) : r;
     });
     var orden = AJUSTES?.vitrina?.orden;
     if (Array.isArray(orden) && orden.length) {
@@ -3572,10 +3579,11 @@
           Number(!!fotoDeHoy(b, tipo)) - Number(!!fotoDeHoy(a, tipo));
       }).slice(0, 2);
   }
-  // Para que "Recomendados" no repita el plato que el cliente acaba de ver arriba.
-  function saleEnElMenu(r, it) {
+  // Platos que el cliente acaba de ver arriba, para que "Recomendados" no los repita.
+  // Se calcula una sola vez por pintada: hacerlo plato por plato congela el celular.
+  function platosDelMenu() {
     var tipo = franjaActual();
-    return localesDelMenu(tipo).some(function (x) { return x.id === r.id && platoDestacado(x, tipo) === it; });
+    return localesDelMenu(tipo).map(function (r) { return platoDestacado(r, tipo); });
   }
   function renderMenuDia() {
     var tipo = franjaActual();
@@ -4598,8 +4606,9 @@
 
   // Respeta el orden de popularidad del panel y alterna locales en cada pasada.
   function seleccionarRecomendados(locales, populares) {
+    var yaVistos = platosDelMenu();
     var grupos = locales.map(function (r) {
-      var disponibles = productosDisponibles(r).filter(function (it) { return it.p > 0 && !saleEnElMenu(r, it); });
+      var disponibles = productosDisponibles(r).filter(function (it) { return it.p > 0 && !yaVistos.includes(it); });
       var pedidos = populares.filter(function (p) { return p.rest === r.id; })
         .map(function (p) { return p.item; });
       var items = disponibles.map(function (it, i) {
@@ -4858,6 +4867,15 @@
   // Si la nube tarda más de 4 s o falla, se muestra la copia igual.
   var _nubeOk = { rest: false, aj: false };
   var esperaNube = !!(window.Store && window.Store.supabaseDisponible && window.Store.supabaseDisponible());
+  // Quien ya entró antes no espera: ve la última carta que bajó y los cambios llegan solos.
+  var copiaLocales = esperaNube && !MODO_PANEL && !PREVIA && window.GhostComun.leerCopia("locales", 7);
+  var copiaAjustes = copiaLocales && window.GhostComun.leerCopia("ajustes", 7);
+  var textoCopia = copiaAjustes ? JSON.stringify(copiaLocales) : "";
+  if (copiaLocales && copiaLocales.length && copiaAjustes) {
+    AJUSTES = copiaAjustes;
+    cargarRestaurantes(copiaLocales);
+    esperaNube = false;
+  }
   if (esperaNube) document.documentElement.classList.add("esperando-nube");
   var rutaResuelta = false;
   function mostrarRutaInicial() {
@@ -4896,6 +4914,10 @@
     window.Store.listar({ completarCartaPublica: true })
       .then(function (lista) {
         if (Array.isArray(lista) && lista.length) {
+          // Si la nube trae lo mismo que ya está en pantalla, no se repinta nada.
+          var igual = textoCopia && JSON.stringify(lista) === textoCopia;
+          if (window.Store.llegoDeLaNube()) window.GhostComun.guardarCopia("locales", lista);
+          if (igual) { limpiarHuerfanos(); nubeLista("rest"); return; }
           cargarRestaurantes(lista);
           // Si ya había una carta abierta (enlace directo o vista previa), se
           // vuelve a pintar con los datos reales: foto de portada, precios, etc.
@@ -4916,6 +4938,8 @@
     window.Store.leerAjustes()
       .then(function (a) {
         if (!a) { nubeLista("aj"); return; }
+        window.GhostComun.guardarCopia("ajustes", a);
+        if (copiaAjustes && JSON.stringify(a) === JSON.stringify(copiaAjustes)) { nubeLista("aj"); return; }
         var cartaAbierta = vistaActual;
         var estiloPrevio = cartaAbierta && opcionesEnTarjetas(cartaAbierta) + firmaCarta();
         AJUSTES = a;
