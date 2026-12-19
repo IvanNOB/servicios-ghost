@@ -63,7 +63,7 @@
           horario.scrollIntoView({block:"start"});
         }
       }
-      // "📲 WhatsApp de pedidos": abre el editor justo en ese campo.
+      // "WhatsApp de pedidos": abre el editor justo en ese campo.
       if (r && ed.hasAttribute("data-ir-wa")) setTimeout(function () {
         var w = document.getElementById("campoWhatsapp");
         if (w) { w.scrollIntoView({ block: "center" }); w.focus({ preventScroll: true }); }
@@ -284,7 +284,7 @@
       toast("Foto del plato lista ✓ (recuerda Guardar cambios)");
     } catch (ex) {
       toast("No se pudo subir la foto: " + (ex && ex.message ? ex.message : "error"), true);
-      if (txt) txt.textContent = "📷 Foto del plato";
+      if (txt) txt.textContent = "Foto del plato";
     }
   }
 
@@ -303,7 +303,7 @@
     // WhatsApp de pedidos: si escribieron algo, tiene que ser un número válido.
     var waEscrito = String(r.whatsapp || "").replace(/\D/g, "");
     if (waEscrito && !window.Store.normalizarWhatsapp(waEscrito)) {
-      avisoWhatsapp("⚠️ Ese WhatsApp no es válido. Escribe un celular colombiano de 10 dígitos que empiece por 3, por ejemplo 321 428 6626.");
+      avisoWhatsapp("Ese WhatsApp no es válido. Escribe un celular colombiano de 10 dígitos que empiece por 3, por ejemplo 321 428 6626.");
       return;
     }
     if (!r.id) r.id = slug(r.nombre);
@@ -333,7 +333,7 @@
       if (String(r.transferencia || "").trim() && window.Store.columnasRechazadas().indexOf("transferencia") !== -1) {
         btn.disabled = false;
         btn.textContent = "Guardar cambios";
-        toast("⚠️ Lo demás quedó guardado, pero los datos de transferencia no: en Supabase → SQL Editor ejecuta " +
+        toast("Lo demás quedó guardado, pero los datos de transferencia no: en Supabase → SQL Editor ejecuta " +
           "alter table public.restaurantes add column if not exists transferencia text default null; y vuelve a guardar.", true);
         await recargarLista();
         return;
@@ -343,8 +343,8 @@
         btn.disabled = false;
         btn.textContent = "Guardar cambios";
         avisoWhatsapp(esAliado()
-          ? "⚠️ Lo demás quedó guardado, pero <strong>tu número de WhatsApp todavía no</strong>: falta un ajuste de Servicios Ghost. Avísales y vuelve a guardar cuando te confirmen."
-          : "⚠️ Lo demás quedó guardado, pero <strong>el número de WhatsApp no</strong>: a la base de datos le falta ese espacio. En Supabase → <em>SQL Editor</em> ejecuta estas dos líneas, recarga esta página y vuelve a guardar:" +
+          ? "Lo demás quedó guardado, pero <strong>tu número de WhatsApp todavía no</strong>: falta un ajuste de Servicios Ghost. Avísales y vuelve a guardar cuando te confirmen."
+          : "Lo demás quedó guardado, pero <strong>el número de WhatsApp no</strong>: a la base de datos le falta ese espacio. En Supabase → <em>SQL Editor</em> ejecuta estas dos líneas, recarga esta página y vuelve a guardar:" +
             '<code class="sql-linea">alter table public.restaurantes add column if not exists whatsapp text default null;\nnotify pgrst, \'reload schema\';</code>');
         await recargarLista();
         return;

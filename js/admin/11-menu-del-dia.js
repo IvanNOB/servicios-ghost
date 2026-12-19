@@ -4,11 +4,11 @@
   var elAlmBody = $("#almSheetBody");
   var almEditando = null; // restaurante cuyo menú se está publicando
   var MENUS_ADM = {
-    desayuno: { campo: "desayuno", titulo: "Desayuno del día", emoji: "🍳", nombre: "desayuno",
+    desayuno: { campo: "desayuno", titulo: "Desayuno del día", nombre: "desayuno",
       ejemploDesc: "Ej: Calentado, huevos al gusto, arepa y bebida caliente",
       ejemploOpc: "Huevos: Pericos, Revueltos, Fritos&#10;Acompañante: Arepa, Pan, Calentado&#10;Bebida: Chocolate, Café con leche, Jugo de naranja (precio=9000)",
       ejemploPrecio: "Ej: 8000" },
-    almuerzo: { campo: "almuerzo", titulo: "Almuerzo del día", emoji: "🍲", nombre: "almuerzo",
+    almuerzo: { campo: "almuerzo", titulo: "Almuerzo del día", nombre: "almuerzo",
       ejemploDesc: "Ej: Sopa, arroz, principio, proteína, ensalada y jugo",
       ejemploOpc: "Sopa: Sancocho, Ajiaco&#10;Proteína: Pollo frito, Res, Cerdo (agotado)&#10;Principio: Fríjol, Lenteja&#10;Bebida: Limonada, Jugo de mango",
       ejemploPrecio: "Ej: 13000" },
@@ -29,7 +29,7 @@
         var M = MENUS_ADM[t];
         var n = restaurantes.filter(function (r) { return menuHoy(r, t); }).length;
         return '<button type="button" class="tab-mini' + (t === tipoAdm ? " tab-mini--on" : "") + '" data-tipo-menu="' + t + '">' +
-          M.emoji + " " + (t === "desayuno" ? "Desayunos" : "Almuerzos") + (n ? " · " + n + " hoy" : "") + "</button>";
+          (t === "desayuno" ? "Desayunos" : "Almuerzos") + (n ? " · " + n + " hoy" : "") + "</button>";
       }).join("");
     }
     if (!restaurantes.length) {
@@ -46,7 +46,7 @@
       var a = r[M.campo] || {};
       var hoy = menuHoy(r, tipoAdm);
       var estado = hoy
-        ? '<span class="estado-badge estado-badge--entregado">✅ Publicado hoy</span>'
+        ? '<span class="estado-badge estado-badge--entregado">Publicado hoy</span>'
         : (a.fecha ? '<span class="estado-badge estado-badge--cancelado">Último: ' + esc(a.fecha) + "</span>"
                    : '<span class="estado-badge estado-badge--preparando">Sin publicar</span>');
       var resumen = hoy ? esc((a.titulo || M.titulo) + (a.precio ? " · " + money(a.precio) : "")) : "";
@@ -79,7 +79,7 @@
     almEditando._tipoMenu = tipoAdm;
     var a = almEditando[M.campo] || {};
     var opciones = window.Importar ? window.Importar.opcionesATexto(a.grupos || []) : "";
-    $("#almSheetTitle").textContent = M.emoji + " " + (tipoAdm === "desayuno" ? "Desayuno" : "Almuerzo") + " de hoy · " + r.nombre;
+    $("#almSheetTitle").textContent = (tipoAdm === "desayuno" ? "Desayuno" : "Almuerzo") + " de hoy · " + r.nombre;
     var faltaColumna = tipoAdm === "desayuno" && window.Store.columnasFaltantes().indexOf("desayuno") !== -1;
     elAlmBody.innerHTML =
       (faltaColumna ? '<p class="aviso-sql aviso-sql--inline">Para guardar desayunos falta un paso en Supabase: mira el aviso amarillo de arriba.</p>' : "") +
@@ -102,22 +102,22 @@
         '<p class="muted" style="font-size:.82rem;margin-top:6px">Formato: <code>Grupo: opción, opción</code>. ' +
           "Marca <code>(agotado)</code> si se acabó, o <code>(precio=10000)</code> si esa opción cambia el precio. " +
           "Si no hay opciones, déjalo vacío.</p>" +
-        '<p class="muted" style="font-size:.82rem;margin-top:4px">👌 El cliente puede <strong>dejar sin marcar</strong> lo que no quiera ' +
+        '<p class="muted" style="font-size:.82rem;margin-top:4px">El cliente puede <strong>dejar sin marcar</strong> lo que no quiera ' +
           "(ej. sin principio) y en el pedido sale “Sin principio”. Si un grupo se debe escoger sí o sí, escribe " +
           "<code>(obligatorio)</code> después del nombre: <code>Proteína (obligatorio): Pollo, Res</code>.</p>" +
       "</div>" +
       '<input type="hidden" id="pubFoto" value="' + esc(a.foto || "") + '" />' +
       '<div class="actions">' +
-        '<button type="button" class="btn-primary" id="btnPublicarAlm">✅ Publicar para hoy</button>' +
+        '<button type="button" class="btn-primary" id="btnPublicarAlm">Publicar para hoy</button>' +
       "</div>";
     elAlmSheet.hidden = false;
     document.body.classList.add("no-scroll");
   }
 
   function pubFotoHTML(foto) {
-    return (foto ? '<img src="' + esc(foto) + '" alt="" />' : '<div class="pub-foto__vacia">📷 Foto del plato de hoy (opcional)<br><small>Con foto se vende más y puede salir en “Recomendado”.</small></div>') +
+    return (foto ? '<img src="' + esc(foto) + '" alt="" />' : '<div class="pub-foto__vacia">Foto del plato de hoy (opcional)<br><small>Con foto se vende más y puede salir en “Recomendado”.</small></div>') +
       '<div class="inline-actions">' +
-        '<label class="btn-copy btn-sm" style="cursor:pointer"><span id="pubFotoTxt">' + (foto ? "📷 Cambiar foto" : "📷 Subir foto") + "</span>" +
+        '<label class="btn-copy btn-sm" style="cursor:pointer"><span id="pubFotoTxt">' + (foto ? "Cambiar foto" : "Subir foto") + "</span>" +
           '<input type="file" accept="image/*" hidden id="pubFotoInput" /></label>' +
         (foto ? '<button type="button" class="btn-danger btn-sm" data-pub-foto-quitar>Quitar foto</button>' : "") +
       "</div>";
@@ -133,7 +133,7 @@
       toast("Foto lista ✓ (pulsa Publicar)");
     } catch (ex) {
       toast("No se pudo subir la foto: " + (ex && ex.message ? ex.message : "error"), true);
-      if (txt) txt.textContent = "📷 Subir foto";
+      if (txt) txt.textContent = "Subir foto";
     }
   }
 
@@ -149,7 +149,7 @@
     await window.Store.guardar(r, { soloActualizar: esAliado() });
     var faltan = window.Store.columnasFaltantes();
     if (faltan.indexOf("desayuno") !== -1 && r.desayuno && r.desayuno.activo) {
-      toast("⚠️ El desayuno no se guardó: falta ejecutar la línea de SQL del aviso amarillo.", true);
+      toast("El desayuno no se guardó: falta ejecutar la línea de SQL del aviso amarillo.", true);
     } else {
       toast(msgOk);
     }
@@ -191,12 +191,12 @@
     btn.disabled = true;
     btn.innerHTML = '<span class="spinner"></span>Publicando…';
     try {
-      await guardarRestauranteAlm(r, M.emoji + " " + (tipo === "desayuno" ? "Desayuno" : "Almuerzo") + " publicado para hoy ✓");
+      await guardarRestauranteAlm(r, (tipo === "desayuno" ? "Desayuno" : "Almuerzo") + " publicado para hoy ✓");
       cerrarPublicarAlmuerzo();
     } catch (ex) {
       toast(mensajeErrorGuardar(ex), true);
       btn.disabled = false;
-      btn.textContent = "✅ Publicar para hoy";
+      btn.textContent = "Publicar para hoy";
     }
   }
 

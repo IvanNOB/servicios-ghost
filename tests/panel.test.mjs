@@ -140,13 +140,13 @@ test("ventas muestra todo lo pedido y aparte lo confirmado; entregar es un toque
     assert.match(await kpi("Entregas confirmadas").innerText(), /^1 · \$\s?20\.000/);
 
     await t.ir("pedidos");
-    const ficha = t.pagina.locator('[data-pedido-detalle="AAAAA1"]');
-    await ficha.locator("summary").click();
+    const ficha = t.pagina.locator('.ped-tarjeta[data-ped="AAAAA1"]');
+    await ficha.locator("summary").first().click();
     const ancho = await t.pagina.evaluate(() => [document.documentElement.scrollWidth, innerWidth]);
     assert.ok(ancho[0] <= ancho[1], "el pedido abierto cabe en el celular: " + ancho);
     const antes = t.listas;
-    await ficha.getByRole("button", { name: "Ya se entregó" }).click();
-    await t.pagina.locator('[data-pedido-detalle="AAAAA1"]').waitFor({ state: "detached" });
+    await ficha.getByRole("button", { name: "Entregado", exact: true }).click();
+    await ficha.waitFor({ state: "detached" });
     assert.equal(t.listas, antes, "no vuelve a bajar todos los pedidos");
   } finally { await t.cerrar(); }
 });
@@ -159,4 +159,35 @@ test("al aliado no se le dice que llame al negocio", async () => {
     await t.pagina.locator(".op-alerta").first().waitFor();
     assert.match(await t.pagina.locator(".op-alerta").first().innerText(), /confírmale al cliente/);
   } finally { await t.cerrar(); }
+});
+
+test("un pedido se atiende desde la lista, se puede deshacer y se encuentra buscando", async () => {
+  const t = await abrirPanel();
+  try {
+    await t.pagina.setViewportSize({ width: 360, height: 800 });
+    await t.ir("pedidos");
+    const ficha = t.pagina.locator('.ped-tarjeta[data-ped="AAAAA1"]');
+    await ficha.getByRole("button", { name: "Aceptar" }).click();
+    await t.pagina.locator('.ped-tarjeta.estado-preparando[data-ped="AAAAA1"]').waitFor();
+    await t.pagina.getByRole("button", { name: "Deshacer" }).click();
+    await t.pagina.locator('.ped-tarjeta.estado-recibido[data-ped="AAAAA1"]').waitFor();
+    for (const b of await ficha.locator(".ped-pasos button, .ped-enlaces a").all())
+      assert.ok((await b.boundingBox()).height >= 44, "botón de 44 px o más");
+    await t.pagina.locator("#pedBuscar").fill("zzz no existe");
+    await ficha.waitFor({ state: "detached" });
+    await t.pagina.locator("#pedBuscar").fill("AAAAA1");
+    await ficha.waitFor();
+  } finally { await t.cerrar(); }
+});
+
+test("el panel no usa emojis ni símbolos de relleno", async () => {
+  for (const rol of ["admin", "aliado"]) {
+    const t = await abrirPanel(rol);
+    try {
+      for (const tab of ["pedidos", rol === "admin" ? "ajustes" : "restaurantes", "almuerzos"]) {
+        await t.ir(tab);
+        assert.doesNotMatch(await t.pagina.locator("body").innerText(), /\p{Emoji_Presentation}|[↗▤▦⌂☰]/u, rol + ": " + tab);
+      }
+    } finally { await t.cerrar(); }
+  }
 });

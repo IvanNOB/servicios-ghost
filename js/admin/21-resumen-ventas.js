@@ -28,6 +28,8 @@
   }
   function gaIcon(name){
     var paths={
+      menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',phone:'<path d="M5 3h4l2 5-3 2a12 12 0 0 0 6 6l2-3 5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 3 5a2 2 0 0 1 2-2z"/>',
+      chat:'<path d="M21 11.5a8.4 8.4 0 0 1-12.5 7.4L3 21l2-5.500A8.500 8.500 0 1 1 21 11.500Z"/>',share:'<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.700 10.600 6.600-4M8.700 13.400l6.600 4"/>',edit:'<path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/>',
       mapa:'<path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3V6Zm6-3v15m6-12v15"/>',
       home:'<path d="m3 10 9-7 9 7v10h-6v-7H9v7H3z"/>',cart:'<path d="M2 3h3l3 13h12l3-10H6M9 20h.01M19 20h.01"/><circle cx="9" cy="20" r="1.5"/><circle cx="19" cy="20" r="1.5"/>',
       bike:'<circle cx="5" cy="18" r="4"/><circle cx="19" cy="18" r="4"/><path d="m5 18 5-9 5 9h4l-4-13h4M8 9h5"/>',store:'<path d="M3 9l3-6h12l3 6M3 9v3a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0V9zM5 15v7h14v-7M10 22v-6h4v6"/>',cloche:'<path d="M2 18h20M4 16a8 8 0 0 1 16 0M12 5v2M2 21h20"/>',
@@ -39,7 +41,7 @@
     var locales=restaurantes.filter(r=>r.visible!==false), abiertos=locales.filter(r=>r.abierto!==false), agotados=locales.reduce((n,r)=>n+(r.carta||[]).reduce((m,sec)=>m+(sec.items||[]).filter(it=>it.agotado).length,0),0), sinPrecio=locales.reduce((n,r)=>n+contarSinPrecio(r),0);
     var dia=new Intl.DateTimeFormat("es-CO",{dateStyle:"full",timeZone:"America/Bogota"}).format(new Date());
     var kpis=[["cart","Pedidos del día",v.pedidos,"No cancelados","pedidos"],["bike","Pedidos en reparto",reparto.length,"Listos o en camino","repartos"],["store","Establecimientos habilitados",abiertos.length+" / "+locales.length,abiertos.length+" habilitados · "+(locales.length-abiertos.length)+" cerrados","restaurantes"],["alert","Alertas pendientes",recibidos.length+agotados+sinPrecio,"Requieren atención","alertas"]];
-    function link(t,tab){return '<button type="button" class="ga-link" data-tab-ir="'+tab+'">'+t+' →</button>';}
+    function link(t,tab){return '<button type="button" class="ga-link" data-tab-ir="'+tab+'">'+t+'</button>';}
     function card(cls,ico,title,tab,html){return '<section class="ga-card '+cls+'"><header><h3><i>'+gaIcon(ico)+'</i>'+title+'</h3>'+(tab?link("Ver todos",tab):"")+'</header>'+html+'</section>';}
     var rows=lista.slice().sort((a,b)=>new Date(b.creado_en)-new Date(a.creado_en)).slice(0,5).map(function(p){var nombres=Array.from(new Set((p.items||[]).map(it=>it.restaurante||it.restaurante_id).filter(Boolean)));return '<tr><td><b>'+esc(p.codigo||"—")+'</b></td><td>'+esc(nombres.join(", ")||"—")+'</td><td>'+esc(p.cliente?.nombre||"—")+'</td><td>'+esc(money(Number(p.total)||0))+'</td><td><span class="ga-status ga-status-'+esc(p.estado)+'">'+esc(ESTADO_LABEL[p.estado]||p.estado)+'</span></td><td><button class="ga-eye" data-tab-ir="pedidos" aria-label="Ver pedidos">'+gaIcon("eye")+'</button></td></tr>';}).join("");
     var tabla='<div class="ga-table-wrap"><table class="ga-table"><thead><tr><th># Pedido</th><th>Establecimiento</th><th>Cliente</th><th>Total</th><th>Estado</th><th></th></tr></thead><tbody>'+(rows||'<tr><td colspan="6" class="ga-empty-row">No hay pedidos de hoy.</td></tr>')+'</tbody></table></div>';

@@ -29,8 +29,9 @@
       boton.textContent = "Guardando " + (listos + fallos) + " de " + lista.length + "…";
     }
     boton.disabled = false;
-    boton.textContent = "✓ Marcar entregados";
+    boton.textContent = "Marcar entregados";
     toast(listos + " entregados ✓" + (fallos ? " · " + fallos + " no se pudieron guardar" : ""), fallos > 0);
+    if (!fallos) pedEligiendo = false; // terminó el lote: se cierra la selección
     await recargarPedidos();
   }
 
@@ -48,18 +49,18 @@
   function horariosRapidosHTML() {
     var faltan = localesSinHorario();
     if (!faltan.length) return '<p class="muted">✓ Todos los locales publicados tienen horario.</p>';
-    return '<details class="editor-section op-horarios" open><summary class="editor-section__title">🕒 Locales sin horario (' + faltan.length + ")</summary>" +
+    return '<details class="editor-section op-horarios" open><summary class="editor-section__title">Locales sin horario (' + faltan.length + ")</summary>" +
       '<p class="muted">Mientras no tengan horario, la tienda dice “Horario por confirmar”. Marca los días y las horas que te confirme cada negocio.</p>' +
       faltan.map(function (r) {
         var pregunta = "Hola " + r.nombre + ", somos Servicios Ghost 👻. Para mostrar bien tu negocio en la página, ¿qué días abres y a qué hora abres y cierras?";
-        return '<form class="op-horario" data-op-horario="' + esc(r.id) + '"><strong>' + esc(r.nombre) + "</strong>" +
+        return '<details class="op-local"><summary>' + esc(r.nombre) + '</summary><form class="op-horario" data-op-horario="' + esc(r.id) + '">' +
           '<div class="op-dias">' + DIAS_H.map(function (d) {
             return '<label><input type="checkbox" name="dia" value="' + d[0] + '" checked> ' + d[1].slice(0, 3) + "</label>";
           }).join("") + "</div>" +
           '<div class="op-horas"><label>Abre <input class="field__input" type="time" name="abre" required></label>' +
           '<label>Cierra <input class="field__input" type="time" name="cierra" required></label>' +
           '<button type="submit" class="btn-primary">Guardar</button>' +
-          '<a class="btn-copy" href="' + esc(enlaceWaLocal(r, pregunta)) + '" target="_blank" rel="noopener">Preguntar por WhatsApp</a></div></form>';
+          '<a class="btn-copy" href="' + esc(enlaceWaLocal(r, pregunta)) + '" target="_blank" rel="noopener">Preguntar por WhatsApp</a></div></form></details>';
       }).join("") + "</details>";
   }
   function pintarHorariosRapidos() {
@@ -80,7 +81,7 @@
       r.horario = horario;
       toast("Horario de " + r.nombre + " guardado ✓");
       // Se quita solo esta fila: las demás pueden tener horas a medio escribir.
-      form.remove();
+      (form.closest(".op-local") || form).remove();
       if (!localesSinHorario().length) pintarHorariosRapidos();
     } catch (ex) {
       boton.disabled = false;
@@ -168,5 +169,9 @@
     var b = e.target.closest && e.target.closest("[data-ped-entregar-sel]");
     if (b) entregarSeleccionados(b);
   });
-  document.addEventListener("change", function (e) { if (e.target.id === "mesInforme") pintarInforme(); });
+  document.addEventListener("change", function (e) {
+    if (e.target.id === "mesInforme") pintarInforme();
+    var corregir = e.target.getAttribute && e.target.getAttribute("data-ped-corregir");
+    if (corregir) cambiarEstadoPedido(corregir, e.target.value, true);
+  });
 

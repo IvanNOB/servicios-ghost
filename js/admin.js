@@ -45,13 +45,14 @@
   };
 
   /* ----------------------------- Toast ---------------------------- */
-  function toast(msg, esError) {
+  function toast(msg, esError, duracion) {
     if(esError)console.warn("[Ghost Admin] Operación no completada",new Date().toISOString());
     var t = document.createElement("div");
     t.className = "toast" + (esError ? " toast--error" : "");
     t.textContent = msg;
     document.body.appendChild(t);
-    setTimeout(function () { t.remove(); }, 2600);
+    setTimeout(function () { t.remove(); }, duracion || 2600);
+    return t;
   }
 
   /* --------------------------- Vistas ----------------------------- */
@@ -194,6 +195,18 @@
     ["#btnNuevo", "#btnNuevoLugarAlm"].forEach(function (s) { var el = $(s); if (el) el.hidden = aliado; });
     var labTab = document.querySelector("[data-tab=laboratorio]"); if (labTab) labTab.hidden = perfil?.rol !== "admin" || !!perfil?.legado;
     if (perfil?.rol === "admin") configurarAdminGeneral();
+    else ponerIconosMenu();
+  }
+  // Íconos del menú del aliado (el del administrador los pone configurarAdminGeneral).
+  function ponerIconosMenu() {
+    var iconos = { empaques: "box", especial: "star", pedidos: "cart", restaurantes: "store", almuerzos: "cloche" };
+    document.querySelectorAll(".panel-nav .tab").forEach(function (b) {
+      var i = b.querySelector("i"), nombre = iconos[b.dataset.tab] ||
+        (b.dataset.aliDisp ? "book" : b.dataset.aliEstado ? "play" : b.dataset.aliPromo ? "megaphone" : b.dataset.aliVentas ? "chart" : "");
+      if (i && nombre) i.innerHTML = gaIcon(nombre);
+    });
+    document.querySelector('.panel-nav [data-tab="pedidos"] span').textContent = "Pedidos";
+    document.querySelector('.panel-nav [data-tab="almuerzos"] span').textContent = "Menú del día";
   }
 
   async function recargarLista() {
@@ -227,7 +240,7 @@
     if (colsFalt.indexOf("horario") !== -1) faltan.push("horarios automáticos");
     if (colsFalt.indexOf("desayuno") !== -1 && !(perfil && perfil.legado) && faltan.length === 0) {
       el.hidden = false;
-      el.innerHTML = "<strong>⚡ Un paso para activar los desayunos:</strong> en Supabase → <em>SQL Editor</em>, ejecuta esta línea y recarga:<br>" +
+      el.innerHTML = "<strong>Un paso para activar los desayunos:</strong> en Supabase → <em>SQL Editor</em>, ejecuta esta línea y recarga:<br>" +
         "<code class=\"sql-linea\">alter table public.restaurantes add column if not exists desayuno jsonb default null;</code>";
       return;
     }
@@ -238,7 +251,7 @@
     if (perfil && perfil.legado) faltan.push("seguimiento del pedido para clientes");
     if (!faltan.length) { el.hidden = true; return; }
     el.hidden = false;
-    el.innerHTML = "<strong>⚡ Falta un paso para activar:</strong> " + esc(faltan.join(", ")) + ". " +
+    el.innerHTML = "<strong>Falta un paso para activar:</strong> " + esc(faltan.join(", ")) + ". " +
       "Abre Supabase → <em>SQL Editor</em>, pega el archivo <code>supabase/migraciones/003_mejoras.sql</code> del repositorio y pulsa <em>Run</em>. " +
       "Luego recarga esta página.";
   }
@@ -282,28 +295,28 @@
     ];
     var hechos = pasos.filter(function (p) { return p[0]; }).length;
     if (hechos === pasos.length) {
-      return '<p class="bienvenida__ok" style="grid-column:1/-1">🎉 ¡Todo listo! ' + esc(r.nombre) + ' está publicado. Usa las herramientas de arriba en tu día a día.</p>';
+      return '<p class="bienvenida__ok" style="grid-column:1/-1">¡Todo listo! ' + esc(r.nombre) + ' está publicado. Usa las herramientas de arriba en tu día a día.</p>';
     }
     return '<details class="bienvenida" style="grid-column:1/-1"' + (hechos >= 3 ? "" : " open") + ">" +
         '<summary class="bienvenida__head">' +
-          '<strong>👋 Primeros pasos</strong>' +
+          '<strong>Primeros pasos</strong>' +
           '<span class="muted">' + hechos + " de " + pasos.length + " listos</span>" +
           '<div class="progreso" aria-label="Avance"><span style="width:' + Math.round(hechos / pasos.length * 100) + '%"></span></div>' +
         "</summary>" +
         '<p class="muted" style="margin:2px 0 0;font-size:.85rem">Completa estos pasos para vender mejor. Los cambios se ven en la tienda al pulsar <strong>Guardar cambios</strong>.</p>' +
         '<ol class="bienvenida__pasos">' + pasos.map(function (p) {
-          return '<li class="' + (p[0] ? "hecho" : "") + '">' + (p[0] ? "✅ " : "⬜ ") + esc(p[1]) + "</li>";
+          return '<li class="' + (p[0] ? "hecho" : "") + '">' + (p[0] ? "✓ " : "") + esc(p[1]) + "</li>";
         }).join("") + "</ol>" +
         '<div class="inline-actions">' +
-          '<button type="button" class="btn-primary" data-editar="' + esc(r.id) + '">✏️ Editar mi carta</button>' +
-          '<a class="btn-copy" href="' + esc(urlVistaPrevia(r.id)) + '" target="_blank" rel="noopener">👁️ Ver cómo se ve</a>' +
+          '<button type="button" class="btn-primary" data-editar="' + esc(r.id) + '">Editar mi carta</button>' +
+          '<a class="btn-copy" href="' + esc(urlVistaPrevia(r.id)) + '" target="_blank" rel="noopener">Ver cómo se ve</a>' +
         "</div>" +
-        '<details class="bienvenida__ayuda"><summary>💡 ¿Productos con tamaños o con/sin chantilly?</summary>' +
+        '<details class="bienvenida__ayuda"><summary>¿Productos con tamaños o con/sin chantilly?</summary>' +
           "<ol>" +
             "<li>Deja <strong>un solo producto</strong> (ej. “Frappé de caramelo”) con el precio <strong>más bajo</strong>.</li>" +
-            "<li>Debajo del producto toca <strong>⚙️ ¿El cliente elige algo?</strong> y luego <strong>📏 Tamaños</strong> o <strong>🍦 Con / sin chantilly</strong>.</li>" +
+            "<li>Debajo del producto toca <strong>¿El cliente elige algo?</strong> y luego <strong>Tamaños</strong> o <strong>Con / sin chantilly</strong>.</li>" +
             "<li>Escribe el nombre de cada opción y, en <strong>+ $</strong>, cuánto <strong>más</strong> cuesta (ej. Grande + $3.000). Si cuesta lo mismo, déjalo vacío.</li>" +
-            "<li>Debajo verás <strong>👀 El cliente ve</strong> con el precio final de cada opción. Puedes agregar tamaños y chantilly en el mismo producto.</li>" +
+            "<li>Debajo verás <strong>El cliente ve</strong> con el precio final de cada opción. Puedes agregar tamaños y chantilly en el mismo producto.</li>" +
           "</ol>" +
         "</details>" +
       "</details>";
@@ -373,12 +386,12 @@
         '<p class="logo-ed__ayuda" id="logoEdAyuda"></p>' +
 
         '<div class="logo-ed__rapidos">' +
-          '<button type="button" class="logo-ed__rapido" data-logo-ajustar="completa">🖼️ Que se vea completa</button>' +
-          '<button type="button" class="logo-ed__rapido" data-logo-ajustar="llenar">⬛ Llenar el marco</button>' +
+          '<button type="button" class="logo-ed__rapido" data-logo-ajustar="completa">Que se vea completa</button>' +
+          '<button type="button" class="logo-ed__rapido" data-logo-ajustar="llenar">Llenar el marco</button>' +
         "</div>" +
 
         '<div class="logo-ed__fila">' +
-          '<span class="logo-ed__lbl">🔍 Tamaño</span>' +
+          '<span class="logo-ed__lbl">Tamaño</span>' +
           '<button type="button" class="logo-ed__btn" data-logo-zoom="-5" aria-label="Más pequeña">−</button>' +
           '<input type="range" id="logoZoom" min="' + Math.round(LogoGhost.ZMIN * 100) + '" max="' + Math.round(LogoGhost.ZMAX * 100) + '" step="1" aria-label="Tamaño de la foto en el marco" />' +
           '<button type="button" class="logo-ed__btn" data-logo-zoom="5" aria-label="Más grande">+</button>' +
@@ -386,7 +399,7 @@
         "</div>" +
 
         '<div class="logo-ed__fila" id="logoFondoFila">' +
-          '<span class="logo-ed__lbl">🎨 Fondo</span>' +
+          '<span class="logo-ed__lbl">Fondo</span>' +
           '<label class="logo-ed__color"><input type="color" id="logoFondo" value="' + esc(p.b || "#111111") + '" /> <span>Elegir color</span></label>' +
           '<button type="button" class="btn-link" data-logo-fondo-auto>Color de la foto</button>' +
         "</div>" +
@@ -426,7 +439,7 @@
     var m = marcoActual(r);
     var ay = document.getElementById("logoEdAyuda");
     if (ay) ay.innerHTML = "Estás acomodando el marco <strong>" + (_marcoLogo === "carta" ? "de tu carta" : "de la lista") +
-      "</strong> (toca el otro para cambiar). 👆 <strong>Arrastra</strong> la foto para moverla; para agrandarla o achicarla usa " +
+      "</strong> (toca el otro para cambiar). <strong>Arrastra</strong> la foto para moverla; para agrandarla o achicarla usa " +
       "<strong>dos dedos</strong>, la <strong>rueda del mouse</strong> o la barra.";
     var zt = document.getElementById("logoZoomTxt"); if (zt) zt.textContent = Math.round(m.z * 100) + "%";
     var z = document.getElementById("logoZoom"); if (z) z.value = Math.round(m.z * 100);
@@ -601,7 +614,7 @@
       (r.logo ? logoEditorHTML(r) : '<div class="foto-preview" id="fotoPreview">Tu logo o una foto del local (opcional)</div>') +
       '<div class="inline-actions" style="margin-bottom:14px">' +
         '<label class="btn-primary" style="cursor:pointer">' +
-          '<span id="subirTxt">📷 ' + (r.logo ? "Cambiar foto" : "Subir foto") + "</span>" +
+          '<span id="subirTxt">' + (r.logo ? "Cambiar foto" : "Subir foto") + "</span>" +
           '<input type="file" id="fotoInput" accept="image/*" hidden />' +
         "</label>" +
         (r.logo ? '<button type="button" class="btn-danger" data-quitar-foto>Quitar foto</button>' : "") +
@@ -616,14 +629,14 @@
       campoTextarea("Descripción", "desc", r.desc, "Frase corta sobre el restaurante") +
       // WhatsApp propio para recibir los pedidos (si está vacío, llegan a Servicios Ghost).
       '<div class="field campo-wa">' +
-        '<label class="field__label" for="campoWhatsapp">📲 WhatsApp para recibir tus pedidos <span class="muted">(opcional)</span></label>' +
+        '<label class="field__label" for="campoWhatsapp">WhatsApp para recibir tus pedidos <span class="muted">(opcional)</span></label>' +
         '<input class="field__input" id="campoWhatsapp" data-campo="whatsapp" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" value="' +
           esc(r.whatsapp ? String(r.whatsapp).replace(/^57(?=3\d{9}$)/, "") : "") + '" placeholder="Ej: 321 428 6626" />' +
         '<p class="muted campo-wa__ayuda" id="campoWhatsappAyuda">' + ayudaWhatsapp(r.whatsapp) + "</p>" +
       "</div>" +
       // Datos de transferencia: se los ve el cliente cuando elige "Transferencia".
       '<div class="field campo-transferencia">' +
-        '<label class="field__label" for="campoTransferencia">💳 Datos para transferencia <span class="muted">(opcional)</span></label>' +
+        '<label class="field__label" for="campoTransferencia">Datos para transferencia <span class="muted">(opcional)</span></label>' +
         '<textarea class="field__textarea" id="campoTransferencia" data-campo="transferencia" rows="3" maxlength="400" ' +
           'placeholder="Nequi: 300 123 4567&#10;Bancolombia: cuenta 123-4567890">' + esc(r.transferencia || "") + "</textarea>" +
         '<p class="muted">El cliente ve estos datos al elegir <strong>Transferencia</strong> como forma de pago. ' +
@@ -651,7 +664,7 @@
 
   /* ------------------- Categorías de la carta --------------------- */
   var catActiva = 0;
-  var CATEGORIAS_SUGERIDAS = ["🍽️ Platos fuertes", "🥗 Entradas", "🍔 Hamburguesas", "🍕 Pizzas", "🌭 Comidas rápidas", "🥤 Bebidas", "🍰 Postres", "🍟 Acompañamientos", "🍳 Desayunos"];
+  var CATEGORIAS_SUGERIDAS = ["Platos fuertes", "Entradas", "Hamburguesas", "Pizzas", "Comidas rápidas", "Bebidas", "Postres", "Acompañamientos", "Desayunos"];
   function categoriasPieHTML(r) {
     var sugeridas = CATEGORIAS_SUGERIDAS.filter(function (c) {
       return !r.carta.some(function (sc) { return (sc.sec || "").toLowerCase() === c.toLowerCase(); });
@@ -693,7 +706,7 @@
     }).join("");
     var activo = !!r.horario;
     return '<details class="editor-section hor"' + (activo ? " open" : "") + ">" +
-        '<summary class="editor-section__title">🕒 Horario de atención ' +
+        '<summary class="editor-section__title">Horario de atención ' +
           '<span class="muted" style="font-weight:500">' + (activo ? "(se abre y cierra solo)" : "(opcional)") + "</span></summary>" +
         '<p class="muted" style="font-size:.82rem;margin:8px 0">Marca los días que abre. Si cierra después de medianoche, ' +
           "pon la hora de cierre normal (ej. 6:00 p. m. a 2:00 a. m.). Hora de Colombia.</p>" +
@@ -758,9 +771,9 @@
     var visible = r.visible !== false;
     return '<div class="publicar' + (visible ? " publicar--on" : "") + '">' +
         '<label class="publicar__switch"><input type="checkbox" id="campoVisible"' + (visible ? " checked" : "") + ' /> ' +
-          "<span><strong>" + (visible ? "✅ Publicado en la tienda" : "🙈 Oculto: aún no sale en la tienda") + "</strong>" +
+          "<span><strong>" + (visible ? "Publicado en la tienda" : "Oculto: aún no sale en la tienda") + "</strong>" +
           "<small>" + (visible ? "Los clientes ven este negocio y pueden pedir." : "Organiza tu carta con calma. Cuando esté lista, marca esta casilla y pulsa Guardar.") + "</small></span></label>" +
-        '<a class="btn-copy btn-sm" href="' + esc(urlVistaPrevia(r.id)) + '" target="_blank" rel="noopener">👁️ Ver cómo se ve</a>' +
+        '<a class="btn-copy btn-sm" href="' + esc(urlVistaPrevia(r.id)) + '" target="_blank" rel="noopener">Ver cómo se ve</a>' +
       "</div>";
   }
 
@@ -769,7 +782,7 @@
     var abierto = r._esNuevo || r._importTexto || r._importMsg;
     return (
       '<details class="importar"' + (abierto ? " open" : "") + ">" +
-        '<summary class="importar__summary">📋 Pegar carta (se llena sola)</summary>' +
+        '<summary class="importar__summary">Pegar carta (se llena sola)</summary>' +
         '<div class="importar__body">' +
           '<ol class="importar__pasos muted">' +
             "<li>Toca <strong>“Copiar prompt”</strong> y pégalo en ChatGPT junto con la foto del menú.</li>" +
@@ -779,10 +792,10 @@
           '<textarea class="field__textarea importar__texto" id="importTexto" rows="9" placeholder="NOMBRE: …&#10;CATEGORÍA: …&#10;&#10;[Hamburguesas]&#10;Sencilla | Carne, queso y vegetales | 12000&#10;Doble carne || 15000">' +
             esc(r._importTexto || "") + "</textarea>" +
           '<div class="inline-actions">' +
-            '<button type="button" class="btn-primary" data-import="reemplazar">✨ Llenar carta</button>' +
+            '<button type="button" class="btn-primary" data-import="reemplazar">Llenar carta</button>' +
             (r.carta && r.carta.length
               ? '<button type="button" class="btn-copy" data-import="agregar">+ Agregar a la carta actual</button>' : "") +
-            '<button type="button" class="btn-copy" data-copiar-prompt>📄 Copiar prompt para ChatGPT</button>' +
+            '<button type="button" class="btn-copy" data-copiar-prompt>Copiar prompt para ChatGPT</button>' +
           "</div>" +
           '<div class="importar__msg" id="importMsg">' + (r._importMsg || "") + "</div>" +
         "</div>" +
@@ -839,10 +852,10 @@
     if (d.almuerzo) { d.almuerzo.fecha = hoyISO(); r.almuerzo = d.almuerzo; }
     if (d.desayuno) { d.desayuno.fecha = hoyISO(); r.desayuno = d.desayuno; }
 
-    var msg = "✅ Listo: " + d.carta.length + " secciones y " + nPlatos + " platos" +
+    var msg = "Listo: " + d.carta.length + " secciones y " + nPlatos + " platos" +
       (d.almuerzo ? " + almuerzo del día" : "") + (d.desayuno ? " + desayuno del día" : "") + ". Revisa abajo y pulsa <strong>Guardar cambios</strong>.";
     if (res.avisos.length) {
-      msg += '<div class="importar__avisos">⚠️ Revisa:<ul>' +
+      msg += '<div class="importar__avisos">Revisa:<ul>' +
         res.avisos.slice(0, 10).map(function (a) { return "<li>" + esc(a) + "</li>"; }).join("") +
         (res.avisos.length > 10 ? "<li>… y " + (res.avisos.length - 10) + " más</li>" : "") + "</ul></div>";
     }
@@ -881,8 +894,8 @@
 
   function ayudaWhatsapp(v) {
     var n = window.Store && window.Store.normalizarWhatsapp ? window.Store.normalizarWhatsapp(v) : "";
-    if (n) return "✅ Los pedidos de este negocio le llegan directo a <strong>+" + esc(n.replace(/^(\d{2})(\d{3})(\d{3})(\d+)$/, "$1 $2 $3 $4")) + "</strong> por WhatsApp.";
-    if (String(v || "").replace(/\D/g, "")) return "⚠️ Ese número no es válido. Escribe un celular colombiano de 10 dígitos que empiece por 3 (ej. 321 428 6626).";
+    if (n) return "Los pedidos de este negocio le llegan directo a <strong>+" + esc(n.replace(/^(\d{2})(\d{3})(\d{3})(\d+)$/, "$1 $2 $3 $4")) + "</strong> por WhatsApp.";
+    if (String(v || "").replace(/\D/g, "")) return "Ese número no es válido. Escribe un celular colombiano de 10 dígitos que empiece por 3 (ej. 321 428 6626).";
     return "Si lo dejas vacío, los pedidos le llegan a Servicios Ghost y nosotros te avisamos.";
   }
   document.addEventListener("input", function (e) {
@@ -961,7 +974,7 @@
             ordenHTML("sec", String(idx), idx, editando.carta.length, "sección") +
           "</div>" +
           '<div data-platos="' + idx + '">' + platos +
-            (n ? "" : '<p class="muted cat-vacia">Esta categoría aún no tiene productos. Agrega el primero 👇</p>') + "</div>" +
+            (n ? "" : '<p class="muted cat-vacia">Esta categoría aún no tiene productos. Agrega el primero </p>') + "</div>" +
           '<button type="button" class="btn-primary cat-add-prod" data-add-plato="' + idx + '">+ Agregar producto</button>' +
           adicionesSeccionHTML(sec, idx) +
         "</div>" +
@@ -977,7 +990,7 @@
     var n = lista.filter(function (a) { return a.n; }).length;
     return (
       '<details class="plato-opc sec-adic"' + (lista.length ? " open" : "") + ' data-ad="' + idx + '">' +
-        "<summary>➕ Adiciones de esta sección <span class=\"muted\">(queso extra, tocineta…)</span>" + (n ? " · " + n : "") + "</summary>" +
+        "<summary>Adiciones de esta sección <span class=\"muted\">(queso extra, tocineta…)</span>" + (n ? " · " + n : "") + "</summary>" +
         '<p class="muted plato-opc__ayuda" style="margin-top:0">El cliente puede marcar las que quiera en <strong>cualquier producto de esta sección</strong>, y cada una suma su precio.</p>' +
         lista.map(function (a, oi) { return filaOpcionHTML("data-ad-o", a, 'data-ad-del="' + idx + "|" + oi + '"'); }).join("") +
         '<div class="inline-actions">' +
@@ -1013,19 +1026,19 @@
           '<label class="agotado-check" title="Se guarda en la carta, pero el cliente no lo ve"><input type="checkbox" data-plato-oculto' +
             (it.oculto ? " checked" : "") + " /> Oculto</label>" +
         "</div>" +
-        (it.p > 0 || !it.n ? "" : '<span class="falta-precio">⚠️ Falta el precio</span>') +
+        (it.p > 0 || !it.n ? "" : '<span class="falta-precio">Falta el precio</span>') +
         '<input class="field__input" data-plato-d="' + si + "-" + pi + '" value="' + esc(it.d || "") +
           '" placeholder="Descripción corta (opcional)" aria-label="Descripción" />' +
         '<div class="plato-foto">' +
           (it.foto ? '<img src="' + esc(it.foto) + '" alt="" loading="lazy" />' : "") +
           '<input type="hidden" data-plato-foto="' + si + "-" + pi + '" value="' + esc(it.foto || "") + '" />' +
           '<label class="btn-copy btn-sm" style="cursor:pointer">' +
-            '<span data-plato-foto-txt="' + si + "-" + pi + '">' + (it.foto ? "📷 Cambiar foto" : "📷 Foto del plato") + "</span>" +
+            '<span data-plato-foto-txt="' + si + "-" + pi + '">' + (it.foto ? "Cambiar foto" : "Foto del plato") + "</span>" +
             '<input type="file" accept="image/*" hidden data-plato-foto-input="' + si + "-" + pi + '" />' +
           "</label>" +
           (it.foto ? '<button type="button" class="btn-danger btn-sm" data-plato-foto-quitar="' + si + "-" + pi + '">Quitar</button>' : "") +
         "</div>" +
-        '<details class="plato-mas"><summary>⚙️ Más opciones <span class="muted">(etiqueta, tamaños, mensaje, orden)</span></summary>' +
+        '<details class="plato-mas"><summary>Más opciones <span class="muted">(etiqueta, tamaños, mensaje, orden)</span></summary>' +
           '<div class="orden-fila"><span class="muted">Posición ' + (pi + 1) + " de " + editando.carta[si].items.length + "</span>" +
             ordenHTML("plato", si + "-" + pi, pi, editando.carta[si].items.length, "producto") +
           "</div>" +
@@ -1038,16 +1051,16 @@
   }
 
   // Mensaje en el producto: el negocio decide si se muestra o no.
-  var MENSAJES_LISTOS = ["🔥 El más pedido", "⭐ Recomendado", "🆕 Nuevo", "🌶️ Picante", "🌱 Vegetariano", "🏠 Hecho en casa", "⏱️ Tarda un poco más", "🎉 Promoción"];
+  var MENSAJES_LISTOS = ["El más pedido", "Recomendado", "Nuevo", "Picante", "Vegetariano", "Hecho en casa", "Tarda un poco más", "Promoción"];
   function platoMensajeHTML(it, key) {
     var m = it.msg && it.msg.texto ? it.msg : null;
     var on = m ? m.mostrar !== false : true;
     return '<details class="plato-opc plato-msg plato-extra"' + (m ? " open" : "") + ' data-msg-box="' + key + '">' +
-        extraSummary("🏷", "Etiqueta en la carta", "Ej. 🔥 El más pedido, 🆕 Nuevo",
+        extraSummary("Etiqueta en la carta", "Ej. El más pedido, Nuevo",
           m ? (on ? chip("Se muestra", "on") : chip("Oculta")) : chip("Sin etiqueta")) +
         '<div class="plato-extra__body">' +
         '<label class="plato-msg__on"><input type="checkbox" data-plato-msg-on' + (on ? " checked" : "") + " /> Mostrarlo a los clientes</label>" +
-        '<input class="field__input" data-plato-msg maxlength="60" value="' + esc(m ? m.texto : "") + '" placeholder="Ej: 🔥 El más pedido · Solo fines de semana · Pídelo bien frío" aria-label="Mensaje en el producto" />' +
+        '<input class="field__input" data-plato-msg maxlength="60" value="' + esc(m ? m.texto : "") + '" placeholder="Ej: El más pedido · Solo fines de semana · Pídelo bien frío" aria-label="Mensaje en el producto" />' +
         '<div class="op-plantillas"><span class="muted">Ideas:</span>' +
           MENSAJES_LISTOS.map(function (t) { return '<button type="button" class="btn-copy btn-sm" data-msg-listo="' + esc(t) + '">' + esc(t) + "</button>"; }).join("") +
         "</div>" +
@@ -1057,14 +1070,13 @@
   // Mensaje en vaso o tarjeta: el negocio decide en qué productos el cliente
   // puede escribir un mensaje (bebidas, tortas…) y cuántas letras caben.
   var DED_MAX_DEF = 100, DED_MAX_TOPE = 500;
-  var DED_LISTOS = [{ t: "🥤 Vaso pequeño", n: 30 }, { t: "🥤 Vaso grande", n: 60 }, { t: "💌 Tarjeta", n: 150 }];
+  var DED_LISTOS = [{ t: "Vaso pequeño", n: 30 }, { t: "Vaso grande", n: 60 }, { t: "Tarjeta", n: 150 }];
   function dedSub(on, n) { return on ? "El cliente puede escribir hasta " + n + " letras" : "Apagado · el cliente no ve esta opción"; }
   function platoDedicatoriaHTML(it) {
     var on = !!(it.ded && it.ded.max > 0);
     var max = on ? it.ded.max : DED_MAX_DEF;
     return '<div class="plato-extra plato-ded' + (on ? " plato-ded--on" : "") + '" data-ded-box>' +
         '<label class="plato-extra__head">' +
-          '<span class="plato-extra__ico" aria-hidden="true">💌</span>' +
           '<span class="plato-extra__txt"><strong>Mensaje en vaso o tarjeta</strong><small data-ded-sub>' + dedSub(on, max) + "</small></span>" +
           '<span class="disp-toggle"><input type="checkbox" data-plato-ded-on' + (on ? " checked" : "") + ' aria-label="Permitir mensaje en vaso o tarjeta" /><span class="disp-switch"></span></span>' +
         "</label>" +
@@ -1105,10 +1117,9 @@
     });
   });
 
-  // Encabezado común de las secciones de un producto: ícono, título, ayuda y estado.
-  function extraSummary(ico, titulo, sub, estado) {
+  // Encabezado común de las secciones de un producto: título, ayuda y estado.
+  function extraSummary(titulo, sub, estado) {
     return '<summary class="plato-extra__head">' +
-      '<span class="plato-extra__ico" aria-hidden="true">' + ico + "</span>" +
       '<span class="plato-extra__txt"><strong>' + esc(titulo) + "</strong><small>" + esc(sub) + "</small></span>" +
       (estado || "") + '<span class="plato-extra__flecha" aria-hidden="true">›</span>' +
     "</summary>";
@@ -1129,10 +1140,10 @@
 
   // Opciones que elige el cliente (tamaño, sabor, salsa…): sin códigos, con casillas.
   var PLANTILLAS_OPC = {
-    tamano: { t: "📏 Tamaños", g: { nombre: "Tamaño", opciones: [{ n: "Pequeño" }, { n: "Mediano" }, { n: "Grande" }] } },
-    chantilly: { t: "🍦 Con / sin chantilly", g: { nombre: "Chantilly", opciones: [{ n: "Sin chantilly" }, { n: "Con chantilly" }] } },
-    salsa: { t: "🥫 Salsas", g: { nombre: "Salsa", opciones: [{ n: "" }, { n: "" }] } },
-    otro: { t: "➕ Otra cosa", g: { nombre: "", opciones: [{ n: "" }, { n: "" }] } },
+    tamano: { t: "Tamaños", g: { nombre: "Tamaño", opciones: [{ n: "Pequeño" }, { n: "Mediano" }, { n: "Grande" }] } },
+    chantilly: { t: "Con / sin chantilly", g: { nombre: "Chantilly", opciones: [{ n: "Sin chantilly" }, { n: "Con chantilly" }] } },
+    salsa: { t: "Salsas", g: { nombre: "Salsa", opciones: [{ n: "" }, { n: "" }] } },
+    otro: { t: "Otra cosa", g: { nombre: "", opciones: [{ n: "" }, { n: "" }] } },
   };
 
   function editarFilasOpciones(btn) {
@@ -1163,7 +1174,7 @@
     if (vacio && !btn.hasAttribute("data-po-del-o") && !btn.hasAttribute("data-po-del-g") && !btn.hasAttribute("data-ad-del")) vacio.focus({ preventScroll: true });
   }
 
-  // "👀 El cliente ve" se actualiza mientras escribe.
+  // "El cliente ve" se actualiza mientras escribe.
   function refrescarVistaOpc(el) {
     var pEl = el.closest("[data-plato]");
     if (!pEl) return;
@@ -1172,7 +1183,7 @@
     pEl.querySelectorAll("[data-po-g]").forEach(function (gEl, gi) {
       var v = gEl.querySelector("[data-po-vista]");
       var txt = vistaOpcTexto(base, grupos[gi] || {});
-      if (v) v.textContent = txt ? "👀 El cliente ve: " + txt : "";
+      if (v) v.textContent = txt ? "El cliente ve: " + txt : "";
     });
   }
   document.addEventListener("input", function (e) {
@@ -1205,7 +1216,7 @@
     var grupos = Array.isArray(it.opciones) ? it.opciones : [];
     var base = Number(it.p) || 0;
     var html = '<details class="plato-opc plato-extra"' + (grupos.length ? " open" : "") + ' data-po="' + key + '">' +
-      extraSummary("⚙", "¿El cliente elige algo?", "Tamaño, sabor, salsa…",
+      extraSummary("¿El cliente elige algo?", "Tamaño, sabor, salsa…",
         grupos.length ? chip(grupos.map(function (g) { return g.nombre || "Opción"; }).join(" · "), "on") : chip("No")) +
       '<div class="plato-extra__body">';
     grupos.forEach(function (g, gi) {
@@ -1217,7 +1228,7 @@
         "</div>" +
         (g.opciones || []).map(function (o, oi) { return filaOpcionHTML("data-po-o", o, 'data-po-del-o="' + k + "|" + oi + '"'); }).join("") +
         '<button type="button" class="btn-copy btn-sm" data-po-add-o="' + k + '">+ Otra opción</button>' +
-        '<p class="op-vista" data-po-vista>' + (vistaOpcTexto(base, g) ? "👀 El cliente ve: " + esc(vistaOpcTexto(base, g)) : "") + "</p>" +
+        '<p class="op-vista" data-po-vista>' + (vistaOpcTexto(base, g) ? "El cliente ve: " + esc(vistaOpcTexto(base, g)) : "") + "</p>" +
       "</div>";
     });
     html += '<div class="op-plantillas"><span class="muted">' + (grupos.length ? "Agregar otra:" : "Agregar:") + "</span>" +
@@ -1304,22 +1315,22 @@
     var df = diferenciasCarta(r.carta, c.carta);
     var bajanACero = df.precios.filter(function (x) { return x.de > 0 && x.a === 0; });
     var lineas = ["Carta de " + r.nombre.toUpperCase() + " (solo este restaurante).", ""];
-    if (df.nuevos.length) lineas.push("➕ Se agregan " + df.nuevos.length + ": " + lista(df.nuevos, 4));
-    if (df.precios.length) lineas.push("💲 Cambian " + df.precios.length + " precios: " + lista(df.precios.map(function (x) {
+    if (df.nuevos.length) lineas.push("Se agregan " + df.nuevos.length + ": " + lista(df.nuevos, 4));
+    if (df.precios.length) lineas.push("Cambian " + df.precios.length + " precios: " + lista(df.precios.map(function (x) {
       return x.n + " " + (x.de ? money(x.de) : "$0") + " → " + (x.a ? money(x.a) : "$0"); }), 4));
-    if (df.textos) lineas.push("✏️ Cambian nombres o descripciones de " + df.textos + " productos");
-    if (df.quitados.length) lineas.push("➖ Se QUITAN " + df.quitados.length + ": " + lista(df.quitados, 4));
+    if (df.textos) lineas.push("Cambian nombres o descripciones de " + df.textos + " productos");
+    if (df.quitados.length) lineas.push("Se QUITAN " + df.quitados.length + ": " + lista(df.quitados, 4));
     if (!df.nuevos.length && !df.precios.length && !df.textos && !df.quitados.length) lineas.push("Solo cambian secciones u opciones.");
     lineas.push("");
     if (df.quitados.length || bajanACero.length) {
-      lineas.push("⚠️ OJO: la copia del panel tiene productos o precios que la carta nueva no tiene. " +
+      lineas.push("OJO: la copia del panel tiene productos o precios que la carta nueva no tiene. " +
         "Si los agregaste o corregiste tú desde el panel, se perderán. En ese caso toca Cancelar.");
       lineas.push("");
     }
     lineas.push("Se conservan: fotos, agotados, mensajes, adiciones, horario, portada, menús del día y si está abierto.");
     lineas.push("¿Usar la carta nueva?");
     if (!confirm(lineas.join("\n"))) return;
-    if (df.quitados.length && !confirm("⚠️ Segunda confirmación: se van a BORRAR " + df.quitados.length +
+    if (df.quitados.length && !confirm("Segunda confirmación: se van a BORRAR " + df.quitados.length +
       " productos de " + r.nombre + " (" + lista(df.quitados, 3) + ").\n\nSi el negocio los subió desde su panel, se pierden. ¿Seguro?")) return;
     // Fotos y agotados de la copia actual, por id de plato.
     var previos = {};
@@ -1483,7 +1494,7 @@
           toast("Foto subida ✓");
         } catch (ex) {
           toast("No se pudo subir: " + (ex && ex.message ? ex.message : "error"), true);
-          txt.textContent = "📷 Subir foto";
+          txt.textContent = "Subir foto";
         }
       });
     }
@@ -1495,11 +1506,11 @@
   var elAlmBody = $("#almSheetBody");
   var almEditando = null; // restaurante cuyo menú se está publicando
   var MENUS_ADM = {
-    desayuno: { campo: "desayuno", titulo: "Desayuno del día", emoji: "🍳", nombre: "desayuno",
+    desayuno: { campo: "desayuno", titulo: "Desayuno del día", nombre: "desayuno",
       ejemploDesc: "Ej: Calentado, huevos al gusto, arepa y bebida caliente",
       ejemploOpc: "Huevos: Pericos, Revueltos, Fritos&#10;Acompañante: Arepa, Pan, Calentado&#10;Bebida: Chocolate, Café con leche, Jugo de naranja (precio=9000)",
       ejemploPrecio: "Ej: 8000" },
-    almuerzo: { campo: "almuerzo", titulo: "Almuerzo del día", emoji: "🍲", nombre: "almuerzo",
+    almuerzo: { campo: "almuerzo", titulo: "Almuerzo del día", nombre: "almuerzo",
       ejemploDesc: "Ej: Sopa, arroz, principio, proteína, ensalada y jugo",
       ejemploOpc: "Sopa: Sancocho, Ajiaco&#10;Proteína: Pollo frito, Res, Cerdo (agotado)&#10;Principio: Fríjol, Lenteja&#10;Bebida: Limonada, Jugo de mango",
       ejemploPrecio: "Ej: 13000" },
@@ -1520,7 +1531,7 @@
         var M = MENUS_ADM[t];
         var n = restaurantes.filter(function (r) { return menuHoy(r, t); }).length;
         return '<button type="button" class="tab-mini' + (t === tipoAdm ? " tab-mini--on" : "") + '" data-tipo-menu="' + t + '">' +
-          M.emoji + " " + (t === "desayuno" ? "Desayunos" : "Almuerzos") + (n ? " · " + n + " hoy" : "") + "</button>";
+          (t === "desayuno" ? "Desayunos" : "Almuerzos") + (n ? " · " + n + " hoy" : "") + "</button>";
       }).join("");
     }
     if (!restaurantes.length) {
@@ -1537,7 +1548,7 @@
       var a = r[M.campo] || {};
       var hoy = menuHoy(r, tipoAdm);
       var estado = hoy
-        ? '<span class="estado-badge estado-badge--entregado">✅ Publicado hoy</span>'
+        ? '<span class="estado-badge estado-badge--entregado">Publicado hoy</span>'
         : (a.fecha ? '<span class="estado-badge estado-badge--cancelado">Último: ' + esc(a.fecha) + "</span>"
                    : '<span class="estado-badge estado-badge--preparando">Sin publicar</span>');
       var resumen = hoy ? esc((a.titulo || M.titulo) + (a.precio ? " · " + money(a.precio) : "")) : "";
@@ -1570,7 +1581,7 @@
     almEditando._tipoMenu = tipoAdm;
     var a = almEditando[M.campo] || {};
     var opciones = window.Importar ? window.Importar.opcionesATexto(a.grupos || []) : "";
-    $("#almSheetTitle").textContent = M.emoji + " " + (tipoAdm === "desayuno" ? "Desayuno" : "Almuerzo") + " de hoy · " + r.nombre;
+    $("#almSheetTitle").textContent = (tipoAdm === "desayuno" ? "Desayuno" : "Almuerzo") + " de hoy · " + r.nombre;
     var faltaColumna = tipoAdm === "desayuno" && window.Store.columnasFaltantes().indexOf("desayuno") !== -1;
     elAlmBody.innerHTML =
       (faltaColumna ? '<p class="aviso-sql aviso-sql--inline">Para guardar desayunos falta un paso en Supabase: mira el aviso amarillo de arriba.</p>' : "") +
@@ -1593,22 +1604,22 @@
         '<p class="muted" style="font-size:.82rem;margin-top:6px">Formato: <code>Grupo: opción, opción</code>. ' +
           "Marca <code>(agotado)</code> si se acabó, o <code>(precio=10000)</code> si esa opción cambia el precio. " +
           "Si no hay opciones, déjalo vacío.</p>" +
-        '<p class="muted" style="font-size:.82rem;margin-top:4px">👌 El cliente puede <strong>dejar sin marcar</strong> lo que no quiera ' +
+        '<p class="muted" style="font-size:.82rem;margin-top:4px">El cliente puede <strong>dejar sin marcar</strong> lo que no quiera ' +
           "(ej. sin principio) y en el pedido sale “Sin principio”. Si un grupo se debe escoger sí o sí, escribe " +
           "<code>(obligatorio)</code> después del nombre: <code>Proteína (obligatorio): Pollo, Res</code>.</p>" +
       "</div>" +
       '<input type="hidden" id="pubFoto" value="' + esc(a.foto || "") + '" />' +
       '<div class="actions">' +
-        '<button type="button" class="btn-primary" id="btnPublicarAlm">✅ Publicar para hoy</button>' +
+        '<button type="button" class="btn-primary" id="btnPublicarAlm">Publicar para hoy</button>' +
       "</div>";
     elAlmSheet.hidden = false;
     document.body.classList.add("no-scroll");
   }
 
   function pubFotoHTML(foto) {
-    return (foto ? '<img src="' + esc(foto) + '" alt="" />' : '<div class="pub-foto__vacia">📷 Foto del plato de hoy (opcional)<br><small>Con foto se vende más y puede salir en “Recomendado”.</small></div>') +
+    return (foto ? '<img src="' + esc(foto) + '" alt="" />' : '<div class="pub-foto__vacia">Foto del plato de hoy (opcional)<br><small>Con foto se vende más y puede salir en “Recomendado”.</small></div>') +
       '<div class="inline-actions">' +
-        '<label class="btn-copy btn-sm" style="cursor:pointer"><span id="pubFotoTxt">' + (foto ? "📷 Cambiar foto" : "📷 Subir foto") + "</span>" +
+        '<label class="btn-copy btn-sm" style="cursor:pointer"><span id="pubFotoTxt">' + (foto ? "Cambiar foto" : "Subir foto") + "</span>" +
           '<input type="file" accept="image/*" hidden id="pubFotoInput" /></label>' +
         (foto ? '<button type="button" class="btn-danger btn-sm" data-pub-foto-quitar>Quitar foto</button>' : "") +
       "</div>";
@@ -1624,7 +1635,7 @@
       toast("Foto lista ✓ (pulsa Publicar)");
     } catch (ex) {
       toast("No se pudo subir la foto: " + (ex && ex.message ? ex.message : "error"), true);
-      if (txt) txt.textContent = "📷 Subir foto";
+      if (txt) txt.textContent = "Subir foto";
     }
   }
 
@@ -1640,7 +1651,7 @@
     await window.Store.guardar(r, { soloActualizar: esAliado() });
     var faltan = window.Store.columnasFaltantes();
     if (faltan.indexOf("desayuno") !== -1 && r.desayuno && r.desayuno.activo) {
-      toast("⚠️ El desayuno no se guardó: falta ejecutar la línea de SQL del aviso amarillo.", true);
+      toast("El desayuno no se guardó: falta ejecutar la línea de SQL del aviso amarillo.", true);
     } else {
       toast(msgOk);
     }
@@ -1682,12 +1693,12 @@
     btn.disabled = true;
     btn.innerHTML = '<span class="spinner"></span>Publicando…';
     try {
-      await guardarRestauranteAlm(r, M.emoji + " " + (tipo === "desayuno" ? "Desayuno" : "Almuerzo") + " publicado para hoy ✓");
+      await guardarRestauranteAlm(r, (tipo === "desayuno" ? "Desayuno" : "Almuerzo") + " publicado para hoy ✓");
       cerrarPublicarAlmuerzo();
     } catch (ex) {
       toast(mensajeErrorGuardar(ex), true);
       btn.disabled = false;
-      btn.textContent = "✅ Publicar para hoy";
+      btn.textContent = "Publicar para hoy";
     }
   }
 
@@ -1753,13 +1764,13 @@
   function tileWa(r) {
     var n = window.Store.normalizarWhatsapp(r.whatsapp);
     return '<button type="button" class="tile' + (n ? " tile--on" : "") + '" data-editar="' + esc(r.id) + '" data-ir-wa>' +
-      '<span class="tile__ico" aria-hidden="true">📲</span><strong>WhatsApp de pedidos</strong><small>' +
+      '<span class="tile__ico">' + gaIcon("phone") + '</span><strong>WhatsApp de pedidos</strong><small>' +
       (n ? "Tus pedidos te llegan al " + esc(n.replace(/^57/, "")) : "Pon tu número y recibe tus pedidos directo") + "</small></button>";
   }
 
   function tile(ico, titulo, detalle, attr, valor, destacado) {
     return '<button type="button" class="tile' + (destacado ? " tile--on" : "") + '" ' + attr + '="' + esc(valor) + '">' +
-      '<span class="tile__ico" aria-hidden="true">' + ico + "</span>" +
+      '<span class="tile__ico">' + gaIcon(ico) + "</span>" +
       "<strong>" + esc(titulo) + "</strong><small>" + esc(detalle) + "</small></button>";
   }
 
@@ -1767,14 +1778,14 @@
     var items = (r.carta || []).flatMap(function(sec){return sec.items || [];});
     var foto = items.find(function(it){return it.foto && /manzana.*ginger/i.test(it.n);}) || items.find(function(it){return it.foto && /ginger|latte/i.test(it.n);});
     var abierto = r.abierto !== false, agotados = items.filter(function(it){return it.agotado;}).length;
-    return '<section class="at-home" style="grid-column:1/-1"><div class="at-home-hero"><div class="at-home-copy"><p>ATEMPORAL COFFEE · MI NEGOCIO</p><h1>Bienvenido a tu espacio</h1><p>Gestiona tu carta, tus pedidos y lo que tus clientes ven en Servicios Ghost.</p><button type="button" class="at-home-cta" data-tab-ir="especial">★ Personalizar especial de la semana</button></div>' +
+    return '<section class="at-home" style="grid-column:1/-1"><div class="at-home-hero"><div class="at-home-copy"><p>ATEMPORAL COFFEE · MI NEGOCIO</p><h1>Bienvenido a tu espacio</h1><p>Gestiona tu carta, tus pedidos y lo que tus clientes ven en Servicios Ghost.</p><button type="button" class="at-home-cta" data-tab-ir="especial">Personalizar especial de la semana</button></div>' +
       (foto ? '<img class="at-home-image" src="' + esc(foto.foto) + '" alt="' + esc(foto.n) + '">' : '') + '</div>' +
       '<div class="at-home-kpis"><div class="at-home-kpi"><small>Productos en carta</small><strong>' + items.length + '</strong></div><div class="at-home-kpi"><small>Productos agotados</small><strong>' + agotados + '</strong></div><div class="at-home-kpi"><small>Estado del negocio</small><strong>' + (abierto ? 'Abierto' : 'Cerrado') + '</strong></div></div>' +
       '<div class="tablero__estado' + (abierto ? ' tablero__estado--on' : '') + '"><div><strong>' + (abierto ? 'Recibiendo pedidos' : 'Cerrado temporalmente') + '</strong><small>' + esc(horarioHoyTexto(r)) + '</small></div><button type="button" class="' + (abierto ? 'btn-danger' : 'btn-primary') + '" data-ali-abrir="' + esc(r.id) + '">' + (abierto ? 'Cerrar ahora' : 'Abrir ahora') + '</button></div>' +
       '<h2>Pedidos y clientes</h2><div class="at-home-tools">' +
-      tile("☷","Pedidos","Gestiona tus pedidos en tiempo real","data-tab-ir","pedidos") + tileWa(r) + tile("↗","Compartir mi carta","Enlace y código QR","data-ali-compartir",r.id) + tile("▥","Mis ventas","Consulta pedidos y ventas","data-ali-ventas",r.id) +
+      tile("cart","Pedidos","Gestiona tus pedidos en tiempo real","data-tab-ir","pedidos") + tileWa(r) + tile("share","Compartir mi carta","Enlace y código QR","data-ali-compartir",r.id) + tile("chart","Mis ventas","Consulta pedidos y ventas","data-ali-ventas",r.id) +
       '</div><h2>Tu carta y promociones</h2><div class="at-home-tools">' +
-      tile("◇","Disponibilidad rápida","Precios y productos agotados","data-ali-disp",r.id,agotados>0) + tarjetaEstado(r) + tile("☆","Mi promoción","Destaca una oferta","data-ali-promo",r.id) + tile("♨","Menú del día","Desayunos y almuerzos","data-tab-ir","almuerzos") + tile("✎","Editar mi carta","Fotos, precios y horarios","data-editar",r.id) + tile("★","Especial de la semana","Personaliza tu espacio en portada","data-tab-ir","especial") +
+      tile("bolt","Disponibilidad rápida","Precios y productos agotados","data-ali-disp",r.id,agotados>0) + tarjetaEstado(r) + tile("megaphone","Mi promoción","Destaca una oferta","data-ali-promo",r.id) + tile("cloche","Menú del día","Desayunos y almuerzos","data-tab-ir","almuerzos") + tile("edit","Editar mi carta","Fotos, precios y horarios","data-editar",r.id) + tile("star","Especial de la semana","Personaliza tu espacio en portada","data-tab-ir","especial") +
       '</div><div class="inline-actions"><a class="btn-copy" href="' + esc(urlVistaPrevia(r.id)) + '" target="_blank" rel="noopener">Ver mi carta</a><button type="button" class="btn-copy" data-editar="' + esc(r.id) + '">Editar perfil y portada</button></div></section>';
   }
 
@@ -1783,59 +1794,59 @@
     var agotados = 0;
     (r.carta || []).forEach(function (s) { (s.items || []).forEach(function (it) { if (it.agotado) agotados++; }); });
     var platos = contarPlatos(r);
-    var hoyMenu = (menuHoy(r, "desayuno") ? "🍳 " : "") + (almuerzoHoy(r) ? "🍲 " : "");
+    var hoyMenu = [menuHoy(r, "desayuno") ? "Desayuno" : "", almuerzoHoy(r) ? "Almuerzo" : ""].filter(Boolean).join(" y ");
     var logo = r.logo
       ? LogoGhost.recuadro(r, "negocio-head__logo", { mosaico: true })
       : '<div class="negocio-head__logo negocio-head__logo--vacio" style="background:' + esc(r.color || "#3b82f6") + '">' + esc(iniciales(r.nombre)) + "</div>";
     var portada = r.logo
       ? LogoGhost.recuadro(r, "portada-caja__img", { sinLazy: true })
-      : '<div class="portada-caja__img portada-caja__img--vacia">📷 Aún no tienes foto de portada</div>';
+      : '<div class="portada-caja__img portada-caja__img--vacia">Aún no tienes foto de portada</div>';
     return '<section class="tablero" style="grid-column:1/-1">' +
         // 1) Quién es el negocio y las acciones principales.
         '<header class="negocio-head">' + logo +
           '<div class="negocio-head__info">' +
             '<h3 class="negocio-head__nombre">' + esc(r.nombre) +
-              (r.visible === false ? ' <span class="estado-badge estado-badge--preparando">🙈 Sin publicar</span>' : "") + "</h3>" +
+              (r.visible === false ? ' <span class="estado-badge estado-badge--preparando">Sin publicar</span>' : "") + "</h3>" +
             '<p class="muted negocio-head__meta">' + esc(r.cat) + " · " + platos + (platos === 1 ? " producto" : " productos") +
               (agotados ? ' · <span class="falta-precio">' + agotados + " agotado(s)</span>" : "") + "</p>" +
           "</div>" +
           '<div class="negocio-head__acc">' +
-            '<button type="button" class="btn-primary" data-editar="' + esc(r.id) + '">✏️ Editar mi carta</button>' +
-            '<a class="btn-copy" href="' + esc(urlVistaPrevia(r.id)) + '" target="_blank" rel="noopener">👁️ Ver</a>' +
+            '<button type="button" class="btn-primary" data-editar="' + esc(r.id) + '">Editar mi carta</button>' +
+            '<a class="btn-copy" href="' + esc(urlVistaPrevia(r.id)) + '" target="_blank" rel="noopener">Ver</a>' +
           "</div>" +
         "</header>" +
         // 2) ¿Está recibiendo pedidos ahora?
         '<div class="tablero__estado' + (abierto ? " tablero__estado--on" : "") + '">' +
-          "<div><strong>" + (abierto ? "🟢 Recibiendo pedidos" : "🔴 Cerrado temporalmente") + "</strong>" +
-            "<small>" + esc(horarioHoyTexto(r)) + (r.visible === false ? " · 🙈 Aún no publicado en la tienda" : "") + "</small></div>" +
+          "<div><strong>" + (abierto ? "Recibiendo pedidos" : "Cerrado temporalmente") + "</strong>" +
+            "<small>" + esc(horarioHoyTexto(r)) + (r.visible === false ? " · Aún no publicado en la tienda" : "") + "</small></div>" +
           '<button type="button" class="' + (abierto ? "btn-danger" : "btn-primary") + '" data-ali-abrir="' + esc(r.id) + '">' +
-            (abierto ? "⏸️ Cerrar ahora" : "▶️ Abrir ahora") + "</button>" +
+            (abierto ? "Cerrar ahora" : "Abrir ahora") + "</button>" +
         "</div>" +
         // 3) Portada plegada: no quita espacio en el día a día.
         '<details class="portada-caja"' + (r.logo ? "" : " open") + ">" +
-          '<summary>🖼️ Tu portada <span class="muted">· así la ven tus clientes</span></summary>' +
+          '<summary>Tu portada <span class="muted">· así la ven tus clientes</span></summary>' +
           '<div class="portada-caja__body">' + portada +
-            '<button type="button" class="btn-copy btn-sm" data-editar="' + esc(r.id) + '">' + (r.logo ? "📷 Cambiar o acomodar" : "📷 Subir foto") + "</button>" +
+            '<button type="button" class="btn-copy btn-sm" data-editar="' + esc(r.id) + '">' + (r.logo ? "Cambiar o acomodar" : "Subir foto") + "</button>" +
           "</div>" +
         "</details>" +
         // 4) Herramientas, agrupadas por para qué sirven.
         '<div class="tablero__grupo">' +
           '<h4 class="tablero__rotulo">Pedidos y clientes</h4>' +
           '<div class="tablero__grid">' +
-            tile("📋", "Pedidos", "Mira y avanza los pedidos que llegan", "data-tab-ir", "pedidos") +
+            tile("cart", "Pedidos", "Mira y avanza los pedidos que llegan", "data-tab-ir", "pedidos") +
             tileWa(r) +
-            tile("📲", "Compartir mi carta", "Enlace y código QR para redes y mesas", "data-ali-compartir", r.id) +
-            tile("📊", "Mis ventas", "Pedidos, ventas y lo que más se vende", "data-ali-ventas", r.id) +
+            tile("share", "Compartir mi carta", "Enlace y código QR para redes y mesas", "data-ali-compartir", r.id) +
+            tile("chart", "Mis ventas", "Pedidos, ventas y lo que más se vende", "data-ali-ventas", r.id) +
           "</div>" +
         "</div>" +
         '<div class="tablero__grupo">' +
           '<h4 class="tablero__rotulo">Tu carta</h4>' +
           '<div class="tablero__grid">' +
-            tile("⚡", "Disponibilidad rápida", agotados ? agotados + " agotado(s) · toca para cambiar" : "Marca agotados y ajusta precios en segundos", "data-ali-disp", r.id, agotados > 0) +
+            tile("bolt", "Disponibilidad rápida", agotados ? agotados + " agotado(s) · toca para cambiar" : "Marca agotados y ajusta precios en segundos", "data-ali-disp", r.id, agotados > 0) +
             tarjetaEstado(r) +
-            tile("🔥", "Mi promoción", promoVigente(r) ? "“" + r.promo.texto + "”" + (r.promo.hasta ? " · hasta " + fechaBonita(r.promo.hasta) : "") : "Destaca una oferta en tu tarjeta", "data-ali-promo", r.id, promoVigente(r)) +
-            tile("🍽️", "Menú del día", hoyMenu ? hoyMenu + "publicado hoy" : "Publica tu desayuno o almuerzo de hoy", "data-tab-ir", "almuerzos", !!hoyMenu) +
-            tile("✏️", "Editar mi carta", platos + " productos · fotos, precios y horario", "data-editar", r.id) +
+            tile("megaphone", "Mi promoción", promoVigente(r) ? "“" + r.promo.texto + "”" + (r.promo.hasta ? " · hasta " + fechaBonita(r.promo.hasta) : "") : "Destaca una oferta en tu tarjeta", "data-ali-promo", r.id, promoVigente(r)) +
+            tile("cloche", "Menú del día", hoyMenu ? hoyMenu + ": publicado hoy" : "Publica tu desayuno o almuerzo de hoy", "data-tab-ir", "almuerzos", !!hoyMenu) +
+            tile("edit", "Editar mi carta", platos + " productos · fotos, precios y horario", "data-editar", r.id) +
           "</div>" +
         "</div>" +
       "</section>";
@@ -1854,7 +1865,7 @@
     try {
       await window.Store.guardar(copia, { soloActualizar: esAliado() });
       reemplazarEnMemoria(copia);
-      toast(copia.abierto ? "▶️ " + r.nombre + " ya recibe pedidos" : "⏸️ " + r.nombre + " quedó cerrado");
+      toast(copia.abierto ? r.nombre + " ya recibe pedidos" : r.nombre + " quedó cerrado");
       pintarLista();
     } catch (ex) {
       toast(mensajeErrorGuardar(ex), true);
@@ -1871,7 +1882,7 @@
     var html =
       '<p class="muted" style="margin-top:0">Apaga lo que se te acabó y ajusta precios aquí mismo. <strong>Todo se guarda solo</strong> y se ve en la tienda al instante.</p>' +
       '<div class="disp-barra">' +
-        '<input class="field__input" id="dispBuscar" type="search" placeholder="🔎 Buscar producto…" autocomplete="off" />' +
+        '<input class="field__input" id="dispBuscar" type="search" placeholder="Buscar producto…" autocomplete="off" />' +
         '<span class="disp-estado" id="dispEstado" role="status" aria-live="polite"></span>' +
       "</div>";
     (dispCopia.carta || []).forEach(function (s, si) {
@@ -1927,7 +1938,7 @@
         reemplazarEnMemoria(copia);
         if (est) { est.textContent = "✓ Guardado"; est.className = "disp-estado disp-estado--ok"; }
       } catch (ex) {
-        if (est) { est.textContent = "⚠️ " + mensajeErrorGuardar(ex); est.className = "disp-estado disp-estado--error"; }
+        if (est) { est.textContent = mensajeErrorGuardar(ex); est.className = "disp-estado disp-estado--error"; }
       } finally { dispGuardando = null; }
     })();
     return dispGuardando;
@@ -1939,7 +1950,7 @@
     if (!r) return;
     var p = r.promo || {};
     var faltaSql = window.Store.columnasFaltantes().indexOf("promo") !== -1;
-    abrirAli("🔥 Mi promoción · " + r.nombre,
+    abrirAli("Mi promoción · " + r.nombre,
       (faltaSql ? '<p class="aviso-sql aviso-sql--inline">Las promociones se activan cuando el equipo de Servicios Ghost termine de configurar el sistema.</p>' : "") +
       '<p class="muted" style="margin-top:0">Sale como una etiqueta dorada en tu tarjeta y arriba de tu carta. Que sea corta y clara.</p>' +
       '<div class="promo-ideas">' + ["2x1 en granizados", "10% en tu primer pedido", "Postre gratis desde $40.000", "Combo del día $15.000"].map(function (t) {
@@ -1951,14 +1962,14 @@
         '<input class="field__input" id="promoHasta" type="date" min="' + esc(hoyISO()) + '" value="' + esc(p.hasta || "") + '" /></div>' +
       '<div class="promo-vista" id="promoVista"></div>' +
       '<div class="actions">' +
-        '<button type="button" class="btn-primary" data-promo-guardar="' + esc(id) + '">💾 Guardar promoción</button>' +
+        '<button type="button" class="btn-primary" data-promo-guardar="' + esc(id) + '">Guardar promoción</button>' +
         (p.texto ? '<button type="button" class="btn-danger" data-promo-quitar="' + esc(id) + '">Quitar promoción</button>' : "") +
       "</div>");
     pintarVistaPromo();
   }
   function pintarVistaPromo() {
     var v = $("#promoVista"), t = (($("#promoTexto") || {}).value || "").trim();
-    if (v) v.innerHTML = t ? 'Así se verá: <span class="promo-badge">🔥 ' + esc(t) + "</span>" : "";
+    if (v) v.innerHTML = t ? 'Así se verá: <span class="promo-badge">' + esc(t) + "</span>" : "";
   }
   async function guardarPromo(id, quitar, boton) {
     var r = restPorId(id);
@@ -1976,7 +1987,7 @@
     } catch (ex) {
       toast(mensajeErrorGuardar(ex), true);
       boton.disabled = false;
-      boton.textContent = quitar ? "Quitar promoción" : "💾 Guardar promoción";
+      boton.textContent = quitar ? "Quitar promoción" : "Guardar promoción";
     }
   }
 
@@ -2029,7 +2040,7 @@
   function abrirVentasAliado(id) {
     var r = restPorId(id);
     if (!r) return;
-    abrirAli("📊 Mis ventas · " + r.nombre,
+    abrirAli("Mis ventas · " + r.nombre,
       '<div class="inline-actions" style="margin-bottom:12px"><select class="field__select" id="aliRango" aria-label="Periodo">' +
         '<option value="hoy">Hoy</option><option value="7">Últimos 7 días</option><option value="30" selected>Últimos 30 días</option><option value="mes">Este mes</option><option value="todo">Todo</option>' +
       "</select></div>" +
@@ -2045,7 +2056,7 @@
       var d = await window.Store.misVentas(desdeRango(rango));
       if (!$("#aliVentas")) return;
       if (!d.pedidos && !d.cancelados) {
-        cont.innerHTML = '<p class="muted">Todavía no hay pedidos en este periodo. ¡Comparte tu carta para recibir los primeros! 📲</p>';
+        cont.innerHTML = '<p class="muted">Todavía no hay pedidos en este periodo. ¡Comparte tu carta para recibir los primeros! </p>';
         return;
       }
       var kpis = [
@@ -2061,7 +2072,7 @@
         }).join("") + "</div>" +
         (dias.length > 1 ? '<div class="ventas-card"><h3>Ventas por día</h3>' +
           barrasHTML(dias.map(function (x) { return [x.slice(8, 10) + "/" + x.slice(5, 7), Number(d.por_dia[x]) || 0]; }), money) + "</div>" : "") +
-        ((d.top || []).length ? '<div class="ventas-card"><h3>🏆 Lo que más te piden</h3><ol class="top-platos">' +
+        ((d.top || []).length ? '<div class="ventas-card"><h3>Lo que más te piden</h3><ol class="top-platos">' +
           d.top.map(function (t) { return "<li><span>" + esc(t.plato) + "</span><strong>" + esc(t.unidades) + "</strong></li>"; }).join("") +
           "</ol></div>" : "") +
         '<p class="muted" style="font-size:.8rem">Las ventas cuentan solo pedidos entregados. Por privacidad, aquí no se muestran datos de los clientes.</p>';
@@ -2079,7 +2090,7 @@
     var url = enlaceTienda(id);
     var qr = "https://api.qrserver.com/v1/create-qr-code/?size=480x480&margin=16&data=" + encodeURIComponent(url);
     var wa = "https://wa.me/?text=" + encodeURIComponent("Mira la carta de " + r.nombre + " y pide a domicilio 🛵👻 " + url);
-    abrirAli("📲 Compartir · " + r.nombre,
+    abrirAli("Compartir · " + r.nombre,
       (r.visible === false ? '<p class="aviso-sql aviso-sql--inline">Tu negocio aún no está publicado: el enlace y el QR funcionarán cuando lo publiques.</p>' : "") +
       '<div class="compartir">' +
         '<figure class="compartir__qr"><img src="' + esc(qr) + '" alt="Código QR de la carta de ' + esc(r.nombre) + '" width="220" height="220" />' +
@@ -2088,9 +2099,9 @@
           '<p class="muted" style="margin-top:0">Imprime el QR y ponlo en tus mesas, el mostrador o tus bolsas. Comparte el enlace en tus estados de WhatsApp, Instagram y Facebook.</p>' +
           '<input class="field__input" readonly value="' + esc(url) + '" id="aliUrl" aria-label="Enlace de tu carta" />' +
           '<div class="inline-actions">' +
-            '<button type="button" class="btn-primary btn-sm" data-ali-copiar>📋 Copiar enlace</button>' +
-            '<a class="btn-copy btn-sm" href="' + esc(wa) + '" target="_blank" rel="noopener">💬 Enviar por WhatsApp</a>' +
-            '<a class="btn-copy btn-sm" href="' + esc(qr.replace("480x480", "1000x1000")) + '" target="_blank" rel="noopener">⬇️ QR para imprimir</a>' +
+            '<button type="button" class="btn-primary btn-sm" data-ali-copiar>Copiar enlace</button>' +
+            '<a class="btn-copy btn-sm" href="' + esc(wa) + '" target="_blank" rel="noopener">Enviar por WhatsApp</a>' +
+            '<a class="btn-copy btn-sm" href="' + esc(qr.replace("480x480", "1000x1000")) + '" target="_blank" rel="noopener">QR para imprimir</a>' +
           "</div>" +
         "</div>" +
       "</div>");
@@ -2243,7 +2254,7 @@
           horario.scrollIntoView({block:"start"});
         }
       }
-      // "📲 WhatsApp de pedidos": abre el editor justo en ese campo.
+      // "WhatsApp de pedidos": abre el editor justo en ese campo.
       if (r && ed.hasAttribute("data-ir-wa")) setTimeout(function () {
         var w = document.getElementById("campoWhatsapp");
         if (w) { w.scrollIntoView({ block: "center" }); w.focus({ preventScroll: true }); }
@@ -2464,7 +2475,7 @@
       toast("Foto del plato lista ✓ (recuerda Guardar cambios)");
     } catch (ex) {
       toast("No se pudo subir la foto: " + (ex && ex.message ? ex.message : "error"), true);
-      if (txt) txt.textContent = "📷 Foto del plato";
+      if (txt) txt.textContent = "Foto del plato";
     }
   }
 
@@ -2483,7 +2494,7 @@
     // WhatsApp de pedidos: si escribieron algo, tiene que ser un número válido.
     var waEscrito = String(r.whatsapp || "").replace(/\D/g, "");
     if (waEscrito && !window.Store.normalizarWhatsapp(waEscrito)) {
-      avisoWhatsapp("⚠️ Ese WhatsApp no es válido. Escribe un celular colombiano de 10 dígitos que empiece por 3, por ejemplo 321 428 6626.");
+      avisoWhatsapp("Ese WhatsApp no es válido. Escribe un celular colombiano de 10 dígitos que empiece por 3, por ejemplo 321 428 6626.");
       return;
     }
     if (!r.id) r.id = slug(r.nombre);
@@ -2513,7 +2524,7 @@
       if (String(r.transferencia || "").trim() && window.Store.columnasRechazadas().indexOf("transferencia") !== -1) {
         btn.disabled = false;
         btn.textContent = "Guardar cambios";
-        toast("⚠️ Lo demás quedó guardado, pero los datos de transferencia no: en Supabase → SQL Editor ejecuta " +
+        toast("Lo demás quedó guardado, pero los datos de transferencia no: en Supabase → SQL Editor ejecuta " +
           "alter table public.restaurantes add column if not exists transferencia text default null; y vuelve a guardar.", true);
         await recargarLista();
         return;
@@ -2523,8 +2534,8 @@
         btn.disabled = false;
         btn.textContent = "Guardar cambios";
         avisoWhatsapp(esAliado()
-          ? "⚠️ Lo demás quedó guardado, pero <strong>tu número de WhatsApp todavía no</strong>: falta un ajuste de Servicios Ghost. Avísales y vuelve a guardar cuando te confirmen."
-          : "⚠️ Lo demás quedó guardado, pero <strong>el número de WhatsApp no</strong>: a la base de datos le falta ese espacio. En Supabase → <em>SQL Editor</em> ejecuta estas dos líneas, recarga esta página y vuelve a guardar:" +
+          ? "Lo demás quedó guardado, pero <strong>tu número de WhatsApp todavía no</strong>: falta un ajuste de Servicios Ghost. Avísales y vuelve a guardar cuando te confirmen."
+          : "Lo demás quedó guardado, pero <strong>el número de WhatsApp no</strong>: a la base de datos le falta ese espacio. En Supabase → <em>SQL Editor</em> ejecuta estas dos líneas, recarga esta página y vuelve a guardar:" +
             '<code class="sql-linea">alter table public.restaurantes add column if not exists whatsapp text default null;\nnotify pgrst, \'reload schema\';</code>');
         await recargarLista();
         return;
@@ -2617,7 +2628,7 @@
       return;
     }
     if (elVistaPanel && !elVistaPanel.hidden && tabActual() !== inicioPanel()) { cambiarTab(inicioPanel()); window.scrollTo(0, 0); return; }
-    toast("Estás en tu panel 👻 Para salir, toca “Cerrar sesión”.");
+    toast("Estás en tu panel Para salir, toca “Cerrar sesión”.");
   });
 
   /* ------------------------- Pestañas ----------------------------- */
@@ -2807,8 +2818,8 @@
     return c;
   }
   function contarPorEstado(lista) {
-    var c = { todos: lista.length, recibido: 0, preparando: 0, listo: 0, "en-camino": 0, entregado: 0, cancelado: 0 };
-    lista.forEach(function (p) { if (c[p.estado] !== undefined) c[p.estado]++; });
+    var c = { todos: lista.length, recibido: 0, proceso: 0, preparando: 0, listo: 0, "en-camino": 0, entregado: 0, cancelado: 0 };
+    lista.forEach(function (p) { if (c[p.estado] !== undefined) c[p.estado]++; if (EN_PROCESO.includes(p.estado)) c.proceso++; });
     return c;
   }
 
@@ -2820,7 +2831,7 @@
     var m = {}, orden = [];
     var base = filtrarPorFecha(pedidos);
     if (pedEstado && pedEstado !== "todos") {
-      base = base.filter(function (p) { return p.estado === pedEstado; });
+      base = base.filter(enEstado);
     }
     base.forEach(function (p) {
       var vistos = {};
@@ -2898,7 +2909,7 @@
     if (!sel) return;
     var c = contarPorEstado(filtrarPorFecha(pedidosPorRestaurante()));
     var ops = [
-      ["todos", "Todos"], ["recibido", "Recibidos"], ["preparando", "Preparando"],
+      ["todos", "Todos"], ["recibido", "Recibidos"], ["proceso", "En proceso"], ["preparando", "Preparando"],
       ["listo", "Listos"], ["en-camino", "En camino"], ["entregado", "Entregados"],
       ["cancelado", "Cancelados"],
     ];
@@ -2930,6 +2941,7 @@
     var campoDia = document.getElementById("pedCampoDia");
     if (campoDia) campoDia.hidden = actual !== "dia";
   }
+  function enEstado(p) { return pedEstado === "proceso" ? EN_PROCESO.includes(p.estado) : p.estado === pedEstado; }
   function pedidosPorRestaurante() {
     var grupo = $("#pedGrupo").value;
     var lista = pedidos.filter(function (p) {
@@ -2944,18 +2956,21 @@
   function pedidosBase() {
     var base = pedidosPorRestaurante();
     if (pedEstado && pedEstado !== "todos") {
-      base = base.filter(function (p) { return p.estado === pedEstado; });
+      base = base.filter(enEstado);
     }
     return base;
   }
   function pintarSeleccion() {
     var n = Object.keys(pedSel).length;
     var bar = document.getElementById("pedSelBar");
-    if (bar) bar.hidden = !n;
+    if (bar) bar.hidden = !pedEligiendo;
+    var elegir = document.getElementById("pedElegir");
+    if (elegir) elegir.textContent = pedEligiendo ? "Terminar selección" : "Seleccionar varios";
     var t = document.getElementById("pedSelTxt");
     if (t) t.textContent = n + (n === 1 ? " pedido seleccionado" : " pedidos seleccionados");
   }
   function pedidosVisibles() {
+    if (pedBusca) return pedidos.filter(coincidePedido);
     var lista = filtrarPorFecha(pedidosBase());
     if (pedHora !== "todas") {
       lista = lista.filter(function (p) { return String(horaDia(p.creado_en)) === String(pedHora); });
@@ -3003,7 +3018,7 @@
     if (b1) { borrarPedidosUI([b1.getAttribute("data-ped-borrar")]); return; }
     if (t.closest("[data-ped-borrar-sel]")) { borrarPedidosUI(Object.keys(pedSel)); return; }
     if (t.closest("[data-ped-sel-todos]")) {
-      pedidosVisibles().forEach(function (p) { if (puedeBorrarPedido(p)) pedSel[p.id] = true; });
+      pedidosVisibles().forEach(function (p) { pedSel[p.id] = true; });
       pintarPedidos();
       return;
     }
@@ -3015,7 +3030,7 @@
     if (!c.hasAttribute("data-ped-sel")) return;
     var id = c.getAttribute("data-ped-sel");
     if (c.checked) pedSel[id] = true; else delete pedSel[id];
-    var art = c.closest(".pedido");
+    var art = c.closest(".ped-tarjeta");
     if (art) art.classList.toggle("pedido--sel", c.checked);
     pintarSeleccion();
   });
@@ -3032,6 +3047,7 @@
     pintarFiltroEstado();
     pintarFiltroFecha();
     pintarFiltroHora();
+    pintarAccesosPedidos();
     var lista = pedidosVisibles();
     var cnt = document.getElementById("pedContador");
     if (cnt) cnt.textContent = lista.length ? lista.length + (lista.length === 1 ? " pedido" : " pedidos") : "";
@@ -3044,7 +3060,7 @@
     }
     pintarSeleccion();
     if (!lista.length) {
-      cont.innerHTML = '<p class="muted">No hay pedidos ' + (pedFecha === "todos" ? "para mostrar." : "con este filtro.") + "</p>";
+      cont.innerHTML = '<p class="muted ped-vacio">No hay pedidos ' + (pedBusca ? "que coincidan con la búsqueda." : pedFecha === "todos" ? "para mostrar." : "con este filtro.") + "</p>";
       return;
     }
     var desplegados = new Set(Array.from(cont.querySelectorAll("details[data-pedido-detalle][open]"), function (d) { return d.dataset.pedidoDetalle; }));
@@ -3061,24 +3077,143 @@
         html += '<h3 class="ped-fecha">' + esc(etiquetaDia(k)) +
           (pedHora !== "todas" ? " · " + esc(horaEtiqueta(Number(pedHora))) : "") + "</h3>";
       }
-      var locales = Array.from(new Set((p.items || []).filter(function (it) {
-        return !pedRest || restDeItem(it) === pedRest;
-      }).map(function (it) { return it.restaurante || restDeItem(it); })));
-      var dom = (p.cliente || {}).domicilio;
-      var importe = money((Number(p.total) || 0) + (Number(dom) || 0)) + (dom == null ? " + dom." : "");
-      html += '<details class="pedido-ficha" data-pedido-detalle="' + esc(p.id) + '"' + (desplegados.has(p.id) ? " open" : "") + '><summary>' +
-        '<span><strong>' + esc(p.codigo || p.id.slice(0, 6)) + '</strong> · ' + esc(locales.join(", ")) +
-        '<small>' + esc(ESTADO_LABEL[p.estado] || p.estado) + ' · ' + esc(haceCuanto(p.creado_en) || fechaCorta(p.creado_en)) + '</small>' +
-        (pedidoSinRespuesta(p) ? '<em class="op-alerta">' + (esAliado() ? "Sin responder: confírmale al cliente" : "Sin respuesta: llama al negocio") + "</em>" : '') + '</span>' +
-        '<b>' + esc(importe) + '</b></summary>' + pedidoHTML(p, pedRest) + '</details>';
+      html += tarjetaPedidoHTML(p, desplegados.has(p.id));
     });
     cont.innerHTML = html;
     pintarEnviosMap(lista);
   }
 
+  /* ---- La tarjeta de un pedido: todo lo necesario para atenderlo, sin abrirlo ---- */
+  var EN_PROCESO = ["preparando", "listo", "en-camino"];
+  // Lo normal que sigue. Ghost pasa directo a "En camino"; el negocio avisa cuando está listo.
+  function siguientePaso(p) {
+    if (p.estado === "recibido") return ["preparando", "Aceptar"];
+    if (p.estado === "preparando") return esAliado() ? ["listo", "Ya está listo"] : ["en-camino", "Va en camino"];
+    if (p.estado === "listo") return ["en-camino", "Va en camino"];
+    return null;
+  }
+  function botonEstado(p, estado, texto, clase) {
+    return '<button type="button" class="' + clase + '" data-avanzar="' + esc(p.id) + '" data-estado="' + estado + '">' + texto + "</button>";
+  }
+  function enlaceTarjeta(href, icono, texto) {
+    return '<a class="ped-enlace" href="' + esc(href) + '"' + (/^tel:/.test(href) ? "" : ' target="_blank" rel="noopener"') + ">" +
+      gaIcon(icono) + esc(texto) + "</a>";
+  }
+  function urlMapa(u) { return "https://maps.google.com/?q=" + u.lat + "," + u.lng; }
+
+  function tarjetaPedidoHTML(p, abierto) {
+    var c = p.cliente || {}, regalo = c.modo === "regalo" && c.destinatario;
+    var items = (p.items || []).filter(function (it) { return !pedRest || restDeItem(it) === pedRest; });
+    var locales = Array.from(new Set(items.map(function (it) { return it.restaurante || restDeItem(it); })));
+    var lugar = (regalo ? [c.destinatario.referencia] : [c.barrio, c.direccion]).filter(Boolean).join(" · ");
+    var total = money((Number(p.total) || 0) + (Number(c.domicilio) || 0)) + (c.domicilio == null ? " + dom." : "");
+    var terminado = p.estado === "entregado" || p.estado === "cancelado", paso = siguientePaso(p);
+    var enlaces = (c.telefono ? enlaceTarjeta("https://wa.me/" + telWa(c.telefono), "chat", "WhatsApp") +
+        enlaceTarjeta("tel:+" + telWa(c.telefono), "phone", "Llamar") : "") +
+      (ubicacionValida(c.ubicacion) ? enlaceTarjeta(urlMapa(c.ubicacion), "mapa", "Mapa") : "");
+    var negocio = !esAliado() && pedidoSinRespuesta(p) && restPorId(restDeItem(items[0] || {}));
+    var waNegocio = negocio && window.Store.normalizarWhatsapp(negocio.whatsapp);
+    return '<article class="ped-tarjeta estado-' + esc(p.estado) + (pedSel[p.id] ? " pedido--sel" : "") + '" data-ped="' + esc(p.id) + '">' +
+        (pedEligiendo ? '<label class="ped-check"><input type="checkbox" data-ped-sel="' + esc(p.id) + '"' + (pedSel[p.id] ? " checked" : "") + " /> Seleccionar</label>" : "") +
+        '<header><strong>' + esc(c.nombre || "Sin nombre") + (regalo ? ' <span class="ped-tag ped-tag--regalo">Regalo</span>' : "") + "</strong><b>" + esc(total) + "</b></header>" +
+        '<p class="ped-tarjeta__estado"><span class="estado-badge estado-badge--' + esc(p.estado) + '">' + esc(ESTADO_LABEL[p.estado] || p.estado) + "</span> " +
+          esc(haceCuanto(p.creado_en) || fechaCorta(p.creado_en)) + " · " + esc(p.codigo || p.id.slice(0, 6)) + "</p>" +
+        '<p class="ped-tarjeta__items"><small>' + esc(locales.join(", ")) + "</small>" + items.map(function (it) {
+          return "<span>" + (Number(it.cantidad) || 1) + " × " + esc(it.plato) + (it.nota ? " <em>(" + esc(it.nota) + ")</em>" : "") + "</span>";
+        }).join("") + "</p>" +
+        '<p class="ped-tarjeta__lugar">' + (esc(lugar) || "Sin dirección: confirmar por WhatsApp") + (c.pago ? " · " + esc(c.pago) : "") + "</p>" +
+        (pedidoSinRespuesta(p) ? '<p class="op-alerta">' + (esAliado() ? "Sin responder: confírmale al cliente" : "Sin respuesta: llama al negocio") +
+          (waNegocio ? " " + enlaceTarjeta("https://wa.me/" + waNegocio + "?text=" + encodeURIComponent("Hola, ¿vieron el pedido " + p.codigo + "?"), "chat", "Escribirle") : "") + "</p>" : "") +
+        (terminado ? "" : '<div class="ped-pasos">' + (paso ? botonEstado(p, paso[0], paso[1], "btn-primary") : "") +
+          botonEstado(p, "entregado", "Entregado", paso ? "btn-copy" : "btn-primary") + "</div>") +
+        (enlaces ? '<div class="ped-enlaces">' + enlaces + "</div>" : "") +
+        '<details data-pedido-detalle="' + esc(p.id) + '"' + (abierto ? " open" : "") + "><summary>Ver detalle</summary>" + pedidoHTML(p, pedRest) + "</details>" +
+      "</article>";
+  }
+
+  /* ---- Accesos de arriba: Activos, Nuevos, En proceso, Terminados ---- */
+  var ACCESOS_PED = [["activos", "Activos"], ["nuevos", "Nuevos"], ["proceso", "En proceso"], ["terminados", "Terminados"]];
+  function accesoActual() {
+    var grupo = $("#pedGrupo").value;
+    if (grupo === "historial") return pedEstado === "todos" ? "terminados" : "";
+    if (grupo !== "activos") return "";
+    return { todos: "activos", recibido: "nuevos", proceso: "proceso" }[pedEstado] || "";
+  }
+  function pintarAccesosPedidos() {
+    var cont = $("#pedAccesos");
+    if (!cont) return;
+    var c = contarPorEstado(filtrarPorFecha(pedidos.filter(function (p) {
+      return !pedRest || (p.items || []).some(function (it) { return restDeItem(it) === pedRest; });
+    })));
+    var n = { nuevos: c.recibido, proceso: c.proceso, activos: c.recibido + c.proceso, terminados: c.entregado + c.cancelado }, actual = accesoActual();
+    cont.innerHTML = ACCESOS_PED.map(function (a) {
+      return '<button type="button" data-ped-acceso="' + a[0] + '" aria-pressed="' + (a[0] === actual) + '">' + a[1] + " <b>" + n[a[0]] + "</b></button>";
+    }).join("");
+    var fecha = $("#filtroFecha"), resumen = $("#pedFiltrosResumen");
+    if (fecha && resumen) resumen.textContent = fecha.options[fecha.selectedIndex] ? fecha.options[fecha.selectedIndex].text.replace(/ \(\d+\)$/, "") : "";
+  }
+
+  /* ---- Buscar por nombre, teléfono, código, dirección o plato (en todas las fechas) ---- */
+  var pedBusca = "", pedEligiendo = false;
+  function coincidePedido(p) {
+    var c = p.cliente || {}, d = c.destinatario || {};
+    var texto = textoBusquedaAdmin([p.codigo, c.nombre, c.telefono, c.barrio, c.direccion, d.nombre, d.telefono, d.referencia]
+      .concat((p.items || []).map(function (it) { return it.plato + " " + it.restaurante; })).join(" "));
+    return pedBusca.split(" ").every(function (x) { return texto.indexOf(x) !== -1; });
+  }
+  document.addEventListener("input", function (e) {
+    if (e.target.id !== "pedBuscar") return;
+    pedBusca = textoBusquedaAdmin(e.target.value);
+    pintarPedidos();
+  });
+  document.addEventListener("click", function (e) {
+    var t = e.target.closest && e.target.closest("[data-ped-acceso],#pedElegir,[data-ped-deshacer]");
+    if (!t) return;
+    if (t.id === "pedElegir") {
+      pedEligiendo = !pedEligiendo;
+      if (!pedEligiendo) pedSel = {};
+    } else if (t.hasAttribute("data-ped-deshacer")) {
+      t.parentNode.remove();
+      var cual = t.getAttribute("data-ped-deshacer"), era = pedidos.find(function (p) { return p.id === cual; });
+      cambiarEstadoPedido(cual, t.getAttribute("data-estado"), false, era && era.estado === "cancelado" ? "" : undefined);
+      return;
+    } else {
+      var a = t.getAttribute("data-ped-acceso");
+      $("#pedGrupo").value = a === "terminados" ? "historial" : "activos";
+      pedEstado = a === "nuevos" ? "recibido" : a === "proceso" ? "proceso" : "todos";
+      pedSel = {};
+    }
+    pintarPedidos();
+  });
+
+  /* ---- Cambiar de estado, con opción de deshacer ---- */
+  // Pone en pantalla el pedido ya guardado, sin volver a bajar todos los demás.
+  function aplicarPedido(fila, id) {
+    if (!fila) throw new Error("no tienes permiso o el pedido ya no existe");
+    pedidos = pedidos.map(function (p) { return p.id === id ? fila : p; });
+    pintarPedidos();
+  }
+  async function cambiarEstadoPedido(id, estado, conDeshacer, motivo) {
+    var antes = (pedidos.find(function (p) { return p.id === id; }) || {}).estado;
+    var botones = document.querySelectorAll('[data-ped="' + cssEsc(id) + '"] button');
+    botones.forEach(function (b) { b.disabled = true; });
+    try {
+      aplicarPedido(await window.Store.actualizarEstadoPedido(id, estado, motivo), id);
+      var aviso = toast("Pedido: " + (ESTADO_LABEL[estado] || estado).toLowerCase(), false, conDeshacer && antes ? 6000 : 0);
+      if (conDeshacer && antes) aviso.insertAdjacentHTML("beforeend", ' <button type="button" data-ped-deshacer="' + esc(id) + '" data-estado="' + esc(antes) + '">Deshacer</button>');
+    } catch (ex) {
+      botones.forEach(function (b) { b.disabled = false; });
+      toast("No se pudo actualizar: " + (ex && ex.message ? ex.message : "error"), true);
+    }
+  }
+  async function avanzarPedido(id, estado) { return cambiarEstadoPedido(id, estado, true); }
+  async function cancelarPedido(id) {
+    var motivo = prompt("Motivo de la cancelación (opcional). El cliente lo verá al seguir su pedido:", "");
+    if (motivo !== null) return cambiarEstadoPedido(id, "cancelado", true, motivo || "");
+  }
   /* ---- ¿Llegó a map? (si está conectada la integración) ---- */
   var _mapActivo = true;
-  var MAP_TXT = { ok: "🛵 En map", error: "⚠️ No llegó a map", enviando: "⏳ Enviando a map…" };
+  var MAP_TXT = { ok: "En map", error: "No llegó a map", enviando: "Enviando a map…" };
   async function pintarEnviosMap(lista) {
     if (!_mapActivo || !window.Store.estadoEnviosMap) return;
     var ids = lista.slice(0, 200).map(function (p) { return p.id; });
@@ -3091,7 +3226,7 @@
       var e = est[p.id], tipo = e ? e.estado : "";
       slot.innerHTML = (tipo ? '<span class="ped-map ped-map--' + esc(tipo) + '">' + esc(MAP_TXT[tipo] || tipo) + "</span>" : "") +
         (tipo !== "ok" && p.estado !== "cancelado"
-          ? '<button type="button" class="btn-copy btn-sm" data-map-enviar="' + esc(p.id) + '">' + (tipo ? "Reenviar a map" : "🛵 Enviar a map") + "</button>" : "");
+          ? '<button type="button" class="btn-copy btn-sm" data-map-enviar="' + esc(p.id) + '">' + (tipo ? "Reenviar a map" : "Enviar a map") + "</button>" : "");
     });
   }
   function cssEsc(v) { return String(v).replace(/["\\]/g, "\\$&"); }
@@ -3126,23 +3261,14 @@
   function regaloHTML(c) {
     var d = c && c.modo === "regalo" ? c.destinatario : null;
     if (!d) return "";
-    return '<div class="pedido-regalo">🎁 <strong>Es un regalo · entregar a:</strong> ' + esc(d.nombre || "—") + " · 📞 " +
+    return '<div class="pedido-regalo"><strong>Es un regalo · entregar a:</strong> ' + esc(d.nombre || "—") + " · " +
       (d.telefono ? '<a href="https://wa.me/' + esc(telWa(d.telefono)) + '" target="_blank" rel="noopener">' + esc(d.telefono) + "</a>" : "—") +
-      (d.referencia ? "<br>📍 " + esc(d.referencia) : "") +
-      (d.mensaje ? "<br>💌 “" + esc(d.mensaje) + "”" : "") +
+      (d.referencia ? "<br>" + esc(d.referencia) : "") +
+      (d.mensaje ? "<br>“" + esc(d.mensaje) + "”" : "") +
       "</div>";
   }
 
-  // Ícono y etiqueta de la dedicatoria según el tipo de producto.
-  function iconoProducto(nombre) {
-    var n = String(nombre || "").toLowerCase();
-    if (/tarjeta|moño|mono|colecci|regalo|termo/.test(n)) return "🎁";
-    if (/panini|hamburg|perro|sandwich|sanduche|pizza|arepa|empanada/.test(n)) return "🥪";
-    if (/postre|brownie|pionono|torta|helado|arequipe|migao/.test(n)) return "🍰";
-    if (/agua|coca|jugo|hit|soda|ginger/.test(n)) return "🥤";
-    if (/caf|frapp|latte|milo|chocolate|smoothie|granizado|bebida|té/.test(n)) return "☕";
-    return "🛍️";
-  }
+  // Etiqueta de la dedicatoria según el tipo de producto.
   function etiquetaDedicatoria(nombre) {
     var n = String(nombre || "").toLowerCase();
     if (/bebida|caf|frapp|latte|milo|chocolate|smoothie|granizado|jugo|soda|ginger|agua|vaso/.test(n)) return "Mensaje para este vaso";
@@ -3169,7 +3295,6 @@
     }).join("");
     return '<li class="ped-prod">' +
         '<div class="ped-prod__top">' +
-          '<span class="ped-prod__ico" aria-hidden="true">' + iconoProducto(it.plato) + "</span>" +
           '<span class="ped-prod__n">' + esc(it.plato) +
             (mostrarRest ? '<small class="muted">' + esc(it.restaurante || "") + "</small>" : "") +
           "</span>" +
@@ -3177,7 +3302,7 @@
         '<div class="ped-prod__val">Valor: <strong>' + (it.precio_por_confirmar ? esc(money(sub))+" + precio por confirmar" : unit > 0 ? esc(money(sub)) : "por confirmar") + "</strong>" +
           (qty > 1 ? ' <span class="muted">(' + qty + " × " + esc(money(unit)) + ")</span>" : "") +
         "</div>" +
-        (it.nota ? '<div class="pedido-nota">✏️ ' + esc(it.nota) + "</div>" : "") +
+        (it.nota ? '<div class="pedido-nota">' + esc(it.nota) + "</div>" : "") +
         deds +
       "</li>";
   }
@@ -3207,31 +3332,31 @@
       "</div>");
 
     // Personas
-    function fila(ico, html) { return html ? '<div class="ped-fila"><span class="ped-fila__ico">' + ico + "</span><span>" + html + "</span></div>" : ""; }
+    function fila(rotulo, html) { return html ? '<div class="ped-fila"><span>' + rotulo + "</span><span>" + html + "</span></div>" : ""; }
     function tel(t) {
       return t ? esc(t) + ' <a class="ped-wa" href="https://wa.me/' + esc(telWa(t)) + '" target="_blank" rel="noopener">WhatsApp</a>' : "";
     }
     var lugar = [c.barrio, c.direccion].filter(Boolean).map(esc).join(" · ");
     var mapa = ubicacionValida(c.ubicacion)
-      ? '<a class="btn-copy btn-sm" href="https://maps.google.com/?q=' + c.ubicacion.lat + "," + c.ubicacion.lng + '" target="_blank" rel="noopener">🗺️ Ver en el mapa' +
+      ? '<a class="btn-copy btn-sm" href="https://maps.google.com/?q=' + c.ubicacion.lat + "," + c.ubicacion.lng + '" target="_blank" rel="noopener">Ver en el mapa' +
         (c.ubicacion.precision ? " (±" + esc(Math.round(c.ubicacion.precision)) + " m)" : "") + "</a>" : "";
 
     var entrega = regalo
-      ? '<div class="ped-bloque ped-bloque--regalo"><h4>🎁 Entregar a</h4>' +
-          fila("👤", esc(c.destinatario.nombre || "")) +
-          fila("📞", tel(c.destinatario.telefono)) +
-          fila("📍", esc(c.destinatario.referencia || "") || '<em class="muted">Confirmar dirección con quien recibe</em>') +
-          (c.notas ? fila("📝", esc(c.notas)) : "") +
-          (c.destinatario.mensaje ? fila("💌", "“" + esc(c.destinatario.mensaje) + "”") : "") +
+      ? '<div class="ped-bloque ped-bloque--regalo"><h4>Entregar a</h4>' +
+          fila("Nombre", esc(c.destinatario.nombre || "")) +
+          fila("Teléfono", tel(c.destinatario.telefono)) +
+          fila("Dirección", esc(c.destinatario.referencia || "") || '<em class="muted">Confirmar dirección con quien recibe</em>') +
+          (c.notas ? fila("Notas", esc(c.notas)) : "") +
+          (c.destinatario.mensaje ? fila("Mensaje", "“" + esc(c.destinatario.mensaje) + "”") : "") +
         "</div>"
       : "";
-    var cliente = '<div class="ped-bloque"><h4>' + (regalo ? "🙋 Quien compra" : "🙋 Cliente") + "</h4>" +
-        fila("👤", esc(c.nombre || "—")) +
-        fila("📞", tel(c.telefono)) +
-        (regalo ? "" : fila("📍", lugar || '<em class="muted">Sin dirección: confirmar por WhatsApp</em>')) +
+    var cliente = '<div class="ped-bloque"><h4>' + (regalo ? "Quien compra" : "Cliente") + "</h4>" +
+        fila("Nombre", esc(c.nombre || "—")) +
+        fila("Teléfono", tel(c.telefono)) +
+        (regalo ? "" : fila("Dirección", lugar || '<em class="muted">Sin dirección: confirmar por WhatsApp</em>')) +
         (mapa && !regalo ? '<div class="ped-fila ped-fila--btn">' + mapa + "</div>" : "") +
-        fila("💳", esc(c.pago || "—") + ' <small class="muted">· Método solicitado; pago no verificado automáticamente</small>') +
-        (!regalo && c.notas ? fila("📝", esc(c.notas)) : "") +
+        fila("Pago", esc(c.pago || "—") + ' <small class="muted">· Método solicitado; pago no verificado automáticamente</small>') +
+        (!regalo && c.notas ? fila("Notas", esc(c.notas)) : "") +
       "</div>";
 
     // Progreso y acciones
@@ -3239,63 +3364,25 @@
     var progreso = p.estado === "cancelado" ? "" : '<ol class="ped-prog">' + ESTADOS.map(function (e, i) {
       return '<li class="' + (i < idx ? "hecho" : i === idx ? "actual" : "") + '">' + esc(ESTADO_LABEL[e]) + "</li>";
     }).join("") + "</ol>";
-    var acciones = "";
-    if (p.estado !== "entregado" && p.estado !== "cancelado") {
-      if (idx !== -1 && idx < ESTADOS.length - 1) {
-        var sig = ESTADOS[idx + 1];
-        acciones += '<button type="button" class="btn-primary" data-avanzar="' + esc(p.id) + '" data-estado="' + esc(sig) + '">Marcar: ' + esc(ESTADO_LABEL[sig]) + " →</button>";
-      }
-      if (idx < ESTADOS.length - 2) acciones += '<button type="button" class="btn-copy" data-avanzar="' + esc(p.id) + '" data-estado="entregado">Ya se entregó</button>';
-      acciones += '<button type="button" class="btn-danger btn-sm ped-cancelar" data-cancelar="' + esc(p.id) + '">Cancelar</button>';
-    }
-    if (puedeBorrarPedido(p)) acciones += '<button type="button" class="btn-link btn-sm ped-borrar' + (acciones ? "" : " ped-cancelar") + '" data-ped-borrar="' + esc(p.id) + '" title="' + (esAliado() ? "Borrar este pedido cancelado" : "Borrar para siempre (pedidos de prueba)") + '">🗑 Borrar</button>';
-    var hace = haceCuanto(p.creado_en);
+    var acciones = '<label class="ped-corregir">Cambiar estado <select class="field__select" data-ped-corregir="' + esc(p.id) + '">' +
+      ESTADOS.concat(p.estado === "cancelado" ? ["cancelado"] : []).map(function (e) {
+        return '<option value="' + e + '"' + (e === p.estado ? " selected" : "") + ">" + esc(ESTADO_LABEL[e]) + "</option>";
+      }).join("") + "</select></label>";
+    if (p.estado !== "entregado" && p.estado !== "cancelado") acciones += '<button type="button" class="btn-danger" data-cancelar="' + esc(p.id) + '">Cancelar pedido</button>';
+    if (puedeBorrarPedido(p)) acciones += '<button type="button" class="btn-link ped-borrar" data-ped-borrar="' + esc(p.id) + '" title="' + (esAliado() ? "Borrar este pedido cancelado" : "Borrar para siempre (pedidos de prueba)") + '">Borrar</button>';
 
     return (
-      '<article class="pedido estado-' + esc(p.estado) + (pedSel[p.id] ? " pedido--sel" : "") + '">' +
-        '<header class="ped-head">' +
-          (puedeBorrarPedido(p) ? '<label class="ped-check" title="Seleccionar para borrar"><input type="checkbox" data-ped-sel="' + esc(p.id) + '"' + (pedSel[p.id] ? " checked" : "") + " /></label>" : "") +
-          '<span class="pedido__codigo">' + esc(p.codigo || p.id.slice(0, 6)) + "</span>" +
-          '<span class="estado-badge estado-badge--' + esc(p.estado) + '">' + esc(ESTADO_LABEL[p.estado] || p.estado) + "</span>" +
-          (regalo ? '<span class="ped-tag ped-tag--regalo">🎁 Regalo</span>' : "") +
-          '<span class="pedido__fecha">' + (hace ? "<strong>" + esc(hace) + "</strong> · " : "") + esc(fechaCorta(p.creado_en)) + "</span>" +
-        "</header>" +
+      '<div class="pedido">' +
         progreso +
         '<div class="ped-map-slot" data-map-slot="' + esc(p.id) + '"></div>' +
-        (p.incidencia ? '<p class="ped-incidencia">⚠️ ' + esc(p.incidencia) + "</p>" : "") +
+        (p.incidencia ? '<p class="ped-incidencia">' + esc(p.incidencia) + "</p>" : "") +
         '<div class="ped-cuerpo">' +
-          '<section class="ped-col"><h4>🛍️ Productos</h4><ul class="ped-items">' + lineas + "</ul>" + totales + "</section>" +
+          '<section class="ped-col"><h4>Productos</h4><ul class="ped-items">' + lineas + "</ul>" + totales + "</section>" +
           '<section class="ped-col">' + entrega + cliente + "</section>" +
         "</div>" +
         (acciones ? '<footer class="ped-acciones">' + acciones + "</footer>" : "") +
-      "</article>"
+      "</div>"
     );
-  }
-
-  // Pone en pantalla el pedido ya guardado, sin volver a bajar todos los demás.
-  function aplicarPedido(fila, id) {
-    if (!fila) throw new Error("no tienes permiso o el pedido ya no existe");
-    pedidos = pedidos.map(function (p) { return p.id === id ? fila : p; });
-    pintarPedidos();
-  }
-  async function avanzarPedido(id, estado) {
-    try {
-      aplicarPedido(await window.Store.actualizarEstadoPedido(id, estado), id);
-      toast("Pedido → " + (ESTADO_LABEL[estado] || estado));
-    } catch (ex) {
-      toast("No se pudo actualizar: " + (ex && ex.message ? ex.message : "error"), true);
-    }
-  }
-
-  async function cancelarPedido(id) {
-    var motivo = prompt("Motivo de la cancelación (opcional). El cliente lo verá al seguir su pedido:", "");
-    if (motivo === null) return; // canceló el prompt
-    try {
-      aplicarPedido(await window.Store.actualizarEstadoPedido(id, "cancelado", motivo || ""), id);
-      toast("Pedido cancelado");
-    } catch (ex) {
-      toast("No se pudo cancelar: " + (ex && ex.message ? ex.message : "error"), true);
-    }
   }
 
   /* ------------------------- Utilidades --------------------------- */
@@ -3337,8 +3424,8 @@
       var d = await window.Store.resumenVisitas(desdeRango(rango));
       if (!$("#contVisitas")) return;
       var kpis = [
-        ["👀 Visitas hoy", String(d.hoy || 0)],
-        ["🧍 Personas hoy", String(d.personas_hoy || 0)],
+        ["Visitas hoy", String(d.hoy || 0)],
+        ["Personas hoy", String(d.personas_hoy || 0)],
         ["Visitas en el periodo", String(d.total || 0)],
         ["Personas en el periodo", String(d.personas || 0)],
       ];
@@ -3369,7 +3456,7 @@
 
       // Dispositivos y tipo de visitante
       var disp = Object.keys(d.dispositivos || {}).map(function (k) {
-        var nombre = k === "movil" ? "📱 Móvil" : k === "escritorio" ? "💻 Computador" : "❔ Otro";
+        var nombre = k === "movil" ? "Móvil" : k === "escritorio" ? "Computador" : "Otro";
         return { n: nombre, v: Number(d.dispositivos[k]) || 0 };
       }).sort(function (a, b) { return b.v - a.v; });
       var totDisp = disp.reduce(function (s, x) { return s + x.v; }, 0) || 1;
@@ -3491,17 +3578,17 @@
     // Mantener el acceso existente desde la ficha del establecimiento y los accesos rápidos.
     var disp=nav.querySelector('[data-acceso="disp"]');if(disp)disp.classList.add("ga-redundante");
     var right=$("#headerRight"),bar=document.createElement("div");bar.className="ga-header-tools";
-    bar.innerHTML='<span class="ga-store-state" id="gaStoreState">Comprobando tienda…</span><button type="button" class="ga-maint" data-ga-vitrina="mantenimiento">'+gaIcon("tool")+' <span>Mantenimiento</span><i id="gaMaintSwitch" aria-hidden="true"></i></button><a class="ga-view-store" href="index.html" target="_blank" rel="noopener">Ver tienda ↗</a>';
+    bar.innerHTML='<span class="ga-store-state" id="gaStoreState">Comprobando tienda…</span><button type="button" class="ga-maint" data-ga-vitrina="mantenimiento">'+gaIcon("tool")+' <span>Mantenimiento</span><i id="gaMaintSwitch" aria-hidden="true"></i></button><a class="ga-view-store" href="index.html" target="_blank" rel="noopener">Ver tienda</a>';
     right.prepend(bar);
-    var avis=$("#btnAvisos");if(avis){avis.classList.add("ga-notify");} var user=$("#adminUser"), salir=$("#btnSalir");var cuenta=document.createElement("details");cuenta.className="ga-account";cuenta.innerHTML="<summary aria-label=\"Cuenta\">"+gaIcon("user")+"<span>⌄</span></summary><div></div>";right.appendChild(cuenta);cuenta.querySelector("div").append(user,salir);
+    var avis=$("#btnAvisos");if(avis){avis.classList.add("ga-notify");} var user=$("#adminUser"), salir=$("#btnSalir");var cuenta=document.createElement("details");cuenta.className="ga-account";cuenta.innerHTML="<summary aria-label=\"Cuenta\">"+gaIcon("user")+"</summary><div></div>";right.appendChild(cuenta);cuenta.querySelector("div").append(user,salir);
     var title=document.createElement("div");title.className="ga-header-title";title.innerHTML='<strong>Panel de operación</strong><small>Administrador general</small>';$("#logoPanel").after(title);
-    var menu=document.createElement("button");menu.type="button";menu.id="gaMenu";menu.className="ga-menu-btn";menu.textContent="☰";menu.setAttribute("aria-label","Abrir menú");menu.setAttribute("aria-expanded","false");$("#logoPanel").before(menu);
+    var menu=document.createElement("button");menu.type="button";menu.id="gaMenu";menu.className="ga-menu-btn";menu.innerHTML=gaIcon("menu");menu.setAttribute("aria-label","Abrir menú");menu.setAttribute("aria-expanded","false");$("#logoPanel").before(menu);
     menu.addEventListener("click",function(){var abierto=document.body.classList.toggle("ga-menu-open");menu.setAttribute("aria-expanded",String(abierto));});
-    var dock=document.createElement("nav");dock.className="ga-mobile-dock";dock.setAttribute("aria-label","Accesos rápidos");dock.innerHTML='<button data-tab-ir="resumen">⌂<small>Resumen</small></button><button data-tab-ir="pedidos">▤<small>Pedidos</small></button><button data-tab-ir="vitrina">▦<small>Vitrina</small></button><button type="button" data-ga-menu>☰<small>Más</small></button>';elVistaPanel.appendChild(dock);
+    var dock=document.createElement("nav");dock.className="ga-mobile-dock";dock.setAttribute("aria-label","Accesos rápidos");dock.innerHTML='<button data-tab-ir="resumen">'+gaIcon("home")+'<small>Resumen</small></button><button data-tab-ir="pedidos">'+gaIcon("cart")+'<small>Pedidos</small></button><button data-tab-ir="vitrina">'+gaIcon("store")+'<small>Vitrina</small></button><button type="button" data-ga-menu>'+gaIcon("menu")+'<small>Más</small></button>';elVistaPanel.appendChild(dock);
   }
   function actualizarEstadoAdmin(c){
     var el=$("#gaStoreState"),sw=$("#gaMaintSwitch");if(!el)return;
-    var activo=c?.activo===true;el.textContent=activo?"● En mantenimiento":"● Tienda abierta";el.classList.toggle("ga-maint-on",activo);if(sw)sw.classList.toggle("is-on",activo);
+    var activo=c?.activo===true;el.textContent=activo?"En mantenimiento":"Tienda abierta";el.classList.toggle("ga-maint-on",activo);if(sw)sw.classList.toggle("is-on",activo);
   }
   function seleccionarVitrinaGeneral() {
     if (perfil?.rol !== "admin") return;
@@ -3533,6 +3620,8 @@
   }
   function gaIcon(name){
     var paths={
+      menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',phone:'<path d="M5 3h4l2 5-3 2a12 12 0 0 0 6 6l2-3 5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 3 5a2 2 0 0 1 2-2z"/>',
+      chat:'<path d="M21 11.5a8.4 8.4 0 0 1-12.5 7.4L3 21l2-5.500A8.500 8.500 0 1 1 21 11.500Z"/>',share:'<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.700 10.600 6.600-4M8.700 13.400l6.600 4"/>',edit:'<path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/>',
       mapa:'<path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3V6Zm6-3v15m6-12v15"/>',
       home:'<path d="m3 10 9-7 9 7v10h-6v-7H9v7H3z"/>',cart:'<path d="M2 3h3l3 13h12l3-10H6M9 20h.01M19 20h.01"/><circle cx="9" cy="20" r="1.5"/><circle cx="19" cy="20" r="1.5"/>',
       bike:'<circle cx="5" cy="18" r="4"/><circle cx="19" cy="18" r="4"/><path d="m5 18 5-9 5 9h4l-4-13h4M8 9h5"/>',store:'<path d="M3 9l3-6h12l3 6M3 9v3a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0V9zM5 15v7h14v-7M10 22v-6h4v6"/>',cloche:'<path d="M2 18h20M4 16a8 8 0 0 1 16 0M12 5v2M2 21h20"/>',
@@ -3544,7 +3633,7 @@
     var locales=restaurantes.filter(r=>r.visible!==false), abiertos=locales.filter(r=>r.abierto!==false), agotados=locales.reduce((n,r)=>n+(r.carta||[]).reduce((m,sec)=>m+(sec.items||[]).filter(it=>it.agotado).length,0),0), sinPrecio=locales.reduce((n,r)=>n+contarSinPrecio(r),0);
     var dia=new Intl.DateTimeFormat("es-CO",{dateStyle:"full",timeZone:"America/Bogota"}).format(new Date());
     var kpis=[["cart","Pedidos del día",v.pedidos,"No cancelados","pedidos"],["bike","Pedidos en reparto",reparto.length,"Listos o en camino","repartos"],["store","Establecimientos habilitados",abiertos.length+" / "+locales.length,abiertos.length+" habilitados · "+(locales.length-abiertos.length)+" cerrados","restaurantes"],["alert","Alertas pendientes",recibidos.length+agotados+sinPrecio,"Requieren atención","alertas"]];
-    function link(t,tab){return '<button type="button" class="ga-link" data-tab-ir="'+tab+'">'+t+' →</button>';}
+    function link(t,tab){return '<button type="button" class="ga-link" data-tab-ir="'+tab+'">'+t+'</button>';}
     function card(cls,ico,title,tab,html){return '<section class="ga-card '+cls+'"><header><h3><i>'+gaIcon(ico)+'</i>'+title+'</h3>'+(tab?link("Ver todos",tab):"")+'</header>'+html+'</section>';}
     var rows=lista.slice().sort((a,b)=>new Date(b.creado_en)-new Date(a.creado_en)).slice(0,5).map(function(p){var nombres=Array.from(new Set((p.items||[]).map(it=>it.restaurante||it.restaurante_id).filter(Boolean)));return '<tr><td><b>'+esc(p.codigo||"—")+'</b></td><td>'+esc(nombres.join(", ")||"—")+'</td><td>'+esc(p.cliente?.nombre||"—")+'</td><td>'+esc(money(Number(p.total)||0))+'</td><td><span class="ga-status ga-status-'+esc(p.estado)+'">'+esc(ESTADO_LABEL[p.estado]||p.estado)+'</span></td><td><button class="ga-eye" data-tab-ir="pedidos" aria-label="Ver pedidos">'+gaIcon("eye")+'</button></td></tr>';}).join("");
     var tabla='<div class="ga-table-wrap"><table class="ga-table"><thead><tr><th># Pedido</th><th>Establecimiento</th><th>Cliente</th><th>Total</th><th>Estado</th><th></th></tr></thead><tbody>'+(rows||'<tr><td colspan="6" class="ga-empty-row">No hay pedidos de hoy.</td></tr>')+'</tbody></table></div>';
@@ -3810,7 +3899,7 @@
       // Domicilios
       '<section class="aj-card">' +
         '<button type="button" class="btn-copy btn-sm" data-ga-mapa="abrir">Ver mapa de domicilios</button>' +
-        "<h3>🛵 Domicilio por barrio</h3>" +
+        "<h3>Domicilio por barrio</h3>" +
         '<p class="muted">El cliente elige su barrio al pedir y ve el valor del domicilio y el total a pagar. ' +
           "Si su barrio no está en la lista, se confirma por WhatsApp. Déjala vacía para confirmar siempre por WhatsApp.</p>" +
         avisoSql +
@@ -3830,7 +3919,7 @@
           '<button type="button" class="btn-copy btn-sm" data-aj="pegar-barrios">Agregar estos barrios</button>' +
         "</details>" +
         // Domicilio por horario
-        '<h3 class="aj-sub">⏰ Domicilio por horario <span class="muted">(opcional)</span></h3>' +
+        '<h3 class="aj-sub">Domicilio por horario <span class="muted">(opcional)</span></h3>' +
         '<p class="aj-horario-nota">Cuando el pedido entra dentro de un rango, ese valor manda sobre el del barrio. ' +
           "Sirve para cobrar más de noche. Si el pedido entra fuera de todos los rangos, se usa el valor del barrio.</p>" +
         '<div class="aj-filas" id="ajHorarios">' + ((a.horarios || []).length ? a.horarios.map(function (h, i) {
@@ -3849,12 +3938,12 @@
 
       // Promociones
       '<section class="aj-card">' +
-        "<h3>🔥 Promociones del inicio</h3>" +
+        "<h3>Promociones del inicio</h3>" +
         '<p class="muted">Se muestran en la franja de la tienda. Si eliges un restaurante, al tocarla se abre su carta.</p>' +
         avisoSql +
         '<div class="aj-filas" id="ajPromos">' + (a.promos.length ? a.promos.map(function (p, i) {
           return '<div class="aj-promo" data-promo="' + i + '">' +
-              '<input class="field__input aj-emoji" data-p-emoji value="' + esc(p.emoji || "") + '" placeholder="🔥" maxlength="4" />' +
+              '<input class="field__input aj-emoji" data-p-emoji value="' + esc(p.emoji || "") + '" placeholder="" maxlength="4" />' +
               '<input class="field__input" data-p-titulo value="' + esc(p.titulo || "") + '" placeholder="Título (ej. 2x1 en hamburguesas)" />' +
               '<input class="field__input" data-p-texto value="' + esc(p.texto || "") + '" placeholder="Texto corto" />' +
               '<select class="field__input field__select" data-p-rest aria-label="Restaurante">' + opcionesRestaurantes(p.rest) + "</select>" +
@@ -3870,7 +3959,7 @@
 
       // Comisión
       '<section class="aj-card">' +
-        "<h3>💰 Comisión de Servicios Ghost</h3>" +
+        "<h3>Comisión de Servicios Ghost</h3>" +
         '<p class="muted">Porcentaje que cobras a los restaurantes sobre sus ventas. Se usa en la pestaña Ventas.</p>' +
         avisoSql +
         '<div class="inline-actions">' +
@@ -3882,7 +3971,7 @@
 
       // Aliados
       '<section class="aj-card">' +
-        "<h3>🤝 Cuentas de restaurantes aliados</h3>" +
+        "<h3>Cuentas de restaurantes aliados</h3>" +
         '<p class="muted">Cada aliado entra a este mismo panel con su correo y <strong>solo</strong> puede editar su carta, ' +
           "marcar agotados, cambiar su horario y publicar su almuerzo del día. No ve pedidos, ventas ni a los demás restaurantes.</p>" +
         '<ol class="muted aj-pasos">' +
@@ -3937,7 +4026,7 @@
   function portadaEnlaceHTML() {
     var url = window.Store.urlPortadaEnlace ? window.Store.urlPortadaEnlace() : "";
     return '<section class="aj-card" id="ajPortada">' +
-      "<h3>🖼️ Portada del enlace</h3>" +
+      "<h3>Portada del enlace</h3>" +
       '<p class="muted">Es la imagen que sale cuando compartes el enlace de la tienda por WhatsApp, Facebook o Instagram. ' +
         "Se recorta sola a 1200 × 630 (horizontal). Pon lo importante en el centro.</p>" +
       '<figure class="og-prev"><img id="ajPortadaImg" src="' + esc(url ? url + "?t=" + Date.now() : "assets/og.jpg") + '" alt="Portada actual del enlace" ' +
@@ -3945,8 +4034,8 @@
         '<figcaption class="og-prev__txt"><strong>Servicios Ghost · Domicilios en Cartagena del Chairá</strong>' +
         "<span>ivannob.github.io</span></figcaption></figure>" +
       '<div class="inline-actions">' +
-        '<label class="btn-primary btn-sm" style="cursor:pointer">📷 Cambiar portada<input type="file" accept="image/*" hidden id="ajPortadaFile" /></label>' +
-        '<button type="button" class="btn-copy btn-sm" data-aj="portada-original">↩ Volver a la original</button>' +
+        '<label class="btn-primary btn-sm" style="cursor:pointer">Cambiar portada<input type="file" accept="image/*" hidden id="ajPortadaFile" /></label>' +
+        '<button type="button" class="btn-copy btn-sm" data-aj="portada-original">Volver a la original</button>' +
       "</div>" +
       '<p class="muted plato-opc__ayuda">WhatsApp guarda la vista previa un tiempo: los enlaces que ya compartiste pueden seguir mostrando la anterior. ' +
         "Para ver la nueva ya, comparte <code>ivannob.github.io/servicios-ghost/?v=2</code> (cambia el número cada vez).</p>" +
@@ -4016,7 +4105,7 @@
   /* ------------------ Modo vitrina (lanzamiento) ------------------ */
   // Por un tiempo la tienda muestra SOLO los negocios elegidos (y se puede pedir).
   // Se apaga sola a la hora fijada. Las horas son de Colombia (UTC-5).
-  var VIT_MSG_DEF = "✨ Muy pronto más negocios en Servicios Ghost";
+  var VIT_MSG_DEF = "Muy pronto más negocios en Servicios Ghost";
   var vitrinaPublicada = null, vitrinaBorrador = null, vitrinaGuardando = false;
   function isoCol(fecha, hora) { return fecha ? fecha + "T" + (hora || "00:00") + ":00-05:00" : ""; }
   function partesCol(iso) {
@@ -4049,7 +4138,7 @@
   }
 
   function mantenimientoAdminHTML(c) {
-    return '<section class="aj-card" id="ajMantenimiento"><h2 class="panel__title">⚒ Modo mantenimiento de la tienda</h2><p class="muted">Suspende temporalmente el acceso de clientes. Tú y los restaurantes con sesión podrán revisar los cambios. No se enviarán pedidos reales desde la tienda mientras esté activo.</p><p id="ajMantEstado" role="status" class="mant-estado">'+(c.activo?"● Mantenimiento activo":"● Tienda abierta")+'</p><label class="vit-campo">Mensaje al cliente<textarea id="ajMantMensaje" class="field__input" maxlength="220" rows="2" placeholder="Estamos realizando algunas modificaciones. Volveremos pronto.">'+esc(c.mensaje||"")+'</textarea></label><div class="inline-actions"><button type="button" class="btn-primary" data-aj="activar-mantenimiento" '+(c.activo?"disabled":"")+'>Activar mantenimiento</button><button type="button" class="btn-copy" data-aj="desactivar-mantenimiento" '+(!c.activo?"disabled":"")+'>Reabrir tienda</button><a class="btn-copy" href="index.html" target="_blank" rel="noopener">Ver tienda / vista de prueba ↗</a></div></section>';
+    return '<section class="aj-card" id="ajMantenimiento"><h2 class="panel__title">Modo mantenimiento de la tienda</h2><p class="muted">Suspende temporalmente el acceso de clientes. Tú y los restaurantes con sesión podrán revisar los cambios. No se enviarán pedidos reales desde la tienda mientras esté activo.</p><p id="ajMantEstado" role="status" class="mant-estado">'+(c.activo?"Mantenimiento activo":"Tienda abierta")+'</p><label class="vit-campo">Mensaje al cliente<textarea id="ajMantMensaje" class="field__input" maxlength="220" rows="2" placeholder="Estamos realizando algunas modificaciones. Volveremos pronto.">'+esc(c.mensaje||"")+'</textarea></label><div class="inline-actions"><button type="button" class="btn-primary" data-aj="activar-mantenimiento" '+(c.activo?"disabled":"")+'>Activar mantenimiento</button><button type="button" class="btn-copy" data-aj="desactivar-mantenimiento" '+(!c.activo?"disabled":"")+'>Reabrir tienda</button><a class="btn-copy" href="index.html" target="_blank" rel="noopener">Ver tienda / vista de prueba</a></div></section>';
   }
   async function guardarMantenimiento(boton,activo){
     if(perfil?.rol!=="admin"||perfil.legado)return;
@@ -4086,7 +4175,7 @@
     });
     var categorias = Array.from(new Set(items.map(function(it){return it.categoria;})));
     var seleccion = Array.isArray(c.productos) ? c.productos : [];
-    return '<section class="aj-card" id="ajEspecialAtemporal"><h2 class="panel__title">★ Especial de la semana · Atemporal Coffee</h2>' +
+    return '<section class="aj-card" id="ajEspecialAtemporal"><h2 class="panel__title">Especial de la semana · Atemporal Coffee</h2>' +
       '<p class="muted">Personaliza el espacio de Atemporal en la portada de Servicios Ghost.</p><div class="at-editor"><div class="at-controls">' +
       '<label class="vit-on"><span><input type="checkbox" id="atAdminActivo"' + (c.activo !== false ? " checked" : "") + '> Mostrar mi especial en Servicios Ghost</span></label>' +
       '<div class="at-switches"><label><span><input type="checkbox" id="atAdminBanner"' + (c.banner !== false ? " checked" : "") + '> Mostrar banner</span></label>' +
@@ -4101,7 +4190,7 @@
       '<h3>Productos recomendados (máximo 3)</h3><div class="at-tools"><input type="search" class="field__input" id="atBuscar" placeholder="Buscar producto…"><select class="field__input" id="atCategoria" aria-label="Categoría"><option value="">Todas las categorías</option>' +
       categorias.map(function(cat){return '<option value="' + esc(cat) + '">' + esc(cat) + '</option>';}).join("") + '</select><strong id="atContador"></strong></div><div class="at-products">' +
       items.map(function(it){return '<label class="at-tile" data-at-nombre="' + esc(it.n.toLowerCase()) + '" data-at-categoria="' + esc(it.categoria) + '"><input type="checkbox" data-at-producto value="' + esc(it.id) + '" data-foto="' + esc(it.foto || "") + '"' + (seleccion.includes(it.id) ? " checked" : "") + '>' +
-      (it.foto ? '<img src="' + esc(it.foto) + '" alt="" loading="lazy">' : '<span class="at-no-photo">☕</span>') + '<b>' + esc(it.n) + '</b><small>' + esc(money(it.p)) + '</small></label>';}).join("") +
+      (it.foto ? '<img src="' + esc(it.foto) + '" alt="" loading="lazy">' : '<span class="at-no-photo"></span>') + '<b>' + esc(it.n) + '</b><small>' + esc(money(it.p)) + '</small></label>';}).join("") +
       '</div><div class="inline-actions" style="margin-top:18px"><button type="button" class="btn-copy btn-sm" data-aj="restablecer-especial-atemporal">Restablecer</button><button type="button" class="btn-primary btn-sm" data-aj="guardar-especial-atemporal">Guardar cambios</button></div></section>';
   }
 
@@ -4183,9 +4272,9 @@
     var esPack = it=>/empaque|portavaso|porta vaso|bolsa|aislante|bowl|vaso de cart[oó]n|vaso to go/i.test(it.n+" "+it.sec);
     var candidatos = items.filter(it=>esPack(it)||(c.ids||[]).includes(it.id));
     var productos = items.filter(it=>!esPack(it)&&!(c.ids||[]).includes(it.id));
-    panel.innerHTML = '<section id="atEmpaquesAdmin"><div class="panel__row"><div><h2 class="panel__title">▣ Gestión de Empaques – '+esc(r.nombre)+'</h2><p class="muted">Administra los empaques existentes de tu carta y su costo adicional.</p></div><button class="btn-primary" data-editar="'+esc(id)+'">+ Nuevo empaque / editar carta</button></div><label class="vit-on"><input type="checkbox" id="packActivo" '+(c.activo !== false?'checked':'')+'> Habilitar selección de empaques</label><div class="at-pack-table"><div class="at-pack-row at-pack-head"><b>Empaque</b><b>Precio adicional</b><b>Estado</b><b>Acciones</b></div>'+
-      candidatos.map(it=>'<div class="at-pack-row"><div class="at-pack-item">'+(it.foto?'<img src="'+esc(it.foto)+'" alt="" loading="lazy">':'<span>▣</span>')+'<div><strong>'+esc(it.n)+'</strong><small>'+esc(it.d||"")+'</small></div></div><b class="at-pack-price">'+(it.p?'+ '+money(it.p):'Sin costo')+'</b><label><input type="checkbox" data-pack-id value="'+esc(it.id)+'" '+((c.ids||[]).includes(it.id)?'checked':'')+' '+(it.agotado?'disabled':'')+'> '+(it.agotado?'Agotado':'Mostrar')+'</label><button class="btn-copy btn-sm" data-ali-disp="'+esc(id)+'">✎ Editar</button></div>').join("")+
-      '</div><div class="at-pack-settings"><section class="aj-card"><h3>◉ Mensaje al cliente</h3><textarea class="field__input" id="packMensaje" maxlength="160" rows="2" placeholder="El valor del empaque se cobra por separado y puede variar según la presentación seleccionada.">'+esc(c.mensaje||"")+'</textarea><small class="at-pack-counter" id="packContador"></small></section><section class="aj-card"><h3>▱ Asignación</h3><p class="muted">¿En qué productos se mostrará?</p><div class="pack-scope-options"><label><input type="radio" name="packScope" value="all" '+(!Array.isArray(c.productos)?'checked':'')+'> En todo el menú</label><label><input type="radio" name="packScope" value="selected" '+(Array.isArray(c.productos)?'checked':'')+'> En productos seleccionados</label></div><p id="packCantidad" class="muted"></p></section></div><section class="pack-exclusive"><h3>Empaques exclusivos por producto</h3><p class="muted">Selecciona uno o varios productos y asigna los mismos empaques en un solo paso.</p><div class="pack-workspace"><div class="pack-product-browser"><input type="search" id="packIndividualBuscar" class="field__input" placeholder="Buscar producto…" aria-label="Buscar producto para asignar"><select id="packIndividualCategoria" class="field__input" aria-label="Categoría"><option value="">Todas las categorías</option>'+Array.from(new Set(productos.map(it=>it.sec||"Otros"))).map(cat=>'<option value="'+esc(cat)+'">'+esc(cat)+'</option>').join("")+'</select><div class="pack-bulk"><button type="button" class="btn-copy btn-sm" id="packMarcar">Seleccionar visibles</button><button type="button" class="btn-copy btn-sm" id="packLimpiar">Limpiar selección</button><button type="button" class="btn-copy btn-sm" id="packGeneralGrupo">Incluir en asignación general</button></div><div class="pack-browser-list">'+productos.map(it=>'<button type="button" class="pack-browser-product" data-pack-pick="'+esc(it.id)+'" data-nombre="'+esc(String(it.n||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,""))+'" data-cat="'+esc(it.sec||"Otros")+'">'+(it.foto?'<img src="'+esc(it.foto)+'" alt="" loading="lazy">':'<span class="pack-placeholder">◇</span>')+'<span><strong>'+esc(it.n)+'</strong><small>'+esc(it.sec||"Otros")+'</small></span><i aria-hidden="true"></i></button>').join("")+'</div><select id="packProductoIndividual" hidden aria-label="Producto para asignar empaques"><option value="">Selecciona un producto</option>'+productos.map(it=>'<option value="'+esc(it.id)+'">'+esc(it.n)+'</option>').join("")+'</select></div><div class="pack-workspace-detail"><div id="packIndividualVacio" class="pack-empty-detail">Selecciona uno o varios productos para configurar sus empaques.</div><div id="packIndividualOpciones" hidden><div class="pack-selected-head" id="packSelectedHead"></div><p id="packIndividualEstado" class="muted"></p><h4>Selecciona los empaques permitidos:</h4><div id="packIndividualGrid" class="at-pack-assign">'+candidatos.map(it=>'<label class="pack-product"><input type="checkbox" data-pack-exclusive value="'+esc(it.id)+'">'+(it.foto?'<img src="'+esc(it.foto)+'" alt="" loading="lazy">':'<span class="pack-placeholder">◇</span>')+'<span class="pack-product-info"><strong>'+esc(it.n)+'</strong><b>'+esc(money(it.p||0))+'</b></span></label>').join("")+'</div><div class="pack-individual-actions"><button type="button" id="packUsarGeneral" class="btn-copy btn-sm">Usar configuración general</button><button type="button" id="packNinguno" class="btn-copy btn-sm">Limpiar selección</button><button type="button" id="packAplicar" class="btn-primary">✓ Aplicar a seleccionados</button></div></div></div></div><details class="pack-rules"><summary id="packReglasResumen"></summary><div id="packReglasLista"></div></details></section><div class="inline-actions"><button type="button" class="btn-primary" data-aj="guardar-empaques">Guardar cambios</button></div></section>';
+    panel.innerHTML = '<section id="atEmpaquesAdmin"><div class="panel__row"><div><h2 class="panel__title">Gestión de Empaques – '+esc(r.nombre)+'</h2><p class="muted">Administra los empaques existentes de tu carta y su costo adicional.</p></div><button class="btn-primary" data-editar="'+esc(id)+'">+ Nuevo empaque / editar carta</button></div><label class="vit-on"><input type="checkbox" id="packActivo" '+(c.activo !== false?'checked':'')+'> Habilitar selección de empaques</label><div class="at-pack-table"><div class="at-pack-row at-pack-head"><b>Empaque</b><b>Precio adicional</b><b>Estado</b><b>Acciones</b></div>'+
+      candidatos.map(it=>'<div class="at-pack-row"><div class="at-pack-item">'+(it.foto?'<img src="'+esc(it.foto)+'" alt="" loading="lazy">':'<span></span>')+'<div><strong>'+esc(it.n)+'</strong><small>'+esc(it.d||"")+'</small></div></div><b class="at-pack-price">'+(it.p?'+ '+money(it.p):'Sin costo')+'</b><label><input type="checkbox" data-pack-id value="'+esc(it.id)+'" '+((c.ids||[]).includes(it.id)?'checked':'')+' '+(it.agotado?'disabled':'')+'> '+(it.agotado?'Agotado':'Mostrar')+'</label><button class="btn-copy btn-sm" data-ali-disp="'+esc(id)+'">Editar</button></div>').join("")+
+      '</div><div class="at-pack-settings"><section class="aj-card"><h3>Mensaje al cliente</h3><textarea class="field__input" id="packMensaje" maxlength="160" rows="2" placeholder="El valor del empaque se cobra por separado y puede variar según la presentación seleccionada.">'+esc(c.mensaje||"")+'</textarea><small class="at-pack-counter" id="packContador"></small></section><section class="aj-card"><h3>Asignación</h3><p class="muted">¿En qué productos se mostrará?</p><div class="pack-scope-options"><label><input type="radio" name="packScope" value="all" '+(!Array.isArray(c.productos)?'checked':'')+'> En todo el menú</label><label><input type="radio" name="packScope" value="selected" '+(Array.isArray(c.productos)?'checked':'')+'> En productos seleccionados</label></div><p id="packCantidad" class="muted"></p></section></div><section class="pack-exclusive"><h3>Empaques exclusivos por producto</h3><p class="muted">Selecciona uno o varios productos y asigna los mismos empaques en un solo paso.</p><div class="pack-workspace"><div class="pack-product-browser"><input type="search" id="packIndividualBuscar" class="field__input" placeholder="Buscar producto…" aria-label="Buscar producto para asignar"><select id="packIndividualCategoria" class="field__input" aria-label="Categoría"><option value="">Todas las categorías</option>'+Array.from(new Set(productos.map(it=>it.sec||"Otros"))).map(cat=>'<option value="'+esc(cat)+'">'+esc(cat)+'</option>').join("")+'</select><div class="pack-bulk"><button type="button" class="btn-copy btn-sm" id="packMarcar">Seleccionar visibles</button><button type="button" class="btn-copy btn-sm" id="packLimpiar">Limpiar selección</button><button type="button" class="btn-copy btn-sm" id="packGeneralGrupo">Incluir en asignación general</button></div><div class="pack-browser-list">'+productos.map(it=>'<button type="button" class="pack-browser-product" data-pack-pick="'+esc(it.id)+'" data-nombre="'+esc(String(it.n||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,""))+'" data-cat="'+esc(it.sec||"Otros")+'">'+(it.foto?'<img src="'+esc(it.foto)+'" alt="" loading="lazy">':'<span class="pack-placeholder"></span>')+'<span><strong>'+esc(it.n)+'</strong><small>'+esc(it.sec||"Otros")+'</small></span><i aria-hidden="true"></i></button>').join("")+'</div><select id="packProductoIndividual" hidden aria-label="Producto para asignar empaques"><option value="">Selecciona un producto</option>'+productos.map(it=>'<option value="'+esc(it.id)+'">'+esc(it.n)+'</option>').join("")+'</select></div><div class="pack-workspace-detail"><div id="packIndividualVacio" class="pack-empty-detail">Selecciona uno o varios productos para configurar sus empaques.</div><div id="packIndividualOpciones" hidden><div class="pack-selected-head" id="packSelectedHead"></div><p id="packIndividualEstado" class="muted"></p><h4>Selecciona los empaques permitidos:</h4><div id="packIndividualGrid" class="at-pack-assign">'+candidatos.map(it=>'<label class="pack-product"><input type="checkbox" data-pack-exclusive value="'+esc(it.id)+'">'+(it.foto?'<img src="'+esc(it.foto)+'" alt="" loading="lazy">':'<span class="pack-placeholder"></span>')+'<span class="pack-product-info"><strong>'+esc(it.n)+'</strong><b>'+esc(money(it.p||0))+'</b></span></label>').join("")+'</div><div class="pack-individual-actions"><button type="button" id="packUsarGeneral" class="btn-copy btn-sm">Usar configuración general</button><button type="button" id="packNinguno" class="btn-copy btn-sm">Limpiar selección</button><button type="button" id="packAplicar" class="btn-primary">✓ Aplicar a seleccionados</button></div></div></div></div><details class="pack-rules"><summary id="packReglasResumen"></summary><div id="packReglasLista"></div></details></section><div class="inline-actions"><button type="button" class="btn-primary" data-aj="guardar-empaques">Guardar cambios</button></div></section>';
     panel.prepend(selector);
     var mensaje = panel.querySelector("#packMensaje"), contador = panel.querySelector("#packContador");
     if(mensaje && contador){var contar=function(){contador.textContent=mensaje.value.length+"/160";};mensaje.addEventListener("input",contar);contar();}
@@ -4265,9 +4354,9 @@
     if (!g?.activo || !g.ids?.length || (!g.hasta && !g.gestionarCartas)) return { cls: "off", txt: "La tienda muestra las cartas publicadas." };
     var nombres = g.ids.map(function (id) { var r = restaurantes.filter(function (x) { return x.id === id; })[0]; return r ? r.nombre : id; }).join(", ");
     var ahora = Date.now(), de = g.desde ? Date.parse(g.desde) : 0, ha = Date.parse(g.hasta);
-    if (g.hasta && !(ahora < ha)) return { cls: "off", txt: "⏹ Terminó el " + fechaBonita(g.hasta) + " · La tienda ya muestra las cartas publicadas." };
-    if (de && ahora < de) return { cls: "prog", txt: "⏳ Programado: desde el " + fechaBonita(g.desde) + (g.hasta ? " hasta el " + fechaBonita(g.hasta) : "") + " · Solo se verá: " + nombres };
-    return { cls: "on", txt: "🟢 Activo ahora: la tienda solo muestra " + nombres + (g.hasta ? " hasta el " + fechaBonita(g.hasta) : "") + " · Se puede pedir normal" };
+    if (g.hasta && !(ahora < ha)) return { cls: "off", txt: "Terminó el " + fechaBonita(g.hasta) + " · La tienda ya muestra las cartas publicadas." };
+    if (de && ahora < de) return { cls: "prog", txt: "Programado: desde el " + fechaBonita(g.desde) + (g.hasta ? " hasta el " + fechaBonita(g.hasta) : "") + " · Solo se verá: " + nombres };
+    return { cls: "on", txt: "Activo ahora: la tienda solo muestra " + nombres + (g.hasta ? " hasta el " + fechaBonita(g.hasta) : "") + " · Se puede pedir normal" };
   }
   function modeloVitrina(v) {
     var lista = ordenVitrina(v);
@@ -4480,7 +4569,7 @@
         renderAjustes(); cargarAliados();
         return;
       }
-      case "add-promo": ajLocal.promos.push({ emoji: "✨", titulo: "", texto: "", rest: "", activo: true }); renderAjustes(); cargarAliados(); return;
+      case "add-promo": ajLocal.promos.push({ emoji: "", titulo: "", texto: "", rest: "", activo: true }); renderAjustes(); cargarAliados(); return;
       case "del-promo": ajLocal.promos.splice(i, 1); renderAjustes(); cargarAliados(); return;
       case "guardar-promos": {
         var promos = ajLocal.promos.filter(function (p) { return p.titulo || p.texto; });
@@ -4588,8 +4677,9 @@
       boton.textContent = "Guardando " + (listos + fallos) + " de " + lista.length + "…";
     }
     boton.disabled = false;
-    boton.textContent = "✓ Marcar entregados";
+    boton.textContent = "Marcar entregados";
     toast(listos + " entregados ✓" + (fallos ? " · " + fallos + " no se pudieron guardar" : ""), fallos > 0);
+    if (!fallos) pedEligiendo = false; // terminó el lote: se cierra la selección
     await recargarPedidos();
   }
 
@@ -4607,18 +4697,18 @@
   function horariosRapidosHTML() {
     var faltan = localesSinHorario();
     if (!faltan.length) return '<p class="muted">✓ Todos los locales publicados tienen horario.</p>';
-    return '<details class="editor-section op-horarios" open><summary class="editor-section__title">🕒 Locales sin horario (' + faltan.length + ")</summary>" +
+    return '<details class="editor-section op-horarios" open><summary class="editor-section__title">Locales sin horario (' + faltan.length + ")</summary>" +
       '<p class="muted">Mientras no tengan horario, la tienda dice “Horario por confirmar”. Marca los días y las horas que te confirme cada negocio.</p>' +
       faltan.map(function (r) {
         var pregunta = "Hola " + r.nombre + ", somos Servicios Ghost 👻. Para mostrar bien tu negocio en la página, ¿qué días abres y a qué hora abres y cierras?";
-        return '<form class="op-horario" data-op-horario="' + esc(r.id) + '"><strong>' + esc(r.nombre) + "</strong>" +
+        return '<details class="op-local"><summary>' + esc(r.nombre) + '</summary><form class="op-horario" data-op-horario="' + esc(r.id) + '">' +
           '<div class="op-dias">' + DIAS_H.map(function (d) {
             return '<label><input type="checkbox" name="dia" value="' + d[0] + '" checked> ' + d[1].slice(0, 3) + "</label>";
           }).join("") + "</div>" +
           '<div class="op-horas"><label>Abre <input class="field__input" type="time" name="abre" required></label>' +
           '<label>Cierra <input class="field__input" type="time" name="cierra" required></label>' +
           '<button type="submit" class="btn-primary">Guardar</button>' +
-          '<a class="btn-copy" href="' + esc(enlaceWaLocal(r, pregunta)) + '" target="_blank" rel="noopener">Preguntar por WhatsApp</a></div></form>';
+          '<a class="btn-copy" href="' + esc(enlaceWaLocal(r, pregunta)) + '" target="_blank" rel="noopener">Preguntar por WhatsApp</a></div></form></details>';
       }).join("") + "</details>";
   }
   function pintarHorariosRapidos() {
@@ -4639,7 +4729,7 @@
       r.horario = horario;
       toast("Horario de " + r.nombre + " guardado ✓");
       // Se quita solo esta fila: las demás pueden tener horas a medio escribir.
-      form.remove();
+      (form.closest(".op-local") || form).remove();
       if (!localesSinHorario().length) pintarHorariosRapidos();
     } catch (ex) {
       boton.disabled = false;
@@ -4727,7 +4817,11 @@
     var b = e.target.closest && e.target.closest("[data-ped-entregar-sel]");
     if (b) entregarSeleccionados(b);
   });
-  document.addEventListener("change", function (e) { if (e.target.id === "mesInforme") pintarInforme(); });
+  document.addEventListener("change", function (e) {
+    if (e.target.id === "mesInforme") pintarInforme();
+    var corregir = e.target.getAttribute && e.target.getAttribute("data-ped-corregir");
+    if (corregir) cambiarEstadoPedido(corregir, e.target.value, true);
+  });
 
   /* ------------------- Avisos de pedidos nuevos ------------------- */
   var LS_AVISOS = "ghost_admin_avisos";
@@ -4738,7 +4832,7 @@
     var b = $("#btnAvisos");
     if (!b) return;
     b.hidden = false;
-    b.textContent = avisos.on ? "🔔 Avisos activos" : "🔕 Activar avisos";
+    b.textContent = avisos.on ? "Avisos activos" : "Activar avisos";
     b.classList.toggle("btn-avisos--on", avisos.on);
   }
 
@@ -4802,12 +4896,12 @@
         var txt = nuevos.length === 1
           ? "Pedido nuevo " + (nuevos[0].codigo || "") + " · " + (nuevos[0].nombre || "") + " · " + money(nuevos[0].total || 0)
           : nuevos.length + " pedidos nuevos";
-        toast("🛎️ " + txt);
+        toast("" + txt);
         if (avisos.on) {
           sonar();
-          if (document.hidden || !document.hasFocus()) document.title = "(" + nuevos.length + ") 🛎️ Pedido nuevo · Ghost";
+          if (document.hidden || !document.hasFocus()) document.title = "(" + nuevos.length + ") Pedido nuevo · Ghost";
           if ("Notification" in window && Notification.permission === "granted") {
-            try { new Notification("🛎️ Servicios Ghost", { body: txt, icon: "assets/icon-192.png", tag: "pedido-nuevo" }); }
+            try { new Notification("Servicios Ghost", { body: txt, icon: "assets/icon-192.png", tag: "pedido-nuevo" }); }
             catch (e) { /* algunos celulares no permiten notificaciones desde la página */ }
           }
         }

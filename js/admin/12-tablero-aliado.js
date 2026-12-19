@@ -39,13 +39,13 @@
   function tileWa(r) {
     var n = window.Store.normalizarWhatsapp(r.whatsapp);
     return '<button type="button" class="tile' + (n ? " tile--on" : "") + '" data-editar="' + esc(r.id) + '" data-ir-wa>' +
-      '<span class="tile__ico" aria-hidden="true">📲</span><strong>WhatsApp de pedidos</strong><small>' +
+      '<span class="tile__ico">' + gaIcon("phone") + '</span><strong>WhatsApp de pedidos</strong><small>' +
       (n ? "Tus pedidos te llegan al " + esc(n.replace(/^57/, "")) : "Pon tu número y recibe tus pedidos directo") + "</small></button>";
   }
 
   function tile(ico, titulo, detalle, attr, valor, destacado) {
     return '<button type="button" class="tile' + (destacado ? " tile--on" : "") + '" ' + attr + '="' + esc(valor) + '">' +
-      '<span class="tile__ico" aria-hidden="true">' + ico + "</span>" +
+      '<span class="tile__ico">' + gaIcon(ico) + "</span>" +
       "<strong>" + esc(titulo) + "</strong><small>" + esc(detalle) + "</small></button>";
   }
 
@@ -53,14 +53,14 @@
     var items = (r.carta || []).flatMap(function(sec){return sec.items || [];});
     var foto = items.find(function(it){return it.foto && /manzana.*ginger/i.test(it.n);}) || items.find(function(it){return it.foto && /ginger|latte/i.test(it.n);});
     var abierto = r.abierto !== false, agotados = items.filter(function(it){return it.agotado;}).length;
-    return '<section class="at-home" style="grid-column:1/-1"><div class="at-home-hero"><div class="at-home-copy"><p>ATEMPORAL COFFEE · MI NEGOCIO</p><h1>Bienvenido a tu espacio</h1><p>Gestiona tu carta, tus pedidos y lo que tus clientes ven en Servicios Ghost.</p><button type="button" class="at-home-cta" data-tab-ir="especial">★ Personalizar especial de la semana</button></div>' +
+    return '<section class="at-home" style="grid-column:1/-1"><div class="at-home-hero"><div class="at-home-copy"><p>ATEMPORAL COFFEE · MI NEGOCIO</p><h1>Bienvenido a tu espacio</h1><p>Gestiona tu carta, tus pedidos y lo que tus clientes ven en Servicios Ghost.</p><button type="button" class="at-home-cta" data-tab-ir="especial">Personalizar especial de la semana</button></div>' +
       (foto ? '<img class="at-home-image" src="' + esc(foto.foto) + '" alt="' + esc(foto.n) + '">' : '') + '</div>' +
       '<div class="at-home-kpis"><div class="at-home-kpi"><small>Productos en carta</small><strong>' + items.length + '</strong></div><div class="at-home-kpi"><small>Productos agotados</small><strong>' + agotados + '</strong></div><div class="at-home-kpi"><small>Estado del negocio</small><strong>' + (abierto ? 'Abierto' : 'Cerrado') + '</strong></div></div>' +
       '<div class="tablero__estado' + (abierto ? ' tablero__estado--on' : '') + '"><div><strong>' + (abierto ? 'Recibiendo pedidos' : 'Cerrado temporalmente') + '</strong><small>' + esc(horarioHoyTexto(r)) + '</small></div><button type="button" class="' + (abierto ? 'btn-danger' : 'btn-primary') + '" data-ali-abrir="' + esc(r.id) + '">' + (abierto ? 'Cerrar ahora' : 'Abrir ahora') + '</button></div>' +
       '<h2>Pedidos y clientes</h2><div class="at-home-tools">' +
-      tile("☷","Pedidos","Gestiona tus pedidos en tiempo real","data-tab-ir","pedidos") + tileWa(r) + tile("↗","Compartir mi carta","Enlace y código QR","data-ali-compartir",r.id) + tile("▥","Mis ventas","Consulta pedidos y ventas","data-ali-ventas",r.id) +
+      tile("cart","Pedidos","Gestiona tus pedidos en tiempo real","data-tab-ir","pedidos") + tileWa(r) + tile("share","Compartir mi carta","Enlace y código QR","data-ali-compartir",r.id) + tile("chart","Mis ventas","Consulta pedidos y ventas","data-ali-ventas",r.id) +
       '</div><h2>Tu carta y promociones</h2><div class="at-home-tools">' +
-      tile("◇","Disponibilidad rápida","Precios y productos agotados","data-ali-disp",r.id,agotados>0) + tarjetaEstado(r) + tile("☆","Mi promoción","Destaca una oferta","data-ali-promo",r.id) + tile("♨","Menú del día","Desayunos y almuerzos","data-tab-ir","almuerzos") + tile("✎","Editar mi carta","Fotos, precios y horarios","data-editar",r.id) + tile("★","Especial de la semana","Personaliza tu espacio en portada","data-tab-ir","especial") +
+      tile("bolt","Disponibilidad rápida","Precios y productos agotados","data-ali-disp",r.id,agotados>0) + tarjetaEstado(r) + tile("megaphone","Mi promoción","Destaca una oferta","data-ali-promo",r.id) + tile("cloche","Menú del día","Desayunos y almuerzos","data-tab-ir","almuerzos") + tile("edit","Editar mi carta","Fotos, precios y horarios","data-editar",r.id) + tile("star","Especial de la semana","Personaliza tu espacio en portada","data-tab-ir","especial") +
       '</div><div class="inline-actions"><a class="btn-copy" href="' + esc(urlVistaPrevia(r.id)) + '" target="_blank" rel="noopener">Ver mi carta</a><button type="button" class="btn-copy" data-editar="' + esc(r.id) + '">Editar perfil y portada</button></div></section>';
   }
 
@@ -69,59 +69,59 @@
     var agotados = 0;
     (r.carta || []).forEach(function (s) { (s.items || []).forEach(function (it) { if (it.agotado) agotados++; }); });
     var platos = contarPlatos(r);
-    var hoyMenu = (menuHoy(r, "desayuno") ? "🍳 " : "") + (almuerzoHoy(r) ? "🍲 " : "");
+    var hoyMenu = [menuHoy(r, "desayuno") ? "Desayuno" : "", almuerzoHoy(r) ? "Almuerzo" : ""].filter(Boolean).join(" y ");
     var logo = r.logo
       ? LogoGhost.recuadro(r, "negocio-head__logo", { mosaico: true })
       : '<div class="negocio-head__logo negocio-head__logo--vacio" style="background:' + esc(r.color || "#3b82f6") + '">' + esc(iniciales(r.nombre)) + "</div>";
     var portada = r.logo
       ? LogoGhost.recuadro(r, "portada-caja__img", { sinLazy: true })
-      : '<div class="portada-caja__img portada-caja__img--vacia">📷 Aún no tienes foto de portada</div>';
+      : '<div class="portada-caja__img portada-caja__img--vacia">Aún no tienes foto de portada</div>';
     return '<section class="tablero" style="grid-column:1/-1">' +
         // 1) Quién es el negocio y las acciones principales.
         '<header class="negocio-head">' + logo +
           '<div class="negocio-head__info">' +
             '<h3 class="negocio-head__nombre">' + esc(r.nombre) +
-              (r.visible === false ? ' <span class="estado-badge estado-badge--preparando">🙈 Sin publicar</span>' : "") + "</h3>" +
+              (r.visible === false ? ' <span class="estado-badge estado-badge--preparando">Sin publicar</span>' : "") + "</h3>" +
             '<p class="muted negocio-head__meta">' + esc(r.cat) + " · " + platos + (platos === 1 ? " producto" : " productos") +
               (agotados ? ' · <span class="falta-precio">' + agotados + " agotado(s)</span>" : "") + "</p>" +
           "</div>" +
           '<div class="negocio-head__acc">' +
-            '<button type="button" class="btn-primary" data-editar="' + esc(r.id) + '">✏️ Editar mi carta</button>' +
-            '<a class="btn-copy" href="' + esc(urlVistaPrevia(r.id)) + '" target="_blank" rel="noopener">👁️ Ver</a>' +
+            '<button type="button" class="btn-primary" data-editar="' + esc(r.id) + '">Editar mi carta</button>' +
+            '<a class="btn-copy" href="' + esc(urlVistaPrevia(r.id)) + '" target="_blank" rel="noopener">Ver</a>' +
           "</div>" +
         "</header>" +
         // 2) ¿Está recibiendo pedidos ahora?
         '<div class="tablero__estado' + (abierto ? " tablero__estado--on" : "") + '">' +
-          "<div><strong>" + (abierto ? "🟢 Recibiendo pedidos" : "🔴 Cerrado temporalmente") + "</strong>" +
-            "<small>" + esc(horarioHoyTexto(r)) + (r.visible === false ? " · 🙈 Aún no publicado en la tienda" : "") + "</small></div>" +
+          "<div><strong>" + (abierto ? "Recibiendo pedidos" : "Cerrado temporalmente") + "</strong>" +
+            "<small>" + esc(horarioHoyTexto(r)) + (r.visible === false ? " · Aún no publicado en la tienda" : "") + "</small></div>" +
           '<button type="button" class="' + (abierto ? "btn-danger" : "btn-primary") + '" data-ali-abrir="' + esc(r.id) + '">' +
-            (abierto ? "⏸️ Cerrar ahora" : "▶️ Abrir ahora") + "</button>" +
+            (abierto ? "Cerrar ahora" : "Abrir ahora") + "</button>" +
         "</div>" +
         // 3) Portada plegada: no quita espacio en el día a día.
         '<details class="portada-caja"' + (r.logo ? "" : " open") + ">" +
-          '<summary>🖼️ Tu portada <span class="muted">· así la ven tus clientes</span></summary>' +
+          '<summary>Tu portada <span class="muted">· así la ven tus clientes</span></summary>' +
           '<div class="portada-caja__body">' + portada +
-            '<button type="button" class="btn-copy btn-sm" data-editar="' + esc(r.id) + '">' + (r.logo ? "📷 Cambiar o acomodar" : "📷 Subir foto") + "</button>" +
+            '<button type="button" class="btn-copy btn-sm" data-editar="' + esc(r.id) + '">' + (r.logo ? "Cambiar o acomodar" : "Subir foto") + "</button>" +
           "</div>" +
         "</details>" +
         // 4) Herramientas, agrupadas por para qué sirven.
         '<div class="tablero__grupo">' +
           '<h4 class="tablero__rotulo">Pedidos y clientes</h4>' +
           '<div class="tablero__grid">' +
-            tile("📋", "Pedidos", "Mira y avanza los pedidos que llegan", "data-tab-ir", "pedidos") +
+            tile("cart", "Pedidos", "Mira y avanza los pedidos que llegan", "data-tab-ir", "pedidos") +
             tileWa(r) +
-            tile("📲", "Compartir mi carta", "Enlace y código QR para redes y mesas", "data-ali-compartir", r.id) +
-            tile("📊", "Mis ventas", "Pedidos, ventas y lo que más se vende", "data-ali-ventas", r.id) +
+            tile("share", "Compartir mi carta", "Enlace y código QR para redes y mesas", "data-ali-compartir", r.id) +
+            tile("chart", "Mis ventas", "Pedidos, ventas y lo que más se vende", "data-ali-ventas", r.id) +
           "</div>" +
         "</div>" +
         '<div class="tablero__grupo">' +
           '<h4 class="tablero__rotulo">Tu carta</h4>' +
           '<div class="tablero__grid">' +
-            tile("⚡", "Disponibilidad rápida", agotados ? agotados + " agotado(s) · toca para cambiar" : "Marca agotados y ajusta precios en segundos", "data-ali-disp", r.id, agotados > 0) +
+            tile("bolt", "Disponibilidad rápida", agotados ? agotados + " agotado(s) · toca para cambiar" : "Marca agotados y ajusta precios en segundos", "data-ali-disp", r.id, agotados > 0) +
             tarjetaEstado(r) +
-            tile("🔥", "Mi promoción", promoVigente(r) ? "“" + r.promo.texto + "”" + (r.promo.hasta ? " · hasta " + fechaBonita(r.promo.hasta) : "") : "Destaca una oferta en tu tarjeta", "data-ali-promo", r.id, promoVigente(r)) +
-            tile("🍽️", "Menú del día", hoyMenu ? hoyMenu + "publicado hoy" : "Publica tu desayuno o almuerzo de hoy", "data-tab-ir", "almuerzos", !!hoyMenu) +
-            tile("✏️", "Editar mi carta", platos + " productos · fotos, precios y horario", "data-editar", r.id) +
+            tile("megaphone", "Mi promoción", promoVigente(r) ? "“" + r.promo.texto + "”" + (r.promo.hasta ? " · hasta " + fechaBonita(r.promo.hasta) : "") : "Destaca una oferta en tu tarjeta", "data-ali-promo", r.id, promoVigente(r)) +
+            tile("cloche", "Menú del día", hoyMenu ? hoyMenu + ": publicado hoy" : "Publica tu desayuno o almuerzo de hoy", "data-tab-ir", "almuerzos", !!hoyMenu) +
+            tile("edit", "Editar mi carta", platos + " productos · fotos, precios y horario", "data-editar", r.id) +
           "</div>" +
         "</div>" +
       "</section>";

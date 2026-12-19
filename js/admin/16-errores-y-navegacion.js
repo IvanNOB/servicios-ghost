@@ -74,7 +74,7 @@
       return;
     }
     if (elVistaPanel && !elVistaPanel.hidden && tabActual() !== inicioPanel()) { cambiarTab(inicioPanel()); window.scrollTo(0, 0); return; }
-    toast("Estás en tu panel 👻 Para salir, toca “Cerrar sesión”.");
+    toast("Estás en tu panel Para salir, toca “Cerrar sesión”.");
   });
 
   /* ------------------------- Pestañas ----------------------------- */

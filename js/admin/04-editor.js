@@ -56,12 +56,12 @@
         '<p class="logo-ed__ayuda" id="logoEdAyuda"></p>' +
 
         '<div class="logo-ed__rapidos">' +
-          '<button type="button" class="logo-ed__rapido" data-logo-ajustar="completa">🖼️ Que se vea completa</button>' +
-          '<button type="button" class="logo-ed__rapido" data-logo-ajustar="llenar">⬛ Llenar el marco</button>' +
+          '<button type="button" class="logo-ed__rapido" data-logo-ajustar="completa">Que se vea completa</button>' +
+          '<button type="button" class="logo-ed__rapido" data-logo-ajustar="llenar">Llenar el marco</button>' +
         "</div>" +
 
         '<div class="logo-ed__fila">' +
-          '<span class="logo-ed__lbl">🔍 Tamaño</span>' +
+          '<span class="logo-ed__lbl">Tamaño</span>' +
           '<button type="button" class="logo-ed__btn" data-logo-zoom="-5" aria-label="Más pequeña">−</button>' +
           '<input type="range" id="logoZoom" min="' + Math.round(LogoGhost.ZMIN * 100) + '" max="' + Math.round(LogoGhost.ZMAX * 100) + '" step="1" aria-label="Tamaño de la foto en el marco" />' +
           '<button type="button" class="logo-ed__btn" data-logo-zoom="5" aria-label="Más grande">+</button>' +
@@ -69,7 +69,7 @@
         "</div>" +
 
         '<div class="logo-ed__fila" id="logoFondoFila">' +
-          '<span class="logo-ed__lbl">🎨 Fondo</span>' +
+          '<span class="logo-ed__lbl">Fondo</span>' +
           '<label class="logo-ed__color"><input type="color" id="logoFondo" value="' + esc(p.b || "#111111") + '" /> <span>Elegir color</span></label>' +
           '<button type="button" class="btn-link" data-logo-fondo-auto>Color de la foto</button>' +
         "</div>" +
@@ -109,7 +109,7 @@
     var m = marcoActual(r);
     var ay = document.getElementById("logoEdAyuda");
     if (ay) ay.innerHTML = "Estás acomodando el marco <strong>" + (_marcoLogo === "carta" ? "de tu carta" : "de la lista") +
-      "</strong> (toca el otro para cambiar). 👆 <strong>Arrastra</strong> la foto para moverla; para agrandarla o achicarla usa " +
+      "</strong> (toca el otro para cambiar). <strong>Arrastra</strong> la foto para moverla; para agrandarla o achicarla usa " +
       "<strong>dos dedos</strong>, la <strong>rueda del mouse</strong> o la barra.";
     var zt = document.getElementById("logoZoomTxt"); if (zt) zt.textContent = Math.round(m.z * 100) + "%";
     var z = document.getElementById("logoZoom"); if (z) z.value = Math.round(m.z * 100);

@@ -2,7 +2,7 @@
   function portadaEnlaceHTML() {
     var url = window.Store.urlPortadaEnlace ? window.Store.urlPortadaEnlace() : "";
     return '<section class="aj-card" id="ajPortada">' +
-      "<h3>🖼️ Portada del enlace</h3>" +
+      "<h3>Portada del enlace</h3>" +
       '<p class="muted">Es la imagen que sale cuando compartes el enlace de la tienda por WhatsApp, Facebook o Instagram. ' +
         "Se recorta sola a 1200 × 630 (horizontal). Pon lo importante en el centro.</p>" +
       '<figure class="og-prev"><img id="ajPortadaImg" src="' + esc(url ? url + "?t=" + Date.now() : "assets/og.jpg") + '" alt="Portada actual del enlace" ' +
@@ -10,8 +10,8 @@
         '<figcaption class="og-prev__txt"><strong>Servicios Ghost · Domicilios en Cartagena del Chairá</strong>' +
         "<span>ivannob.github.io</span></figcaption></figure>" +
       '<div class="inline-actions">' +
-        '<label class="btn-primary btn-sm" style="cursor:pointer">📷 Cambiar portada<input type="file" accept="image/*" hidden id="ajPortadaFile" /></label>' +
-        '<button type="button" class="btn-copy btn-sm" data-aj="portada-original">↩ Volver a la original</button>' +
+        '<label class="btn-primary btn-sm" style="cursor:pointer">Cambiar portada<input type="file" accept="image/*" hidden id="ajPortadaFile" /></label>' +
+        '<button type="button" class="btn-copy btn-sm" data-aj="portada-original">Volver a la original</button>' +
       "</div>" +
       '<p class="muted plato-opc__ayuda">WhatsApp guarda la vista previa un tiempo: los enlaces que ya compartiste pueden seguir mostrando la anterior. ' +
         "Para ver la nueva ya, comparte <code>ivannob.github.io/servicios-ghost/?v=2</code> (cambia el número cada vez).</p>" +

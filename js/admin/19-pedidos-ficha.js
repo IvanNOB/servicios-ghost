@@ -1,6 +1,6 @@
   /* ---- ¿Llegó a map? (si está conectada la integración) ---- */
   var _mapActivo = true;
-  var MAP_TXT = { ok: "🛵 En map", error: "⚠️ No llegó a map", enviando: "⏳ Enviando a map…" };
+  var MAP_TXT = { ok: "En map", error: "No llegó a map", enviando: "Enviando a map…" };
   async function pintarEnviosMap(lista) {
     if (!_mapActivo || !window.Store.estadoEnviosMap) return;
     var ids = lista.slice(0, 200).map(function (p) { return p.id; });
@@ -13,7 +13,7 @@
       var e = est[p.id], tipo = e ? e.estado : "";
       slot.innerHTML = (tipo ? '<span class="ped-map ped-map--' + esc(tipo) + '">' + esc(MAP_TXT[tipo] || tipo) + "</span>" : "") +
         (tipo !== "ok" && p.estado !== "cancelado"
-          ? '<button type="button" class="btn-copy btn-sm" data-map-enviar="' + esc(p.id) + '">' + (tipo ? "Reenviar a map" : "🛵 Enviar a map") + "</button>" : "");
+          ? '<button type="button" class="btn-copy btn-sm" data-map-enviar="' + esc(p.id) + '">' + (tipo ? "Reenviar a map" : "Enviar a map") + "</button>" : "");
     });
   }
   function cssEsc(v) { return String(v).replace(/["\\]/g, "\\$&"); }
@@ -48,23 +48,14 @@
   function regaloHTML(c) {
     var d = c && c.modo === "regalo" ? c.destinatario : null;
     if (!d) return "";
-    return '<div class="pedido-regalo">🎁 <strong>Es un regalo · entregar a:</strong> ' + esc(d.nombre || "—") + " · 📞 " +
+    return '<div class="pedido-regalo"><strong>Es un regalo · entregar a:</strong> ' + esc(d.nombre || "—") + " · " +
       (d.telefono ? '<a href="https://wa.me/' + esc(telWa(d.telefono)) + '" target="_blank" rel="noopener">' + esc(d.telefono) + "</a>" : "—") +
-      (d.referencia ? "<br>📍 " + esc(d.referencia) : "") +
-      (d.mensaje ? "<br>💌 “" + esc(d.mensaje) + "”" : "") +
+      (d.referencia ? "<br>" + esc(d.referencia) : "") +
+      (d.mensaje ? "<br>“" + esc(d.mensaje) + "”" : "") +
       "</div>";
   }
 
-  // Ícono y etiqueta de la dedicatoria según el tipo de producto.
-  function iconoProducto(nombre) {
-    var n = String(nombre || "").toLowerCase();
-    if (/tarjeta|moño|mono|colecci|regalo|termo/.test(n)) return "🎁";
-    if (/panini|hamburg|perro|sandwich|sanduche|pizza|arepa|empanada/.test(n)) return "🥪";
-    if (/postre|brownie|pionono|torta|helado|arequipe|migao/.test(n)) return "🍰";
-    if (/agua|coca|jugo|hit|soda|ginger/.test(n)) return "🥤";
-    if (/caf|frapp|latte|milo|chocolate|smoothie|granizado|bebida|té/.test(n)) return "☕";
-    return "🛍️";
-  }
+  // Etiqueta de la dedicatoria según el tipo de producto.
   function etiquetaDedicatoria(nombre) {
     var n = String(nombre || "").toLowerCase();
     if (/bebida|caf|frapp|latte|milo|chocolate|smoothie|granizado|jugo|soda|ginger|agua|vaso/.test(n)) return "Mensaje para este vaso";
@@ -91,7 +82,6 @@
     }).join("");
     return '<li class="ped-prod">' +
         '<div class="ped-prod__top">' +
-          '<span class="ped-prod__ico" aria-hidden="true">' + iconoProducto(it.plato) + "</span>" +
           '<span class="ped-prod__n">' + esc(it.plato) +
             (mostrarRest ? '<small class="muted">' + esc(it.restaurante || "") + "</small>" : "") +
           "</span>" +
@@ -99,7 +89,7 @@
         '<div class="ped-prod__val">Valor: <strong>' + (it.precio_por_confirmar ? esc(money(sub))+" + precio por confirmar" : unit > 0 ? esc(money(sub)) : "por confirmar") + "</strong>" +
           (qty > 1 ? ' <span class="muted">(' + qty + " × " + esc(money(unit)) + ")</span>" : "") +
         "</div>" +
-        (it.nota ? '<div class="pedido-nota">✏️ ' + esc(it.nota) + "</div>" : "") +
+        (it.nota ? '<div class="pedido-nota">' + esc(it.nota) + "</div>" : "") +
         deds +
       "</li>";
   }
@@ -129,31 +119,31 @@
       "</div>");
 
     // Personas
-    function fila(ico, html) { return html ? '<div class="ped-fila"><span class="ped-fila__ico">' + ico + "</span><span>" + html + "</span></div>" : ""; }
+    function fila(rotulo, html) { return html ? '<div class="ped-fila"><span>' + rotulo + "</span><span>" + html + "</span></div>" : ""; }
     function tel(t) {
       return t ? esc(t) + ' <a class="ped-wa" href="https://wa.me/' + esc(telWa(t)) + '" target="_blank" rel="noopener">WhatsApp</a>' : "";
     }
     var lugar = [c.barrio, c.direccion].filter(Boolean).map(esc).join(" · ");
     var mapa = ubicacionValida(c.ubicacion)
-      ? '<a class="btn-copy btn-sm" href="https://maps.google.com/?q=' + c.ubicacion.lat + "," + c.ubicacion.lng + '" target="_blank" rel="noopener">🗺️ Ver en el mapa' +
+      ? '<a class="btn-copy btn-sm" href="https://maps.google.com/?q=' + c.ubicacion.lat + "," + c.ubicacion.lng + '" target="_blank" rel="noopener">Ver en el mapa' +
         (c.ubicacion.precision ? " (±" + esc(Math.round(c.ubicacion.precision)) + " m)" : "") + "</a>" : "";
 
     var entrega = regalo
-      ? '<div class="ped-bloque ped-bloque--regalo"><h4>🎁 Entregar a</h4>' +
-          fila("👤", esc(c.destinatario.nombre || "")) +
-          fila("📞", tel(c.destinatario.telefono)) +
-          fila("📍", esc(c.destinatario.referencia || "") || '<em class="muted">Confirmar dirección con quien recibe</em>') +
-          (c.notas ? fila("📝", esc(c.notas)) : "") +
-          (c.destinatario.mensaje ? fila("💌", "“" + esc(c.destinatario.mensaje) + "”") : "") +
+      ? '<div class="ped-bloque ped-bloque--regalo"><h4>Entregar a</h4>' +
+          fila("Nombre", esc(c.destinatario.nombre || "")) +
+          fila("Teléfono", tel(c.destinatario.telefono)) +
+          fila("Dirección", esc(c.destinatario.referencia || "") || '<em class="muted">Confirmar dirección con quien recibe</em>') +
+          (c.notas ? fila("Notas", esc(c.notas)) : "") +
+          (c.destinatario.mensaje ? fila("Mensaje", "“" + esc(c.destinatario.mensaje) + "”") : "") +
         "</div>"
       : "";
-    var cliente = '<div class="ped-bloque"><h4>' + (regalo ? "🙋 Quien compra" : "🙋 Cliente") + "</h4>" +
-        fila("👤", esc(c.nombre || "—")) +
-        fila("📞", tel(c.telefono)) +
-        (regalo ? "" : fila("📍", lugar || '<em class="muted">Sin dirección: confirmar por WhatsApp</em>')) +
+    var cliente = '<div class="ped-bloque"><h4>' + (regalo ? "Quien compra" : "Cliente") + "</h4>" +
+        fila("Nombre", esc(c.nombre || "—")) +
+        fila("Teléfono", tel(c.telefono)) +
+        (regalo ? "" : fila("Dirección", lugar || '<em class="muted">Sin dirección: confirmar por WhatsApp</em>')) +
         (mapa && !regalo ? '<div class="ped-fila ped-fila--btn">' + mapa + "</div>" : "") +
-        fila("💳", esc(c.pago || "—") + ' <small class="muted">· Método solicitado; pago no verificado automáticamente</small>') +
-        (!regalo && c.notas ? fila("📝", esc(c.notas)) : "") +
+        fila("Pago", esc(c.pago || "—") + ' <small class="muted">· Método solicitado; pago no verificado automáticamente</small>') +
+        (!regalo && c.notas ? fila("Notas", esc(c.notas)) : "") +
       "</div>";
 
     // Progreso y acciones
@@ -161,63 +151,25 @@
     var progreso = p.estado === "cancelado" ? "" : '<ol class="ped-prog">' + ESTADOS.map(function (e, i) {
       return '<li class="' + (i < idx ? "hecho" : i === idx ? "actual" : "") + '">' + esc(ESTADO_LABEL[e]) + "</li>";
     }).join("") + "</ol>";
-    var acciones = "";
-    if (p.estado !== "entregado" && p.estado !== "cancelado") {
-      if (idx !== -1 && idx < ESTADOS.length - 1) {
-        var sig = ESTADOS[idx + 1];
-        acciones += '<button type="button" class="btn-primary" data-avanzar="' + esc(p.id) + '" data-estado="' + esc(sig) + '">Marcar: ' + esc(ESTADO_LABEL[sig]) + " →</button>";
-      }
-      if (idx < ESTADOS.length - 2) acciones += '<button type="button" class="btn-copy" data-avanzar="' + esc(p.id) + '" data-estado="entregado">Ya se entregó</button>';
-      acciones += '<button type="button" class="btn-danger btn-sm ped-cancelar" data-cancelar="' + esc(p.id) + '">Cancelar</button>';
-    }
-    if (puedeBorrarPedido(p)) acciones += '<button type="button" class="btn-link btn-sm ped-borrar' + (acciones ? "" : " ped-cancelar") + '" data-ped-borrar="' + esc(p.id) + '" title="' + (esAliado() ? "Borrar este pedido cancelado" : "Borrar para siempre (pedidos de prueba)") + '">🗑 Borrar</button>';
-    var hace = haceCuanto(p.creado_en);
+    var acciones = '<label class="ped-corregir">Cambiar estado <select class="field__select" data-ped-corregir="' + esc(p.id) + '">' +
+      ESTADOS.concat(p.estado === "cancelado" ? ["cancelado"] : []).map(function (e) {
+        return '<option value="' + e + '"' + (e === p.estado ? " selected" : "") + ">" + esc(ESTADO_LABEL[e]) + "</option>";
+      }).join("") + "</select></label>";
+    if (p.estado !== "entregado" && p.estado !== "cancelado") acciones += '<button type="button" class="btn-danger" data-cancelar="' + esc(p.id) + '">Cancelar pedido</button>';
+    if (puedeBorrarPedido(p)) acciones += '<button type="button" class="btn-link ped-borrar" data-ped-borrar="' + esc(p.id) + '" title="' + (esAliado() ? "Borrar este pedido cancelado" : "Borrar para siempre (pedidos de prueba)") + '">Borrar</button>';
 
     return (
-      '<article class="pedido estado-' + esc(p.estado) + (pedSel[p.id] ? " pedido--sel" : "") + '">' +
-        '<header class="ped-head">' +
-          (puedeBorrarPedido(p) ? '<label class="ped-check" title="Seleccionar para borrar"><input type="checkbox" data-ped-sel="' + esc(p.id) + '"' + (pedSel[p.id] ? " checked" : "") + " /></label>" : "") +
-          '<span class="pedido__codigo">' + esc(p.codigo || p.id.slice(0, 6)) + "</span>" +
-          '<span class="estado-badge estado-badge--' + esc(p.estado) + '">' + esc(ESTADO_LABEL[p.estado] || p.estado) + "</span>" +
-          (regalo ? '<span class="ped-tag ped-tag--regalo">🎁 Regalo</span>' : "") +
-          '<span class="pedido__fecha">' + (hace ? "<strong>" + esc(hace) + "</strong> · " : "") + esc(fechaCorta(p.creado_en)) + "</span>" +
-        "</header>" +
+      '<div class="pedido">' +
         progreso +
         '<div class="ped-map-slot" data-map-slot="' + esc(p.id) + '"></div>' +
-        (p.incidencia ? '<p class="ped-incidencia">⚠️ ' + esc(p.incidencia) + "</p>" : "") +
+        (p.incidencia ? '<p class="ped-incidencia">' + esc(p.incidencia) + "</p>" : "") +
         '<div class="ped-cuerpo">' +
-          '<section class="ped-col"><h4>🛍️ Productos</h4><ul class="ped-items">' + lineas + "</ul>" + totales + "</section>" +
+          '<section class="ped-col"><h4>Productos</h4><ul class="ped-items">' + lineas + "</ul>" + totales + "</section>" +
           '<section class="ped-col">' + entrega + cliente + "</section>" +
         "</div>" +
         (acciones ? '<footer class="ped-acciones">' + acciones + "</footer>" : "") +
-      "</article>"
+      "</div>"
     );
-  }
-
-  // Pone en pantalla el pedido ya guardado, sin volver a bajar todos los demás.
-  function aplicarPedido(fila, id) {
-    if (!fila) throw new Error("no tienes permiso o el pedido ya no existe");
-    pedidos = pedidos.map(function (p) { return p.id === id ? fila : p; });
-    pintarPedidos();
-  }
-  async function avanzarPedido(id, estado) {
-    try {
-      aplicarPedido(await window.Store.actualizarEstadoPedido(id, estado), id);
-      toast("Pedido → " + (ESTADO_LABEL[estado] || estado));
-    } catch (ex) {
-      toast("No se pudo actualizar: " + (ex && ex.message ? ex.message : "error"), true);
-    }
-  }
-
-  async function cancelarPedido(id) {
-    var motivo = prompt("Motivo de la cancelación (opcional). El cliente lo verá al seguir su pedido:", "");
-    if (motivo === null) return; // canceló el prompt
-    try {
-      aplicarPedido(await window.Store.actualizarEstadoPedido(id, "cancelado", motivo || ""), id);
-      toast("Pedido cancelado");
-    } catch (ex) {
-      toast("No se pudo cancelar: " + (ex && ex.message ? ex.message : "error"), true);
-    }
   }
 
   /* ------------------------- Utilidades --------------------------- */

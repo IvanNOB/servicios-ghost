@@ -109,7 +109,7 @@
           toast("Foto subida ✓");
         } catch (ex) {
           toast("No se pudo subir: " + (ex && ex.message ? ex.message : "error"), true);
-          txt.textContent = "📷 Subir foto";
+          txt.textContent = "Subir foto";
         }
       });
     }

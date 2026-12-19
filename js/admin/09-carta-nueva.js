@@ -48,22 +48,22 @@
     var df = diferenciasCarta(r.carta, c.carta);
     var bajanACero = df.precios.filter(function (x) { return x.de > 0 && x.a === 0; });
     var lineas = ["Carta de " + r.nombre.toUpperCase() + " (solo este restaurante).", ""];
-    if (df.nuevos.length) lineas.push("➕ Se agregan " + df.nuevos.length + ": " + lista(df.nuevos, 4));
-    if (df.precios.length) lineas.push("💲 Cambian " + df.precios.length + " precios: " + lista(df.precios.map(function (x) {
+    if (df.nuevos.length) lineas.push("Se agregan " + df.nuevos.length + ": " + lista(df.nuevos, 4));
+    if (df.precios.length) lineas.push("Cambian " + df.precios.length + " precios: " + lista(df.precios.map(function (x) {
       return x.n + " " + (x.de ? money(x.de) : "$0") + " → " + (x.a ? money(x.a) : "$0"); }), 4));
-    if (df.textos) lineas.push("✏️ Cambian nombres o descripciones de " + df.textos + " productos");
-    if (df.quitados.length) lineas.push("➖ Se QUITAN " + df.quitados.length + ": " + lista(df.quitados, 4));
+    if (df.textos) lineas.push("Cambian nombres o descripciones de " + df.textos + " productos");
+    if (df.quitados.length) lineas.push("Se QUITAN " + df.quitados.length + ": " + lista(df.quitados, 4));
     if (!df.nuevos.length && !df.precios.length && !df.textos && !df.quitados.length) lineas.push("Solo cambian secciones u opciones.");
     lineas.push("");
     if (df.quitados.length || bajanACero.length) {
-      lineas.push("⚠️ OJO: la copia del panel tiene productos o precios que la carta nueva no tiene. " +
+      lineas.push("OJO: la copia del panel tiene productos o precios que la carta nueva no tiene. " +
         "Si los agregaste o corregiste tú desde el panel, se perderán. En ese caso toca Cancelar.");
       lineas.push("");
     }
     lineas.push("Se conservan: fotos, agotados, mensajes, adiciones, horario, portada, menús del día y si está abierto.");
     lineas.push("¿Usar la carta nueva?");
     if (!confirm(lineas.join("\n"))) return;
-    if (df.quitados.length && !confirm("⚠️ Segunda confirmación: se van a BORRAR " + df.quitados.length +
+    if (df.quitados.length && !confirm("Segunda confirmación: se van a BORRAR " + df.quitados.length +
       " productos de " + r.nombre + " (" + lista(df.quitados, 3) + ").\n\nSi el negocio los subió desde su panel, se pierden. ¿Seguro?")) return;
     // Fotos y agotados de la copia actual, por id de plato.
     var previos = {};

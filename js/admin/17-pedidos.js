@@ -142,8 +142,8 @@
     return c;
   }
   function contarPorEstado(lista) {
-    var c = { todos: lista.length, recibido: 0, preparando: 0, listo: 0, "en-camino": 0, entregado: 0, cancelado: 0 };
-    lista.forEach(function (p) { if (c[p.estado] !== undefined) c[p.estado]++; });
+    var c = { todos: lista.length, recibido: 0, proceso: 0, preparando: 0, listo: 0, "en-camino": 0, entregado: 0, cancelado: 0 };
+    lista.forEach(function (p) { if (c[p.estado] !== undefined) c[p.estado]++; if (EN_PROCESO.includes(p.estado)) c.proceso++; });
     return c;
   }
 

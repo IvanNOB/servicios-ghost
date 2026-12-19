@@ -33,7 +33,7 @@
       // Domicilios
       '<section class="aj-card">' +
         '<button type="button" class="btn-copy btn-sm" data-ga-mapa="abrir">Ver mapa de domicilios</button>' +
-        "<h3>🛵 Domicilio por barrio</h3>" +
+        "<h3>Domicilio por barrio</h3>" +
         '<p class="muted">El cliente elige su barrio al pedir y ve el valor del domicilio y el total a pagar. ' +
           "Si su barrio no está en la lista, se confirma por WhatsApp. Déjala vacía para confirmar siempre por WhatsApp.</p>" +
         avisoSql +
@@ -53,7 +53,7 @@
           '<button type="button" class="btn-copy btn-sm" data-aj="pegar-barrios">Agregar estos barrios</button>' +
         "</details>" +
         // Domicilio por horario
-        '<h3 class="aj-sub">⏰ Domicilio por horario <span class="muted">(opcional)</span></h3>' +
+        '<h3 class="aj-sub">Domicilio por horario <span class="muted">(opcional)</span></h3>' +
         '<p class="aj-horario-nota">Cuando el pedido entra dentro de un rango, ese valor manda sobre el del barrio. ' +
           "Sirve para cobrar más de noche. Si el pedido entra fuera de todos los rangos, se usa el valor del barrio.</p>" +
         '<div class="aj-filas" id="ajHorarios">' + ((a.horarios || []).length ? a.horarios.map(function (h, i) {
@@ -72,12 +72,12 @@
 
       // Promociones
       '<section class="aj-card">' +
-        "<h3>🔥 Promociones del inicio</h3>" +
+        "<h3>Promociones del inicio</h3>" +
         '<p class="muted">Se muestran en la franja de la tienda. Si eliges un restaurante, al tocarla se abre su carta.</p>' +
         avisoSql +
         '<div class="aj-filas" id="ajPromos">' + (a.promos.length ? a.promos.map(function (p, i) {
           return '<div class="aj-promo" data-promo="' + i + '">' +
-              '<input class="field__input aj-emoji" data-p-emoji value="' + esc(p.emoji || "") + '" placeholder="🔥" maxlength="4" />' +
+              '<input class="field__input aj-emoji" data-p-emoji value="' + esc(p.emoji || "") + '" placeholder="" maxlength="4" />' +
               '<input class="field__input" data-p-titulo value="' + esc(p.titulo || "") + '" placeholder="Título (ej. 2x1 en hamburguesas)" />' +
               '<input class="field__input" data-p-texto value="' + esc(p.texto || "") + '" placeholder="Texto corto" />' +
               '<select class="field__input field__select" data-p-rest aria-label="Restaurante">' + opcionesRestaurantes(p.rest) + "</select>" +
@@ -93,7 +93,7 @@
 
       // Comisión
       '<section class="aj-card">' +
-        "<h3>💰 Comisión de Servicios Ghost</h3>" +
+        "<h3>Comisión de Servicios Ghost</h3>" +
         '<p class="muted">Porcentaje que cobras a los restaurantes sobre sus ventas. Se usa en la pestaña Ventas.</p>' +
         avisoSql +
         '<div class="inline-actions">' +
@@ -105,7 +105,7 @@
 
       // Aliados
       '<section class="aj-card">' +
-        "<h3>🤝 Cuentas de restaurantes aliados</h3>" +
+        "<h3>Cuentas de restaurantes aliados</h3>" +
         '<p class="muted">Cada aliado entra a este mismo panel con su correo y <strong>solo</strong> puede editar su carta, ' +
           "marcar agotados, cambiar su horario y publicar su almuerzo del día. No ve pedidos, ventas ni a los demás restaurantes.</p>" +
         '<ol class="muted aj-pasos">' +

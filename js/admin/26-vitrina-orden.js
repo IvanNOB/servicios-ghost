@@ -20,9 +20,9 @@
     if (!g?.activo || !g.ids?.length || (!g.hasta && !g.gestionarCartas)) return { cls: "off", txt: "La tienda muestra las cartas publicadas." };
     var nombres = g.ids.map(function (id) { var r = restaurantes.filter(function (x) { return x.id === id; })[0]; return r ? r.nombre : id; }).join(", ");
     var ahora = Date.now(), de = g.desde ? Date.parse(g.desde) : 0, ha = Date.parse(g.hasta);
-    if (g.hasta && !(ahora < ha)) return { cls: "off", txt: "⏹ Terminó el " + fechaBonita(g.hasta) + " · La tienda ya muestra las cartas publicadas." };
-    if (de && ahora < de) return { cls: "prog", txt: "⏳ Programado: desde el " + fechaBonita(g.desde) + (g.hasta ? " hasta el " + fechaBonita(g.hasta) : "") + " · Solo se verá: " + nombres };
-    return { cls: "on", txt: "🟢 Activo ahora: la tienda solo muestra " + nombres + (g.hasta ? " hasta el " + fechaBonita(g.hasta) : "") + " · Se puede pedir normal" };
+    if (g.hasta && !(ahora < ha)) return { cls: "off", txt: "Terminó el " + fechaBonita(g.hasta) + " · La tienda ya muestra las cartas publicadas." };
+    if (de && ahora < de) return { cls: "prog", txt: "Programado: desde el " + fechaBonita(g.desde) + (g.hasta ? " hasta el " + fechaBonita(g.hasta) : "") + " · Solo se verá: " + nombres };
+    return { cls: "on", txt: "Activo ahora: la tienda solo muestra " + nombres + (g.hasta ? " hasta el " + fechaBonita(g.hasta) : "") + " · Se puede pedir normal" };
   }
   function modeloVitrina(v) {
     var lista = ordenVitrina(v);

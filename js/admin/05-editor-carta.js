@@ -12,7 +12,7 @@
       (r.logo ? logoEditorHTML(r) : '<div class="foto-preview" id="fotoPreview">Tu logo o una foto del local (opcional)</div>') +
       '<div class="inline-actions" style="margin-bottom:14px">' +
         '<label class="btn-primary" style="cursor:pointer">' +
-          '<span id="subirTxt">📷 ' + (r.logo ? "Cambiar foto" : "Subir foto") + "</span>" +
+          '<span id="subirTxt">' + (r.logo ? "Cambiar foto" : "Subir foto") + "</span>" +
           '<input type="file" id="fotoInput" accept="image/*" hidden />' +
         "</label>" +
         (r.logo ? '<button type="button" class="btn-danger" data-quitar-foto>Quitar foto</button>' : "") +
@@ -27,14 +27,14 @@
       campoTextarea("Descripción", "desc", r.desc, "Frase corta sobre el restaurante") +
       // WhatsApp propio para recibir los pedidos (si está vacío, llegan a Servicios Ghost).
       '<div class="field campo-wa">' +
-        '<label class="field__label" for="campoWhatsapp">📲 WhatsApp para recibir tus pedidos <span class="muted">(opcional)</span></label>' +
+        '<label class="field__label" for="campoWhatsapp">WhatsApp para recibir tus pedidos <span class="muted">(opcional)</span></label>' +
         '<input class="field__input" id="campoWhatsapp" data-campo="whatsapp" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" value="' +
           esc(r.whatsapp ? String(r.whatsapp).replace(/^57(?=3\d{9}$)/, "") : "") + '" placeholder="Ej: 321 428 6626" />' +
         '<p class="muted campo-wa__ayuda" id="campoWhatsappAyuda">' + ayudaWhatsapp(r.whatsapp) + "</p>" +
       "</div>" +
       // Datos de transferencia: se los ve el cliente cuando elige "Transferencia".
       '<div class="field campo-transferencia">' +
-        '<label class="field__label" for="campoTransferencia">💳 Datos para transferencia <span class="muted">(opcional)</span></label>' +
+        '<label class="field__label" for="campoTransferencia">Datos para transferencia <span class="muted">(opcional)</span></label>' +
         '<textarea class="field__textarea" id="campoTransferencia" data-campo="transferencia" rows="3" maxlength="400" ' +
           'placeholder="Nequi: 300 123 4567&#10;Bancolombia: cuenta 123-4567890">' + esc(r.transferencia || "") + "</textarea>" +
         '<p class="muted">El cliente ve estos datos al elegir <strong>Transferencia</strong> como forma de pago. ' +
@@ -62,7 +62,7 @@
 
   /* ------------------- Categorías de la carta --------------------- */
   var catActiva = 0;
-  var CATEGORIAS_SUGERIDAS = ["🍽️ Platos fuertes", "🥗 Entradas", "🍔 Hamburguesas", "🍕 Pizzas", "🌭 Comidas rápidas", "🥤 Bebidas", "🍰 Postres", "🍟 Acompañamientos", "🍳 Desayunos"];
+  var CATEGORIAS_SUGERIDAS = ["Platos fuertes", "Entradas", "Hamburguesas", "Pizzas", "Comidas rápidas", "Bebidas", "Postres", "Acompañamientos", "Desayunos"];
   function categoriasPieHTML(r) {
     var sugeridas = CATEGORIAS_SUGERIDAS.filter(function (c) {
       return !r.carta.some(function (sc) { return (sc.sec || "").toLowerCase() === c.toLowerCase(); });
@@ -104,7 +104,7 @@
     }).join("");
     var activo = !!r.horario;
     return '<details class="editor-section hor"' + (activo ? " open" : "") + ">" +
-        '<summary class="editor-section__title">🕒 Horario de atención ' +
+        '<summary class="editor-section__title">Horario de atención ' +
           '<span class="muted" style="font-weight:500">' + (activo ? "(se abre y cierra solo)" : "(opcional)") + "</span></summary>" +
         '<p class="muted" style="font-size:.82rem;margin:8px 0">Marca los días que abre. Si cierra después de medianoche, ' +
           "pon la hora de cierre normal (ej. 6:00 p. m. a 2:00 a. m.). Hora de Colombia.</p>" +

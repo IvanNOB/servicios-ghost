@@ -7,7 +7,7 @@
     var b = $("#btnAvisos");
     if (!b) return;
     b.hidden = false;
-    b.textContent = avisos.on ? "🔔 Avisos activos" : "🔕 Activar avisos";
+    b.textContent = avisos.on ? "Avisos activos" : "Activar avisos";
     b.classList.toggle("btn-avisos--on", avisos.on);
   }
 
@@ -71,12 +71,12 @@
         var txt = nuevos.length === 1
           ? "Pedido nuevo " + (nuevos[0].codigo || "") + " · " + (nuevos[0].nombre || "") + " · " + money(nuevos[0].total || 0)
           : nuevos.length + " pedidos nuevos";
-        toast("🛎️ " + txt);
+        toast("" + txt);
         if (avisos.on) {
           sonar();
-          if (document.hidden || !document.hasFocus()) document.title = "(" + nuevos.length + ") 🛎️ Pedido nuevo · Ghost";
+          if (document.hidden || !document.hasFocus()) document.title = "(" + nuevos.length + ") Pedido nuevo · Ghost";
           if ("Notification" in window && Notification.permission === "granted") {
-            try { new Notification("🛎️ Servicios Ghost", { body: txt, icon: "assets/icon-192.png", tag: "pedido-nuevo" }); }
+            try { new Notification("Servicios Ghost", { body: txt, icon: "assets/icon-192.png", tag: "pedido-nuevo" }); }
             catch (e) { /* algunos celulares no permiten notificaciones desde la página */ }
           }
         }

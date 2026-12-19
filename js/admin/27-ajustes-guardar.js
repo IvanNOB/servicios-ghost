@@ -71,7 +71,7 @@
         renderAjustes(); cargarAliados();
         return;
       }
-      case "add-promo": ajLocal.promos.push({ emoji: "✨", titulo: "", texto: "", rest: "", activo: true }); renderAjustes(); cargarAliados(); return;
+      case "add-promo": ajLocal.promos.push({ emoji: "", titulo: "", texto: "", rest: "", activo: true }); renderAjustes(); cargarAliados(); return;
       case "del-promo": ajLocal.promos.splice(i, 1); renderAjustes(); cargarAliados(); return;
       case "guardar-promos": {
         var promos = ajLocal.promos.filter(function (p) { return p.titulo || p.texto; });

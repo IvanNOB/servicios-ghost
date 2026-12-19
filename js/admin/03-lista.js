@@ -47,6 +47,18 @@
     ["#btnNuevo", "#btnNuevoLugarAlm"].forEach(function (s) { var el = $(s); if (el) el.hidden = aliado; });
     var labTab = document.querySelector("[data-tab=laboratorio]"); if (labTab) labTab.hidden = perfil?.rol !== "admin" || !!perfil?.legado;
     if (perfil?.rol === "admin") configurarAdminGeneral();
+    else ponerIconosMenu();
+  }
+  // Íconos del menú del aliado (el del administrador los pone configurarAdminGeneral).
+  function ponerIconosMenu() {
+    var iconos = { empaques: "box", especial: "star", pedidos: "cart", restaurantes: "store", almuerzos: "cloche" };
+    document.querySelectorAll(".panel-nav .tab").forEach(function (b) {
+      var i = b.querySelector("i"), nombre = iconos[b.dataset.tab] ||
+        (b.dataset.aliDisp ? "book" : b.dataset.aliEstado ? "play" : b.dataset.aliPromo ? "megaphone" : b.dataset.aliVentas ? "chart" : "");
+      if (i && nombre) i.innerHTML = gaIcon(nombre);
+    });
+    document.querySelector('.panel-nav [data-tab="pedidos"] span').textContent = "Pedidos";
+    document.querySelector('.panel-nav [data-tab="almuerzos"] span').textContent = "Menú del día";
   }
 
   async function recargarLista() {
@@ -80,7 +92,7 @@
     if (colsFalt.indexOf("horario") !== -1) faltan.push("horarios automáticos");
     if (colsFalt.indexOf("desayuno") !== -1 && !(perfil && perfil.legado) && faltan.length === 0) {
       el.hidden = false;
-      el.innerHTML = "<strong>⚡ Un paso para activar los desayunos:</strong> en Supabase → <em>SQL Editor</em>, ejecuta esta línea y recarga:<br>" +
+      el.innerHTML = "<strong>Un paso para activar los desayunos:</strong> en Supabase → <em>SQL Editor</em>, ejecuta esta línea y recarga:<br>" +
         "<code class=\"sql-linea\">alter table public.restaurantes add column if not exists desayuno jsonb default null;</code>";
       return;
     }
@@ -91,7 +103,7 @@
     if (perfil && perfil.legado) faltan.push("seguimiento del pedido para clientes");
     if (!faltan.length) { el.hidden = true; return; }
     el.hidden = false;
-    el.innerHTML = "<strong>⚡ Falta un paso para activar:</strong> " + esc(faltan.join(", ")) + ". " +
+    el.innerHTML = "<strong>Falta un paso para activar:</strong> " + esc(faltan.join(", ")) + ". " +
       "Abre Supabase → <em>SQL Editor</em>, pega el archivo <code>supabase/migraciones/003_mejoras.sql</code> del repositorio y pulsa <em>Run</em>. " +
       "Luego recarga esta página.";
   }
@@ -135,28 +147,28 @@
     ];
     var hechos = pasos.filter(function (p) { return p[0]; }).length;
     if (hechos === pasos.length) {
-      return '<p class="bienvenida__ok" style="grid-column:1/-1">🎉 ¡Todo listo! ' + esc(r.nombre) + ' está publicado. Usa las herramientas de arriba en tu día a día.</p>';
+      return '<p class="bienvenida__ok" style="grid-column:1/-1">¡Todo listo! ' + esc(r.nombre) + ' está publicado. Usa las herramientas de arriba en tu día a día.</p>';
     }
     return '<details class="bienvenida" style="grid-column:1/-1"' + (hechos >= 3 ? "" : " open") + ">" +
         '<summary class="bienvenida__head">' +
-          '<strong>👋 Primeros pasos</strong>' +
+          '<strong>Primeros pasos</strong>' +
           '<span class="muted">' + hechos + " de " + pasos.length + " listos</span>" +
           '<div class="progreso" aria-label="Avance"><span style="width:' + Math.round(hechos / pasos.length * 100) + '%"></span></div>' +
         "</summary>" +
         '<p class="muted" style="margin:2px 0 0;font-size:.85rem">Completa estos pasos para vender mejor. Los cambios se ven en la tienda al pulsar <strong>Guardar cambios</strong>.</p>' +
         '<ol class="bienvenida__pasos">' + pasos.map(function (p) {
-          return '<li class="' + (p[0] ? "hecho" : "") + '">' + (p[0] ? "✅ " : "⬜ ") + esc(p[1]) + "</li>";
+          return '<li class="' + (p[0] ? "hecho" : "") + '">' + (p[0] ? "✓ " : "") + esc(p[1]) + "</li>";
         }).join("") + "</ol>" +
         '<div class="inline-actions">' +
-          '<button type="button" class="btn-primary" data-editar="' + esc(r.id) + '">✏️ Editar mi carta</button>' +
-          '<a class="btn-copy" href="' + esc(urlVistaPrevia(r.id)) + '" target="_blank" rel="noopener">👁️ Ver cómo se ve</a>' +
+          '<button type="button" class="btn-primary" data-editar="' + esc(r.id) + '">Editar mi carta</button>' +
+          '<a class="btn-copy" href="' + esc(urlVistaPrevia(r.id)) + '" target="_blank" rel="noopener">Ver cómo se ve</a>' +
         "</div>" +
-        '<details class="bienvenida__ayuda"><summary>💡 ¿Productos con tamaños o con/sin chantilly?</summary>' +
+        '<details class="bienvenida__ayuda"><summary>¿Productos con tamaños o con/sin chantilly?</summary>' +
           "<ol>" +
             "<li>Deja <strong>un solo producto</strong> (ej. “Frappé de caramelo”) con el precio <strong>más bajo</strong>.</li>" +
-            "<li>Debajo del producto toca <strong>⚙️ ¿El cliente elige algo?</strong> y luego <strong>📏 Tamaños</strong> o <strong>🍦 Con / sin chantilly</strong>.</li>" +
+            "<li>Debajo del producto toca <strong>¿El cliente elige algo?</strong> y luego <strong>Tamaños</strong> o <strong>Con / sin chantilly</strong>.</li>" +
             "<li>Escribe el nombre de cada opción y, en <strong>+ $</strong>, cuánto <strong>más</strong> cuesta (ej. Grande + $3.000). Si cuesta lo mismo, déjalo vacío.</li>" +
-            "<li>Debajo verás <strong>👀 El cliente ve</strong> con el precio final de cada opción. Puedes agregar tamaños y chantilly en el mismo producto.</li>" +
+            "<li>Debajo verás <strong>El cliente ve</strong> con el precio final de cada opción. Puedes agregar tamaños y chantilly en el mismo producto.</li>" +
           "</ol>" +
         "</details>" +
       "</details>";

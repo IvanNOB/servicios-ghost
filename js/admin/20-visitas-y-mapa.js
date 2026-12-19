@@ -27,8 +27,8 @@
       var d = await window.Store.resumenVisitas(desdeRango(rango));
       if (!$("#contVisitas")) return;
       var kpis = [
-        ["👀 Visitas hoy", String(d.hoy || 0)],
-        ["🧍 Personas hoy", String(d.personas_hoy || 0)],
+        ["Visitas hoy", String(d.hoy || 0)],
+        ["Personas hoy", String(d.personas_hoy || 0)],
         ["Visitas en el periodo", String(d.total || 0)],
         ["Personas en el periodo", String(d.personas || 0)],
       ];
@@ -59,7 +59,7 @@
 
       // Dispositivos y tipo de visitante
       var disp = Object.keys(d.dispositivos || {}).map(function (k) {
-        var nombre = k === "movil" ? "📱 Móvil" : k === "escritorio" ? "💻 Computador" : "❔ Otro";
+        var nombre = k === "movil" ? "Móvil" : k === "escritorio" ? "Computador" : "Otro";
         return { n: nombre, v: Number(d.dispositivos[k]) || 0 };
       }).sort(function (a, b) { return b.v - a.v; });
       var totDisp = disp.reduce(function (s, x) { return s + x.v; }, 0) || 1;
@@ -181,15 +181,15 @@
     // Mantener el acceso existente desde la ficha del establecimiento y los accesos rápidos.
     var disp=nav.querySelector('[data-acceso="disp"]');if(disp)disp.classList.add("ga-redundante");
     var right=$("#headerRight"),bar=document.createElement("div");bar.className="ga-header-tools";
-    bar.innerHTML='<span class="ga-store-state" id="gaStoreState">Comprobando tienda…</span><button type="button" class="ga-maint" data-ga-vitrina="mantenimiento">'+gaIcon("tool")+' <span>Mantenimiento</span><i id="gaMaintSwitch" aria-hidden="true"></i></button><a class="ga-view-store" href="index.html" target="_blank" rel="noopener">Ver tienda ↗</a>';
+    bar.innerHTML='<span class="ga-store-state" id="gaStoreState">Comprobando tienda…</span><button type="button" class="ga-maint" data-ga-vitrina="mantenimiento">'+gaIcon("tool")+' <span>Mantenimiento</span><i id="gaMaintSwitch" aria-hidden="true"></i></button><a class="ga-view-store" href="index.html" target="_blank" rel="noopener">Ver tienda</a>';
     right.prepend(bar);
-    var avis=$("#btnAvisos");if(avis){avis.classList.add("ga-notify");} var user=$("#adminUser"), salir=$("#btnSalir");var cuenta=document.createElement("details");cuenta.className="ga-account";cuenta.innerHTML="<summary aria-label=\"Cuenta\">"+gaIcon("user")+"<span>⌄</span></summary><div></div>";right.appendChild(cuenta);cuenta.querySelector("div").append(user,salir);
+    var avis=$("#btnAvisos");if(avis){avis.classList.add("ga-notify");} var user=$("#adminUser"), salir=$("#btnSalir");var cuenta=document.createElement("details");cuenta.className="ga-account";cuenta.innerHTML="<summary aria-label=\"Cuenta\">"+gaIcon("user")+"</summary><div></div>";right.appendChild(cuenta);cuenta.querySelector("div").append(user,salir);
     var title=document.createElement("div");title.className="ga-header-title";title.innerHTML='<strong>Panel de operación</strong><small>Administrador general</small>';$("#logoPanel").after(title);
-    var menu=document.createElement("button");menu.type="button";menu.id="gaMenu";menu.className="ga-menu-btn";menu.textContent="☰";menu.setAttribute("aria-label","Abrir menú");menu.setAttribute("aria-expanded","false");$("#logoPanel").before(menu);
+    var menu=document.createElement("button");menu.type="button";menu.id="gaMenu";menu.className="ga-menu-btn";menu.innerHTML=gaIcon("menu");menu.setAttribute("aria-label","Abrir menú");menu.setAttribute("aria-expanded","false");$("#logoPanel").before(menu);
     menu.addEventListener("click",function(){var abierto=document.body.classList.toggle("ga-menu-open");menu.setAttribute("aria-expanded",String(abierto));});
-    var dock=document.createElement("nav");dock.className="ga-mobile-dock";dock.setAttribute("aria-label","Accesos rápidos");dock.innerHTML='<button data-tab-ir="resumen">⌂<small>Resumen</small></button><button data-tab-ir="pedidos">▤<small>Pedidos</small></button><button data-tab-ir="vitrina">▦<small>Vitrina</small></button><button type="button" data-ga-menu>☰<small>Más</small></button>';elVistaPanel.appendChild(dock);
+    var dock=document.createElement("nav");dock.className="ga-mobile-dock";dock.setAttribute("aria-label","Accesos rápidos");dock.innerHTML='<button data-tab-ir="resumen">'+gaIcon("home")+'<small>Resumen</small></button><button data-tab-ir="pedidos">'+gaIcon("cart")+'<small>Pedidos</small></button><button data-tab-ir="vitrina">'+gaIcon("store")+'<small>Vitrina</small></button><button type="button" data-ga-menu>'+gaIcon("menu")+'<small>Más</small></button>';elVistaPanel.appendChild(dock);
   }
   function actualizarEstadoAdmin(c){
     var el=$("#gaStoreState"),sw=$("#gaMaintSwitch");if(!el)return;
-    var activo=c?.activo===true;el.textContent=activo?"● En mantenimiento":"● Tienda abierta";el.classList.toggle("ga-maint-on",activo);if(sw)sw.classList.toggle("is-on",activo);
+    var activo=c?.activo===true;el.textContent=activo?"En mantenimiento":"Tienda abierta";el.classList.toggle("ga-maint-on",activo);if(sw)sw.classList.toggle("is-on",activo);
   }

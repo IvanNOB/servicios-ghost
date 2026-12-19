@@ -59,6 +59,11 @@ Agrega una prueba en `tests/` para cada comportamiento nuevo.
 - Si un plato u opción gana un dato nuevo, agrégalo a `leerEditor` (`js/admin/10-guardar.js`) o se pierde al guardar.
 - "Valor de los pedidos" = no cancelados. Comisión y domicilios = solo entregados.
 
+- Un pedido se atiende desde su tarjeta (`tarjetaPedidoHTML`, `js/admin/18-pedidos-tarjeta.js`): el paso siguiente es un toque
+  y siempre se puede deshacer. Los estados se cambian solo con `cambiarEstadoPedido`.
+- Íconos del panel: solo `gaIcon`. Nada de emojis ni flechas, salvo en los textos que salen a WhatsApp.
+- Estilos del panel por tema: `css/pedidos-admin.css`, `css/empaques-admin.css`, `css/atemporal-admin.css`. No van dentro de `admin.html`.
+
 ## Todavía por mejorar
 - `js/admin/15-clics.js` pasa de 300 líneas porque es una sola función.
-- `js/mapa-admin.js`, `js/store.js` y `css/style.css` siguen grandes.
+- `js/mapa-admin.js`, `js/store.js`, `css/style.css` y `css/admin.css` siguen grandes.

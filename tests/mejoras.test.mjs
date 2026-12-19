@@ -136,6 +136,7 @@ test("el panel guarda horarios, arma el informe y entrega pedidos en lote", asyn
 
     await ir("ajustes");
     const fila = t.pagina.locator('[data-op-horario="tricarne"]');
+    await t.pagina.locator("details.op-local", { has: fila }).locator("summary").click();
     await fila.locator("[name=abre]").fill("17:00");
     await fila.locator("[name=cierra]").fill("23:00");
     await fila.locator("[value=lun]").uncheck();
@@ -157,6 +158,7 @@ test("el panel guarda horarios, arma el informe y entrega pedidos en lote", asyn
     await ir("pedidos");
     await t.pagina.evaluate(() => { const s = document.querySelector("#pedGrupo"); s.value = "todos"; s.dispatchEvent(new Event("change", { bubbles: true })); });
     await t.pagina.evaluate(() => { const s = document.querySelector("#filtroFecha"); s.value = "todos"; s.dispatchEvent(new Event("change", { bubbles: true })); });
+    await t.pagina.evaluate(() => document.querySelector("#pedElegir").click());
     await t.pagina.locator('[data-ped-sel="AAAAA1"]').first().waitFor({ state: "attached" });
     await t.pagina.evaluate(() => document.querySelector('[data-ped-sel="AAAAA1"]').click());
     const antes = cambios.length;

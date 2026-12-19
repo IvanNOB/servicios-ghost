@@ -10,7 +10,7 @@
     try {
       await window.Store.guardar(copia, { soloActualizar: esAliado() });
       reemplazarEnMemoria(copia);
-      toast(copia.abierto ? "▶️ " + r.nombre + " ya recibe pedidos" : "⏸️ " + r.nombre + " quedó cerrado");
+      toast(copia.abierto ? r.nombre + " ya recibe pedidos" : r.nombre + " quedó cerrado");
       pintarLista();
     } catch (ex) {
       toast(mensajeErrorGuardar(ex), true);
@@ -27,7 +27,7 @@
     var html =
       '<p class="muted" style="margin-top:0">Apaga lo que se te acabó y ajusta precios aquí mismo. <strong>Todo se guarda solo</strong> y se ve en la tienda al instante.</p>' +
       '<div class="disp-barra">' +
-        '<input class="field__input" id="dispBuscar" type="search" placeholder="🔎 Buscar producto…" autocomplete="off" />' +
+        '<input class="field__input" id="dispBuscar" type="search" placeholder="Buscar producto…" autocomplete="off" />' +
         '<span class="disp-estado" id="dispEstado" role="status" aria-live="polite"></span>' +
       "</div>";
     (dispCopia.carta || []).forEach(function (s, si) {
@@ -83,7 +83,7 @@
         reemplazarEnMemoria(copia);
         if (est) { est.textContent = "✓ Guardado"; est.className = "disp-estado disp-estado--ok"; }
       } catch (ex) {
-        if (est) { est.textContent = "⚠️ " + mensajeErrorGuardar(ex); est.className = "disp-estado disp-estado--error"; }
+        if (est) { est.textContent = mensajeErrorGuardar(ex); est.className = "disp-estado disp-estado--error"; }
       } finally { dispGuardando = null; }
     })();
     return dispGuardando;
@@ -95,7 +95,7 @@
     if (!r) return;
     var p = r.promo || {};
     var faltaSql = window.Store.columnasFaltantes().indexOf("promo") !== -1;
-    abrirAli("🔥 Mi promoción · " + r.nombre,
+    abrirAli("Mi promoción · " + r.nombre,
       (faltaSql ? '<p class="aviso-sql aviso-sql--inline">Las promociones se activan cuando el equipo de Servicios Ghost termine de configurar el sistema.</p>' : "") +
       '<p class="muted" style="margin-top:0">Sale como una etiqueta dorada en tu tarjeta y arriba de tu carta. Que sea corta y clara.</p>' +
       '<div class="promo-ideas">' + ["2x1 en granizados", "10% en tu primer pedido", "Postre gratis desde $40.000", "Combo del día $15.000"].map(function (t) {
@@ -107,14 +107,14 @@
         '<input class="field__input" id="promoHasta" type="date" min="' + esc(hoyISO()) + '" value="' + esc(p.hasta || "") + '" /></div>' +
       '<div class="promo-vista" id="promoVista"></div>' +
       '<div class="actions">' +
-        '<button type="button" class="btn-primary" data-promo-guardar="' + esc(id) + '">💾 Guardar promoción</button>' +
+        '<button type="button" class="btn-primary" data-promo-guardar="' + esc(id) + '">Guardar promoción</button>' +
         (p.texto ? '<button type="button" class="btn-danger" data-promo-quitar="' + esc(id) + '">Quitar promoción</button>' : "") +
       "</div>");
     pintarVistaPromo();
   }
   function pintarVistaPromo() {
     var v = $("#promoVista"), t = (($("#promoTexto") || {}).value || "").trim();
-    if (v) v.innerHTML = t ? 'Así se verá: <span class="promo-badge">🔥 ' + esc(t) + "</span>" : "";
+    if (v) v.innerHTML = t ? 'Así se verá: <span class="promo-badge">' + esc(t) + "</span>" : "";
   }
   async function guardarPromo(id, quitar, boton) {
     var r = restPorId(id);
@@ -132,7 +132,7 @@
     } catch (ex) {
       toast(mensajeErrorGuardar(ex), true);
       boton.disabled = false;
-      boton.textContent = quitar ? "Quitar promoción" : "💾 Guardar promoción";
+      boton.textContent = quitar ? "Quitar promoción" : "Guardar promoción";
     }
   }
 

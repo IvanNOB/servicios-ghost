@@ -12,306 +12,12 @@
   <meta name="theme-color" content="#0B0B0B" />
   <!-- La versión (?v=) la pone scripts/construir.mjs según el contenido. -->
   <link rel="stylesheet" href="css/style.css?v=50c6188504" />
-  <link rel="stylesheet" href="css/admin.css?v=6492486d2a" />
-<link rel="stylesheet" href="css/establecimientos.css?v=02b74e08a6">
-<style>
-#ajEspecialAtemporal .at-editor{display:grid;grid-template-columns:1fr 1fr;gap:20px}
-#ajEspecialAtemporal .at-controls{display:grid;gap:12px;align-content:start}
-#ajEspecialAtemporal .at-controls label{display:grid;gap:6px}
-#ajEspecialAtemporal .at-switches{display:flex;flex-wrap:wrap;gap:12px}
-#ajEspecialAtemporal input[type=checkbox]{accent-color:#e9b83e;width:18px;height:18px}
-#ajEspecialAtemporal .at-preview{position:relative;isolation:isolate;overflow:hidden;min-height:280px;border:1px solid #997331;border-radius:18px;padding:24px;display:flex;flex-direction:column;justify-content:space-between;background:#20150e;color:#fff}
-#ajEspecialAtemporal .at-preview img{position:absolute;inset:0 0 0 auto;width:65%;height:100%;object-fit:cover;z-index:-2}
-#ajEspecialAtemporal .at-preview:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#100c09 15%,#100c09bb 55%,transparent);z-index:-1}
-#ajEspecialAtemporal .at-preview h2{font-size:clamp(1.4rem,3vw,2.6rem);max-width:70%;margin:0;color:white}
-#ajEspecialAtemporal .at-preview p{color:#ffcf59;font-weight:700;max-width:65%}
-#ajEspecialAtemporal .at-preview-tag{align-self:start;background:#f4c341;color:#14100a;padding:8px 14px;border-radius:99px;font-weight:800}
-#ajEspecialAtemporal .at-preview-actions{display:flex;gap:10px;flex-wrap:wrap}
-#ajEspecialAtemporal .at-preview-actions span{border:1px solid #e9b83e;border-radius:99px;padding:10px 18px;color:#ffcf59}
-#ajEspecialAtemporal .at-products{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:12px;max-height:430px;overflow:auto;padding:4px}
-#ajEspecialAtemporal .at-tile{position:relative;display:flex;flex-direction:column;gap:6px;border:1px solid #45413a;border-radius:14px;overflow:hidden;padding:8px;background:#151413;cursor:pointer}
-#ajEspecialAtemporal .at-tile:has(input:checked){border-color:#ffcf49;box-shadow:0 0 0 1px #ffcf49}
-#ajEspecialAtemporal .at-tile input{position:absolute;right:10px;top:10px;z-index:1}
-#ajEspecialAtemporal .at-tile img,#ajEspecialAtemporal .at-no-photo{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:9px;background:#29231b}
-#ajEspecialAtemporal .at-no-photo{display:grid;place-items:center;font-size:2rem}
-#ajEspecialAtemporal .at-tile b{font-size:.85rem;line-height:1.3}
-#ajEspecialAtemporal .at-tile small{color:#ffcf49;font-weight:700;margin-top:auto}
-#ajEspecialAtemporal .at-tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:12px 0}
-#ajEspecialAtemporal .at-tools input{flex:1;min-width:150px}
-#ajEspecialAtemporal [hidden]{display:none!important}
-@media(max-width:800px){#ajEspecialAtemporal .at-editor{grid-template-columns:1fr}#ajEspecialAtemporal .at-preview{min-height:240px}}
-</style><style>
-body.panel-activo.at-panel{--at-gold:#f1c044;background:#0b0b0b;color:#f6f4ef}
-.at-panel .admin-header{background:#0d0c0a;border-bottom:1px solid #6b5429}
-.at-panel .admin-header .logo__text,.at-panel .admin-header .logo__tag{display:none}
-.at-panel .at-brand-header:not([hidden]){display:block;font-weight:900;letter-spacing:.05em;line-height:1.1;color:#fff}
-.at-panel .at-brand-header small{display:block;color:#e7c571;letter-spacing:.28em;font-size:.65em}
-.at-panel #nombreSeccion{display:block;font-weight:800;font-size:1.2rem;margin-right:auto}
-.at-panel .admin-main{max-width:1800px}
-.at-panel .panel-nav .tab{min-height:46px;gap:12px;padding:12px;text-align:left;color:#eee;border-radius:12px}
-.at-panel .panel-nav .tab i{color:#efc55d}
-.at-panel .panel-nav .tab--active{color:#ffe9ab;background:linear-gradient(110deg,#594014,#211a10);border-color:#d5a83c;box-shadow:inset 0 0 12px #d7a52930}
-.at-panel .panel-nav [hidden]{display:none!important}
-.at-panel .at-sidebar-footer{display:none}
-.at-panel #ajEspecialAtemporal{border:0;padding:0;background:transparent}
-.at-panel #ajEspecialAtemporal>.panel__title{font-size:clamp(1.6rem,2.6vw,2.5rem);margin:0 0 8px;color:#fff}
-.at-panel #ajEspecialAtemporal .at-controls{padding:20px;border:1px solid #4a3c24;border-radius:17px;background:linear-gradient(135deg,#191610,#101010);gap:14px}
-.at-panel #ajEspecialAtemporal .at-controls>label{font-weight:700}
-.at-panel #ajEspecialAtemporal .at-controls>label:has(input[type=checkbox]),.at-panel #ajEspecialAtemporal .at-switches label{padding:10px;border:1px solid #403824;border-radius:10px;background:#121211}
-.at-panel #ajEspecialAtemporal .at-controls .field__input{background:#101010;border:1px solid #3a3429;border-radius:10px}
-.at-panel #ajEspecialAtemporal .at-preview{min-height:330px;border-color:#bd923c;box-shadow:0 10px 35px #0006}
-.at-panel #ajEspecialAtemporal .at-preview-actions span:last-child{background:#f3c448;color:#15100a;font-weight:800}
-.at-panel #ajEspecialAtemporal .at-products{grid-template-columns:repeat(auto-fill,minmax(145px,1fr));max-height:360px}
-.at-panel #ajEspecialAtemporal .at-tile{padding:8px;background:linear-gradient(150deg,#201910,#101010)}
-.at-panel #ajEspecialAtemporal .at-tile:has(input:checked){box-shadow:0 0 8px #cfa33866;border-color:#ffce49}
-.at-panel #ajEspecialAtemporal .inline-actions{justify-content:flex-end;padding:14px 0;border-top:1px solid #47381f}
-.at-panel #ajEspecialAtemporal [data-aj=guardar-especial-atemporal]{background:linear-gradient(#ffe27c,#e5ad29);color:#14100a;border-radius:99px;padding:12px 28px;font-weight:900}
-.at-panel .tablero .tile{background:linear-gradient(145deg,#201b13,#111);border-color:#443824;border-radius:16px}
-@media(min-width:900px){
-body.panel-activo.at-panel{--at-side:240px;padding-left:var(--at-side)}
-.at-panel .admin-header{min-height:70px;padding:12px 24px}
-.at-panel .admin-header .logo{position:fixed;left:0;top:0;width:var(--at-side);height:70px;padding:12px;background:#10100e;border-right:1px solid #6b5429;gap:9px}
-.at-panel .admin-main{padding:24px clamp(18px,2vw,36px) 40px}
-.at-panel .panel-nav{position:fixed;inset:70px auto 0 0;width:var(--at-side);display:flex;flex-direction:column;align-items:stretch;justify-content:space-between;overflow:auto;z-index:20;margin:0;padding:14px 10px;background:linear-gradient(155deg,#17130d,#0b0b0b 55%);border:0;border-right:1px solid #6b5429;border-radius:0}
-.at-panel .panel-nav__principal{display:grid;grid-template-columns:1fr;gap:5px;flex:0}
-.at-panel .at-sidebar-footer:not([hidden]){display:grid;gap:10px;text-align:center;color:#eacb85;padding:10px 5px}
-.at-panel .at-sidebar-footer img{width:100%;max-height:200px;object-fit:cover;border-radius:14px}
-.at-panel .at-sidebar-footer small{color:#aaa}
-.at-panel .at-sidebar-footer a{border:1px solid #80642b;border-radius:99px;padding:10px;color:#f4c75d;text-decoration:none}
-}
-@media(max-width:899px){.at-panel #nombreSeccion{display:none}.at-panel .panel-nav__principal{display:flex;overflow-x:auto;flex-wrap:nowrap}.at-panel .panel-nav .tab{flex:none}.at-panel .admin-header .logo{min-width:0}.at-panel #ajEspecialAtemporal .at-controls{padding:12px}.at-panel #ajEspecialAtemporal .at-preview{min-height:250px}}
-</style><style>
-/* Atemporal: shell sin contenedores transformados y sin desbordamiento lateral. */
-body.panel-activo.at-panel{--at-side:248px;--at-header:76px}
-.at-panel .admin-header{backdrop-filter:none;-webkit-backdrop-filter:none;justify-content:space-between;gap:16px}
-.at-panel .admin-header__right{margin-left:auto;min-width:0;flex-wrap:wrap;justify-content:flex-end}
-.at-panel .admin-header .logo{box-sizing:border-box;text-decoration:none}
-.at-panel .admin-header .logo img{width:44px;height:44px;object-fit:contain;border-radius:50%;background:#17130e}
-.at-panel .at-brand-header{font-size:1.03rem}
-.at-panel .panel-nav{box-sizing:border-box}
-.at-panel .panel-nav__principal{min-width:0;width:100%}
-.at-panel .panel-nav .tab{width:100%;min-width:0;white-space:normal;line-height:1.2;justify-content:flex-start}
-.at-panel .panel-nav .tab span:not(.tab__badge){min-width:0;overflow-wrap:anywhere}
-.at-panel .panel-nav .tab__badge{margin-left:auto;flex:none}
-.at-panel .at-sidebar-footer img{object-fit:contain;background:#15110d;max-height:150px}
-.at-panel .admin-main,.at-panel .tab-panel{min-width:0;width:100%;box-sizing:border-box}
-.at-panel .at-home{display:grid;gap:22px}
-.at-panel .at-home-hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(160px,32%);min-height:230px;border:1px solid #786032;border-radius:22px;overflow:hidden;background:radial-gradient(ellipse at right,#49301b,#17120e 60%,#101010)}
-.at-panel .at-home-copy{padding:clamp(18px,3vw,34px);display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:12px}
-.at-panel .at-home-copy h1{font-size:clamp(1.7rem,3vw,2.7rem);line-height:1.08;margin:0}
-.at-panel .at-home-copy p{margin:0;color:#d6c9b8}
-.at-panel .at-home-image{width:100%;height:100%;min-height:210px;max-height:280px;object-fit:contain;background:#1b150f}
-.at-panel .at-home-cta{border-radius:99px;padding:12px 20px;background:linear-gradient(#ffe17a,#e6ae32);color:#17110a;border:0;font-weight:800}
-.at-panel .at-home-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
-.at-panel .at-home-kpi{border:1px solid #473a25;border-radius:16px;padding:18px;background:#161411;display:grid;gap:6px}
-.at-panel .at-home-kpi strong{font-size:clamp(1.2rem,2.5vw,2rem);color:#f6cd65;line-height:1.1}
-.at-panel .at-home-kpi small{color:#c4b9aa}
-.at-panel .at-home-tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-.at-panel .at-home-tools .tile{min-width:0;min-height:110px;padding:17px;text-align:left;display:grid;align-content:start;gap:7px}
-.at-panel .at-home-tools .tile strong{font-size:1rem}
-.at-panel .at-home-tools .tile small{font-size:.85rem;color:#c9c2b6}
-.at-panel .at-home h2{font-size:1.3rem;margin:0}
-.at-panel .at-home .tablero__estado{margin:0}
-.at-panel #ajEspecialAtemporal .at-editor{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
-.at-panel #ajEspecialAtemporal .at-preview{min-height:350px}
-.at-panel #ajEspecialAtemporal .at-preview img{object-fit:contain;background:#21180f}
-.at-panel #ajEspecialAtemporal .at-tools{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto}
-.at-panel #ajEspecialAtemporal .at-tools>*{min-width:0;width:100%}
-.at-panel #ajEspecialAtemporal .at-products{grid-template-columns:repeat(auto-fill,minmax(148px,1fr));max-height:440px}
-.at-panel #ajEspecialAtemporal .at-tile img{object-fit:contain;background:#201b15}
-@media(min-width:900px){
-body.panel-activo.at-panel{padding-left:var(--at-side)}
-.at-panel .admin-header{height:var(--at-header);min-height:var(--at-header);position:sticky;top:0}
-.at-panel .admin-header .logo{position:fixed;inset:0 auto auto 0;width:var(--at-side);height:var(--at-header);z-index:35;padding:14px 18px}
-.at-panel .panel-nav{inset:var(--at-header) auto 0 0;width:var(--at-side);padding:16px 12px;overflow-x:hidden}
-.at-panel .panel-nav__principal{display:flex;flex-direction:column;flex-wrap:nowrap;overflow:visible;gap:7px}
-.at-panel .admin-main{max-width:1600px;padding:28px clamp(20px,3vw,44px) 48px}
-}
-@media(max-width:899px){
-.at-panel .panel-nav .tab{width:auto;white-space:nowrap}
-.at-panel .at-home-tools{grid-template-columns:repeat(2,minmax(0,1fr))}
-.at-panel #ajEspecialAtemporal .at-editor{grid-template-columns:minmax(0,1fr)}
-.at-panel #ajEspecialAtemporal .at-preview{min-height:260px}
-}
-@media(max-width:540px){
-.at-panel .at-home-hero{grid-template-columns:1fr}
-.at-panel .at-home-image{max-height:160px;min-height:0}
-.at-panel .at-home-kpis{gap:6px}
-.at-panel .at-home-kpi{padding:10px}
-.at-panel .at-home-kpi small{font-size:.72rem}
-.at-panel #ajEspecialAtemporal .at-tools{grid-template-columns:1fr}
-.at-panel #ajEspecialAtemporal .at-products{grid-template-columns:repeat(2,minmax(0,1fr))}
-}
-</style><style>
-/* Cabecera y barra lateral: un único ancho, sin logo fijo dentro del header. */
-.at-header-title[hidden]{display:none!important}
-body.panel-activo.at-panel{--at-side:248px;--at-header:76px}
-body.panel-activo.at-panel .admin-header{position:sticky;top:0;backdrop-filter:none!important;filter:none;transform:none;box-sizing:border-box;background:#11100e;min-width:0}
-body.panel-activo.at-panel .admin-header .logo{position:static;inset:auto;width:auto;height:auto;min-width:0;flex:none;border:0;background:transparent;padding:0;gap:12px}
-body.panel-activo.at-panel .admin-header .logo img{display:none}
-body.panel-activo.at-panel .at-brand-header{display:flex;flex-direction:column;justify-content:center;align-items:center;min-width:0;font-size:1.17rem;letter-spacing:.075em;line-height:1.12;text-align:center}
-body.panel-activo.at-panel .at-brand-header small{font-size:.7rem;letter-spacing:.38em;margin-top:5px;color:#eac572}
-body.panel-activo.at-panel #nombreSeccion{display:none!important}
-body.panel-activo.at-panel .at-header-title:not([hidden]){display:grid;gap:3px;font-size:1.1rem;line-height:1.2;color:#f6f2e9;min-width:0}
-body.panel-activo.at-panel .at-header-title small{font-size:.77rem;font-weight:400;color:#aaa49a}
-body.panel-activo.at-panel .admin-header__right{margin-left:auto;gap:10px;flex-wrap:nowrap;min-width:0}
-body.panel-activo.at-panel .admin-user{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:220px}
-body.panel-activo.at-panel .panel-nav{border:0;border-right:1px solid #453a25;background:#10100f;box-sizing:border-box;overflow-x:hidden}
-body.panel-activo.at-panel .panel-nav__principal{box-sizing:border-box;min-width:0}
-body.panel-activo.at-panel .panel-nav .tab{box-sizing:border-box;min-width:0;max-width:100%;border:1px solid transparent;border-radius:11px;padding:11px 10px;gap:9px;font-size:.87rem}
-body.panel-activo.at-panel .panel-nav .tab--active{border-color:#9d7c36;background:#2a2317;box-shadow:none}
-body.panel-activo.at-panel .panel-nav .tab i{width:20px;flex:0 0 20px;text-align:center}
-body.panel-activo.at-panel .panel-nav .tab__badge{flex:0 0 auto;margin-left:auto}
-body.panel-activo.at-panel .at-sidebar-footer{box-sizing:border-box;min-width:0;width:100%;border-top:1px solid #413622;padding:16px 0 0;margin-top:22px}
-body.panel-activo.at-panel .at-sidebar-footer img{display:none!important}
-body.panel-activo.at-panel .at-sidebar-footer a{display:block;box-sizing:border-box;width:100%;border-radius:10px}
-@media(min-width:900px){
-body.panel-activo.at-panel{padding-left:0!important}
-body.panel-activo.at-panel .admin-header{height:var(--at-header);min-height:var(--at-header);padding:0 24px 0 0;gap:24px;display:flex}
-body.panel-activo.at-panel .admin-header .logo{width:var(--at-side);height:100%;justify-content:center;border-right:1px solid #453a25;flex:0 0 var(--at-side)}
-body.panel-activo.at-panel .panel-nav{position:fixed;left:0;top:var(--at-header);bottom:0;right:auto;width:var(--at-side);padding:16px 12px;margin:0}
-body.panel-activo.at-panel .admin-main{margin-left:var(--at-side);margin-right:0;width:calc(100% - var(--at-side));max-width:none;padding:24px 28px 48px}
-body.panel-activo.at-panel .panel-nav__principal{display:flex;flex-direction:column;flex-wrap:nowrap;overflow:visible}
-body.panel-activo.at-panel .panel-nav .tab{width:100%;white-space:normal}
-}
-@media(max-width:899px){
-body.panel-activo.at-panel .admin-header{padding:12px;flex-wrap:wrap}
-body.panel-activo.at-panel .at-header-title{display:none!important}
-body.panel-activo.at-panel .admin-user{display:none}
-body.panel-activo.at-panel .panel-nav{border:1px solid #453a25;border-radius:12px}
-body.panel-activo.at-panel .panel-nav .tab{width:auto;white-space:nowrap}
-body.panel-activo.at-panel .admin-main{margin:0 auto;width:100%}
-}
-</style><style>#ajEspecialAtemporal .at-upload{display:grid;gap:8px;padding:12px;border:1px solid #65502b;border-radius:12px;background:#17140f}#ajEspecialAtemporal .at-upload input[type=file]{width:100%;min-width:0;font-size:.85rem}#ajEspecialAtemporal .at-upload input::file-selector-button{border:0;border-radius:8px;background:#eac052;color:#17100a;font-weight:700;padding:8px;margin-right:8px}#ajEspecialAtemporal .at-upload small{color:#d7c7a6}</style><style>
-#atEmpaquesAdmin{padding:18px;border:1px solid #a47d32;border-radius:18px;background:#131210}
-#atEmpaquesAdmin .at-pack-table{display:grid;margin:16px 0;border:1px solid #534329;border-radius:12px;overflow:hidden}
-#atEmpaquesAdmin .at-pack-row{display:grid;grid-template-columns:minmax(0,2fr) minmax(90px,1fr) minmax(95px,1fr) auto;gap:12px;align-items:center;padding:10px;border-bottom:1px solid #3a3428}
-#atEmpaquesAdmin .at-pack-head{background:#252016;color:#eed9a6}
-#atEmpaquesAdmin .at-pack-item{display:flex;gap:10px;align-items:center;min-width:0}
-#atEmpaquesAdmin .at-pack-item img{width:65px;height:65px;object-fit:contain;background:#201b15;border-radius:9px}
-#atEmpaquesAdmin .at-pack-item small{display:block;color:#bbb;font-size:.8rem}
-#atEmpaquesAdmin .at-pack-price{color:#f4ca57}
-#atEmpaquesAdmin input{accent-color:#e9bc50}
-#atEmpaquesAdmin .at-pack-settings{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-#atEmpaquesAdmin .at-pack-settings section{display:grid;gap:10px}
-#atEmpaquesAdmin .at-pack-assign{display:grid;gap:8px;max-height:250px;overflow:auto;padding:10px 0}
-#atEmpaquesAdmin .inline-actions{justify-content:flex-end;margin-top:12px}
-@media(max-width:650px){#atEmpaquesAdmin{padding:10px}#atEmpaquesAdmin .at-pack-row{grid-template-columns:minmax(0,1fr) auto;gap:8px}#atEmpaquesAdmin .at-pack-head{display:none}#atEmpaquesAdmin .at-pack-settings{grid-template-columns:1fr}}
-</style><style>
-/* Empaques: acabado premium, aislado de las demás pantallas. */
-#atEmpaquesAdmin{--pack-gold:#f4c33e;--pack-line:#b68b32;max-width:1440px;margin:0 auto;padding:18px;background:radial-gradient(ellipse at 50% 0,#30220c 0,transparent 22%),#0c0c0b;border:1px solid var(--pack-gold);border-radius:20px;box-shadow:inset 0 0 20px #dba01916,0 0 12px #dba01922}
-#atEmpaquesAdmin>.panel__row{margin:0 0 12px;gap:14px}
-#atEmpaquesAdmin .panel__title{font-size:clamp(1.15rem,2vw,1.85rem);margin:0 0 4px;line-height:1.2;color:#f7f5ee}
-#atEmpaquesAdmin .panel__row p{margin:0;color:#c8c6c1}
-#atEmpaquesAdmin .btn-primary{color:#171007;background:linear-gradient(#ffdf75,#dfa31c);border:1px solid #f4c34b;border-radius:12px;font-weight:800}
-#atEmpaquesAdmin>.vit-on{display:flex;align-items:center;gap:9px;margin:12px 0;font-weight:700}
-#atEmpaquesAdmin .at-pack-table{margin:12px 0 18px;border:1px solid var(--pack-gold);border-radius:16px;background:#0a0a09;box-shadow:0 0 10px #ecb32b30;max-height:440px;overflow:auto;display:block;scrollbar-color:#b28a37 #14120d;scrollbar-width:thin}
-#atEmpaquesAdmin .at-pack-row{grid-template-columns:minmax(0,2.6fr) minmax(115px,1fr) minmax(100px,.9fr) 96px;gap:12px;min-height:58px;padding:6px 14px;border-bottom:1px solid #65502c;background:linear-gradient(90deg,#10100e,#090909)}
-#atEmpaquesAdmin .at-pack-row:last-child{border-bottom:0}
-#atEmpaquesAdmin .at-pack-head{position:sticky;top:0;z-index:2;min-height:40px;background:linear-gradient(#34270f,#1b160e);color:#ffe19a}
-#atEmpaquesAdmin .at-pack-item{gap:12px}
-#atEmpaquesAdmin .at-pack-item img{width:64px;height:48px;flex:none;object-fit:contain;background:#fff;border-radius:9px}
-#atEmpaquesAdmin .at-pack-item strong{display:block;font-size:.95rem;line-height:1.2;color:#fff}
-#atEmpaquesAdmin .at-pack-item small{font-size:.78rem;line-height:1.25;margin-top:3px;color:#c8c8c5}
-#atEmpaquesAdmin .at-pack-price{justify-self:start;white-space:nowrap;border:1px solid var(--pack-gold);border-radius:99px;padding:4px 12px;background:#151008;color:#ffda65;font-size:.96rem}
-#atEmpaquesAdmin .at-pack-row label{display:flex;align-items:center;gap:8px;font-size:.85rem}
-#atEmpaquesAdmin input[data-pack-id]{appearance:none;flex:none;width:42px;height:24px;border:1px solid #777;border-radius:99px;background:linear-gradient(#686868,#383838);position:relative;cursor:pointer;margin:0}
-#atEmpaquesAdmin input[data-pack-id]:after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0006}
-#atEmpaquesAdmin input[data-pack-id]:checked{border-color:#ffd75a;background:linear-gradient(#ffdb65,#d8950b)}
-#atEmpaquesAdmin input[data-pack-id]:checked:after{left:21px}
-#atEmpaquesAdmin input[data-pack-id]:disabled{opacity:.45;cursor:not-allowed}
-#atEmpaquesAdmin input:focus-visible,#atEmpaquesAdmin button:focus-visible{outline:2px solid #fff;outline-offset:3px}
-#atEmpaquesAdmin .at-pack-row .btn-copy{border:1px solid #75603c;background:linear-gradient(#26231d,#10100f);border-radius:10px;padding:7px 10px;white-space:nowrap}
-#atEmpaquesAdmin .at-pack-settings{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-#atEmpaquesAdmin .at-pack-settings section{min-width:0;margin:0;padding:15px;border:1px solid var(--pack-gold);border-radius:16px;background:linear-gradient(145deg,#17130d,#0c0c0b 48%);box-shadow:0 0 10px #ecb32b22;align-content:start}
-#atEmpaquesAdmin .at-pack-settings h3{font-size:1.2rem;margin:0 0 4px;color:#fff}
-#atEmpaquesAdmin textarea{background:#141413;border:1px solid #7e693e;border-radius:10px;padding:12px;resize:vertical;min-height:105px}
-#atEmpaquesAdmin .at-pack-settings summary{cursor:pointer;border:1px solid var(--pack-gold);border-radius:99px;padding:9px 14px;color:#ffda65;list-style:none;text-align:center}
-#atEmpaquesAdmin .at-pack-counter{text-align:right;color:#c4bca9;font-size:.78rem}
-#atEmpaquesAdmin .at-pack-settings label{display:flex;align-items:center;gap:8px}
-@media(max-width:850px){#atEmpaquesAdmin .at-pack-row{grid-template-columns:minmax(0,1fr) auto;gap:8px}#atEmpaquesAdmin .at-pack-head{display:none}#atEmpaquesAdmin .at-pack-settings{grid-template-columns:1fr}#atEmpaquesAdmin .at-pack-item img{width:50px;height:48px}#atEmpaquesAdmin .at-pack-table{max-height:480px}#atEmpaquesAdmin{padding:10px}}
-</style><style>
-#atEmpaquesAdmin #packSelector[hidden],#atEmpaquesAdmin .pack-product[hidden],#atEmpaquesAdmin #packSinResultados[hidden]{display:none!important}
-#atEmpaquesAdmin #packSelector summary{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:750;border-radius:12px;background:#211a0d}
-#atEmpaquesAdmin #packCantidad{font-size:.78rem;color:#eac76e}
-#atEmpaquesAdmin .pack-picker-tools{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin:12px 0 4px}
-#atEmpaquesAdmin .pack-picker-tools .field__input{width:100%;min-width:0;background:#111;border:1px solid #51442d;border-radius:10px;font-size:.85rem;padding:9px}
-#atEmpaquesAdmin .pack-bulk{grid-column:1/-1;display:flex;align-items:center;flex-wrap:wrap;gap:7px}
-#atEmpaquesAdmin .pack-bulk button{font-size:.76rem;padding:7px 9px;border:1px solid #66502c;border-radius:8px}
-#atEmpaquesAdmin .pack-bulk label{font-size:.78rem}
-#atEmpaquesAdmin .at-pack-assign{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-height:350px;overflow:auto;padding:4px;scrollbar-width:thin;scrollbar-color:#a18340 #171410}
-#atEmpaquesAdmin .pack-product{position:relative;display:flex;align-items:center;gap:9px;min-width:0;min-height:88px;padding:8px;border:1px solid #3d3528;border-radius:12px;background:#161411;cursor:pointer;transition:border-color .15s,background .15s}
-#atEmpaquesAdmin .pack-product:has(input:checked){border-color:#f5c94e;background:#2a2110;box-shadow:inset 0 0 0 1px #f5c94e44}
-#atEmpaquesAdmin .pack-product input{position:absolute;top:7px;right:7px;width:17px;height:17px;margin:0;accent-color:#f5c94e}
-#atEmpaquesAdmin .pack-product img,#atEmpaquesAdmin .pack-placeholder{width:57px;height:65px;flex:none;object-fit:contain;border-radius:8px;background:#211d16}
-#atEmpaquesAdmin .pack-placeholder{display:grid;place-items:center;color:#edc76b;font-size:1.5rem}
-#atEmpaquesAdmin .pack-product-info{display:grid;gap:4px;min-width:0;padding-right:12px}
-#atEmpaquesAdmin .pack-product-info strong{font-size:.8rem;line-height:1.25;overflow-wrap:anywhere}
-#atEmpaquesAdmin .pack-product-info small{font-size:.68rem;color:#aaa;overflow-wrap:anywhere}
-#atEmpaquesAdmin .pack-product-info b{font-size:.8rem;color:#f7cb57}
-@media(max-width:1100px){#atEmpaquesAdmin .at-pack-assign{grid-template-columns:1fr}}
-@media(max-width:650px){#atEmpaquesAdmin .pack-picker-tools{grid-template-columns:1fr}#atEmpaquesAdmin .at-pack-assign{max-height:390px}}
-</style><style>#atEmpaquesAdmin .pack-exclusive{display:grid;gap:10px;border-top:1px solid #66502c;padding-top:16px;margin-top:12px}#atEmpaquesAdmin .pack-exclusive h3{color:#f5ca61;font-size:1.05rem}#atEmpaquesAdmin .pack-exclusive p{margin:0;line-height:1.4;font-size:.83rem}#atEmpaquesAdmin #packIndividualOpciones{display:grid;gap:9px}#atEmpaquesAdmin #packIndividualOpciones[hidden]{display:none!important}#atEmpaquesAdmin .pack-individual-actions,#atEmpaquesAdmin #packReglasLista{display:flex;flex-wrap:wrap;gap:7px}#atEmpaquesAdmin .pack-disabled{opacity:.45;cursor:not-allowed}#atEmpaquesAdmin #packProductoIndividual{width:100%;min-width:0}</style><style>
-/* Configurador de empaques: mensaje compacto y área de trabajo de ancho completo. */
-#atEmpaquesAdmin .at-pack-settings{align-items:start;grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:14px}
-#atEmpaquesAdmin .at-pack-settings section{padding:12px 16px;gap:6px;min-height:0}
-#atEmpaquesAdmin .at-pack-settings textarea{min-height:62px;height:68px;padding:8px 12px;line-height:1.4}
-#atEmpaquesAdmin .at-pack-settings h3{margin:0;font-size:1.1rem}
-#atEmpaquesAdmin .at-pack-settings p{margin:0}
-#atEmpaquesAdmin .pack-scope-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-#atEmpaquesAdmin .pack-scope-options label{padding:10px;border:1px solid #524a3b;border-radius:12px;background:#171614;font-size:.85rem;cursor:pointer}
-#atEmpaquesAdmin .pack-scope-options label:has(input:checked){border-color:#ffce4b;background:linear-gradient(120deg,#38280c,#14110d);box-shadow:0 0 8px #e8b42b33}
-#atEmpaquesAdmin .pack-exclusive{display:grid;gap:12px;padding:16px;border:1px solid #c99b3d;border-radius:16px;background:#0c0c0b;box-shadow:0 0 12px #c99b3d22;margin:0}
-#atEmpaquesAdmin .pack-exclusive>h3{font-size:1.3rem;color:#f8f6ed;margin:0}
-#atEmpaquesAdmin .pack-workspace{display:grid;grid-template-columns:minmax(230px, .8fr) minmax(0,1.2fr);gap:12px;align-items:start}
-#atEmpaquesAdmin .pack-product-browser,#atEmpaquesAdmin .pack-workspace-detail{border:1px solid #786033;border-radius:13px;background:#11110f;padding:12px;min-width:0;display:grid;gap:9px}
-#atEmpaquesAdmin .pack-product-browser .field__input{width:100%;min-width:0;border-radius:10px;background:#1b1a17;border:1px solid #625438}
-#atEmpaquesAdmin .pack-browser-list{display:grid;gap:6px;max-height:340px;overflow:auto;padding:3px;scrollbar-width:thin;scrollbar-color:#b88f37 #15120e}
-#atEmpaquesAdmin .pack-browser-product{display:grid;grid-template-columns:44px minmax(0,1fr) 18px;gap:9px;align-items:center;text-align:left;border:1px solid #4a4234;background:#171614;color:#fff;border-radius:10px;padding:7px;cursor:pointer;min-width:0}
-#atEmpaquesAdmin .pack-browser-product[hidden],#atEmpaquesAdmin #packProductoIndividual[hidden],#atEmpaquesAdmin #packIndividualVacio[hidden]{display:none!important}
-#atEmpaquesAdmin .pack-browser-product img,#atEmpaquesAdmin .pack-browser-product .pack-placeholder{width:44px;height:44px;object-fit:contain;border-radius:6px;background:#262019}
-#atEmpaquesAdmin .pack-browser-product strong,#atEmpaquesAdmin .pack-browser-product small{display:block;overflow-wrap:anywhere;line-height:1.25}
-#atEmpaquesAdmin .pack-browser-product strong{font-size:.87rem}
-#atEmpaquesAdmin .pack-browser-product small{font-size:.72rem;color:#bcb5a7}
-#atEmpaquesAdmin .pack-browser-product i{width:17px;height:17px;border:1px solid #80745d;border-radius:50%;display:grid;place-items:center;font-style:normal}
-#atEmpaquesAdmin .pack-browser-product.is-active{border-color:#ffce4b;background:#2a2110;box-shadow:0 0 7px #e8b42b44}
-#atEmpaquesAdmin .pack-browser-product.is-active i{background:#ffce4b;color:#130e05;border-color:#ffce4b}
-#atEmpaquesAdmin .pack-browser-product.is-active i:after{content:"✓";font-size:12px;font-weight:900}
-#atEmpaquesAdmin .pack-selected-head{display:flex;gap:10px;align-items:center;border:1px solid #6b5731;border-radius:12px;background:#1b1812;padding:9px}
-#atEmpaquesAdmin .pack-selected-head img{width:50px;height:50px;object-fit:contain;border-radius:8px}
-#atEmpaquesAdmin .pack-selected-head small,#atEmpaquesAdmin .pack-selected-head strong{display:block}
-#atEmpaquesAdmin .pack-selected-head small{color:#c4b38b;font-size:.75rem}
-#atEmpaquesAdmin #packIndividualEstado{color:#f3ca62;font-size:.85rem}
-#atEmpaquesAdmin #packIndividualOpciones h4{margin:0;font-size:.9rem}
-#atEmpaquesAdmin #packIndividualGrid{grid-template-columns:repeat(auto-fill,minmax(100px,1fr));max-height:320px;gap:8px}
-#atEmpaquesAdmin #packIndividualGrid .pack-product{display:flex;flex-direction:column;justify-content:start;align-items:center;text-align:center;gap:7px;padding:9px 5px;min-height:138px}
-#atEmpaquesAdmin #packIndividualGrid .pack-product img,#atEmpaquesAdmin #packIndividualGrid .pack-placeholder{width:100%;height:76px;object-fit:contain}
-#atEmpaquesAdmin #packIndividualGrid .pack-product-info{padding:0;text-align:center}
-#atEmpaquesAdmin #packIndividualGrid .pack-product-info strong{font-size:.78rem}
-#atEmpaquesAdmin .pack-individual-actions{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
-#atEmpaquesAdmin .pack-individual-actions button{flex:1 1 auto;min-height:38px}
-#atEmpaquesAdmin .pack-rules{border:1px solid #8c7037;border-radius:12px;padding:9px;background:#16130d}
-#atEmpaquesAdmin .pack-rules summary{cursor:pointer;color:#e9c46c;font-weight:700}
-#atEmpaquesAdmin #packReglasLista{margin-top:8px}
-#atEmpaquesAdmin .pack-empty-detail{padding:24px 8px;color:#c3bbaa;text-align:center}
-@media(max-width:850px){#atEmpaquesAdmin .at-pack-settings,#atEmpaquesAdmin .pack-workspace{grid-template-columns:1fr}#atEmpaquesAdmin .pack-browser-list{max-height:235px}}
-@media(max-width:450px){#atEmpaquesAdmin .pack-scope-options{grid-template-columns:1fr}#atEmpaquesAdmin .pack-exclusive{padding:10px}#atEmpaquesAdmin #packIndividualGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-</style><style>
-#atEmpaquesAdmin .pack-product-browser .pack-bulk{display:flex;gap:6px;flex-wrap:wrap}
-#atEmpaquesAdmin .pack-bulk button[hidden]{display:none!important}
-#atEmpaquesAdmin .pack-browser-product.pack-general-included small:after{content:" · Incluido en general";color:#efc75d}
-#atEmpaquesAdmin #packIndividualGrid .pack-product:has(input:indeterminate){border-color:#9a804a;background:#211c13}
-#atEmpaquesAdmin #packIndividualGrid input:indeterminate{accent-color:#c7a54e}
-#atEmpaquesAdmin #packCantidad{font-size:.8rem;line-height:1.4}
-</style><style>
-#ajMantenimiento{border:1px solid #977638;border-radius:16px;padding:18px;background:linear-gradient(135deg,#211a0f,#151413);display:grid;gap:10px;margin-bottom:16px}
-#ajMantenimiento h2,#ajMantenimiento p{margin:0}
-#ajMantenimiento .mant-estado{font-weight:800;color:#f5ca61}
-#ajMantenimiento .vit-campo{display:grid;gap:6px}
-#ajMantenimiento textarea{resize:vertical;min-height:60px}
-#ajMantenimiento .inline-actions{display:flex;flex-wrap:wrap;gap:8px}
-#ajMantenimiento button:disabled{opacity:.45;cursor:not-allowed}
-</style><link rel="stylesheet" href="css/admin-general.css?v=a74f1143af">
+  <link rel="stylesheet" href="css/admin.css?v=0c71780a4e" />
+<link rel="stylesheet" href="css/establecimientos.css?v=63f72c14f1">
+<link rel="stylesheet" href="css/atemporal-admin.css?v=6fa213f276">
+<link rel="stylesheet" href="css/empaques-admin.css?v=06a52a2243">
+<link rel="stylesheet" href="css/pedidos-admin.css?v=7927a14404">
+<link rel="stylesheet" href="css/admin-general.css?v=352f15db1a">
 <link rel="stylesheet" href="css/historias-admin.css?v=313ee4d874">
 <link rel="stylesheet" href="css/laboratorio-admin.css?v=1d64e72564">
   <link rel="stylesheet" href="css/ghost-chat.css">
@@ -327,7 +33,7 @@ body.panel-activo.at-panel .admin-main{margin:0 auto;width:100%}
     <strong class="at-header-title" hidden>Panel de administración <small>Gestión de tu establecimiento</small></strong>
     <strong id="nombreSeccion" data-solo-admin>Establecimientos</strong>
     <div class="admin-header__right" id="headerRight" hidden>
-      <button type="button" class="btn-copy btn-avisos" id="btnAvisos" hidden title="Sonido y aviso cuando llegue un pedido nuevo">🔕 Activar avisos</button>
+      <button type="button" class="btn-copy btn-avisos" id="btnAvisos" hidden title="Sonido y aviso cuando llegue un pedido nuevo">Activar avisos</button>
       <span class="admin-user" id="adminUser"></span>
       <button type="button" class="btn-copy" id="btnSalir">Cerrar sesión</button>
     </div>
@@ -370,26 +76,26 @@ body.panel-activo.at-panel .admin-main{margin:0 auto;width:100%}
       <nav class="panel-nav" aria-label="Secciones del panel">
         <div class="panel-nav__principal">
 <button type="button" class="tab" data-tab="resumen" data-solo-admin><i aria-hidden="true">⌂</i><span>Resumen</span></button>
-<button type="button" class="tab" data-tab="empaques" hidden><i aria-hidden="true">▣</i><span>Empaques</span></button>
-<button type="button" class="tab" data-tab="especial" hidden><i aria-hidden="true">★</i><span>Especial de la semana</span></button>
-<button type="button" class="tab" data-tab="vitrina" data-solo-admin><i aria-hidden="true">▦</i><span>Vitrina</span></button>
-<button type="button" class="tab" data-tab="pedidos"><i aria-hidden="true">☷</i><span>Pedidos en tiempo real</span> <span class="tab__badge" id="badgePedidos" hidden>0</span></button>
-<button type="button" class="tab" data-tab="restaurantes"><i aria-hidden="true">▤</i><span>Establecimientos</span></button>
-<button type="button" class="tab at-nav-extra" data-ali-disp="atemporal" hidden><i aria-hidden="true">◇</i><span>Carta / Productos</span></button>
-<button type="button" class="tab at-nav-extra" data-ali-estado="atemporal" hidden><i aria-hidden="true">◉</i><span>Estados</span></button>
-<button type="button" class="tab at-nav-extra" data-ali-promo="atemporal" hidden><i aria-hidden="true">☆</i><span>Promociones</span></button>
-<button type="button" class="tab at-nav-extra" data-ali-ventas="atemporal" hidden><i aria-hidden="true">▥</i><span>Mis ventas</span></button>
-<button type="button" class="tab" data-tab="almuerzos"><i aria-hidden="true">♨</i><span>Corrientazos y menús</span></button>
-<button type="button" class="tab" data-acceso="disp" data-solo-admin><i aria-hidden="true">◇</i><span>Productos y precios</span></button>
-<button type="button" class="tab" data-acceso="estado" data-solo-admin><i aria-hidden="true">◉</i><span>Estados e historias</span></button>
+<button type="button" class="tab" data-tab="empaques" hidden><i aria-hidden="true"></i><span>Empaques</span></button>
+<button type="button" class="tab" data-tab="especial" hidden><i aria-hidden="true"></i><span>Especial de la semana</span></button>
+<button type="button" class="tab" data-tab="vitrina" data-solo-admin><i aria-hidden="true"></i><span>Vitrina</span></button>
+<button type="button" class="tab" data-tab="pedidos"><i aria-hidden="true"></i><span>Pedidos en tiempo real</span> <span class="tab__badge" id="badgePedidos" hidden>0</span></button>
+<button type="button" class="tab" data-tab="restaurantes"><i aria-hidden="true"></i><span>Establecimientos</span></button>
+<button type="button" class="tab at-nav-extra" data-ali-disp="atemporal" hidden><i aria-hidden="true"></i><span>Carta / Productos</span></button>
+<button type="button" class="tab at-nav-extra" data-ali-estado="atemporal" hidden><i aria-hidden="true"></i><span>Estados</span></button>
+<button type="button" class="tab at-nav-extra" data-ali-promo="atemporal" hidden><i aria-hidden="true"></i><span>Promociones</span></button>
+<button type="button" class="tab at-nav-extra" data-ali-ventas="atemporal" hidden><i aria-hidden="true"></i><span>Mis ventas</span></button>
+<button type="button" class="tab" data-tab="almuerzos"><i aria-hidden="true"></i><span>Corrientazos y menús</span></button>
+<button type="button" class="tab" data-acceso="disp" data-solo-admin><i aria-hidden="true"></i><span>Productos y precios</span></button>
+<button type="button" class="tab" data-acceso="estado" data-solo-admin><i aria-hidden="true"></i><span>Estados e historias</span></button>
 <button type="button" class="tab" data-tab="repartos" data-solo-admin><i aria-hidden="true">⇢</i><span>Repartos</span></button>
-<button type="button" class="tab" data-tab="clientes" data-solo-admin><i aria-hidden="true">♙</i><span>Clientes</span></button>
-<button type="button" class="tab" data-acceso="promo" data-solo-admin><i aria-hidden="true">☆</i><span>Promociones</span></button>
-<button type="button" class="tab" data-tab="ventas" data-solo-admin><i aria-hidden="true">▥</i><span>Estadísticas</span></button>
-<button type="button" class="tab" data-tab="visitas" data-solo-admin><i aria-hidden="true">◎</i><span>Visitas</span></button>
-<button type="button" class="tab" data-tab="laboratorio" data-solo-admin hidden><i aria-hidden="true">⚗</i><span>Laboratorio de pruebas</span></button>
-          <button type="button" class="tab" data-tab="ajustes" data-solo-admin><i aria-hidden="true">⚙</i><span>Configuración</span></button>
-        </div><div class="at-sidebar-footer" hidden><img alt="" id="atSidebarFoto" hidden><strong>Tu negocio, a otro nivel.</strong><small>Powered by Servicios Ghost</small><a href="index.html#r=atemporal" target="_blank" rel="noopener">Ver mi carta ↗</a></div><div class="sede" data-solo-admin><img src="assets/panel/chaira.webp" alt=""><strong>Cartagena del Chairá</strong><small>Caquetá</small></div></nav>
+<button type="button" class="tab" data-tab="clientes" data-solo-admin><i aria-hidden="true"></i><span>Clientes</span></button>
+<button type="button" class="tab" data-acceso="promo" data-solo-admin><i aria-hidden="true"></i><span>Promociones</span></button>
+<button type="button" class="tab" data-tab="ventas" data-solo-admin><i aria-hidden="true"></i><span>Estadísticas</span></button>
+<button type="button" class="tab" data-tab="visitas" data-solo-admin><i aria-hidden="true"></i><span>Visitas</span></button>
+<button type="button" class="tab" data-tab="laboratorio" data-solo-admin hidden><i aria-hidden="true"></i><span>Laboratorio de pruebas</span></button>
+          <button type="button" class="tab" data-tab="ajustes" data-solo-admin><i aria-hidden="true"></i><span>Configuración</span></button>
+        </div><div class="at-sidebar-footer" hidden><img alt="" id="atSidebarFoto" hidden><strong>Tu negocio, a otro nivel.</strong><small>Powered by Servicios Ghost</small><a href="index.html#r=atemporal" target="_blank" rel="noopener">Ver mi carta</a></div><div class="sede" data-solo-admin><img src="assets/panel/chaira.webp" alt=""><strong>Cartagena del Chairá</strong><small>Caquetá</small></div></nav>
       <section class="tab-panel" id="tabResumen" hidden></section>
         <section class="tab-panel" id="tabLaboratorio" hidden></section>
       <section class="tab-panel" id="tabRepartos" hidden></section>
@@ -398,7 +104,7 @@ body.panel-activo.at-panel .admin-main{margin:0 auto;width:100%}
 <section id="tabEspecial" class="tab-panel" hidden></section>
       <div id="tabVitrina" class="tab-panel" hidden>
         <div id="vitrinaPrincipal" hidden>
-          <button type="button" class="btn-copy dir-volver" data-tab-ir="vitrina">← Volver a Vitrina</button>
+          <button type="button" class="btn-copy dir-volver" data-tab-ir="vitrina">Volver a Vitrina</button>
           <div id="vitrinaHerramientas"></div>
         </div>
       </div>
@@ -415,12 +121,12 @@ body.panel-activo.at-panel .admin-main{margin:0 auto;width:100%}
               <option value="mes">Este mes</option>
               <option value="todo">Todo</option>
             </select>
-            <button type="button" class="btn-copy" id="btnCsv">⬇️ Descargar CSV</button>
+            <button type="button" class="btn-copy" id="btnCsv">Descargar CSV</button>
           </div>
         </div>
         <div id="contVentas" aria-live="polite"></div>
         <div class="ventas-card" id="cajaInforme">
-          <div class="panel__row"><h3>📩 Informe mensual para cada negocio</h3>
+          <div class="panel__row"><h3>Informe mensual para cada negocio</h3>
             <select id="mesInforme" class="field__select" aria-label="Mes del informe"></select></div>
           <div id="contInforme" aria-live="polite"></div>
         </div>
@@ -437,11 +143,11 @@ body.panel-activo.at-panel .admin-main{margin:0 auto;width:100%}
               <option value="30">Últimos 30 días</option>
               <option value="todo">Todo</option>
             </select>
-            <button type="button" class="btn-copy" id="btnRefrescarVisitas">🔄 Actualizar</button>
+            <button type="button" class="btn-copy" id="btnRefrescarVisitas">Actualizar</button>
           </div>
         </div>
         <div id="contVisitas" aria-live="polite"></div>
-        <p class="muted visitas-privacidad">🔒 El contador es anónimo y discreto: el cliente no ve nada en la tienda. No se guardan IP, nombres, teléfonos ni correos, solo un identificador aleatorio del navegador para saber cuántas personas distintas entraron.</p>
+        <p class="muted visitas-privacidad">El contador es anónimo y discreto: el cliente no ve nada en la tienda. No se guardan IP, nombres, teléfonos ni correos, solo un identificador aleatorio del navegador para saber cuántas personas distintas entraron.</p>
         <label class="pay__option visitas-off"><input type="checkbox" id="noContarVisitas" /> No contar mis visitas desde este navegador</label>
       </div>
 
@@ -494,7 +200,7 @@ body.panel-activo.at-panel .admin-main{margin:0 auto;width:100%}
         <footer class="dir-publicacion" data-solo-admin>
           <span id="dirCambios" role="status">Cargando vitrina…</span>
           <div>
-            <button type="button" class="btn-copy" data-dir-panel="previa" aria-pressed="true">Vista previa ↗</button>
+            <button type="button" class="btn-copy" data-dir-panel="previa" aria-pressed="true">Vista previa</button>
             <button type="button" class="btn-copy" data-aj="descartar-vitrina" disabled>Descartar</button>
             <button type="button" class="btn-primary" data-aj="guardar-vitrina" disabled>Publicar cambios</button>
           </div>
@@ -504,14 +210,16 @@ body.panel-activo.at-panel .admin-main{margin:0 auto;width:100%}
       <!-- Pestaña Pedidos -->
       <div id="tabPedidos" class="tab-panel" hidden>
         <div class="ped-top">
-          <div class="ped-top__titulo">
-            <h2 class="panel__title">Pedidos</h2>
-            <span class="muted" id="pedContador"></span>
-          </div>
-          <button type="button" class="btn-copy btn-sm" id="btnRefrescarPedidos" aria-label="Actualizar">🔄 Actualizar</button>
+          <h2 class="panel__title">Pedidos</h2>
+          <span class="muted" id="pedContador"></span>
+          <button type="button" class="btn-copy" id="btnRefrescarPedidos">Actualizar</button>
         </div>
-        <label class="ped-grupo">Mostrar <select class="field__select" id="pedGrupo"><option value="activos">Pedidos activos</option><option value="historial">Historial</option><option value="todos">Todos los pedidos</option></select></label>
+        <div class="ped-accesos" id="pedAccesos" role="group" aria-label="Qué pedidos ver"></div>
+        <input type="search" id="pedBuscar" class="field__input" placeholder="Buscar nombre, teléfono, código o plato" aria-label="Buscar pedidos" autocomplete="off" />
+        <details class="ped-filtros"><summary>Fecha y filtros <span class="muted" id="pedFiltrosResumen"></span></summary>
         <div class="ped-barra" role="group" aria-label="Filtros de pedidos">
+          <label class="ped-barra__c"><span>Mostrar</span>
+            <select class="field__select" id="pedGrupo"><option value="activos">Pedidos activos</option><option value="historial">Terminados</option><option value="todos">Todos los pedidos</option></select></label>
           <label class="ped-barra__c">
             <span>Estado</span>
             <select id="filtroEstado" class="field__select"></select>
@@ -533,13 +241,14 @@ body.panel-activo.at-panel .admin-main{margin:0 auto;width:100%}
             <select id="filtroRest" class="field__select"></select>
           </label>
           <button type="button" class="btn-link ped-barra__limpiar" data-ped-limpiar>Limpiar filtros</button>
-        </div>
+          <button type="button" class="btn-copy" id="pedElegir">Seleccionar varios</button>
+        </div></details>
         <div class="ped-sel" id="pedSelBar" hidden>
           <span id="pedSelTxt"></span>
-          <button type="button" class="btn-link btn-sm" data-ped-sel-todos>Seleccionar todos</button>
-          <button type="button" class="btn-link btn-sm" data-ped-sel-nada>Quitar selección</button>
-          <button type="button" class="btn-primary btn-sm" data-ped-entregar-sel>✓ Marcar entregados</button>
-          <button type="button" class="btn-danger btn-sm" data-ped-borrar-sel>🗑 Borrar seleccionados</button>
+          <button type="button" class="btn-copy" data-ped-sel-todos>Seleccionar todos</button>
+          <button type="button" class="btn-copy" data-ped-sel-nada>Quitar selección</button>
+          <button type="button" class="btn-primary" data-ped-entregar-sel>Marcar entregados</button>
+          <button type="button" class="btn-danger" data-ped-borrar-sel>Borrar seleccionados</button>
         </div>
         <div id="listaPedidos" class="pedidos-list" aria-live="polite"></div>
       </div>
@@ -595,7 +304,7 @@ body.panel-activo.at-panel .admin-main{margin:0 auto;width:100%}
   <script src="js/store.js?v=3ad8666a0c"></script>
   <script src="js/importar.js?v=cddf9edfd0"></script>
   <script src="js/directorio-admin.js?v=83512c39f8"></script>
-  <script src="js/historias-admin.js?v=8bc8e27824"></script>
-  <script src="js/admin.js?v=23a89e4545"></script>
+  <script src="js/historias-admin.js?v=e37856016a"></script>
+  <script src="js/admin.js?v=3beb2a9e28"></script>
 </body>
 </html>

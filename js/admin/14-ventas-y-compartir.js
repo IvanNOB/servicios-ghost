@@ -2,7 +2,7 @@
   function abrirVentasAliado(id) {
     var r = restPorId(id);
     if (!r) return;
-    abrirAli("📊 Mis ventas · " + r.nombre,
+    abrirAli("Mis ventas · " + r.nombre,
       '<div class="inline-actions" style="margin-bottom:12px"><select class="field__select" id="aliRango" aria-label="Periodo">' +
         '<option value="hoy">Hoy</option><option value="7">Últimos 7 días</option><option value="30" selected>Últimos 30 días</option><option value="mes">Este mes</option><option value="todo">Todo</option>' +
       "</select></div>" +
@@ -18,7 +18,7 @@
       var d = await window.Store.misVentas(desdeRango(rango));
       if (!$("#aliVentas")) return;
       if (!d.pedidos && !d.cancelados) {
-        cont.innerHTML = '<p class="muted">Todavía no hay pedidos en este periodo. ¡Comparte tu carta para recibir los primeros! 📲</p>';
+        cont.innerHTML = '<p class="muted">Todavía no hay pedidos en este periodo. ¡Comparte tu carta para recibir los primeros! </p>';
         return;
       }
       var kpis = [
@@ -34,7 +34,7 @@
         }).join("") + "</div>" +
         (dias.length > 1 ? '<div class="ventas-card"><h3>Ventas por día</h3>' +
           barrasHTML(dias.map(function (x) { return [x.slice(8, 10) + "/" + x.slice(5, 7), Number(d.por_dia[x]) || 0]; }), money) + "</div>" : "") +
-        ((d.top || []).length ? '<div class="ventas-card"><h3>🏆 Lo que más te piden</h3><ol class="top-platos">' +
+        ((d.top || []).length ? '<div class="ventas-card"><h3>Lo que más te piden</h3><ol class="top-platos">' +
           d.top.map(function (t) { return "<li><span>" + esc(t.plato) + "</span><strong>" + esc(t.unidades) + "</strong></li>"; }).join("") +
           "</ol></div>" : "") +
         '<p class="muted" style="font-size:.8rem">Las ventas cuentan solo pedidos entregados. Por privacidad, aquí no se muestran datos de los clientes.</p>';
@@ -52,7 +52,7 @@
     var url = enlaceTienda(id);
     var qr = "https://api.qrserver.com/v1/create-qr-code/?size=480x480&margin=16&data=" + encodeURIComponent(url);
     var wa = "https://wa.me/?text=" + encodeURIComponent("Mira la carta de " + r.nombre + " y pide a domicilio 🛵👻 " + url);
-    abrirAli("📲 Compartir · " + r.nombre,
+    abrirAli("Compartir · " + r.nombre,
       (r.visible === false ? '<p class="aviso-sql aviso-sql--inline">Tu negocio aún no está publicado: el enlace y el QR funcionarán cuando lo publiques.</p>' : "") +
       '<div class="compartir">' +
         '<figure class="compartir__qr"><img src="' + esc(qr) + '" alt="Código QR de la carta de ' + esc(r.nombre) + '" width="220" height="220" />' +
@@ -61,9 +61,9 @@
           '<p class="muted" style="margin-top:0">Imprime el QR y ponlo en tus mesas, el mostrador o tus bolsas. Comparte el enlace en tus estados de WhatsApp, Instagram y Facebook.</p>' +
           '<input class="field__input" readonly value="' + esc(url) + '" id="aliUrl" aria-label="Enlace de tu carta" />' +
           '<div class="inline-actions">' +
-            '<button type="button" class="btn-primary btn-sm" data-ali-copiar>📋 Copiar enlace</button>' +
-            '<a class="btn-copy btn-sm" href="' + esc(wa) + '" target="_blank" rel="noopener">💬 Enviar por WhatsApp</a>' +
-            '<a class="btn-copy btn-sm" href="' + esc(qr.replace("480x480", "1000x1000")) + '" target="_blank" rel="noopener">⬇️ QR para imprimir</a>' +
+            '<button type="button" class="btn-primary btn-sm" data-ali-copiar>Copiar enlace</button>' +
+            '<a class="btn-copy btn-sm" href="' + esc(wa) + '" target="_blank" rel="noopener">Enviar por WhatsApp</a>' +
+            '<a class="btn-copy btn-sm" href="' + esc(qr.replace("480x480", "1000x1000")) + '" target="_blank" rel="noopener">QR para imprimir</a>' +
           "</div>" +
         "</div>" +
       "</div>");

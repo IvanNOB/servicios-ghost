@@ -40,9 +40,9 @@
     var visible = r.visible !== false;
     return '<div class="publicar' + (visible ? " publicar--on" : "") + '">' +
         '<label class="publicar__switch"><input type="checkbox" id="campoVisible"' + (visible ? " checked" : "") + ' /> ' +
-          "<span><strong>" + (visible ? "✅ Publicado en la tienda" : "🙈 Oculto: aún no sale en la tienda") + "</strong>" +
+          "<span><strong>" + (visible ? "Publicado en la tienda" : "Oculto: aún no sale en la tienda") + "</strong>" +
           "<small>" + (visible ? "Los clientes ven este negocio y pueden pedir." : "Organiza tu carta con calma. Cuando esté lista, marca esta casilla y pulsa Guardar.") + "</small></span></label>" +
-        '<a class="btn-copy btn-sm" href="' + esc(urlVistaPrevia(r.id)) + '" target="_blank" rel="noopener">👁️ Ver cómo se ve</a>' +
+        '<a class="btn-copy btn-sm" href="' + esc(urlVistaPrevia(r.id)) + '" target="_blank" rel="noopener">Ver cómo se ve</a>' +
       "</div>";
   }
 
@@ -51,7 +51,7 @@
     var abierto = r._esNuevo || r._importTexto || r._importMsg;
     return (
       '<details class="importar"' + (abierto ? " open" : "") + ">" +
-        '<summary class="importar__summary">📋 Pegar carta (se llena sola)</summary>' +
+        '<summary class="importar__summary">Pegar carta (se llena sola)</summary>' +
         '<div class="importar__body">' +
           '<ol class="importar__pasos muted">' +
             "<li>Toca <strong>“Copiar prompt”</strong> y pégalo en ChatGPT junto con la foto del menú.</li>" +
@@ -61,10 +61,10 @@
           '<textarea class="field__textarea importar__texto" id="importTexto" rows="9" placeholder="NOMBRE: …&#10;CATEGORÍA: …&#10;&#10;[Hamburguesas]&#10;Sencilla | Carne, queso y vegetales | 12000&#10;Doble carne || 15000">' +
             esc(r._importTexto || "") + "</textarea>" +
           '<div class="inline-actions">' +
-            '<button type="button" class="btn-primary" data-import="reemplazar">✨ Llenar carta</button>' +
+            '<button type="button" class="btn-primary" data-import="reemplazar">Llenar carta</button>' +
             (r.carta && r.carta.length
               ? '<button type="button" class="btn-copy" data-import="agregar">+ Agregar a la carta actual</button>' : "") +
-            '<button type="button" class="btn-copy" data-copiar-prompt>📄 Copiar prompt para ChatGPT</button>' +
+            '<button type="button" class="btn-copy" data-copiar-prompt>Copiar prompt para ChatGPT</button>' +
           "</div>" +
           '<div class="importar__msg" id="importMsg">' + (r._importMsg || "") + "</div>" +
         "</div>" +
@@ -121,10 +121,10 @@
     if (d.almuerzo) { d.almuerzo.fecha = hoyISO(); r.almuerzo = d.almuerzo; }
     if (d.desayuno) { d.desayuno.fecha = hoyISO(); r.desayuno = d.desayuno; }
 
-    var msg = "✅ Listo: " + d.carta.length + " secciones y " + nPlatos + " platos" +
+    var msg = "Listo: " + d.carta.length + " secciones y " + nPlatos + " platos" +
       (d.almuerzo ? " + almuerzo del día" : "") + (d.desayuno ? " + desayuno del día" : "") + ". Revisa abajo y pulsa <strong>Guardar cambios</strong>.";
     if (res.avisos.length) {
-      msg += '<div class="importar__avisos">⚠️ Revisa:<ul>' +
+      msg += '<div class="importar__avisos">Revisa:<ul>' +
         res.avisos.slice(0, 10).map(function (a) { return "<li>" + esc(a) + "</li>"; }).join("") +
         (res.avisos.length > 10 ? "<li>… y " + (res.avisos.length - 10) + " más</li>" : "") + "</ul></div>";
     }

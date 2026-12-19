@@ -3,7 +3,6 @@
     var max = on ? it.ded.max : DED_MAX_DEF;
     return '<div class="plato-extra plato-ded' + (on ? " plato-ded--on" : "") + '" data-ded-box>' +
         '<label class="plato-extra__head">' +
-          '<span class="plato-extra__ico" aria-hidden="true">💌</span>' +
           '<span class="plato-extra__txt"><strong>Mensaje en vaso o tarjeta</strong><small data-ded-sub>' + dedSub(on, max) + "</small></span>" +
           '<span class="disp-toggle"><input type="checkbox" data-plato-ded-on' + (on ? " checked" : "") + ' aria-label="Permitir mensaje en vaso o tarjeta" /><span class="disp-switch"></span></span>' +
         "</label>" +
@@ -44,10 +43,9 @@
     });
   });
 
-  // Encabezado común de las secciones de un producto: ícono, título, ayuda y estado.
-  function extraSummary(ico, titulo, sub, estado) {
+  // Encabezado común de las secciones de un producto: título, ayuda y estado.
+  function extraSummary(titulo, sub, estado) {
     return '<summary class="plato-extra__head">' +
-      '<span class="plato-extra__ico" aria-hidden="true">' + ico + "</span>" +
       '<span class="plato-extra__txt"><strong>' + esc(titulo) + "</strong><small>" + esc(sub) + "</small></span>" +
       (estado || "") + '<span class="plato-extra__flecha" aria-hidden="true">›</span>' +
     "</summary>";
@@ -68,10 +66,10 @@
 
   // Opciones que elige el cliente (tamaño, sabor, salsa…): sin códigos, con casillas.
   var PLANTILLAS_OPC = {
-    tamano: { t: "📏 Tamaños", g: { nombre: "Tamaño", opciones: [{ n: "Pequeño" }, { n: "Mediano" }, { n: "Grande" }] } },
-    chantilly: { t: "🍦 Con / sin chantilly", g: { nombre: "Chantilly", opciones: [{ n: "Sin chantilly" }, { n: "Con chantilly" }] } },
-    salsa: { t: "🥫 Salsas", g: { nombre: "Salsa", opciones: [{ n: "" }, { n: "" }] } },
-    otro: { t: "➕ Otra cosa", g: { nombre: "", opciones: [{ n: "" }, { n: "" }] } },
+    tamano: { t: "Tamaños", g: { nombre: "Tamaño", opciones: [{ n: "Pequeño" }, { n: "Mediano" }, { n: "Grande" }] } },
+    chantilly: { t: "Con / sin chantilly", g: { nombre: "Chantilly", opciones: [{ n: "Sin chantilly" }, { n: "Con chantilly" }] } },
+    salsa: { t: "Salsas", g: { nombre: "Salsa", opciones: [{ n: "" }, { n: "" }] } },
+    otro: { t: "Otra cosa", g: { nombre: "", opciones: [{ n: "" }, { n: "" }] } },
   };
 
   function editarFilasOpciones(btn) {
@@ -102,7 +100,7 @@
     if (vacio && !btn.hasAttribute("data-po-del-o") && !btn.hasAttribute("data-po-del-g") && !btn.hasAttribute("data-ad-del")) vacio.focus({ preventScroll: true });
   }
 
-  // "👀 El cliente ve" se actualiza mientras escribe.
+  // "El cliente ve" se actualiza mientras escribe.
   function refrescarVistaOpc(el) {
     var pEl = el.closest("[data-plato]");
     if (!pEl) return;
@@ -111,7 +109,7 @@
     pEl.querySelectorAll("[data-po-g]").forEach(function (gEl, gi) {
       var v = gEl.querySelector("[data-po-vista]");
       var txt = vistaOpcTexto(base, grupos[gi] || {});
-      if (v) v.textContent = txt ? "👀 El cliente ve: " + txt : "";
+      if (v) v.textContent = txt ? "El cliente ve: " + txt : "";
     });
   }
   document.addEventListener("input", function (e) {
@@ -144,7 +142,7 @@
     var grupos = Array.isArray(it.opciones) ? it.opciones : [];
     var base = Number(it.p) || 0;
     var html = '<details class="plato-opc plato-extra"' + (grupos.length ? " open" : "") + ' data-po="' + key + '">' +
-      extraSummary("⚙", "¿El cliente elige algo?", "Tamaño, sabor, salsa…",
+      extraSummary("¿El cliente elige algo?", "Tamaño, sabor, salsa…",
         grupos.length ? chip(grupos.map(function (g) { return g.nombre || "Opción"; }).join(" · "), "on") : chip("No")) +
       '<div class="plato-extra__body">';
     grupos.forEach(function (g, gi) {
@@ -156,7 +154,7 @@
         "</div>" +
         (g.opciones || []).map(function (o, oi) { return filaOpcionHTML("data-po-o", o, 'data-po-del-o="' + k + "|" + oi + '"'); }).join("") +
         '<button type="button" class="btn-copy btn-sm" data-po-add-o="' + k + '">+ Otra opción</button>' +
-        '<p class="op-vista" data-po-vista>' + (vistaOpcTexto(base, g) ? "👀 El cliente ve: " + esc(vistaOpcTexto(base, g)) : "") + "</p>" +
+        '<p class="op-vista" data-po-vista>' + (vistaOpcTexto(base, g) ? "El cliente ve: " + esc(vistaOpcTexto(base, g)) : "") + "</p>" +
       "</div>";
     });
     html += '<div class="op-plantillas"><span class="muted">' + (grupos.length ? "Agregar otra:" : "Agregar:") + "</span>" +

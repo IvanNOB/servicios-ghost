@@ -18,7 +18,7 @@
 .dir-search input {background:transparent;border:0;min-width:0;margin:0;padding-inline:0;min-height:40px}
 .dir-search:focus-within {outline:2px solid var(--acento);outline-offset:2px}
 .dir-search input:focus-visible {outline:0;box-shadow:none}
-.dir-tools select,#dirPaginas button,.dir-ico,.dir-preview,.dir-gestion button,#dirCifras button {background:linear-gradient(#232322,#181818);color:#eee;border:1px solid var(--linea);border-radius:9px;min-height:39px;padding:7px 11px;font:inherit;cursor:pointer}
+.dir-tools select,#dirPaginas button,.dir-ico,.dir-preview,.dir-gestion button,#dirCifras button {background:linear-gradient(#232322,#181818);color:#eee;border:1px solid var(--linea);border-radius:9px;min-height:44px;padding:7px 11px;font:inherit;cursor:pointer}
 .dir-tools select {max-width:100%;font-size:.9rem}
 .dir-toolbar #btnNuevo {margin-left:auto;border-color:#d5ac3e;color:#ffd66a;background:#10100f;font-weight:750;white-space:nowrap}
 .dir-tabla {overflow-x:auto}
@@ -42,12 +42,12 @@
 .dir-elegir {display:flex;align-items:center;gap:8px;border:0;background:transparent;color:#faf9f5;font:inherit;text-align:left;padding:0;min-height:44px;cursor:pointer}
 .dir-logo {width:43px;height:43px;flex:none;border-radius:9px;overflow:hidden}
 .dir-inicial {display:grid;place-items:center;background:radial-gradient(at 25% 5%,#655028,#24221f);color:#ffe39a;font-weight:800}
-.dir-estado {display:inline-flex;align-items:center;gap:5px;background:none;border:0;color:inherit;min-height:40px;padding:0;font:inherit;cursor:pointer}
+.dir-estado {display:inline-flex;align-items:center;gap:5px;background:none;border:0;color:inherit;min-height:44px;padding:0;font:inherit;cursor:pointer}
 .dir-estado i {width:29px;height:17px;position:relative;border-radius:12px;background:#666}
 .dir-estado i::after {content:"";position:absolute;width:13px;height:13px;top:2px;left:2px;background:white;border-radius:50%}
 .dir-estado[aria-checked=true] i {background:#128e44}
 .dir-estado[aria-checked=true] i::after {left:14px}
-.dir-ico {display:inline-flex;align-items:center;justify-content:center;gap:4px;min-width:31px;min-height:33px;padding:4px 7px;font-size:.84rem;text-decoration:none}
+.dir-ico {display:inline-flex;align-items:center;justify-content:center;gap:4px;min-width:44px;min-height:44px;padding:4px 9px;font-size:.84rem;text-decoration:none}
 .dir-interior p,#dirPaginas span {color:#dedbd2}
 #dirPaginas {justify-content:flex-end;padding:8px 12px;min-height:41px;border-top:1px solid var(--linea);font-size:.83rem}
 #dirPaginas span {margin-right:auto}

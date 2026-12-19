@@ -6,7 +6,7 @@
     var m = {}, orden = [];
     var base = filtrarPorFecha(pedidos);
     if (pedEstado && pedEstado !== "todos") {
-      base = base.filter(function (p) { return p.estado === pedEstado; });
+      base = base.filter(enEstado);
     }
     base.forEach(function (p) {
       var vistos = {};
@@ -84,7 +84,7 @@
     if (!sel) return;
     var c = contarPorEstado(filtrarPorFecha(pedidosPorRestaurante()));
     var ops = [
-      ["todos", "Todos"], ["recibido", "Recibidos"], ["preparando", "Preparando"],
+      ["todos", "Todos"], ["recibido", "Recibidos"], ["proceso", "En proceso"], ["preparando", "Preparando"],
       ["listo", "Listos"], ["en-camino", "En camino"], ["entregado", "Entregados"],
       ["cancelado", "Cancelados"],
     ];
@@ -116,6 +116,7 @@
     var campoDia = document.getElementById("pedCampoDia");
     if (campoDia) campoDia.hidden = actual !== "dia";
   }
+  function enEstado(p) { return pedEstado === "proceso" ? EN_PROCESO.includes(p.estado) : p.estado === pedEstado; }
   function pedidosPorRestaurante() {
     var grupo = $("#pedGrupo").value;
     var lista = pedidos.filter(function (p) {
@@ -130,18 +131,21 @@
   function pedidosBase() {
     var base = pedidosPorRestaurante();
     if (pedEstado && pedEstado !== "todos") {
-      base = base.filter(function (p) { return p.estado === pedEstado; });
+      base = base.filter(enEstado);
     }
     return base;
   }
   function pintarSeleccion() {
     var n = Object.keys(pedSel).length;
     var bar = document.getElementById("pedSelBar");
-    if (bar) bar.hidden = !n;
+    if (bar) bar.hidden = !pedEligiendo;
+    var elegir = document.getElementById("pedElegir");
+    if (elegir) elegir.textContent = pedEligiendo ? "Terminar selección" : "Seleccionar varios";
     var t = document.getElementById("pedSelTxt");
     if (t) t.textContent = n + (n === 1 ? " pedido seleccionado" : " pedidos seleccionados");
   }
   function pedidosVisibles() {
+    if (pedBusca) return pedidos.filter(coincidePedido);
     var lista = filtrarPorFecha(pedidosBase());
     if (pedHora !== "todas") {
       lista = lista.filter(function (p) { return String(horaDia(p.creado_en)) === String(pedHora); });
@@ -189,7 +193,7 @@
     if (b1) { borrarPedidosUI([b1.getAttribute("data-ped-borrar")]); return; }
     if (t.closest("[data-ped-borrar-sel]")) { borrarPedidosUI(Object.keys(pedSel)); return; }
     if (t.closest("[data-ped-sel-todos]")) {
-      pedidosVisibles().forEach(function (p) { if (puedeBorrarPedido(p)) pedSel[p.id] = true; });
+      pedidosVisibles().forEach(function (p) { pedSel[p.id] = true; });
       pintarPedidos();
       return;
     }
@@ -201,7 +205,7 @@
     if (!c.hasAttribute("data-ped-sel")) return;
     var id = c.getAttribute("data-ped-sel");
     if (c.checked) pedSel[id] = true; else delete pedSel[id];
-    var art = c.closest(".pedido");
+    var art = c.closest(".ped-tarjeta");
     if (art) art.classList.toggle("pedido--sel", c.checked);
     pintarSeleccion();
   });
@@ -218,6 +222,7 @@
     pintarFiltroEstado();
     pintarFiltroFecha();
     pintarFiltroHora();
+    pintarAccesosPedidos();
     var lista = pedidosVisibles();
     var cnt = document.getElementById("pedContador");
     if (cnt) cnt.textContent = lista.length ? lista.length + (lista.length === 1 ? " pedido" : " pedidos") : "";
@@ -230,7 +235,7 @@
     }
     pintarSeleccion();
     if (!lista.length) {
-      cont.innerHTML = '<p class="muted">No hay pedidos ' + (pedFecha === "todos" ? "para mostrar." : "con este filtro.") + "</p>";
+      cont.innerHTML = '<p class="muted ped-vacio">No hay pedidos ' + (pedBusca ? "que coincidan con la búsqueda." : pedFecha === "todos" ? "para mostrar." : "con este filtro.") + "</p>";
       return;
     }
     var desplegados = new Set(Array.from(cont.querySelectorAll("details[data-pedido-detalle][open]"), function (d) { return d.dataset.pedidoDetalle; }));
@@ -247,16 +252,7 @@
         html += '<h3 class="ped-fecha">' + esc(etiquetaDia(k)) +
           (pedHora !== "todas" ? " · " + esc(horaEtiqueta(Number(pedHora))) : "") + "</h3>";
       }
-      var locales = Array.from(new Set((p.items || []).filter(function (it) {
-        return !pedRest || restDeItem(it) === pedRest;
-      }).map(function (it) { return it.restaurante || restDeItem(it); })));
-      var dom = (p.cliente || {}).domicilio;
-      var importe = money((Number(p.total) || 0) + (Number(dom) || 0)) + (dom == null ? " + dom." : "");
-      html += '<details class="pedido-ficha" data-pedido-detalle="' + esc(p.id) + '"' + (desplegados.has(p.id) ? " open" : "") + '><summary>' +
-        '<span><strong>' + esc(p.codigo || p.id.slice(0, 6)) + '</strong> · ' + esc(locales.join(", ")) +
-        '<small>' + esc(ESTADO_LABEL[p.estado] || p.estado) + ' · ' + esc(haceCuanto(p.creado_en) || fechaCorta(p.creado_en)) + '</small>' +
-        (pedidoSinRespuesta(p) ? '<em class="op-alerta">' + (esAliado() ? "Sin responder: confírmale al cliente" : "Sin respuesta: llama al negocio") + "</em>" : '') + '</span>' +
-        '<b>' + esc(importe) + '</b></summary>' + pedidoHTML(p, pedRest) + '</details>';
+      html += tarjetaPedidoHTML(p, desplegados.has(p.id));
     });
     cont.innerHTML = html;
     pintarEnviosMap(lista);

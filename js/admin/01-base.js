@@ -44,13 +44,14 @@
   };
 
   /* ----------------------------- Toast ---------------------------- */
-  function toast(msg, esError) {
+  function toast(msg, esError, duracion) {
     if(esError)console.warn("[Ghost Admin] Operación no completada",new Date().toISOString());
     var t = document.createElement("div");
     t.className = "toast" + (esError ? " toast--error" : "");
     t.textContent = msg;
     document.body.appendChild(t);
-    setTimeout(function () { t.remove(); }, 2600);
+    setTimeout(function () { t.remove(); }, duracion || 2600);
+    return t;
   }
 
   /* --------------------------- Vistas ----------------------------- */
