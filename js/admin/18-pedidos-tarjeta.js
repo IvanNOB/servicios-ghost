@@ -20,7 +20,7 @@
     var c = p.cliente || {}, regalo = c.modo === "regalo" && c.destinatario;
     var items = (p.items || []).filter(function (it) { return !pedRest || restDeItem(it) === pedRest; });
     var locales = Array.from(new Set(items.map(function (it) { return it.restaurante || restDeItem(it); })));
-    var lugar = (regalo ? [c.destinatario.referencia] : [c.barrio, c.direccion]).filter(Boolean).join(" · ");
+    var lugar = (regalo ? ["Entregar a " + (c.destinatario.nombre || "quien recibe"), c.destinatario.referencia] : [c.barrio, c.direccion]).filter(Boolean).join(" · ");
     var total = money((Number(p.total) || 0) + (Number(c.domicilio) || 0)) + (c.domicilio == null ? " + dom." : "");
     var terminado = p.estado === "entregado" || p.estado === "cancelado", paso = siguientePaso(p);
     var enlaces = (c.telefono ? enlaceTarjeta("https://wa.me/" + telWa(c.telefono), "chat", "WhatsApp") +
@@ -42,7 +42,7 @@
         (terminado ? "" : '<div class="ped-pasos">' + (paso ? botonEstado(p, paso[0], paso[1], "btn-primary") : "") +
           botonEstado(p, "entregado", "Entregado", paso ? "btn-copy" : "btn-primary") + "</div>") +
         (enlaces ? '<div class="ped-enlaces">' + enlaces + "</div>" : "") +
-        '<details data-pedido-detalle="' + esc(p.id) + '"' + (abierto ? " open" : "") + "><summary>Ver detalle</summary>" + pedidoHTML(p, pedRest) + "</details>" +
+        '<details data-pedido-detalle="' + esc(p.id) + '"' + (abierto ? " open" : "") + "><summary></summary>" + pedidoHTML(p, pedRest) + "</details>" +
       "</article>";
   }
 

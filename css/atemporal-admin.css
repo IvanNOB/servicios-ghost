@@ -164,7 +164,7 @@ body.panel-activo.at-panel .at-sidebar-footer a {display:block;box-sizing:border
   body.panel-activo.at-panel .panel-nav .tab {width:100%;white-space:normal}
 }
 @media(max-width:899px) {
-  body.panel-activo.at-panel .admin-header {padding:12px;flex-wrap:wrap}
+  body.panel-activo.at-panel .admin-header {padding:8px 12px;flex-wrap:nowrap}
   body.panel-activo.at-panel .at-header-title {display:none!important}
   body.panel-activo.at-panel .admin-user {display:none}
   body.panel-activo.at-panel .panel-nav {border:1px solid #453a25;border-radius:12px}

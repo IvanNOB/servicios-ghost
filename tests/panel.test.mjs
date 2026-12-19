@@ -191,3 +191,17 @@ test("el panel no usa emojis ni símbolos de relleno", async () => {
     } finally { await t.cerrar(); }
   }
 });
+
+test("el pedido abierto usa todo el ancho y separa productos, entrega y cliente", async () => {
+  const t = await abrirPanel();
+  try {
+    await t.pagina.setViewportSize({ width: 1280, height: 800 });
+    await t.ir("pedidos");
+    const ficha = t.pagina.locator('.ped-tarjeta[data-ped="AAAAA1"]');
+    await ficha.locator("summary").first().click();
+    const [f, l] = [await ficha.boundingBox(), await t.pagina.locator("#listaPedidos").boundingBox()];
+    assert.ok(Math.abs(f.width - l.width) < 2, "ocupa todo el ancho de la lista");
+    const cajas = await Promise.all((await ficha.locator(".ped-bloque").all()).map((b) => b.boundingBox()));
+    assert.ok(cajas.length >= 2 && cajas.every((c) => Math.abs(c.y - cajas[0].y) < 2), "los bloques van en la misma fila");
+  } finally { await t.cerrar(); }
+});

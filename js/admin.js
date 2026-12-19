@@ -3105,7 +3105,7 @@
     var c = p.cliente || {}, regalo = c.modo === "regalo" && c.destinatario;
     var items = (p.items || []).filter(function (it) { return !pedRest || restDeItem(it) === pedRest; });
     var locales = Array.from(new Set(items.map(function (it) { return it.restaurante || restDeItem(it); })));
-    var lugar = (regalo ? [c.destinatario.referencia] : [c.barrio, c.direccion]).filter(Boolean).join(" · ");
+    var lugar = (regalo ? ["Entregar a " + (c.destinatario.nombre || "quien recibe"), c.destinatario.referencia] : [c.barrio, c.direccion]).filter(Boolean).join(" · ");
     var total = money((Number(p.total) || 0) + (Number(c.domicilio) || 0)) + (c.domicilio == null ? " + dom." : "");
     var terminado = p.estado === "entregado" || p.estado === "cancelado", paso = siguientePaso(p);
     var enlaces = (c.telefono ? enlaceTarjeta("https://wa.me/" + telWa(c.telefono), "chat", "WhatsApp") +
@@ -3127,7 +3127,7 @@
         (terminado ? "" : '<div class="ped-pasos">' + (paso ? botonEstado(p, paso[0], paso[1], "btn-primary") : "") +
           botonEstado(p, "entregado", "Entregado", paso ? "btn-copy" : "btn-primary") + "</div>") +
         (enlaces ? '<div class="ped-enlaces">' + enlaces + "</div>" : "") +
-        '<details data-pedido-detalle="' + esc(p.id) + '"' + (abierto ? " open" : "") + "><summary>Ver detalle</summary>" + pedidoHTML(p, pedRest) + "</details>" +
+        '<details data-pedido-detalle="' + esc(p.id) + '"' + (abierto ? " open" : "") + "><summary></summary>" + pedidoHTML(p, pedRest) + "</details>" +
       "</article>";
   }
 
@@ -3257,17 +3257,6 @@
       isFinite(u.lat) && isFinite(u.lng) && Math.abs(u.lat) <= 90 && Math.abs(u.lng) <= 180);
   }
 
-  // Pedido de regalo: datos de quien recibe, aparte de los de quien compra.
-  function regaloHTML(c) {
-    var d = c && c.modo === "regalo" ? c.destinatario : null;
-    if (!d) return "";
-    return '<div class="pedido-regalo"><strong>Es un regalo · entregar a:</strong> ' + esc(d.nombre || "—") + " · " +
-      (d.telefono ? '<a href="https://wa.me/' + esc(telWa(d.telefono)) + '" target="_blank" rel="noopener">' + esc(d.telefono) + "</a>" : "—") +
-      (d.referencia ? "<br>" + esc(d.referencia) : "") +
-      (d.mensaje ? "<br>“" + esc(d.mensaje) + "”" : "") +
-      "</div>";
-  }
-
   // Etiqueta de la dedicatoria según el tipo de producto.
   function etiquetaDedicatoria(nombre) {
     var n = String(nombre || "").toLowerCase();
@@ -3295,7 +3284,7 @@
     }).join("");
     return '<li class="ped-prod">' +
         '<div class="ped-prod__top">' +
-          '<span class="ped-prod__n">' + esc(it.plato) +
+          '<span class="ped-prod__n">' + qty + " × " + esc(it.plato) +
             (mostrarRest ? '<small class="muted">' + esc(it.restaurante || "") + "</small>" : "") +
           "</span>" +
         "</div>" +
@@ -3333,31 +3322,33 @@
 
     // Personas
     function fila(rotulo, html) { return html ? '<div class="ped-fila"><span>' + rotulo + "</span><span>" + html + "</span></div>" : ""; }
-    function tel(t) {
-      return t ? esc(t) + ' <a class="ped-wa" href="https://wa.me/' + esc(telWa(t)) + '" target="_blank" rel="noopener">WhatsApp</a>' : "";
+    // Cada persona con sus propios botones: en un regalo, quien compra y quien recibe son distintos.
+    function contacto(t) {
+      return t ? '<div class="ped-enlaces">' + enlaceTarjeta("https://wa.me/" + telWa(t), "chat", "WhatsApp") +
+        enlaceTarjeta("tel:+" + telWa(t), "phone", "Llamar") + "</div>" : "";
     }
     var lugar = [c.barrio, c.direccion].filter(Boolean).map(esc).join(" · ");
-    var mapa = ubicacionValida(c.ubicacion)
-      ? '<a class="btn-copy btn-sm" href="https://maps.google.com/?q=' + c.ubicacion.lat + "," + c.ubicacion.lng + '" target="_blank" rel="noopener">Ver en el mapa' +
-        (c.ubicacion.precision ? " (±" + esc(Math.round(c.ubicacion.precision)) + " m)" : "") + "</a>" : "";
-
+    var mapa = !regalo && ubicacionValida(c.ubicacion) ? '<div class="ped-enlaces">' + enlaceTarjeta(urlMapa(c.ubicacion), "mapa",
+      "Ver en el mapa" + (c.ubicacion.precision ? " (±" + Math.round(c.ubicacion.precision) + " m)" : "")) + "</div>" : "";
+    var pago = fila("Pago", esc(c.pago || "—") + (c.pago && !/efectivo/i.test(c.pago) ? ' <small class="muted">· revisa que haya llegado</small>' : ""));
     var entrega = regalo
-      ? '<div class="ped-bloque ped-bloque--regalo"><h4>Entregar a</h4>' +
-          fila("Nombre", esc(c.destinatario.nombre || "")) +
-          fila("Teléfono", tel(c.destinatario.telefono)) +
-          fila("Dirección", esc(c.destinatario.referencia || "") || '<em class="muted">Confirmar dirección con quien recibe</em>') +
-          (c.notas ? fila("Notas", esc(c.notas)) : "") +
-          (c.destinatario.mensaje ? fila("Mensaje", "“" + esc(c.destinatario.mensaje) + "”") : "") +
-        "</div>"
+      ? '<section class="ped-bloque"><h4>Entregar a</h4>' +
+          fila("Nombre", esc(c.destinatario.nombre || "—")) +
+          fila("Teléfono", esc(c.destinatario.telefono || "")) +
+          fila("Dirección", esc(c.destinatario.referencia || "") || '<em class="muted">Confirmar con quien recibe</em>') +
+          fila("Notas", esc(c.notas || "")) +
+          fila("Mensaje", c.destinatario.mensaje ? "“" + esc(c.destinatario.mensaje) + "”" : "") +
+          contacto(c.destinatario.telefono) +
+        "</section>"
       : "";
-    var cliente = '<div class="ped-bloque"><h4>' + (regalo ? "Quien compra" : "Cliente") + "</h4>" +
+    var cliente = '<section class="ped-bloque"><h4>' + (regalo ? "Quien compra" : "Cliente") + "</h4>" +
         fila("Nombre", esc(c.nombre || "—")) +
-        fila("Teléfono", tel(c.telefono)) +
+        fila("Teléfono", esc(c.telefono || "")) +
         (regalo ? "" : fila("Dirección", lugar || '<em class="muted">Sin dirección: confirmar por WhatsApp</em>')) +
-        (mapa && !regalo ? '<div class="ped-fila ped-fila--btn">' + mapa + "</div>" : "") +
-        fila("Pago", esc(c.pago || "—") + ' <small class="muted">· Método solicitado; pago no verificado automáticamente</small>') +
-        (!regalo && c.notas ? fila("Notas", esc(c.notas)) : "") +
-      "</div>";
+        pago +
+        (regalo ? "" : fila("Notas", esc(c.notas || ""))) +
+        contacto(c.telefono) + mapa +
+      "</section>";
 
     // Progreso y acciones
     var idx = ESTADOS.indexOf(p.estado);
@@ -3374,13 +3365,12 @@
     return (
       '<div class="pedido">' +
         progreso +
-        '<div class="ped-map-slot" data-map-slot="' + esc(p.id) + '"></div>' +
         (p.incidencia ? '<p class="ped-incidencia">' + esc(p.incidencia) + "</p>" : "") +
         '<div class="ped-cuerpo">' +
-          '<section class="ped-col"><h4>Productos</h4><ul class="ped-items">' + lineas + "</ul>" + totales + "</section>" +
-          '<section class="ped-col">' + entrega + cliente + "</section>" +
+          '<section class="ped-bloque"><h4>Productos</h4><ul class="ped-items">' + lineas + "</ul>" + totales + "</section>" +
+          entrega + cliente +
         "</div>" +
-        (acciones ? '<footer class="ped-acciones">' + acciones + "</footer>" : "") +
+        '<footer class="ped-acciones">' + acciones + '<div class="ped-map-slot" data-map-slot="' + esc(p.id) + '"></div></footer>' +
       "</div>"
     );
   }
