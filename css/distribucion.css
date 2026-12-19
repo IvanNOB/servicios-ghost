@@ -33,26 +33,6 @@
 #vistaInicio #estadosLocales {border-top:1px solid var(--border)}
 #vistaInicio.inicio--filtrado #estadosLocales {display:none}
 #vistaInicio #recomendado {border-top:1px solid var(--border)}
-#vistaInicio .recomendados-grid {display:grid;grid-auto-flow:row;grid-auto-columns:auto;gap:12px;overflow:visible;padding:0}
-.recomendados-fotos,.recomendados-lista {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.recomendados-fotos .recomendado-card {background:var(--surface-2);border-radius:14px}
-.recomendados-fotos .recomendado-card__portada {aspect-ratio:1.65}
-.recomendados-fotos .recomendado-card__info {display:flex;flex-direction:column;align-items:stretch;gap:5px}
-.recomendado-card__pie {margin-top:auto;padding-top:4px}
-.recomendado-card__precio {font-size:1rem}
-.recomendado-card__accion {background:transparent;color:var(--text-2);padding:0;font-weight:500}
-.recomendados-lista .recomendado-card {display:grid;grid-template-columns:60px minmax(0,1fr);align-items:center;gap:12px;padding:9px;background:var(--surface-2)}
-.recomendados-lista .recomendado-card__portada {aspect-ratio:1;border-radius:8px}
-.recomendados-lista .recomendado-card__info {padding:0}
-.recomendados-lista .recomendado-card__pie {margin:0;padding:0}
-.recomendados-lista .recomendado-card__accion {display:none}
-.populares-inicio {border-block:1px solid var(--border)}
-.populares-inicio summary {display:flex;align-items:center;justify-content:space-between;min-height:44px;gap:12px;cursor:pointer;list-style:none}
-.populares-inicio summary::-webkit-details-marker {display:none}
-.populares-inicio summary::after {content:"";width:9px;height:9px;margin-inline-end:4px;border:solid var(--gold-soft);border-width:0 2px 2px 0;transform:rotate(45deg)}
-.populares-inicio[open] summary::after {transform:rotate(225deg)}
-.populares-inicio[open] summary {margin-bottom:12px}
-.ayuda-inicio summary {cursor:pointer;width:fit-content;padding:10px 0;font-weight:650;color:var(--text-2)}
 .ayuda-inicio[open] .pasos {margin-top:16px}
 .header__importe {display:none}
 body:has(#vistaInicio:not([hidden])) #cartBar {display:none}
@@ -67,13 +47,6 @@ body:has(#vistaInicio:not([hidden])) .carta-count:not([hidden]) {
 body:has(#vistaInicio:not([hidden])) .logo-flotante {bottom:calc(12px + env(safe-area-inset-bottom,0px));width:44px;height:44px}
 body:has(#vistaInicio:not([hidden])) .fab__menu {bottom:calc(64px + env(safe-area-inset-bottom,0px));max-height:calc(100dvh - 100px)}
 body:has(#vistaInicio:not([hidden])) :is(.fab__pista,.fab__badge) {display:none}
-@media(max-width:650px) {
-  .recomendados-lista {grid-template-columns:minmax(0,1fr)}
-  .recomendados-fotos .recomendado-card__accion {display:none}
-}
-@media(min-width:760px) {
-  .recomendados-fotos {grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
-}
 #vistaCarta .carta-grupo.section {border-inline:0;border-radius:0;margin:0;border-bottom:0}
 #vistaCarta .carta-grupo:last-of-type {border-bottom:1px solid var(--border)}
 #vistaCarta .carta-grupo__titulo {align-items:center}

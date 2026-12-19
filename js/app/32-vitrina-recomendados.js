@@ -78,13 +78,6 @@
   }
 
   var _recomendadosHTML = "";
-  var masRecomendados = document.getElementById("masRecomendados");
-  masRecomendados?.addEventListener("click", function () {
-    var grid = document.getElementById("gridRecomendados");
-    var expandido = grid.classList.toggle("sg-home-expanded");
-    masRecomendados.setAttribute("aria-expanded", String(expandido));
-    masRecomendados.textContent = expandido ? "Ver menos recomendaciones" : "Ver más recomendaciones";
-  });
   function renderRecomendados() {
     var sec = document.getElementById("recomendado");
     var grid = document.getElementById("gridRecomendados");
@@ -93,30 +86,10 @@
 
     var abiertos = DATA.filter(abiertoAhora);
     var populares = Array.isArray(AJUSTES.populares) ? AJUSTES.populares : [];
-    var lista = seleccionarRecomendados(abiertos.length ? abiertos : DATA, populares);
+    var lista = enPares(seleccionarRecomendados(abiertos.length ? abiertos : DATA, populares)).slice(0, 4);
     sec.hidden = !lista.length;
     aviso.hidden = !!abiertos.length;
-    if (masRecomendados) masRecomendados.hidden = lista.length <= 2;
-    var tarjetas = [];
-    lista.forEach(function (x) {
-      var r = x.r, it = x.it;
-      var foto = it.foto;
-      var imagen = foto
-        ? '<img class="recomendado-card__foto" src="' + esc(fotoMiniatura(foto)) + '" alt="" loading="lazy" decoding="async" />'
-        : imagenProductoSinFoto(r, "recomendado-card__ilustracion");
-      var estado = estadoApertura(r);
-      var precio = (tieneOpciones(it) ? "Desde " : "") + money(it.p);
-      var tarjeta = '<button type="button" class="recomendado-card" data-ir-rest="' + esc(r.id) + '" data-ir-item="' + esc(it.id) + '">' +
-        '<span class="recomendado-card__portada">' + imagen + "</span>" +
-        '<span class="recomendado-card__info"><strong>' + esc(it.n).replace(/\//g, "/<wbr>") + "</strong>" +
-        '<span class="recomendado-card__local">' + esc(r.nombre) + "</span>" +
-        (!estado.abierto ? '<span class="recomendado-card__local">' + esc(estado.detalle || estado.texto) + "</span>" : "") +
-        '<span class="recomendado-card__pie"><span class="recomendado-card__precio">' + esc(precio) +
-        '</span><span class="recomendado-card__accion">' + (estado.abierto ? "Ver plato" : "Ver carta") +
-        "</span></span></span></button>";
-      tarjetas.push(tarjeta);
-    });
-    var html = tarjetas.length ? '<div class="recomendados-fotos recomendados-mosaico">' + tarjetas.join("") + "</div>" : "";
+    var html = lista.map(function (x) { return tarjetaPlato(x.r, x.it); }).join("");
     if (_recomendadosHTML !== html) {
       grid.innerHTML = html;
       _recomendadosHTML = html;

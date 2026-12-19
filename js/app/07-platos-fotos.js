@@ -31,6 +31,32 @@
     );
   }
 
+  // Encuadre propio de una foto (js/negocios.js), para que el plato salga centrado.
+  function encuadreHTML(url) {
+    var marco = ENCUADRES[String(url).split("/").pop()];
+    return marco ? ' style="object-view-box:inset(' + marco + ')"' : "";
+  }
+
+  // La misma tarjeta para cualquier plato fuera de su carta (portada): foto
+  // cuadrada arriba y, debajo, nombre, negocio y precio. "p" puede traer un destino propio.
+  function tarjetaPlato(r, p) {
+    var estado = estadoApertura(r);
+    var foto = p.foto
+      ? '<img class="tarjeta-plato__foto" src="' + esc(fotoMiniatura(p.foto)) + '"' + encuadreHTML(p.foto) + ' alt="" loading="lazy" decoding="async" />'
+      : imagenProductoSinFoto(r, "tarjeta-plato__foto");
+    return '<button type="button" class="tarjeta-plato" data-rest-foto="' + esc(r.id) + '" ' +
+        (p.destino || 'data-ir-rest="' + esc(r.id) + '" data-ir-item="' + esc(p.id) + '"') + ">" + foto +
+      '<span class="tarjeta-plato__info"><strong>' + esc(p.n) + "</strong>" +
+        '<span class="tarjeta-plato__local">' + esc(r.nombre) + "</span></span>" +
+      '<span class="tarjeta-plato__pie"><b>' + esc((p.p > 0 && tieneOpciones(p) ? "desde " : "") + precioTxt(p.p)) + "</b>" +
+        (estado.abierto ? "" : '<span class="tarjeta-plato__local">' + esc(estado.detalle || estado.texto) + "</span>") +
+      "</span></button>";
+  }
+  // De a dos por fila: si sobra una tarjeta, no se muestra para no dejar un hueco.
+  function enPares(lista) {
+    return lista.length > 1 && lista.length % 2 ? lista.slice(0, -1) : lista;
+  }
+
   // Mensaje del negocio en el producto (solo si decidió mostrarlo).
   function msgHTML(it) {
     var m = it && it.msg;
@@ -68,7 +94,7 @@
   function fotoHTML(it, carga) {
     if (!it.foto) return "";
     var atributo = carga === "plegado" ? "data-src" : "src";
-    return '<img class="dish__foto" ' + atributo + '="' + esc(fotoMiniatura(it.foto)) + '" alt="' + esc(it.n) +
+    return '<img class="dish__foto" ' + atributo + '="' + esc(fotoMiniatura(it.foto)) + '"' + encuadreHTML(it.foto) + ' alt="' + esc(it.n) +
       '" loading="' + (carga === "eager" ? "eager" : "lazy") + '" decoding="async" width="128" height="128" data-foto-ver="' + esc(it.foto) + '" title="Ver foto" />';
 
   }

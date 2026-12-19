@@ -84,7 +84,7 @@
   var _vitrinaClave = "";
   var _vitrinaOcultos = {};  // negocios que la vitrina esconde (su carrito no se borra)
   // Reglas de catálogo de cada negocio: js/negocios.js
-  const { SABORES_DBARRIO, GOMITAS_DBARRIO } = window.GhostNegocios;
+  const { SABORES_DBARRIO, GOMITAS_DBARRIO, ENCUADRES } = window.GhostNegocios;
 
   function claveVitrina(v) {
     return JSON.stringify([v ? v.ids : null, !!v?.gestionarCartas, AJUSTES?.vitrina?.orden || []]);
@@ -705,7 +705,7 @@
       if (item) elegidos.push(item);
     });
     items.slice().sort(function (a,b) { return Number(!!b.foto)-Number(!!a.foto); }).forEach(function (it) {
-      if (elegidos.length < 3 && !elegidos.includes(it)) elegidos.push(it);
+      if (elegidos.length < 4 && !elegidos.includes(it)) elegidos.push(it);
     });
     if (Array.isArray(config.productos)) elegidos = config.productos.map(function (id) { return items.find(function (it) { return it.id === id; }); }).filter(Boolean).slice(0, 3);
     var portada = config.fotoPersonalizada && /^https:\/\//i.test(config.fotoPersonalizada) ? {foto:config.fotoPersonalizada} : items.find(function (it) { return it.id === config.portada && it.foto; }) || elegidos.find(function (it) { return it.foto; }) || items.find(function (it) { return it.foto; });
@@ -720,16 +720,9 @@
       '<div><h2 class="at-name">Atemporal Coffee</h2><p class="at-sub">' + esc(r.cat || "Café y bebidas") + '</p></div></div>' +
       '<p class="at-slogan">' + esc(config.mensaje || (ginger ? "Refresca tu semana con nuestros Iced Ginger" : "Sabor que cambia tu rutina")) + '</p>' +
       '<div class="at-actions"><button type="button" class="at-cta at-outline"' + destino + '>Ver carta</button><button type="button" class="at-cta"' + accionDestacada + '>' + (abiertoAhora(r) ? "Pedir ahora" : "Consultar carta") + '</button></div></div>' +
-      '<details class="at-recomendaciones"><summary>Recomendaciones Atemporal</summary><div class="at-grid">' +
-      elegidos.map(function (it) {
-        return '<article class="at-product">' +
-          (it.foto ? '<img class="at-photo" src="' + esc(fotoMiniatura(it.foto)) + '" alt="' + esc(it.n) + '" loading="lazy" decoding="async">' : '<span class="at-photo at-placeholder" aria-hidden="true">' + esc(iniciales(r.nombre)) + '</span>') +
-          '<div class="at-info"><strong>' + esc(it.n) + '</strong>' +
-          (it.d ? '<p class="at-desc">' + esc(it.d) + '</p>' : '') +
-          '<span class="at-price">' + esc((tieneOpciones(it) ? "Desde " : "") + money(it.p)) + '</span>' +
-          '<button type="button" class="at-cta"' + destino + ' data-ir-item="' + esc(it.id) + '">' + (abiertoAhora(r) ? "Pedir ahora" : "Ver producto") + '</button></div></article>';
-      }).join("") + '</div></details>';
-    var recomendaciones = html.indexOf('<details class="at-recomendaciones">');
+      '<details class="at-recomendaciones plegable"><summary>Recomendaciones Atemporal</summary><div class="platos-grid">' +
+      enPares(elegidos).map(function (it) { return tarjetaPlato(r, it); }).join("") + '</div></details>';
+    var recomendaciones = html.indexOf('<details class="at-recomendaciones');
     if (config.recomendaciones === false || !elegidos.length) html = html.slice(0, recomendaciones);
     if (config.banner === false) html = (config.recomendaciones === false || !elegidos.length) ? "" : html.slice(recomendaciones);
     if (!html) { zona.hidden = true; return; }
@@ -895,19 +888,22 @@
       for (var i = 0; i < itemsSeccion.length; i++) {
         platos += dishHTML(r, itemsSeccion[i], s === 0 && i < 2 ? "eager" : "lazy");
       }
-      secciones +=
-        '<details class="section carta-grupo" id="sec-' + s + '" data-sec="' + s + '"' + (abierto ? " open" : "") + '>' +
-          '<summary class="section__title carta-grupo__titulo">' +
-            '<span class="carta-grupo__nombre">' + esc(sec.sec) + '</span>' +
-          '</summary><div class="dishes">' + platos + '</div>' +
-        '</details>';
+      // Una categoría con un solo plato (y con foto) ocupa media fila, al lado de otra igual.
+      var sola = sec.items.length === 1 && sec.items[0].foto && r.id !== "granizados-dbarrio";
+      var nombreSec = '<span class="carta-grupo__nombre">' + esc(sec.sec) + '</span>';
+      var atributos = ' id="sec-' + s + '" data-sec="' + s + '"';
+      secciones += sola
+        ? '<section class="section carta-grupo carta-grupo--media"' + atributos + '><h3 class="section__title carta-grupo__titulo">' +
+            nombreSec + '</h3><div class="dishes">' + platos + '</div></section>'
+        : '<details class="section carta-grupo"' + atributos + (abierto ? " open" : "") + '>' +
+            '<summary class="section__title carta-grupo__titulo">' + nombreSec + '</summary><div class="dishes">' + platos + '</div></details>';
     }
 
     var buscaCartaHTML = r.id === "granizados-dbarrio" ? "" : '<div class="carta-nav" id="cartaNav"><div class="carta-nav__buscar">' +
       iconoInicio("buscar") + '<input type="search" id="buscaCarta" placeholder="Buscar en ' + esc(r.nombre) +
       '…" aria-label="Buscar en toda la carta" autocomplete="off" enterkeyhint="search" value="' + esc(_buscaCarta.q) + '"></div></div>';
     if (secciones) secciones =
-      secciones +
+      '<div class="carta-secciones">' + secciones + '</div>' +
       '<p class="empty" id="cartaVacia" role="status" hidden>No encontramos ese producto. <button type="button" class="btn-link" data-limpiar-carta>Ver toda la carta</button></p>';
 
     elVistaCarta.innerHTML =
@@ -1021,6 +1017,32 @@
     );
   }
 
+  // Encuadre propio de una foto (js/negocios.js), para que el plato salga centrado.
+  function encuadreHTML(url) {
+    var marco = ENCUADRES[String(url).split("/").pop()];
+    return marco ? ' style="object-view-box:inset(' + marco + ')"' : "";
+  }
+
+  // La misma tarjeta para cualquier plato fuera de su carta (portada): foto
+  // cuadrada arriba y, debajo, nombre, negocio y precio. "p" puede traer un destino propio.
+  function tarjetaPlato(r, p) {
+    var estado = estadoApertura(r);
+    var foto = p.foto
+      ? '<img class="tarjeta-plato__foto" src="' + esc(fotoMiniatura(p.foto)) + '"' + encuadreHTML(p.foto) + ' alt="" loading="lazy" decoding="async" />'
+      : imagenProductoSinFoto(r, "tarjeta-plato__foto");
+    return '<button type="button" class="tarjeta-plato" data-rest-foto="' + esc(r.id) + '" ' +
+        (p.destino || 'data-ir-rest="' + esc(r.id) + '" data-ir-item="' + esc(p.id) + '"') + ">" + foto +
+      '<span class="tarjeta-plato__info"><strong>' + esc(p.n) + "</strong>" +
+        '<span class="tarjeta-plato__local">' + esc(r.nombre) + "</span></span>" +
+      '<span class="tarjeta-plato__pie"><b>' + esc((p.p > 0 && tieneOpciones(p) ? "desde " : "") + precioTxt(p.p)) + "</b>" +
+        (estado.abierto ? "" : '<span class="tarjeta-plato__local">' + esc(estado.detalle || estado.texto) + "</span>") +
+      "</span></button>";
+  }
+  // De a dos por fila: si sobra una tarjeta, no se muestra para no dejar un hueco.
+  function enPares(lista) {
+    return lista.length > 1 && lista.length % 2 ? lista.slice(0, -1) : lista;
+  }
+
   // Mensaje del negocio en el producto (solo si decidió mostrarlo).
   function msgHTML(it) {
     var m = it && it.msg;
@@ -1058,7 +1080,7 @@
   function fotoHTML(it, carga) {
     if (!it.foto) return "";
     var atributo = carga === "plegado" ? "data-src" : "src";
-    return '<img class="dish__foto" ' + atributo + '="' + esc(fotoMiniatura(it.foto)) + '" alt="' + esc(it.n) +
+    return '<img class="dish__foto" ' + atributo + '="' + esc(fotoMiniatura(it.foto)) + '"' + encuadreHTML(it.foto) + ' alt="' + esc(it.n) +
       '" loading="' + (carga === "eager" ? "eager" : "lazy") + '" decoding="async" width="128" height="128" data-foto-ver="' + esc(it.foto) + '" title="Ver foto" />';
 
   }
@@ -3474,9 +3496,9 @@
   // La franja sugerida sigue la hora local. Una elección del visitante tiene prioridad.
   var franjaElegida = null;
   var franjas = {
-    desayuno: {titulo:"Desayunos de hoy", icono:"desayuno"},
-    almuerzo: {titulo:"Corrientazos de hoy", icono:"menus"},
-    rapida: {titulo:"Comidas rápidas", icono:"rapida"}
+    desayuno: {titulo:"Desayunos de hoy"},
+    almuerzo: {titulo:"Corrientazos de hoy"},
+    rapida: {titulo:"Comidas rápidas"}
   };
   var categoriasDia = {
     desayuno: ["Desayunos", "6 a. m. – 10 a. m.", "desayuno"],
@@ -3553,17 +3575,11 @@
   function tarjetaDeHoy(r, tipo) {
     var plato = platoDestacado(r, tipo);
     if (!plato) return "";
-    var rapido = tipo === "rapida";
-    var destino = rapido ? 'data-ir-rest="' + esc(r.id) + '" data-ir-item="' + esc(plato.id) + '"' :
-      'data-menu-detalle="' + esc(r.id) + '" data-tipo="' + tipo + '"';
-    var precio = rapido ? plato.p : plato.precio;
-    var etiqueta = rapido && tieneOpciones(plato) && precio ? 'Desde ' : '';
-    var foto = plato.foto || r.logo;
-    return '<button type="button" class="sg-plato" ' + destino + '><span class="sg-plato__foto">' +
-      visualLocal(r, foto && fotoMiniatura(foto)) + '</span><span class="sg-plato__contenido"><small>' +
-      esc(r.nombre) + '</small><strong>' + esc(plato.titulo || plato.n || MENUS[tipo]?.titulo || r.nombre) +
-      '</strong><b class="sg-precio">' + etiqueta + esc(precioTxt(precio)) + '</b>' + estadoHTML(r, false) +
-      '<span class="sg-ver">Ver ' + (rapido ? 'plato' : 'menú') + '</span></span></button>';
+    if (tipo === "rapida") return tarjetaPlato(r, plato);
+    return tarjetaPlato(r, {
+      n: plato.titulo || MENUS[tipo]?.titulo || r.nombre, p: plato.precio, foto: plato.foto,
+      destino: 'data-menu-detalle="' + esc(r.id) + '" data-tipo="' + tipo + '"'
+    });
   }
   // Los dos negocios que salen en el menú de la franja actual.
   function localesDelMenu(tipo) {
@@ -3583,7 +3599,7 @@
   function renderMenuDia() {
     var tipo = franjaActual();
     var meta = franjas[tipo];
-    $("#tituloDia").innerHTML = iconoInicio(meta.icono) + esc(meta.titulo);
+    $("#tituloDia").textContent = meta.titulo;
     document.querySelectorAll("[data-franja]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.franja === tipo)); });
     var html = localesDelMenu(tipo).map(function (r) { return tarjetaDeHoy(r, tipo); }).join("");
     if (!html) {
@@ -3847,23 +3863,9 @@
         return r && it && !it.agotado ? { rest: r, item: it, veces: p.veces } : null;
       })
       .filter(Boolean);
-    lista = limitarPorLocal(lista, MAX_POPULARES_POR_LOCAL, function (x) { return x.rest.id; }).slice(0, 8);
-    if (lista.length < 2) { sec.hidden = true; cont.innerHTML = ""; return; }
-    sec.hidden = false;
-    cont.innerHTML = lista.map(function (x, i) {
-      var foto = x.item.foto;
-      var img = foto
-        ? '<img class="pop__img" src="' + esc(fotoMiniatura(foto)) + '" alt="" loading="lazy" decoding="async" />'
-        : imagenProductoSinFoto(x.rest, "pop__img");
-      return '<button type="button" class="pop" data-ir-rest="' + esc(x.rest.id) + '" data-ir-item="' + esc(x.item.id) + '">' +
-          '<span class="pop__rank">#' + (i + 1) + "</span>" + img +
-          '<span class="pop__info">' +
-            '<span class="pop__plato">' + esc(x.item.n) + "</span>" +
-            '<span class="pop__rest">' + esc(x.rest.nombre) + "</span>" +
-            '<span class="pop__precio">' + esc(x.item.p > 0 ? (tieneOpciones(x.item) ? "desde " : "") + money(x.item.p) : precioTxt(0)) + "</span>" +
-          "</span>" +
-        "</button>";
-    }).join("");
+    lista = enPares(limitarPorLocal(lista, MAX_POPULARES_POR_LOCAL, function (x) { return x.rest.id; }).slice(0, 4));
+    sec.hidden = lista.length < 2;
+    cont.innerHTML = sec.hidden ? "" : lista.map(function (x) { return tarjetaPlato(x.rest, x.item); }).join("");
   }
 
   /* ------------- Transición con el fantasma al entrar/salir de una carta -------------
@@ -4636,13 +4638,6 @@
   }
 
   var _recomendadosHTML = "";
-  var masRecomendados = document.getElementById("masRecomendados");
-  masRecomendados?.addEventListener("click", function () {
-    var grid = document.getElementById("gridRecomendados");
-    var expandido = grid.classList.toggle("sg-home-expanded");
-    masRecomendados.setAttribute("aria-expanded", String(expandido));
-    masRecomendados.textContent = expandido ? "Ver menos recomendaciones" : "Ver más recomendaciones";
-  });
   function renderRecomendados() {
     var sec = document.getElementById("recomendado");
     var grid = document.getElementById("gridRecomendados");
@@ -4651,30 +4646,10 @@
 
     var abiertos = DATA.filter(abiertoAhora);
     var populares = Array.isArray(AJUSTES.populares) ? AJUSTES.populares : [];
-    var lista = seleccionarRecomendados(abiertos.length ? abiertos : DATA, populares);
+    var lista = enPares(seleccionarRecomendados(abiertos.length ? abiertos : DATA, populares)).slice(0, 4);
     sec.hidden = !lista.length;
     aviso.hidden = !!abiertos.length;
-    if (masRecomendados) masRecomendados.hidden = lista.length <= 2;
-    var tarjetas = [];
-    lista.forEach(function (x) {
-      var r = x.r, it = x.it;
-      var foto = it.foto;
-      var imagen = foto
-        ? '<img class="recomendado-card__foto" src="' + esc(fotoMiniatura(foto)) + '" alt="" loading="lazy" decoding="async" />'
-        : imagenProductoSinFoto(r, "recomendado-card__ilustracion");
-      var estado = estadoApertura(r);
-      var precio = (tieneOpciones(it) ? "Desde " : "") + money(it.p);
-      var tarjeta = '<button type="button" class="recomendado-card" data-ir-rest="' + esc(r.id) + '" data-ir-item="' + esc(it.id) + '">' +
-        '<span class="recomendado-card__portada">' + imagen + "</span>" +
-        '<span class="recomendado-card__info"><strong>' + esc(it.n).replace(/\//g, "/<wbr>") + "</strong>" +
-        '<span class="recomendado-card__local">' + esc(r.nombre) + "</span>" +
-        (!estado.abierto ? '<span class="recomendado-card__local">' + esc(estado.detalle || estado.texto) + "</span>" : "") +
-        '<span class="recomendado-card__pie"><span class="recomendado-card__precio">' + esc(precio) +
-        '</span><span class="recomendado-card__accion">' + (estado.abierto ? "Ver plato" : "Ver carta") +
-        "</span></span></span></button>";
-      tarjetas.push(tarjeta);
-    });
-    var html = tarjetas.length ? '<div class="recomendados-fotos recomendados-mosaico">' + tarjetas.join("") + "</div>" : "";
+    var html = lista.map(function (x) { return tarjetaPlato(x.r, x.it); }).join("");
     if (_recomendadosHTML !== html) {
       grid.innerHTML = html;
       _recomendadosHTML = html;

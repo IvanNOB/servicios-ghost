@@ -6,21 +6,21 @@
    para que la app abra igual y se pueda mirar la carta.
    No toca nada de otros dominios (Supabase, WhatsApp, fuentes).
    ===================================================================== */
-var CACHE = "ghost-b62bfa6115";
+var CACHE = "ghost-71410b9721";
 var BASICOS = [
   "./",
   "index.html",
   "css/carga.min.css?v=a6c45146df",
   "css/fuentes.min.css?v=252e691cb1",
   "assets/fuentes/dmsans-latin.woff2",
-  "css/style.min.css?v=8da46d2b98",
+  "css/style.min.css?v=75d2c014a6",
   "css/barra-dbarrio.min.css?v=3504d0a7f2",
-  "css/distribucion.min.css?v=cbc7462d5d",
+  "css/distribucion.min.css?v=2cec9deecd",
   "css/estados.min.css?v=f18455c83b",
-  "css/portada.min.css?v=3dbc17ff19",
-  "css/dorado.min.css?v=b0aba9c559",
+  "css/portada.min.css?v=3ddae1dad7",
+  "css/dorado.min.css?v=f08a5c13e0",
   "css/locales.min.css?v=55fcdc4300",
-  "css/platos.min.css?v=c82c735f8f",
+  "css/platos.min.css?v=86a3009233",
   "css/checkout-atemporal.min.css?v=b0a2edd3ab",
   "assets/inicio/ghost.webp",
   "assets/inicio/confirmacion-ghost.webp",
@@ -35,9 +35,9 @@ var BASICOS = [
   "js/store.min.js?v=e0dfb203ef",
   "js/visitas.min.js?v=909d59daaf",
   "js/mantenimiento.min.js?v=f00687713b",
-  "js/negocios.min.js?v=a3251a7dbc",
+  "js/negocios.min.js?v=3cec7297ad",
   "js/logos-livianos.js?v=c671501d9d",
-  "js/app.min.js?v=1c344efe3a",
+  "js/app.min.js?v=45f0ba2095",
   "js/barra-dbarrio.js?v=077469de3d",
   "js/hielo-dbarrio.js?v=756e557e2b",
   "assets/icon-192.png",

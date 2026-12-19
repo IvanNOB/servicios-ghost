@@ -89,7 +89,19 @@
     return promocionesTricarne(cartaCliente(prepararVasoDbarrio(sinOcultos(r))), dia, precioTxt);
   }
 
+  /* ---------------- Encuadre de algunas fotos -------------------------- */
+  // Fotos apaisadas con el plato a un lado o con bordes borrosos: cuánto se recorta
+  // (arriba, derecha, abajo, izquierda) para que el plato quede centrado en la tarjeta.
+  // Si el negocio sube otra foto, cambia el nombre del archivo y esto deja de aplicar.
+  const ENCUADRES = {
+    "1797123971172-xzcg68.webp": "8% 52% 0% 2%", // Lucarnes: De la Casa
+    "1797124101016-45ywwk.webp": "25% 31.5% 0% 31.5%", // Lucarnes: Tacos Tradicionales
+    "1797124232738-vbgexb.webp": "25% 31.5% 0% 31.5%", // Lucarnes: Cerezada
+    "1797124123305-170mkg.webp": "20% 30% 0% 30%", // Lucarnes: Pechuga Gratinada
+  };
+
   global.GhostNegocios = Object.freeze({
+    ENCUADRES: ENCUADRES,
     SABORES_DBARRIO: SABORES_DBARRIO,
     GOMITAS_DBARRIO: GOMITAS_DBARRIO,
     SABOR_DBARRIO_POR_CONFIRMAR: SABOR_DBARRIO_POR_CONFIRMAR,

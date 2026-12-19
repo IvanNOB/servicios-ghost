@@ -87,8 +87,8 @@ test("ningún negocio ocupa toda la sección Lo más pedido", async () => {
     }));
     await conAjustes(t, [{ clave: "populares", valor: ids }]);
     await t.pagina.reload();
-    await t.pagina.locator("#populares .pop").first().waitFor();
-    const locales = await t.pagina.locator("#populares .pop__rest").allInnerTexts();
+    await t.pagina.locator("#populares .tarjeta-plato").first().waitFor();
+    const locales = await t.pagina.locator("#populares .tarjeta-plato__local:nth-child(2)").allInnerTexts();
     assert.equal(locales.length, 4);
     assert.equal(locales.filter((x) => x === locales[0]).length, 2);
   } finally { await t.cerrar(); }
@@ -232,7 +232,7 @@ test("la portada no repite platos, ni logos, ni lleva flechas o emojis de rellen
   } finally { await t.cerrar(); }
 });
 
-test("en el celular las fotos van de a dos y los platos sin foto van en tarjeta, debajo", async () => {
+test("en el celular las fotos van de a dos y los platos sin foto van en tarjeta", async () => {
   const t = await abrirTienda();
   try {
     await t.pagina.setViewportSize({ width: 360, height: 800 });
@@ -240,16 +240,53 @@ test("en el celular las fotos van de a dos y los platos sin foto van en tarjeta,
     await t.pagina.goto(t.url + "#r=donatello");
     await t.pagina.locator("#vistaCarta .dish--foto").first().waitFor();
     const r = await t.pagina.evaluate(() => {
-      const sec = document.querySelector(".carta-grupo .dishes");
       const caja = (n) => n.getBoundingClientRect();
+      const sec = document.querySelector(".carta-grupo .dishes");
       const fotos = [...sec.querySelectorAll(".dish--foto")], texto = [...sec.querySelectorAll(".dish--sin-foto")];
-      return { pareja: caja(fotos[0]).top === caja(fotos[1]).top, foto: caja(fotos[0].querySelector("img")).width,
-        sola: caja(fotos.at(-1)).width, total: caja(sec).width, finFotos: caja(fotos.at(-1)).bottom, inicioTexto: caja(texto[0]).top,
-        borde: parseFloat(getComputedStyle(texto[0]).borderTopWidth), impar: fotos.length % 2 };
+      return { pareja: caja(fotos[0]).top === caja(fotos[1]).top, impar: fotos.length % 2,
+        anchos: new Set([...document.querySelectorAll(".dish--foto")].map((d) => Math.round(caja(d).width))).size,
+        arriba: [...document.querySelectorAll(".dish--foto")].every((d) => caja(d.querySelector("img")).bottom <= caja(d.querySelector(".dish__name")).top),
+        foto: caja(fotos[0].querySelector("img")).width, finFotos: caja(fotos.at(-1)).bottom,
+        alLado: caja(texto[0]).top === caja(fotos.at(-1)).top && caja(texto[0]).left > caja(fotos.at(-1)).left,
+        finLado: caja(texto[1]).bottom, borde: parseFloat(getComputedStyle(texto[0]).borderTopWidth) };
     });
     assert.ok(r.pareja, "dos fotos por fila");
     assert.ok(r.foto > 150, "foto grande: " + r.foto);
-    if (r.impar) assert.equal(r.sola, r.total, "la que queda sola ocupa toda la fila");
-    assert.ok(r.inicioTexto >= r.finFotos && r.borde >= 1);
+    assert.equal(r.anchos, 1, "todas las tarjetas con foto miden lo mismo");
+    assert.ok(r.arriba, "la foto va arriba y el nombre debajo");
+    assert.ok(r.impar && r.alLado, "junto a la foto que queda sola van platos sin foto");
+    assert.ok(Math.abs(r.finLado - r.finFotos) < 1 && r.borde >= 1);
+  } finally { await t.cerrar(); }
+});
+
+test("las categorías de un solo plato van de a dos, sin dejar espacio vacío", async () => {
+  const t = await abrirTienda();
+  try {
+    await t.pagina.setViewportSize({ width: 360, height: 800 });
+    await conAjustes(t);
+    await t.pagina.goto(t.url + "#r=doble-capricho");
+    await t.pagina.locator(".carta-grupo--media").first().waitFor();
+    const cajas = await t.pagina.locator(".carta-grupo--media .dish").evaluateAll((x) => x.map((n) => {
+      const c = n.getBoundingClientRect(); return [c.top, c.bottom, c.width].map(Math.round);
+    }));
+    assert.ok(cajas.length >= 2 && cajas.length % 2 === 0);
+    for (let i = 0; i < cajas.length; i += 2) assert.deepEqual(cajas[i], cajas[i + 1]);
+    await t.pagina.locator("[data-categoria-carta]", { hasText: "Sushi" }).click();
+    assert.equal(await t.pagina.locator(".carta-grupo:visible").count(), 1);
+  } finally { await t.cerrar(); }
+});
+
+test("en la portada todos los platos usan la misma tarjeta y la misma foto", async () => {
+  const t = await abrirTienda();
+  try {
+    await t.pagina.setViewportSize({ width: 360, height: 800 });
+    await conAjustes(t);
+    await t.pagina.clock.setFixedTime(new Date("2026-12-09T18:30:00-05:00"));
+    await t.pagina.goto(t.url);
+    await t.pagina.locator("#gridRecomendados .tarjeta-plato").first().waitFor();
+    const fotos = await t.pagina.locator("#vistaInicio .tarjeta-plato__foto").evaluateAll((x) => x.filter((n) => n.offsetWidth)
+      .map((n) => n.offsetWidth + "x" + n.offsetHeight));
+    assert.ok(fotos.length >= 4 && fotos.length % 2 === 0, "de a dos: " + fotos.length);
+    assert.equal(new Set(fotos).size, 1, [...new Set(fotos)].join(", "));
   } finally { await t.cerrar(); }
 });

@@ -35,19 +35,22 @@
       for (var i = 0; i < itemsSeccion.length; i++) {
         platos += dishHTML(r, itemsSeccion[i], s === 0 && i < 2 ? "eager" : "lazy");
       }
-      secciones +=
-        '<details class="section carta-grupo" id="sec-' + s + '" data-sec="' + s + '"' + (abierto ? " open" : "") + '>' +
-          '<summary class="section__title carta-grupo__titulo">' +
-            '<span class="carta-grupo__nombre">' + esc(sec.sec) + '</span>' +
-          '</summary><div class="dishes">' + platos + '</div>' +
-        '</details>';
+      // Una categoría con un solo plato (y con foto) ocupa media fila, al lado de otra igual.
+      var sola = sec.items.length === 1 && sec.items[0].foto && r.id !== "granizados-dbarrio";
+      var nombreSec = '<span class="carta-grupo__nombre">' + esc(sec.sec) + '</span>';
+      var atributos = ' id="sec-' + s + '" data-sec="' + s + '"';
+      secciones += sola
+        ? '<section class="section carta-grupo carta-grupo--media"' + atributos + '><h3 class="section__title carta-grupo__titulo">' +
+            nombreSec + '</h3><div class="dishes">' + platos + '</div></section>'
+        : '<details class="section carta-grupo"' + atributos + (abierto ? " open" : "") + '>' +
+            '<summary class="section__title carta-grupo__titulo">' + nombreSec + '</summary><div class="dishes">' + platos + '</div></details>';
     }
 
     var buscaCartaHTML = r.id === "granizados-dbarrio" ? "" : '<div class="carta-nav" id="cartaNav"><div class="carta-nav__buscar">' +
       iconoInicio("buscar") + '<input type="search" id="buscaCarta" placeholder="Buscar en ' + esc(r.nombre) +
       '…" aria-label="Buscar en toda la carta" autocomplete="off" enterkeyhint="search" value="' + esc(_buscaCarta.q) + '"></div></div>';
     if (secciones) secciones =
-      secciones +
+      '<div class="carta-secciones">' + secciones + '</div>' +
       '<p class="empty" id="cartaVacia" role="status" hidden>No encontramos ese producto. <button type="button" class="btn-link" data-limpiar-carta>Ver toda la carta</button></p>';
 
     elVistaCarta.innerHTML =

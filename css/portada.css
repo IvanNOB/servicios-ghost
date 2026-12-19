@@ -8,7 +8,7 @@
 .sg-sprite {position:absolute;width:0;height:0;overflow:hidden;pointer-events:none}
 .sg-icon {width:1.3em;height:1.3em;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 :is(.sg-tabs,.sg-franjas,.sg-dock,.sg-categorias,.sg-filtros,.sg-mas) button,
-:is(.sg-menu,.sg-fila,.sg-plato,.sg-enlace,.sg-primario,.sg-secundario,.sg-favorito,.sg-iconbtn) {
+:is(.sg-menu,.sg-fila,.sg-enlace,.sg-primario,.sg-secundario,.sg-favorito,.sg-iconbtn) {
   color:inherit;font:inherit;cursor:pointer
 }
 .header {border-color:#302b21}
@@ -30,7 +30,6 @@ body:has(#vistaCarta:not([hidden])) .sg-menu,html[data-arranque="carta"] .sg-men
 #vistaInicio .directorio__filtro {border-radius:50%;width:46px;height:46px;padding:0;font-size:0;gap:0}
 #vistaInicio .bloque__head {align-items:center;justify-content:space-between;gap:10px}
 #vistaInicio .bloque__title {display:flex;align-items:center;gap:.45em;letter-spacing:-.045em;font-size:clamp(1.35rem,3.4vw,2rem)}
-.bloque__title .sg-icon {color:var(--sg-oro);width:1.12em;height:1.12em}
 #tituloRecomendados .sg-icon {fill:var(--sg-oro)}
 .sg-tabs {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(4px,1.2vw,12px)}
 .sg-tabs button {display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;line-height:1.12;border:1px solid #504b3e;border-radius:14px;background:linear-gradient(150deg,#1b1915,#0c0c0c);min-height:68px;padding:7px 3px;font-weight:700;font-size:clamp(.78rem,2vw,.98rem)}
@@ -61,18 +60,11 @@ body:has(#vistaCarta:not([hidden])) .sg-menu,html[data-arranque="carta"] .sg-men
 .sg-franjas button[aria-pressed="true"] small {color:#332000}
 #vistaInicio #almuerzos {padding-bottom:8px}
 .sg-enlace {background:transparent;border:0;padding:8px 0;color:var(--sg-oro);font-weight:700;min-height:44px}
-.sg-platos {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(8px,1.8vw,18px)}
-.sg-plato {display:grid;grid-template-rows:auto 1fr;text-align:left;padding:0;min-width:0;overflow:hidden;border:1px solid #796439;border-radius:17px;background:linear-gradient(155deg,#231b0f,#11100d 82%)}
-.sg-plato__foto {display:block;aspect-ratio:2.05;overflow:hidden;background:#181512}
-.sg-plato__foto img,.sg-fila__foto img {width:100%;height:100%;object-fit:cover}
-.sg-plato__contenido {display:grid;justify-items:start;align-content:start;gap:6px;padding:clamp(10px,2vw,18px)}
-.sg-plato__contenido small,.sg-fila small {color:#e0d4bb;font-weight:600;line-height:1.25}
-.sg-plato__contenido>strong {font:800 clamp(1rem,2.7vw,1.4rem)/1.1 var(--font-title);overflow-wrap:anywhere}
+.sg-fila__foto img {width:100%;height:100%;object-fit:cover}
+.sg-fila small {color:#e0d4bb;font-weight:600;line-height:1.25}
 .sg-precio {display:inline-block;padding:3px 9px;background:var(--sg-oro);border-radius:8px;color:#231800;font-weight:800;font-variant-numeric:tabular-nums}
-.sg-ver {color:var(--sg-amarillo);font-weight:700;font-size:.88rem}
 .sg-sin-menu {grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:12px;background:#151411;border:1px solid #39352a;border-radius:14px;padding:10px 16px;color:#e2dccf}
 #vistaInicio #recomendado,#vistaInicio #restaurantes {border-top:0}
-#vistaInicio .recomendados-fotos .recomendado-card {border-color:#423b2e;border-radius:16px;background:#161512}
 #vistaInicio #tituloRestaurantes {font-size:clamp(1.35rem,3.4vw,2rem)}
 #vistaInicio.inicio--filtrado :is(.sg-ciudad,.sg-tabs) {display:none}
 #fabBtn,.fab__pista {display:none!important}
@@ -171,12 +163,7 @@ body:has(#explorador[open]) {overflow:hidden}
   .sg-tabs button {min-height:62px;flex-direction:row;gap:10px}
   .sg-menu {margin-left:4px}
   #vistaInicio #estadosLocales {padding-block:13px}
-  #vistaInicio #almuerzos .sg-plato__foto {aspect-ratio:3}
 }
-.sg-plato:only-child {grid-column:1/-1;grid-template-columns:minmax(120px,.85fr) minmax(0,1.15fr);grid-template-rows:auto;align-items:stretch}
-.sg-plato:only-child .sg-plato__foto {aspect-ratio:auto;position:relative;min-height:124px}
-.sg-plato:only-child .sg-plato__foto>* {position:absolute;inset:0}
-.sg-plato:only-child .sg-plato__contenido {align-content:center}
 .sg-tabs [data-destino="menus"] span {max-width:13ch}
 .logo__mark img {mask-image:radial-gradient(ellipse,#000 42%,transparent 74%)}
 .sg-label-corto {display:none}

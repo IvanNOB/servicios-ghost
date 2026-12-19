@@ -73,7 +73,6 @@ body .header .header__cart,body:has(#vistaInicio:not([hidden])) .header .header_
 .at-hero .at-cta,.pedido-bar-cta,.pedido-cantidad { color:#1b1305;background:var(--dorado-fondo);border:1px solid var(--dorado-claro);border-radius:32px;font-weight:800; }
 .at-hero .at-cta { padding:5px 10px;min-height:28px;font-size:.78rem; }
 .at-heading { margin-block:8px 5px; }
-#especialAtemporal .at-grid { margin-bottom:14px; }
 #categoriasInicio { margin-block:8px 12px; }
 #vistaInicio .chips,.carta-chips {
   display:flex;flex-wrap:nowrap;gap:7px;overflow:auto;padding:2px 0 5px;scrollbar-width:thin;
@@ -87,53 +86,6 @@ body .header .header__cart,body:has(#vistaInicio:not([hidden])) .header .header_
 #vistaInicio .bloque { margin-block:9px 13px; }
 #vistaInicio .bloque__head { margin-bottom:8px; }
 /* Las tres secciones de platos comparten un marco ajustado a la foto y una cuadrícula sin carrusel. */
-#populares .pop-grid {
-  grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-flow:row;
-  gap:clamp(8px,1.8vw,16px);overflow:visible;scroll-snap-type:none;padding-bottom:0;
-}
-#populares .pop,
-#vistaInicio #almuerzos .sg-plato,
-#vistaInicio #recomendado .recomendados-fotos .recomendado-card {
-  min-width:0;min-height:0;overflow:hidden;
-  border:1px solid var(--dorado-borde);border-radius:14px;background:var(--dorado-panel);
-}
-#populares .pop {
-  display:flex;flex-direction:column;align-items:stretch;gap:0;padding:0;
-}
-#vistaInicio #almuerzos .sg-plato:not(:only-child) .sg-plato__foto,
-#vistaInicio .recomendados-fotos .recomendado-card__portada,
-#populares .pop__img {
-  width:100%;height:auto;max-height:250px;aspect-ratio:1;
-  border:0;border-radius:0;background:var(--foto-fondo);
-}
-#populares .pop__img { flex:none;object-fit:contain; }
-#populares .pop__rank { background:var(--dorado-fondo);color:#1b1305; }
-#populares .pop__info,
-#vistaInicio #almuerzos .sg-plato__contenido,
-#vistaInicio .recomendados-fotos .recomendado-card__info {
-  display:flex;flex-direction:column;gap:5px;min-width:0;
-  padding:8px clamp(8px,2.4vw,12px) 10px;overflow-wrap:anywhere;
-}
-#populares .pop__info { flex:1; }
-#populares .pop__rest,
-#vistaInicio #almuerzos .sg-plato__contenido small { color:var(--text-2); }
-#populares .pop__plato,
-#vistaInicio #almuerzos .sg-plato__contenido > strong {
-  display:block;overflow:visible;line-height:1.2;
-  font:800 clamp(.91rem,3.5vw,1.12rem)/1.2 var(--font-title);
-}
-#populares .pop__precio,
-#vistaInicio #almuerzos .sg-precio,
-#vistaInicio .recomendados-fotos .recomendado-card__precio {
-  margin-top:auto;padding:3px 0 0;background:transparent;color:var(--dorado);
-  font-size:.94rem;font-weight:800;max-width:100%;
-}
-#vistaInicio #almuerzos .sg-plato__contenido { align-items:flex-start; }
-#vistaInicio #almuerzos .sg-plato:only-child .sg-plato__contenido { justify-content:center; }
-#vistaInicio #almuerzos .sg-plato:only-child .sg-precio { margin-top:0; }
-@media (min-width:800px) {
-  #populares .pop-grid { grid-template-columns:repeat(4,minmax(0,1fr)); }
-}
 
 .sg-dock {
   display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:fixed;inset:auto 0 0;z-index:28;
@@ -257,8 +209,6 @@ body .header .header__cart,body:has(#vistaInicio:not([hidden])) .header .header_
 #vistaCarta .carta-rest-head .sg-favorito { width:35px;height:35px;border-color:var(--dorado);background:#151515; }
 #vistaInicio .bloque { padding-block:6px; }
 #vistaInicio #restaurantes .locales__resumen { display:none; }
-#especialAtemporal .at-recomendaciones { margin-block:2px 10px; }
-#especialAtemporal .at-recomendaciones summary { color:var(--dorado-claro);font-size:.78rem;cursor:pointer; }
 .cart-bar__left { min-width:0; }
 .confirm__codigo span { display:block;font-size:.75rem; }
 .confirm .confirm-inicio { margin-top:8px; }
@@ -284,15 +234,6 @@ body:has(#vistaCarta:not([hidden])) #cartBar:not([hidden]) { display:flex; }
   #vistaCarta .carta-rest-head .rest-head__meta { font-size:.73rem; }
   #productoDetalle:has(.detalle-foto) { width:100%;max-height:100dvh;border:0;border-radius:0;margin:auto; }
 }
-#especialAtemporal .at-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-#especialAtemporal .at-product{min-width:0;display:flex;flex-direction:column;border:1px solid #514237;border-radius:15px;overflow:hidden;background:linear-gradient(155deg,#30241a,#171514 75%)}
-#especialAtemporal .at-photo{display:block;width:100%;aspect-ratio:1;object-fit:contain;background:var(--foto-fondo)}
-#especialAtemporal .at-placeholder{display:grid;place-items:center;font-size:2rem}
-#especialAtemporal .at-info{padding:10px;display:flex;flex-direction:column;gap:6px;flex:1;min-width:0}
-#especialAtemporal .at-info strong{font-size:clamp(.82rem,2.8vw,1.05rem);line-height:1.2;overflow-wrap:anywhere}
-#especialAtemporal .at-desc{color:#cfc4b7;font-size:.78rem;line-height:1.3;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin:0}
-#especialAtemporal .at-price{color:var(--at-gold);font-weight:900;margin-top:auto;font-size:clamp(.9rem,3.3vw,1.2rem)}
-#especialAtemporal .at-info button{font-size:.78rem;padding:7px 3px}
 .detalle-stepper { display:flex;align-items:center;border:1px solid var(--dorado-borde);border-radius:18px;padding:3px; }
 .detalle-stepper button { width:28px;height:28px;border-radius:9px;border:1px solid var(--dorado);background:#111;color:var(--dorado);font-size:1.1rem; }
 .detalle-stepper input { width:37px;border:0;margin:0;text-align:center;appearance:textfield;-moz-appearance:textfield;background:none;font-weight:800; }
@@ -343,15 +284,11 @@ body:has(#vistaCarta:not([hidden])) #cartBar:not([hidden]) { display:flex; }
 #sheet .entrega-opciones label input:checked::before { content:"✓";color:#1c1407;font-size:16px;font-weight:850; }
 
 /* Fotos secundarias de la tienda: las proporciones del marco conservan la cuadrícula. */
-:is(.sg-plato__foto,.sg-fila__foto,.sg-categorias,.sg-detalle__foto) > img,
-:is(img.pop__img,img.res__img,.recomendado-card__foto,.alm-card__foto,.almuerzo__foto) {
+:is(.sg-fila__foto,.sg-categorias,.sg-detalle__foto) > img,
+:is(img.res__img,.alm-card__foto,.almuerzo__foto) {
   object-fit:contain;
   object-position:center;
   background:var(--foto-fondo);
-}
-.recomendados-lista .recomendado-card__ilustracion .producto-ilustrado__logo {
-  object-fit:contain;
-  padding:5%;
 }
 #estadosLista .estado-medio :is(img,video) {
   object-fit:contain;
@@ -403,92 +340,18 @@ body:has(#vistaCarta:not([hidden])) #cartBar:not([hidden]) { display:flex; }
   #vistaInicio #especialAtemporal .at-tag {font-size:.73rem}
   #vistaInicio #especialAtemporal .at-slogan {font-size:.8rem;line-height:1.25}
   #vistaInicio #especialAtemporal .at-cta {min-height:32px;padding:5px 12px;font-size:.8rem}
-  #especialAtemporal .at-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
-  #populares .pop__img,#vistaInicio #almuerzos .sg-plato__foto > img,
-  #vistaInicio .recomendados-fotos .recomendado-card__portada > img,
-  #especialAtemporal .at-photo {object-fit:cover;object-position:center}
 }
 
 /* Todos los recomendados comparten una misma cuadrícula, con o sin foto. */
-#vistaInicio #recomendado .recomendados-mosaico {
-  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:stretch;
-}
-#vistaInicio #recomendado .recomendado-card {display:flex;min-width:0;flex-direction:column}
-#vistaInicio #recomendado .recomendado-card__portada {
-  position:relative;width:100%;height:auto;aspect-ratio:4/3;max-height:none;
-  display:block;overflow:hidden;background:#171615;
-}
-#vistaInicio #recomendado .recomendado-card__foto,
-#vistaInicio #recomendado .recomendado-card__ilustracion {
-  position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
-}
 #vistaInicio #recomendado .producto-ilustrado__logo {width:100%;height:100%;padding:0;object-fit:cover}
-#vistaInicio #recomendado .recomendado-card__info {flex:1;gap:5px;padding:9px;min-width:0}
-#vistaInicio #recomendado .recomendado-card__info strong {font-size:.95rem;line-height:1.22}
-#vistaInicio #recomendado .recomendado-card__local {font-size:.76rem;line-height:1.2}
-#vistaInicio #recomendado .recomendado-card__pie {margin-top:auto;align-items:center;gap:5px}
-#vistaInicio #recomendado .recomendado-card__accion {
-  display:inline-flex;align-items:center;min-height:28px;padding:3px 7px;border:1px solid var(--dorado);
-  color:var(--dorado-claro);border-radius:8px;font-weight:700;font-size:.72rem;
-}
-@media(min-width:800px) {
-  #vistaInicio #recomendado .recomendados-mosaico {grid-template-columns:repeat(4,minmax(0,1fr))}
-}
 
 /* Jerarquía móvil: los apartados no son una cuadrícula repetida e interminable. */
-.sg-home-swipe,.sg-home-more {display:none}
 @media(max-width:739px) {
   #vistaInicio :is(#populares,#almuerzos,#recomendado) {
     margin-block:20px 18px;padding-top:12px;border-top:1px solid #514632;
   }
   #vistaInicio :is(#almuerzos,#recomendado) .bloque__head {margin-bottom:9px}
   #vistaInicio :is(#populares,#almuerzos,#recomendado) .bloque__title {font-size:1.2rem;display:flex;align-items:center;gap:7px}
-  #vistaInicio :is(#populares,#almuerzos,#recomendado) .bloque__title .sg-icon {width:21px;height:21px;flex:none;color:var(--dorado)}
-  #vistaInicio #populares summary {min-height:34px;margin-bottom:3px}
-  #populares .sg-home-swipe {display:block;color:#bcb5a8;font-size:.72rem;margin:0 0 9px}
-  #populares .pop-grid {
-    display:grid;grid-template-columns:none;grid-auto-flow:column;overflow-x:auto;overflow-y:hidden;
-    scroll-snap-type:x proximity;scrollbar-width:none;padding:0 0 4px;
-  }
-  #populares .pop-grid::-webkit-scrollbar {display:none}
-  #populares .pop {
-    position:relative;display:grid;
-    grid-template-rows:1fr;gap:0;min-width:0;
-    align-items:stretch;scroll-snap-align:start;border-color:#63543a;
-  }
-  #populares .pop__img {height:100%;max-height:none;aspect-ratio:auto;object-fit:cover}
-  #populares .pop__img.producto-ilustrado .producto-ilustrado__logo {padding:0;object-fit:cover}
-  #populares .pop__rank {position:absolute;top:5px;left:5px;z-index:1}
-  #populares .pop__info {gap:4px;justify-content:center;min-width:0}
-  #populares .pop__plato {font-size:.84rem;line-height:1.16}
-  #populares .pop__rest {font-size:.69rem;line-height:1.15}
-  #populares .pop__precio {font-size:.83rem;line-height:1.15;margin-top:4px}
-  #vistaInicio #almuerzos .sg-plato {border-color:#856b3d;background:linear-gradient(145deg,#282218,#141414 62%);border-radius:14px}
-  #vistaInicio #almuerzos .sg-plato:not(:only-child) .sg-plato__foto {aspect-ratio:16/9;max-height:none;height:auto}
-  #vistaInicio #almuerzos .sg-plato:not(:only-child) .sg-plato__foto img {width:100%;height:100%;object-fit:cover;display:block}
-  #vistaInicio #almuerzos .sg-plato__contenido {gap:4px;padding:8px 9px}
-  #vistaInicio #almuerzos .sg-plato__contenido > strong {font-size:.88rem;line-height:1.2}
-  #vistaInicio #almuerzos .sg-plato__contenido small {font-size:.7rem}
-  #vistaInicio #almuerzos .sg-precio {font-size:.86rem}
-  #vistaInicio #almuerzos .sg-ver {color:var(--dorado-claro);border:1px solid #a88745;border-radius:8px;padding:4px 9px;font-size:.72rem;min-height:28px;display:inline-flex;align-items:center}
-  #vistaInicio #recomendado .recomendados-mosaico {gap:9px}
-  #vistaInicio #gridRecomendados:not(.sg-home-expanded) .recomendado-card:nth-child(n+3) {display:none}
-  #vistaInicio #recomendado .recomendado-card__portada {aspect-ratio:16/9}
-  #vistaInicio #recomendado .recomendado-card__info {padding:8px;gap:4px}
-  #vistaInicio #recomendado .recomendado-card__info strong {font-size:.86rem;line-height:1.2}
-  #vistaInicio #recomendado .recomendado-card__local {font-size:.71rem}
-  #vistaInicio #recomendado .recomendado-card__precio {font-size:.86rem}
-  #vistaInicio #recomendado .recomendado-card__accion {display:none}
-  #vistaInicio #recomendado .sg-home-more:not([hidden]) {
-    display:flex;justify-content:center;align-items:center;width:100%;min-height:40px;
-    margin-top:10px;border:1px solid #65543a;border-radius:11px;
-    color:var(--dorado-claro);background:#171511;font-size:.82rem;font-weight:700;
-  }
-}
-@media(max-width:360px) {
-  #populares .pop-grid {grid-auto-columns:86%}
-  #populares .pop {grid-template-columns:76px minmax(0,1fr)}
-  #populares .pop__img {width:76px}
 }
 
 #vistaCarta .at-pack{grid-column:1/-1;min-width:0;border:1px solid #a98439;border-radius:14px;padding:12px;margin:8px 0;background:#12110f}
@@ -598,7 +461,6 @@ html:not([data-ghost-maintenance]) #ghostLoading,html[data-ghost-maintenance="ch
 #vistaInicio #estadosLista {gap:clamp(6px,1.8vw,13px)}
 #vistaInicio #estadosLista button strong {font-size:.71rem;line-height:1.14;width:100%;max-width:100%;text-align:center;overflow-wrap:anywhere;hyphens:auto}
 #vistaInicio #categoriasInicio {margin-block:9px}
-#vistaInicio .sg-home-swipe {display:none}
 #especialAtemporal .at-hero:has(.at-hero-photo),#vistaInicio #especialAtemporal .at-hero:has(.at-hero-photo),#vistaCarta .at-hero:has(.at-hero-photo) {
   --ancho-foto-destacada:42%;
   display:grid;grid-template-columns:clamp(34px,10vw,72px) minmax(0,1fr);align-content:center;
@@ -671,10 +533,6 @@ html:not([data-ghost-maintenance]) #ghostLoading,html[data-ghost-maintenance="ch
 #sheet .confirm .btn-copy {border-color:#ba9a4b;color:var(--dorado-claro);background:transparent;border-radius:18px}
 #sheet .btn:focus-visible,.entrega-direccion button:focus-visible,.pay__option:focus-within {outline:2px solid var(--dorado-claro);outline-offset:2px}
 @media (max-width:739px) {
-  #populares .pop-grid {grid-auto-columns:calc((100% - 8px)/2);gap:8px}
-  #populares .pop {grid-template-columns:37% minmax(0,1fr);min-height:82px}
-  #populares .pop__img {width:100%;min-height:82px}
-  #populares .pop__info {padding:5px}
   #productoDetalle[open] {box-sizing:border-box;width:100%;height:100dvh;max-width:none;max-height:100dvh;margin:0;padding:6px 12px max(14px,env(safe-area-inset-bottom));border:0;border-radius:0}
   #productoDetalle .sg-dialog-head {top:-6px}
   #sheet .cart-line:has(.sg-mini-pedido) {grid-template-columns:30% minmax(0,1fr);grid-template-areas:"foto datos" "foto controles" "editor editor"}
@@ -764,7 +622,6 @@ body:has(#sheet:not([hidden])) .toast-app--producto {display:none}
   #vistaInicio #especialAtemporal .at-name {font-size:clamp(1.15rem,1.65vw,1.55rem);overflow-wrap:anywhere}
   #vistaInicio #especialAtemporal .at-slogan {font-size:.85rem;line-height:1.3}
   #vistaInicio #especialAtemporal .at-cta {min-height:36px;padding:6px 13px}
-  #vistaInicio #especialAtemporal .at-grid {grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
   #vistaInicio #categoriasInicio {margin-block:18px 8px}
   #vistaInicio #restaurantes {margin-top:0;padding-top:6px}
   #vistaCarta {max-width:1120px}

@@ -1,10 +1,13 @@
 /* =====================================================================
-   Platos de la carta. Todo lo que define cómo se ve un plato está aquí.
-   - Con foto: tarjetas de a dos con la foto grande. Si queda una sola, la
-     foto mide lo mismo y el texto va al lado, para no dejar un hueco.
+   Platos: todo lo que define cómo se ve un plato, en la carta y en la portada.
+   - Con foto: siempre la misma tarjeta. Foto cuadrada arriba; debajo, el
+     nombre, la descripción y el precio. Van de a dos por fila.
    - Sin foto: una tarjeta con borde por plato, debajo de los que tienen foto.
+   - En la carta, si queda una foto sola, los dos platos sin foto que siguen
+     ocupan el espacio de al lado.
    ===================================================================== */
-.dishes {--separa:10px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--separa);padding-bottom:12px}
+.dishes,.platos-grid,.carta-secciones {--separa:10px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--separa)}
+.dishes {padding-bottom:12px}
 .dish {
   display:grid;overflow:hidden;border:1px solid var(--dorado-borde);border-radius:14px;background:var(--surface-2);
 }
@@ -19,10 +22,8 @@
 }
 /* Las fotos de Atemporal son vasos altos sobre fondo blanco: se ven completas. */
 .dish[data-rest="atemporal"] .dish__foto {object-fit:contain;background:#faf9f7}
-.dish--foto .dish__info {align-self:var(--info-alto,start);padding:10px 10px 0}
-.dish--foto .dish__pie {display:grid;grid-template-columns:var(--pie-columnas,1fr);align-items:center;gap:8px;padding:10px}
-.dish--foto .dish__action {text-align:var(--accion-lado,left)}
-.dish--foto .add-btn {width:100%}
+.dish--foto .dish__info {padding:10px 10px 0}
+.dish--foto .dish__pie {--ancho-boton:100%;display:grid;gap:8px;padding:10px}
 
 /* Sin foto */
 .dish--sin-foto {
@@ -37,25 +38,66 @@
 .dish__pie {grid-area:pie}
 .dish__price {font-size:1.02rem;font-weight:800;color:var(--dorado)}
 .dish__action .add-btn {
-  min-height:44px;padding:6px 16px;border:1px solid var(--dorado);border-radius:10px;
+  width:var(--ancho-boton,auto);min-height:44px;padding:6px 16px;border:1px solid var(--dorado);border-radius:10px;
   background:none;box-shadow:none;color:var(--dorado-claro);font-size:.88rem;font-weight:700;
 }
 .dish__action .muted {font-size:.84rem}
 .dish--agotado {opacity:.6}
 
-/* Celular: la foto que queda sola mide igual que las demás (media fila). */
+/* Tarjeta de la portada: igual a la de la carta, pero toda la tarjeta es un botón. */
+.tarjeta-plato {
+  display:flex;flex-direction:column;min-width:0;overflow:hidden;padding:0;border:1px solid var(--dorado-borde);border-radius:14px;
+  background:var(--surface-2);color:var(--text);font:inherit;text-align:left;cursor:pointer;
+}
+.tarjeta-plato__foto {width:100%;height:auto;aspect-ratio:1;object-fit:cover;background:var(--foto-fondo)}
+.tarjeta-plato[data-rest-foto="atemporal"] img.tarjeta-plato__foto {object-fit:contain;background:#faf9f7}
+.tarjeta-plato__info,.tarjeta-plato__pie {display:grid;gap:4px;padding:10px;overflow-wrap:anywhere}
+.tarjeta-plato__info {flex:1;align-content:start;padding-bottom:0}
+.tarjeta-plato__info strong {font-size:1rem;line-height:1.25}
+.tarjeta-plato__local {font-size:.82rem;line-height:1.3;color:var(--text-2)}
+.tarjeta-plato__pie b {font-size:1.02rem;font-weight:800;color:var(--dorado)}
+
+/* Categorías de la carta: las de un solo plato van de a dos, una al lado de la otra. */
+.carta-secciones {gap:0 var(--separa);grid-auto-flow:row dense}
+.carta-secciones > * {grid-column:1/-1;min-width:0}
+.carta-secciones > .carta-grupo--media {display:flex;flex-direction:column;grid-column:span 1}
+.carta-secciones > .carta-grupo--media[hidden] {display:none}
+.carta-grupo--media .dishes {flex:1;grid-template-columns:minmax(0,1fr)}
+#vistaCarta .carta-grupo--media .carta-grupo__titulo {min-height:48px;font-size:1.05rem;line-height:1.2}
+#vistaCarta .carta-grupo--media .carta-grupo__titulo::after {content:none}
+
+/* Celular: al lado de la foto que queda sola van los dos platos sin foto que siguen. */
 @media(max-width:759px) {
-  .dish--foto:nth-child(odd of .dish--foto:not([hidden])):nth-last-child(1 of .dish--foto:not([hidden])) {
-    grid-column:1/-1;grid-template-columns:calc(50% - var(--separa) / 2 - 1px) minmax(0,1fr);
-    grid-template-areas:"foto info" "pie pie";grid-template-rows:1fr auto;
-    --info-alto:center;--pie-columnas:1fr 1fr;
+  .dish--foto:nth-child(odd of .dish--foto:not([hidden])):nth-last-child(1 of .dish--foto:not([hidden])) {grid-row:span 2}
+  .dish--foto:nth-child(odd of .dish--foto:not([hidden])):nth-last-child(1 of .dish--foto:not([hidden])) ~ .dish--sin-foto:nth-child(-n+2 of .dish--sin-foto:not([hidden])) {
+    grid-column:span 1;grid-template-columns:minmax(0,1fr);grid-template-areas:"info" "pie";grid-template-rows:1fr auto;padding:10px;gap:8px;
   }
+  .dish--foto:nth-child(odd of .dish--foto:not([hidden])):nth-last-child(1 of .dish--foto:not([hidden])) ~ .dish--sin-foto:nth-child(1 of .dish--sin-foto:not([hidden])):nth-last-child(1 of .dish--sin-foto:not([hidden])) {grid-row:span 2}
+  .dish--foto:nth-child(odd of .dish--foto:not([hidden])):nth-last-child(1 of .dish--foto:not([hidden])) ~ .dish--sin-foto:nth-child(-n+2 of .dish--sin-foto:not([hidden])) .dish__pie {justify-items:stretch;--ancho-boton:100%}
 }
 /* Tableta y computador: tres o cuatro fotos por fila; sin foto, de a dos. */
 @media(min-width:760px) {
-  .dishes {--separa:16px;grid-template-columns:repeat(12,minmax(0,1fr))}
-  .dish--foto {grid-column:span 4}
+  .dishes,.platos-grid,.carta-secciones {--separa:16px}
+  .platos-grid {grid-template-columns:repeat(4,minmax(0,1fr))}
+  .dishes,.carta-secciones {grid-template-columns:repeat(12,minmax(0,1fr))}
+  .dish--foto,.carta-secciones > .carta-grupo--media {grid-column:span 4}
   .dish--sin-foto {grid-column:span 6}
   .dish--foto + .dish--sin-foto {grid-column:1/span 6}
+  .carta-grupo--media .dish--foto {grid-column:1/-1}
 }
-@media(min-width:1100px) {.dish--foto {grid-column:span 3}}
+@media(min-width:1100px) {
+  .dish--foto,.carta-secciones > .carta-grupo--media {grid-column:span 3}
+}
+
+/* Renglón que se abre y se cierra (recomendaciones, cómo funciona el pedido). */
+.plegable > summary {
+  display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;padding:0 14px;cursor:pointer;list-style:none;
+  border:1px solid var(--dorado-borde);border-radius:14px;background:var(--surface-2);color:var(--text);font-size:.95rem;font-weight:700;
+}
+.plegable > summary::-webkit-details-marker {display:none}
+.plegable > summary::after {
+  content:"";width:8px;height:8px;flex:none;border:solid var(--dorado);border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg);
+}
+.plegable[open] > summary {margin-bottom:10px}
+.plegable[open] > summary::after {transform:translateY(2px) rotate(225deg)}
+.at-recomendaciones {margin-block:10px 14px}

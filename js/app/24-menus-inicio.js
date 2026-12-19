@@ -4,9 +4,9 @@
   // La franja sugerida sigue la hora local. Una elección del visitante tiene prioridad.
   var franjaElegida = null;
   var franjas = {
-    desayuno: {titulo:"Desayunos de hoy", icono:"desayuno"},
-    almuerzo: {titulo:"Corrientazos de hoy", icono:"menus"},
-    rapida: {titulo:"Comidas rápidas", icono:"rapida"}
+    desayuno: {titulo:"Desayunos de hoy"},
+    almuerzo: {titulo:"Corrientazos de hoy"},
+    rapida: {titulo:"Comidas rápidas"}
   };
   var categoriasDia = {
     desayuno: ["Desayunos", "6 a. m. – 10 a. m.", "desayuno"],
@@ -83,17 +83,11 @@
   function tarjetaDeHoy(r, tipo) {
     var plato = platoDestacado(r, tipo);
     if (!plato) return "";
-    var rapido = tipo === "rapida";
-    var destino = rapido ? 'data-ir-rest="' + esc(r.id) + '" data-ir-item="' + esc(plato.id) + '"' :
-      'data-menu-detalle="' + esc(r.id) + '" data-tipo="' + tipo + '"';
-    var precio = rapido ? plato.p : plato.precio;
-    var etiqueta = rapido && tieneOpciones(plato) && precio ? 'Desde ' : '';
-    var foto = plato.foto || r.logo;
-    return '<button type="button" class="sg-plato" ' + destino + '><span class="sg-plato__foto">' +
-      visualLocal(r, foto && fotoMiniatura(foto)) + '</span><span class="sg-plato__contenido"><small>' +
-      esc(r.nombre) + '</small><strong>' + esc(plato.titulo || plato.n || MENUS[tipo]?.titulo || r.nombre) +
-      '</strong><b class="sg-precio">' + etiqueta + esc(precioTxt(precio)) + '</b>' + estadoHTML(r, false) +
-      '<span class="sg-ver">Ver ' + (rapido ? 'plato' : 'menú') + '</span></span></button>';
+    if (tipo === "rapida") return tarjetaPlato(r, plato);
+    return tarjetaPlato(r, {
+      n: plato.titulo || MENUS[tipo]?.titulo || r.nombre, p: plato.precio, foto: plato.foto,
+      destino: 'data-menu-detalle="' + esc(r.id) + '" data-tipo="' + tipo + '"'
+    });
   }
   // Los dos negocios que salen en el menú de la franja actual.
   function localesDelMenu(tipo) {
@@ -113,7 +107,7 @@
   function renderMenuDia() {
     var tipo = franjaActual();
     var meta = franjas[tipo];
-    $("#tituloDia").innerHTML = iconoInicio(meta.icono) + esc(meta.titulo);
+    $("#tituloDia").textContent = meta.titulo;
     document.querySelectorAll("[data-franja]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.franja === tipo)); });
     var html = localesDelMenu(tipo).map(function (r) { return tarjetaDeHoy(r, tipo); }).join("");
     if (!html) {

@@ -15,7 +15,7 @@
       if (item) elegidos.push(item);
     });
     items.slice().sort(function (a,b) { return Number(!!b.foto)-Number(!!a.foto); }).forEach(function (it) {
-      if (elegidos.length < 3 && !elegidos.includes(it)) elegidos.push(it);
+      if (elegidos.length < 4 && !elegidos.includes(it)) elegidos.push(it);
     });
     if (Array.isArray(config.productos)) elegidos = config.productos.map(function (id) { return items.find(function (it) { return it.id === id; }); }).filter(Boolean).slice(0, 3);
     var portada = config.fotoPersonalizada && /^https:\/\//i.test(config.fotoPersonalizada) ? {foto:config.fotoPersonalizada} : items.find(function (it) { return it.id === config.portada && it.foto; }) || elegidos.find(function (it) { return it.foto; }) || items.find(function (it) { return it.foto; });
@@ -30,16 +30,9 @@
       '<div><h2 class="at-name">Atemporal Coffee</h2><p class="at-sub">' + esc(r.cat || "Café y bebidas") + '</p></div></div>' +
       '<p class="at-slogan">' + esc(config.mensaje || (ginger ? "Refresca tu semana con nuestros Iced Ginger" : "Sabor que cambia tu rutina")) + '</p>' +
       '<div class="at-actions"><button type="button" class="at-cta at-outline"' + destino + '>Ver carta</button><button type="button" class="at-cta"' + accionDestacada + '>' + (abiertoAhora(r) ? "Pedir ahora" : "Consultar carta") + '</button></div></div>' +
-      '<details class="at-recomendaciones"><summary>Recomendaciones Atemporal</summary><div class="at-grid">' +
-      elegidos.map(function (it) {
-        return '<article class="at-product">' +
-          (it.foto ? '<img class="at-photo" src="' + esc(fotoMiniatura(it.foto)) + '" alt="' + esc(it.n) + '" loading="lazy" decoding="async">' : '<span class="at-photo at-placeholder" aria-hidden="true">' + esc(iniciales(r.nombre)) + '</span>') +
-          '<div class="at-info"><strong>' + esc(it.n) + '</strong>' +
-          (it.d ? '<p class="at-desc">' + esc(it.d) + '</p>' : '') +
-          '<span class="at-price">' + esc((tieneOpciones(it) ? "Desde " : "") + money(it.p)) + '</span>' +
-          '<button type="button" class="at-cta"' + destino + ' data-ir-item="' + esc(it.id) + '">' + (abiertoAhora(r) ? "Pedir ahora" : "Ver producto") + '</button></div></article>';
-      }).join("") + '</div></details>';
-    var recomendaciones = html.indexOf('<details class="at-recomendaciones">');
+      '<details class="at-recomendaciones plegable"><summary>Recomendaciones Atemporal</summary><div class="platos-grid">' +
+      enPares(elegidos).map(function (it) { return tarjetaPlato(r, it); }).join("") + '</div></details>';
+    var recomendaciones = html.indexOf('<details class="at-recomendaciones');
     if (config.recomendaciones === false || !elegidos.length) html = html.slice(0, recomendaciones);
     if (config.banner === false) html = (config.recomendaciones === false || !elegidos.length) ? "" : html.slice(recomendaciones);
     if (!html) { zona.hidden = true; return; }

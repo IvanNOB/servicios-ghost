@@ -69,23 +69,9 @@
         return r && it && !it.agotado ? { rest: r, item: it, veces: p.veces } : null;
       })
       .filter(Boolean);
-    lista = limitarPorLocal(lista, MAX_POPULARES_POR_LOCAL, function (x) { return x.rest.id; }).slice(0, 8);
-    if (lista.length < 2) { sec.hidden = true; cont.innerHTML = ""; return; }
-    sec.hidden = false;
-    cont.innerHTML = lista.map(function (x, i) {
-      var foto = x.item.foto;
-      var img = foto
-        ? '<img class="pop__img" src="' + esc(fotoMiniatura(foto)) + '" alt="" loading="lazy" decoding="async" />'
-        : imagenProductoSinFoto(x.rest, "pop__img");
-      return '<button type="button" class="pop" data-ir-rest="' + esc(x.rest.id) + '" data-ir-item="' + esc(x.item.id) + '">' +
-          '<span class="pop__rank">#' + (i + 1) + "</span>" + img +
-          '<span class="pop__info">' +
-            '<span class="pop__plato">' + esc(x.item.n) + "</span>" +
-            '<span class="pop__rest">' + esc(x.rest.nombre) + "</span>" +
-            '<span class="pop__precio">' + esc(x.item.p > 0 ? (tieneOpciones(x.item) ? "desde " : "") + money(x.item.p) : precioTxt(0)) + "</span>" +
-          "</span>" +
-        "</button>";
-    }).join("");
+    lista = enPares(limitarPorLocal(lista, MAX_POPULARES_POR_LOCAL, function (x) { return x.rest.id; }).slice(0, 4));
+    sec.hidden = lista.length < 2;
+    cont.innerHTML = sec.hidden ? "" : lista.map(function (x) { return tarjetaPlato(x.rest, x.item); }).join("");
   }
 
   /* ------------- Transición con el fantasma al entrar/salir de una carta -------------

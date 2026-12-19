@@ -42,7 +42,9 @@ Agrega una prueba en `tests/` para cada comportamiento nuevo.
   Los colores salen de las variables de `css/style.css` y `css/dorado.css`.
 - Cómo se ve un plato se cambia solo en `css/platos.css`; un restaurante de la portada, solo en
   `css/locales.css`. Las fotos de la carta miden siempre lo mismo:
-  tarjetas de a dos con foto grande, y debajo los platos sin foto, cada uno en su tarjeta con borde.
+  foto cuadrada arriba y texto debajo, de a dos por fila; los platos sin foto, en su tarjeta con borde.
+  Nunca la foto a un lado del texto. En la portada, todo plato se pinta con `tarjetaPlato`.
+  Si una foto sale corrida, se encuadra en `ENCUADRES` de `js/negocios.js`.
 - Sin adornos de relleno: nada de emojis ni flechas en botones y títulos, ni el mismo ícono repetido.
   Plato sin foto = solo texto. El mensaje de WhatsApp sí conserva sus emojis.
 - Velocidad: la tienda abre con la copia guardada en el celular y se actualiza por detrás
