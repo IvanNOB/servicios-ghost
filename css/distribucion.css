@@ -30,7 +30,6 @@
 .directorio__resultados {margin-bottom:20px}
 .directorio__resultados h2,#tituloCoincidencias {font-size:1.05rem;margin:0 0 10px;overflow-wrap:anywhere}
 #vistaInicio :is(#resultados,#gridRestaurantes,#almuerzos,#restaurantes) {scroll-margin-top:calc(var(--alto-header,64px) + 12px)}
-#vistaInicio #estadosLocales {border-top:1px solid var(--border)}
 #vistaInicio.inicio--filtrado #estadosLocales {display:none}
 #vistaInicio #recomendado {border-top:1px solid var(--border)}
 .ayuda-inicio[open] .pasos {margin-top:16px}
@@ -62,7 +61,6 @@ body:has(#vistaInicio:not([hidden])) :is(.fab__pista,.fab__badge) {display:none}
 #sheetBody .personalizar summary b,#sheetBody [data-editor-guardar] {color:var(--primary)}
 #sheetBody .personalizar[open] .cart-nota__campo {display:grid;gap:6px}
 #sheetBody .personalizar[open] {padding-bottom:8px}
-#sheetBody [data-bolsa] > [data-bolsa-paso] {display:block;width:100%;margin-top:18px;padding:14px;border:0;border-radius:12px;background:var(--primary);color:#17130a;font-weight:750}
 
 .dishes .opciones-tarjetas {display:grid;gap:14px;padding:14px;border:1px solid #66352f;border-radius:14px;background:#201716}
 .opciones-tarjetas__grupo {margin:0;min-width:0;padding:0;border:0}

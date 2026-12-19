@@ -57,11 +57,7 @@
   /* ------------------------- Lo más pedido ------------------------ */
   // El panel calcula los platos más vendidos y los publica en Ajustes.
   var MAX_POPULARES_POR_LOCAL = 2; // ningún negocio ocupa toda la sección
-  function renderPopulares() {
-    var sec = document.getElementById("populares");
-    var cont = document.getElementById("gridPopulares");
-    if (!sec || !cont) return;
-    if (enModoFiltro()) { sec.hidden = true; return; }
+  function platosPopulares() {
     var lista = (Array.isArray(AJUSTES.populares) ? AJUSTES.populares : [])
       .map(function (p) {
         var r = findRest(p.rest);
@@ -70,7 +66,15 @@
       })
       .filter(Boolean);
     lista = enPares(limitarPorLocal(lista, MAX_POPULARES_POR_LOCAL, function (x) { return x.rest.id; }).slice(0, 4));
-    sec.hidden = lista.length < 2;
+    return lista.length < 2 ? [] : lista;
+  }
+  function renderPopulares() {
+    var sec = document.getElementById("populares");
+    var cont = document.getElementById("gridPopulares");
+    if (!sec || !cont) return;
+    if (enModoFiltro()) { sec.hidden = true; return; }
+    var lista = platosPopulares();
+    sec.hidden = !lista.length;
     cont.innerHTML = sec.hidden ? "" : lista.map(function (x) { return tarjetaPlato(x.rest, x.item); }).join("");
   }
 

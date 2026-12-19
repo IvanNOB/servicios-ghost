@@ -69,14 +69,7 @@
   }
   function retrocederPedidoGhost() {
     if (enviandoPedido) return;
-    if (_mostrandoConfirmacion || !elSheetBody.querySelector("#pedidoForm") || !pasoEntrega) closeSheet();
-    else {
-      if (datosAbiertos) datosAbiertos = false;
-      else pasoEntrega = false;
-      distribuirBolsa();
-      elSheetBody.scrollTop = 0;
-      $("#sheetTitle").focus({preventScroll:true});
-    }
+    closeSheet();
   }
   function ventanaGhost() {
     if (!$("#fotoVisor")?.hidden && $("#fotoVisor")) return "foto";

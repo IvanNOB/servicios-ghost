@@ -45,6 +45,10 @@ Agrega una prueba en `tests/` para cada comportamiento nuevo.
   foto cuadrada arriba y texto debajo, de a dos por fila; los platos sin foto, en su tarjeta con borde.
   Nunca la foto a un lado del texto. En la portada, todo plato se pinta con `tarjetaPlato`.
   Si una foto sale corrida, se encuadra en `ENCUADRES` de `js/negocios.js`.
+- Orden de la portada: buscador, categorías, Lo más pedido, menú del día, Atemporal, Establecimientos (de a dos en el celular),
+  Estados y promociones. Estados y menú del día solo salen si alguien publicó; Recomendados solo si aún no hay "Lo más pedido".
+- "Tu pedido" es una sola pantalla (`renderSheet`, estilos en `css/pedido.css`): no la dividas en pasos. El total, lo que falta
+  y el botón de enviar quedan siempre a la vista.
 - Sin adornos de relleno: nada de emojis ni flechas en botones y títulos, ni el mismo ícono repetido.
   Plato sin foto = solo texto. El mensaje de WhatsApp sí conserva sus emojis.
 - Velocidad: la tienda abre con la copia guardada en el celular y se actualiza por detrás

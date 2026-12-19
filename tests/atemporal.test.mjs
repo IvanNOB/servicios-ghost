@@ -33,7 +33,6 @@ async function agregarPrimero(p, nota) {
     await p.getByPlaceholder("Ej: Sin cebolla, extra queso, etc.").fill(nota);
     await p.getByRole("button", { name: "Guardar", exact: true }).click();
   }
-  await p.getByRole("button", { name: /Finalizar pedido/ }).click();
 }
 
 test("Atemporal: un regalo va a su WhatsApp con mensaje, indicación sin duplicar y quien pide", async () => {
@@ -43,7 +42,7 @@ test("Atemporal: un regalo va a su WhatsApp con mensaje, indicación sin duplica
     await p.goto(t.url + "#r=atemporal");
     await cerrarComunicado(p);
     await agregarPrimero(p, "Sin hielo");
-    await p.getByRole("button", { name: /^Regalo/ }).click();
+    await p.locator("[data-es-regalo]").check();
     await p.fill("input[name=nombre]", "Cliente de prueba");
     await p.fill("input[name=telefono]", "3001234567");
     await p.fill("input[name=r_nombre]", "María Gómez");
@@ -83,9 +82,7 @@ test("pedido mixto: Atemporal y otro local se envían por separado, Atemporal pr
     await p.getByRole("button", { name: /Agregar/ }).first().click();
     await p.getByRole("button", { name: /Agregar al pedido/ }).click();
     await p.locator("#cartBar").click();
-    await p.getByRole("button", { name: /Finalizar pedido/ }).click();
-    await p.locator("input[name=entrega][value=recoger]").check({ force: true });
-    await p.getByRole("button", { name: /Continuar con el pedido/ }).click();
+    await p.locator(".pay__option", { hasText: "Para recoger" }).click();
     await p.fill("input[name=nombre]", "Cliente de prueba");
     await p.fill("input[name=telefono]", "3001234567");
     await p.locator("#btnWhatsapp").click();

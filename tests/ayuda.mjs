@@ -62,9 +62,7 @@ export async function agregarPlato(pagina, nombre) {
 
 export async function llenarParaRecoger(pagina, { nombre = "Cliente de prueba", telefono = "3001234567" } = {}) {
   await pagina.locator("#cartBar").click();
-  await pagina.getByRole("button", { name: /Finalizar pedido/ }).click();
-  await pagina.locator("input[name=entrega][value=recoger]").check({ force: true });
-  await pagina.getByRole("button", { name: /Continuar con el pedido/ }).click();
+  await pagina.locator(".pay__option", { hasText: "Para recoger" }).click();
   await pagina.locator("input[name=nombre]").fill(nombre);
   await pagina.locator("input[name=telefono]").fill(telefono);
 }

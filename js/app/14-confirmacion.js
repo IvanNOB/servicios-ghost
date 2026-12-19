@@ -117,7 +117,7 @@
     var lista = barriosDomicilio();
     if (!lista.length) {
       return '<div class="field">' +
-          '<label class="field__label" for="fBarrio">Barrio / zona (opcional)</label>' +
+          '<label class="field__label" for="fBarrio">Barrio o zona</label>' +
           '<input class="field__input" id="fBarrio" name="barrio" type="text" placeholder="Ej: Centro, El Progreso…" value="' + esc(guardado || "") + '" />' +
         "</div>";
     }

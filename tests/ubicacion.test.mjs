@@ -35,8 +35,6 @@ test("la ubicación actualiza el costo y habilita el envío sin escribir otro da
     await cerrarComunicado(p);
     await agregarPlato(p,"Arroz chino");
     await p.locator("#cartBar").click();
-    await p.getByRole("button",{name:/Finalizar pedido/}).click();
-    await p.getByRole("button",{name:/Continuar con el pedido/}).click();
     await p.locator("#fNombre").fill("Cliente de prueba");
     await p.locator("#fTelefono").fill("3001234567");
     const enviar=p.locator("#btnWhatsapp");

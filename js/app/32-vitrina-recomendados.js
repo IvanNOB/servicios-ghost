@@ -82,7 +82,8 @@
     var sec = document.getElementById("recomendado");
     var grid = document.getElementById("gridRecomendados");
     var aviso = document.getElementById("recomendadosAviso");
-    if (enModoFiltro()) { sec.hidden = true; return; }
+    // Solo reemplaza a "Lo más pedido" cuando todavía no hay ventas para mostrarlo.
+    if (enModoFiltro() || platosPopulares().length) { sec.hidden = true; return; }
 
     var abiertos = DATA.filter(abiertoAhora);
     var populares = Array.isArray(AJUSTES.populares) ? AJUSTES.populares : [];

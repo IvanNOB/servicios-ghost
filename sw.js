@@ -6,22 +6,22 @@
    para que la app abra igual y se pueda mirar la carta.
    No toca nada de otros dominios (Supabase, WhatsApp, fuentes).
    ===================================================================== */
-var CACHE = "ghost-461e5a8557";
+var CACHE = "ghost-84b9baadfa";
 var BASICOS = [
   "./",
   "index.html",
   "css/carga.min.css?v=a6c45146df",
   "css/fuentes.min.css?v=252e691cb1",
   "assets/fuentes/dmsans-latin.woff2",
-  "css/style.min.css?v=75d2c014a6",
+  "css/style.min.css?v=3b2d69d24b",
   "css/barra-dbarrio.min.css?v=3504d0a7f2",
-  "css/distribucion.min.css?v=2cec9deecd",
+  "css/distribucion.min.css?v=a492163ffa",
   "css/estados.min.css?v=f18455c83b",
   "css/portada.min.css?v=3ddae1dad7",
-  "css/dorado.min.css?v=f08a5c13e0",
-  "css/locales.min.css?v=55fcdc4300",
+  "css/dorado.min.css?v=1bef9352bd",
+  "css/locales.min.css?v=fe214b0a58",
   "css/platos.min.css?v=86a3009233",
-  "css/checkout-atemporal.min.css?v=b0a2edd3ab",
+  "css/checkout-atemporal.min.css?v=dd41c1db56",
   "assets/inicio/ghost.webp",
   "assets/inicio/confirmacion-ghost.webp",
   "assets/inicio/entrega-domicilio.webp",
@@ -37,7 +37,7 @@ var BASICOS = [
   "js/mantenimiento.min.js?v=f00687713b",
   "js/negocios.min.js?v=3cec7297ad",
   "js/logos-livianos.js?v=c671501d9d",
-  "js/app.min.js?v=45f0ba2095",
+  "js/app.min.js?v=7d5f79cf02",
   "js/barra-dbarrio.js?v=077469de3d",
   "js/hielo-dbarrio.js?v=756e557e2b",
   "assets/icon-192.png",

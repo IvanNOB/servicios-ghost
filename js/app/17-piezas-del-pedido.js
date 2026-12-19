@@ -43,26 +43,8 @@
     return { nombre: q("r_nombre"), telefono: q("r_telefono"), referencia: q("r_referencia") };
   }
 
-  var pasoEntrega = false, datosAbiertos = false;
   // Se conserva al cambiar de tipo de pedido o mientras el carrito pasa por un estado mixto.
   var mensajeAtemporal = null;
-
-  function selectorAtemporalHTML() {
-    var iconoRuta = '<svg class="sg-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2.5"/><circle cx="5" cy="19" r="2.5"/><circle cx="19" cy="19" r="2.5"/><path d="M12 8v4m0 0-5.5 5.5M12 12l5.5 5.5"/></svg>';
-    return '<div data-selector-entrega class="atemporal-tipo">' +
-      '<input type="hidden" name="modo" value="' + modoEntrega + '">' +
-      '<p>¿Para quién es este pedido?</p>' +
-      [
-        ["personal", "cuenta", "Consumo personal", "Para ti, en tu casa, oficina u otro lugar."],
-        ["regalo", "promos", "Regalo", "Para sorprender a alguien especial."],
-      ].map(function (opcion) {
-        return '<button type="button" class="atemporal-tipo__opcion" data-tipo-atemporal="' + opcion[0] +
-          '" data-paso-datos aria-pressed="' + (modoEntrega === opcion[0]) + '">' + iconoInicio(opcion[1]) +
-          '<span><strong>' + opcion[2] + '</strong><small>' + opcion[3] + '</small></span>' +
-          '<span class="atemporal-tipo__flecha" aria-hidden="true">›</span></button>';
-      }).join("") +
-      '<p class="atemporal-tipo__ayuda">' + iconoRuta + 'Puedes volver para cambiar el tipo de pedido.</p></div>';
-  }
 
   function mensajeAtemporalHTML(grupo) {
     // Recupera un mensaje antiguo solo si hay un texto inequívoco para el regalo.
@@ -84,33 +66,15 @@
     return [nota && "Nota: " + nota, mensajes.length && ("Mensaje: " + (mensajes[0].msg || "Tarjeta personalizada") + (mensajes.length > 1 ? " (+" + (mensajes.length - 1) + ")" : ""))].filter(Boolean).join(" · ");
   }
 
-  function distribuirBolsa() {
-    var bolsa = elSheetBody.querySelector("[data-bolsa]");
-    if (!bolsa) return;
-    var form = elSheetBody.querySelector("#pedidoForm");
+  // En un regalo, el mensaje del vaso o tarjeta se escribe junto a los datos de quien recibe.
+  function ubicarMensajesRegalo() {
+    var bolsa = elSheetBody.querySelector("[data-bolsa]"), form = elSheetBody.querySelector("#pedidoForm");
+    if (!bolsa || !form) return;
     var atemporal = form.hasAttribute("data-atemporal");
-    $("#sheetTitle").textContent = pasoEntrega ? (datosAbiertos ? "Datos y pago" : atemporal ? "Tipo de pedido" : "Selecciona tu pedido") : "Tu pedido";
-    if (atemporal) {
-      form.querySelectorAll("[data-tipo-atemporal]").forEach(function (b) {
-        b.setAttribute("aria-pressed", String(b.dataset.tipoAtemporal === modoEntrega));
-      });
-    }
-    form.querySelector("[data-selector-entrega]").hidden = datosAbiertos;
-    form.querySelector("[data-datos-entrega]").hidden = !datosAbiertos;
-    bolsa.hidden = pasoEntrega;
-    form.hidden = !pasoEntrega;
-    var nota = elSheetBody.querySelector("[data-nota-entrega]");
-    if (nota) (pasoEntrega ? form.querySelector(".actions") : bolsa.querySelector("#resumenTotales") || bolsa.querySelector("[data-vaciar-pedido]")).before(nota);
-    var totales = document.getElementById("resumenTotales");
-    if (totales) {
-      totales.hidden = atemporal && !pasoEntrega;
-      if (pasoEntrega) form.querySelector(atemporal ? "#datosTransferencia" : ".actions").before(totales);
-      else bolsa.insertBefore(totales, bolsa.querySelector("[data-vaciar-pedido]"));
-    }
     bolsa.querySelectorAll("[data-editor-origen]").forEach(function (origen) {
       var editor = origen._editor || (origen._editor = origen.querySelector("details"));
       if (!editor) return;
-      var destino = !atemporal && pasoEntrega && modoEntrega === "regalo" && editor.querySelector(".cart-tarj")
+      var destino = !atemporal && modoEntrega === "regalo" && editor.querySelector(".cart-tarj")
         ? form.querySelector("[data-editor-regalo]") : origen;
       if (editor.parentNode !== destino) { editor.open = false; destino.appendChild(editor); }
       editor.querySelector("[data-editor-producto]").hidden = destino === origen;

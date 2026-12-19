@@ -138,93 +138,11 @@
   font-variant-numeric: tabular-nums;
 }
 
-#sheet[data-atemporal] [data-selector-entrega] {
-  gap: 20px;
-}
-
-#sheet[data-atemporal] .atemporal-tipo > p:first-of-type {
-  margin: 4px 0 8px;
-  text-align: center;
-  font-size: 1.05rem;
-}
-
-#sheet[data-atemporal] .atemporal-tipo__opcion {
-  display: grid;
-  grid-template-columns: 42px minmax(0, 1fr) auto;
-  align-items: center;
-  gap: clamp(10px, 4vw, 24px);
-  width: 100%;
-  min-height: 107px;
-  padding: 15px clamp(12px, 4vw, 22px);
-  border: 1px solid var(--at-borde);
-  border-radius: 18px;
-  background: linear-gradient(160deg, #242323, #151515 64%);
-  color: #fff;
-  text-align: left;
-  font-family: inherit;
-  cursor: pointer;
-}
-
-#sheet[data-atemporal] .atemporal-tipo__opcion :is(.sg-icon, .atemporal-tipo__flecha) {
-  color: var(--at-oro);
-}
-
-#sheet[data-atemporal] .atemporal-tipo__opcion .sg-icon {
-  width: 42px;
-  height: 42px;
-}
-
-#sheet[data-atemporal] .atemporal-tipo__opcion strong {
-  display: block;
-  font-size: 1.24rem;
-  line-height: 1.14;
-}
-
-#sheet[data-atemporal] .atemporal-tipo__opcion small {
-  display: block;
-  margin-top: 5px;
-  color: #f2eeea;
-  font-size: .93rem;
-  line-height: 1.28;
-}
-
-#sheet[data-atemporal] .atemporal-tipo__flecha {
-  font-size: 1.7rem;
-  line-height: 1;
-}
-
-#sheet[data-atemporal] .atemporal-tipo__opcion:is([aria-pressed="true"], :hover) {
-  border-color: var(--at-oro);
-  background: radial-gradient(ellipse at top left, #332715, #171510 68%);
-  box-shadow: var(--at-luz);
-}
-
-#sheet[data-atemporal] .atemporal-tipo__ayuda {
-  display: flex;
-  gap: 12px;
-  align-items: center;
-  margin: 16px 7px 8px;
-  padding: 12px 14px;
-  border: 1px solid #9e793e;
-  border-radius: 14px;
-  background: #1f1b13;
-  color: #f5f0e7;
-  font-size: .92rem;
-}
-
-#sheet[data-atemporal] .atemporal-tipo__ayuda .sg-icon,
 #sheet[data-atemporal] .regalo-box .sg-icon {
   flex: none;
   width: 29px;
   height: 29px;
   color: var(--at-oro);
-}
-
-#sheet[data-atemporal] .atemporal-entrega {
-  min-width: 0;
-  padding: 0;
-  margin: 0;
-  border: 0;
 }
 
 #sheet[data-atemporal] .pay__option {
@@ -304,19 +222,6 @@
   #sheet[data-atemporal] .cart-line {
     padding: 13px;
   }
-
-  #sheet[data-atemporal] .atemporal-tipo {
-    max-width: 470px;
-    width: 100%;
-    margin-inline: auto;
-  }
-}
-
-#sheet[data-atemporal] .atemporal-comprador {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-items: start;
-  gap: 9px;
 }
 
 #sheet[data-atemporal] [data-modo-sec="personal"] {
@@ -337,12 +242,6 @@
 
 #sheet[data-atemporal] .atemporal-ubicacion[open] summary {
   margin-bottom: 8px;
-}
-
-@media (max-width: 350px) {
-  #sheet[data-atemporal] .atemporal-comprador {
-    grid-template-columns: minmax(0, 1fr);
-  }
 }
 
 .confirm-local--atemporal {

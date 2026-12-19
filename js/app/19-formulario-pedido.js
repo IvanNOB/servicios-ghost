@@ -26,10 +26,10 @@
       });
       var av = $("#faltaInfo");
       if (av) {
-        // No regañamos al abrir el carrito: el aviso sale al escribir o si ya hay datos.
-        var ver = mostrar || !!(datos.nombre && datos.telefono);
-        av.hidden = !faltan.length || !ver;
-        av.textContent = faltan.length ? "Falta " + faltan.join(", ") + " para enviar el pedido." : "";
+        // Siempre dice qué falta: un botón apagado sin explicación hace que la gente se vaya.
+        av.hidden = !faltan.length;
+        av.textContent = faltan.length ? "Para enviar falta " + faltan.join(", ") + "." : "";
+        av.classList.toggle("copy-msg--falta", !!mostrar);
       }
     }
     function aplicarModo() {
@@ -46,15 +46,12 @@
       });
       form.querySelector("[data-referencia-regalo]").hidden = recoger;
       var t = form.querySelector("[data-modo-titulo]");
-      if (t) {
-        if (atemporal) t.hidden = !regalo;
-        t.textContent = regalo ? "Tus datos (quien compra)" : recoger ? "Datos para recoger" : "Dirección de entrega";
-      }
+      if (t) t.textContent = regalo ? "Tus datos (quien compra)" : recoger ? "¿Quién lo recoge?" : "¿Dónde te lo llevamos?";
       var ln = form.querySelector("[data-modo-lbl-nombre]");
       if (ln) ln.textContent = regalo ? "Tu nombre *" : "Nombre *";
       var lt = form.querySelector("[data-modo-lbl-tel]");
-      if (lt) lt.textContent = regalo ? "Tu teléfono (WhatsApp) *" : "Teléfono (WhatsApp) *";
-      distribuirBolsa();
+      if (lt) lt.textContent = regalo ? "Tu WhatsApp *" : "WhatsApp *";
+      ubicarMensajesRegalo();
       // "Para" y "De" del mensaje en vaso/tarjeta: solo cuando es regalo.
       document.querySelectorAll("[data-solo-regalo]").forEach(function (el) {
         el.hidden = !regalo;
@@ -71,13 +68,9 @@
       pintarPrecioGPS(form, datos);
       var cont = $("#resumenTotales");
       if (cont) cont.innerHTML = resumenTotalesHTML(datos, atemporal);
-      var direccion = form.querySelector(".entrega-direccion");
-      if (!direccion) return;
-      direccion.hidden = datos.recoger;
-      direccion.querySelector("[data-direccion-titulo]").textContent = datos.modo === "regalo" ? "Entrega del regalo" : "Dirección de entrega";
-      direccion.querySelector("[data-direccion-resumen]").textContent = datos.modo === "regalo"
-        ? datos.destinatario.referencia || "Agregar referencia" : [datos.direccion,datos.barrio].filter(Boolean).join(" · ") || (datos.ubicacion ? "Ubicación compartida" : "Agregar dirección o ubicación");
-      form.querySelector("[data-costo-entrega]").textContent = datos.recoger ? "Sin costo" : datos.domicilio == null ? "Por confirmar" : money(datos.domicilio);
+      // El total acompaña siempre al botón de enviar.
+      var total = Array.from(cont?.querySelectorAll(".cart-total") || []).pop();
+      form.querySelector("[data-total-enviar]").innerHTML = total ? total.innerHTML : "";
     }
     form.addEventListener("input", function (e) {
       var t = e.target;
@@ -100,12 +93,13 @@
       validar(false);
     });
     form.addEventListener("change", function (e) {
-      if (e.target && ["modo","entrega"].includes(e.target.name)) {
+      if (e.target && e.target.matches("[data-es-regalo]")) form.elements.modo.value = e.target.checked ? "regalo" : "personal";
+      if (e.target && (e.target.name === "entrega" || e.target.matches("[data-es-regalo]"))) {
         aplicarModo();
         validar(true);
-        if (datosAbiertos && modoEntrega === "regalo") { var rn = $("#fRNombre"); if (rn && !rn.value) rn.focus(); }
+        if (e.target.name !== "entrega" && modoEntrega === "regalo") { var rn = $("#fRNombre"); if (rn && !rn.value) rn.focus(); }
       }
-      if (e.target && ["pago","modo","entrega","barrio"].includes(e.target.name)) pintarTransferencia();
+      if (e.target && (["pago","entrega","barrio"].includes(e.target.name) || e.target.matches("[data-es-regalo]"))) pintarTransferencia();
       actualizarTotales();
     });
     aplicarModo();
@@ -115,7 +109,7 @@
 
     form.addEventListener("submit", async function (e) {
       e.preventDefault();
-      if (!pasoEntrega || !datosAbiertos || btnWa.disabled || enviandoPedido) return;
+      if (btnWa.disabled || enviandoPedido) return;
       if (!window.GhostMaintenance?.canOrder()) { toast("Tienda no disponible para pedidos reales."); return; }
       var datos=leerFormulario(form), grupos=groupedCart();
       if (datos.ubicacion && form._tarifaMostrada !== datos.domicilio) {

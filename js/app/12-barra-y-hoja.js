@@ -64,8 +64,6 @@
 
   function closeSheet() {
     if(enviandoPedido)return;
-    pasoEntrega = false;
-    datosAbiertos = false;
     $("#explorador").before(navegacion);
     elSheet.hidden = true;
     marcarDestino(vistaActual ? "restaurantes" : "inicio");

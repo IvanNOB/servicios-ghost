@@ -230,26 +230,6 @@
   });
 
   document.addEventListener("click", function (e) {
-    var avanzar = e.target.closest("[data-paso-datos]");
-    if (avanzar) {
-      datosAbiertos = true;
-      if (avanzar.dataset.tipoAtemporal) {
-        var modo = $("#pedidoForm").elements.modo;
-        modo.value = avanzar.dataset.tipoAtemporal;
-        modo.dispatchEvent(new Event("change", { bubbles: true }));
-      } else distribuirBolsa();
-      elSheetBody.scrollTop = 0;
-      var foco = avanzar.hasAttribute("data-editar-direccion") ? (modoEntrega === "regalo" ? "#fRReferencia" : "#fDireccion") : "#fNombre";
-      elSheetBody.querySelector(foco)?.focus({preventScroll:true});
-      return;
-    }
-    if (e.target.closest("[data-bolsa-paso]")) {
-      datosAbiertos = false;
-      pasoEntrega = !pasoEntrega;
-      distribuirBolsa();
-      elSheetBody.scrollTop = 0;
-      $("#sheetTitle").focus({preventScroll:true});
-    }
     var quitar = e.target.closest("[data-tarj-quitar]");
     if (quitar) {
       var tarjeta = quitar.closest(".cart-tarj");

@@ -743,7 +743,7 @@
     var filtrando = enModoFiltro();
     elVistaInicio.classList.toggle("inicio--filtrado", filtrando);
     if (filtrando) document.querySelectorAll("[data-portada]").forEach(function (el) { el.hidden = true; });
-    $("#almuerzos").hidden = filtrando;
+    $("#almuerzos").hidden = filtrando || !$("#gridAlmuerzos").children.length;
     if (!filtrando) { renderPromos(); renderPopulares(); }
     renderRecomendados();
     renderEspecialAtemporal();
@@ -838,7 +838,7 @@
           cover +
           '<div class="card__body">' +
             '<div class="card__name">' + esc(r.nombre) + "</div>" +
-            '<div class="card__info">' + [r.cat, r.tiempo].filter(Boolean).map(esc).join(" · ") + "</div>" +
+            '<div class="card__info">' + [r.cat, r.tiempo].filter(Boolean).map(function (x) { return "<span>" + esc(x) + "</span>"; }).join("") + "</div>" +
             (promoVigente(r) ? '<div class="card__promo">' + esc(r.promo.texto) + "</div>" : "") +
             (menuHoy ? '<div class="card__horario">' + menuHoy + "</div>" : "") +
             '<div class="card__meta">' + estadoHTML(r, false) + '</div>' +
@@ -1866,8 +1866,6 @@
 
   function closeSheet() {
     if(enviandoPedido)return;
-    pasoEntrega = false;
-    datosAbiertos = false;
     $("#explorador").before(navegacion);
     elSheet.hidden = true;
     marcarDestino(vistaActual ? "restaurantes" : "inicio");
@@ -2085,7 +2083,7 @@
     var lista = barriosDomicilio();
     if (!lista.length) {
       return '<div class="field">' +
-          '<label class="field__label" for="fBarrio">Barrio / zona (opcional)</label>' +
+          '<label class="field__label" for="fBarrio">Barrio o zona</label>' +
           '<input class="field__input" id="fBarrio" name="barrio" type="text" placeholder="Ej: Centro, El Progreso…" value="' + esc(guardado || "") + '" />' +
         "</div>";
     }
@@ -2411,26 +2409,8 @@
     return { nombre: q("r_nombre"), telefono: q("r_telefono"), referencia: q("r_referencia") };
   }
 
-  var pasoEntrega = false, datosAbiertos = false;
   // Se conserva al cambiar de tipo de pedido o mientras el carrito pasa por un estado mixto.
   var mensajeAtemporal = null;
-
-  function selectorAtemporalHTML() {
-    var iconoRuta = '<svg class="sg-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2.5"/><circle cx="5" cy="19" r="2.5"/><circle cx="19" cy="19" r="2.5"/><path d="M12 8v4m0 0-5.5 5.5M12 12l5.5 5.5"/></svg>';
-    return '<div data-selector-entrega class="atemporal-tipo">' +
-      '<input type="hidden" name="modo" value="' + modoEntrega + '">' +
-      '<p>¿Para quién es este pedido?</p>' +
-      [
-        ["personal", "cuenta", "Consumo personal", "Para ti, en tu casa, oficina u otro lugar."],
-        ["regalo", "promos", "Regalo", "Para sorprender a alguien especial."],
-      ].map(function (opcion) {
-        return '<button type="button" class="atemporal-tipo__opcion" data-tipo-atemporal="' + opcion[0] +
-          '" data-paso-datos aria-pressed="' + (modoEntrega === opcion[0]) + '">' + iconoInicio(opcion[1]) +
-          '<span><strong>' + opcion[2] + '</strong><small>' + opcion[3] + '</small></span>' +
-          '<span class="atemporal-tipo__flecha" aria-hidden="true">›</span></button>';
-      }).join("") +
-      '<p class="atemporal-tipo__ayuda">' + iconoRuta + 'Puedes volver para cambiar el tipo de pedido.</p></div>';
-  }
 
   function mensajeAtemporalHTML(grupo) {
     // Recupera un mensaje antiguo solo si hay un texto inequívoco para el regalo.
@@ -2452,33 +2432,15 @@
     return [nota && "Nota: " + nota, mensajes.length && ("Mensaje: " + (mensajes[0].msg || "Tarjeta personalizada") + (mensajes.length > 1 ? " (+" + (mensajes.length - 1) + ")" : ""))].filter(Boolean).join(" · ");
   }
 
-  function distribuirBolsa() {
-    var bolsa = elSheetBody.querySelector("[data-bolsa]");
-    if (!bolsa) return;
-    var form = elSheetBody.querySelector("#pedidoForm");
+  // En un regalo, el mensaje del vaso o tarjeta se escribe junto a los datos de quien recibe.
+  function ubicarMensajesRegalo() {
+    var bolsa = elSheetBody.querySelector("[data-bolsa]"), form = elSheetBody.querySelector("#pedidoForm");
+    if (!bolsa || !form) return;
     var atemporal = form.hasAttribute("data-atemporal");
-    $("#sheetTitle").textContent = pasoEntrega ? (datosAbiertos ? "Datos y pago" : atemporal ? "Tipo de pedido" : "Selecciona tu pedido") : "Tu pedido";
-    if (atemporal) {
-      form.querySelectorAll("[data-tipo-atemporal]").forEach(function (b) {
-        b.setAttribute("aria-pressed", String(b.dataset.tipoAtemporal === modoEntrega));
-      });
-    }
-    form.querySelector("[data-selector-entrega]").hidden = datosAbiertos;
-    form.querySelector("[data-datos-entrega]").hidden = !datosAbiertos;
-    bolsa.hidden = pasoEntrega;
-    form.hidden = !pasoEntrega;
-    var nota = elSheetBody.querySelector("[data-nota-entrega]");
-    if (nota) (pasoEntrega ? form.querySelector(".actions") : bolsa.querySelector("#resumenTotales") || bolsa.querySelector("[data-vaciar-pedido]")).before(nota);
-    var totales = document.getElementById("resumenTotales");
-    if (totales) {
-      totales.hidden = atemporal && !pasoEntrega;
-      if (pasoEntrega) form.querySelector(atemporal ? "#datosTransferencia" : ".actions").before(totales);
-      else bolsa.insertBefore(totales, bolsa.querySelector("[data-vaciar-pedido]"));
-    }
     bolsa.querySelectorAll("[data-editor-origen]").forEach(function (origen) {
       var editor = origen._editor || (origen._editor = origen.querySelector("details"));
       if (!editor) return;
-      var destino = !atemporal && pasoEntrega && modoEntrega === "regalo" && editor.querySelector(".cart-tarj")
+      var destino = !atemporal && modoEntrega === "regalo" && editor.querySelector(".cart-tarj")
         ? form.querySelector("[data-editor-regalo]") : origen;
       if (editor.parentNode !== destino) { editor.open = false; destino.appendChild(editor); }
       editor.querySelector("[data-editor-producto]").hidden = destino === origen;
@@ -2521,7 +2483,7 @@
     elSheet.toggleAttribute("data-atemporal", atemporal);
 
     if (groups.length === 0) {
-      $("#sheetTitle").textContent = "Mi pedido";
+      $("#sheetTitle").textContent = "Tu pedido";
       elSheetBody.innerHTML = '<p class="cart-empty">Tu pedido está vacío.</p>' + repetirHTML();
       return;
     }
@@ -2590,56 +2552,28 @@
     var vPago = previo ? previo.pago : (c.pago || "Efectivo");
     var datosPrevios = previo || { barrio: vBarrio, domicilio: tarifaDomicilio(vBarrio) };
     var vRecoger = !!previo?.recoger;
-    var opcionesEntrega = atemporal ? '<fieldset class="atemporal-entrega"><legend class="sr-only">Forma de entrega</legend><div class="pay">' +
+    var opcionesEntrega = '<fieldset class="pedido-entrega"><legend class="sr-only">Forma de entrega</legend><div class="pay">' +
       '<label class="pay__option"><input type="radio" name="entrega" value="domicilio"' + (vRecoger ? '' : ' checked') + '>' + iconoInicio("envio") + 'Domicilio</label>' +
       '<label class="pay__option"><input type="radio" name="entrega" value="recoger"' + (vRecoger ? ' checked' : '') + '>' + iconoInicio("local") + 'Para recoger</label>' +
-      '</div></fieldset>' : '';
+      '</div></fieldset>';
     var ubicacionAbierta = atemporal && formPrevio?.querySelector(".atemporal-ubicacion")?.open;
 
+    $("#sheetTitle").textContent = "Tu pedido";
     elSheetBody.innerHTML =
-      '<section data-bolsa><div class="pedido-cantidad">' + iconoInicio("pedido") + totalProductos() + (totalProductos() === 1 ? " producto" : " productos") + '</div>' + gruposHTML +
+      '<section data-bolsa><div class="pedido-arriba"><button type="button" class="btn-link cart-vaciar" data-vaciar-pedido>Vaciar pedido</button>' +
+      '<div class="pedido-cantidad">' + iconoInicio("pedido") + totalProductos() + (totalProductos() === 1 ? " producto" : " productos") + '</div></div>' + gruposHTML +
       avisosCerrados(groups) + empaquesCheckoutHTML(groups) +
-      '<div id="resumenTotales">' + resumenTotalesHTML(datosPrevios, atemporal) + "</div>" +
       (hayPorConfirmar()
         ? '<p class="cart-note">Algunos productos tienen precio a confirmar: te lo decimos por WhatsApp.</p>' : "") +
-      '<button type="button" class="btn-link cart-vaciar" data-vaciar-pedido>Vaciar todo el pedido</button>' +
-      '<button class="btn btn--primary" type="button" data-bolsa-paso>Finalizar pedido</button></section>' +
+      '</section>' +
       '<form class="form" id="pedidoForm" novalidate' + (atemporal ? ' data-atemporal' : '') + '>' +
-      (atemporal ? selectorAtemporalHTML() : '<div data-selector-entrega>' +
-        '<p class="entrega-subtitulo">Elige cómo quieres recibir tu pedido</p><fieldset class="entrega-opciones"><legend class="sr-only">Entrega</legend>' +
-          '<label><input type="radio" name="entrega" value="domicilio"' + (previo?.recoger ? "" : " checked") + '><img class="entrega-foto" src="assets/inicio/entrega-domicilio.webp" alt="" loading="lazy">' + iconoInicio("envio") + '<b>Domicilio</b><span>Te lo llevamos a tu dirección</span></label>' +
-          '<label><input type="radio" name="entrega" value="recoger"' + (previo?.recoger ? " checked" : "") + '><img class="entrega-foto" src="assets/inicio/entrega-recoger.webp" alt="" loading="lazy">' + iconoInicio("local") + '<b>Para recoger</b><span>Recoge en el establecimiento</span></label></fieldset>' +
-        // ¿Para quién es? (antes de los datos de entrega)
-        '<div class="field">' +
-          '<span class="field__label">Tipo de pedido</span>' +
-          '<div class="pay modo">' +
-            '<label class="pay__option"><input type="radio" name="modo" value="personal"' + (modoEntrega === "regalo" ? "" : " checked") + " /> Personal</label>" +
-            '<label class="pay__option"><input type="radio" name="modo" value="regalo"' + (modoEntrega === "regalo" ? " checked" : "") + " /> Regalo</label>" +
-          "</div>" +
-        "</div>" +
-        '<div class="entrega-direccion"><strong data-direccion-titulo>Dirección de entrega</strong><button type="button" data-paso-datos data-editar-direccion><span data-direccion-resumen></span><b>Editar</b></button></div>' +
-        '<div class="entrega-cifras">' + (groups.length === 1 && groups[0].rest.tiempo ? '<div>' + iconoInicio("reloj") + '<span>Tiempo estimado<strong>' + esc(groups[0].rest.tiempo) + '</strong></span></div>' : '') +
-        '<div>' + iconoInicio("envio") + '<span>Domicilio<strong data-costo-entrega></strong></span></div></div>' +
-        '<button type="button" class="btn" data-paso-datos>Continuar con el pedido</button></div>') +
-        '<div data-datos-entrega hidden>' +
+        opcionesEntrega +
         '<h3 class="form__heading" data-modo-titulo>' + (modoEntrega === "regalo" ? "Tus datos (quien compra)" : "Datos de entrega") + "</h3>" +
-        (!atemporal && c.nombre ? '<p class="form__hint form__hint--ok">✓ Revisa tus datos de entrega guardados.</p>' : "") +
-        (atemporal ? '<div class="atemporal-comprador">' : '') +
-        '<div class="field">' +
-          '<label class="field__label" for="fNombre" data-modo-lbl-nombre>' + (modoEntrega === "regalo" ? "Tu nombre *" : "Nombre *") + "</label>" +
-          '<input class="field__input" id="fNombre" name="nombre" type="text" placeholder="¿A nombre de quién?" autocomplete="name" maxlength="80" required value="' + esc(vNombre) + '" />' +
-        "</div>" +
-        '<div class="field">' +
-          '<label class="field__label" for="fTelefono" data-modo-lbl-tel>' + (modoEntrega === "regalo" ? "Tu teléfono (WhatsApp) *" : "Teléfono (WhatsApp) *") + "</label>" +
-          '<input class="field__input" id="fTelefono" name="telefono" type="tel" inputmode="numeric" placeholder="Ej: 300 123 4567" autocomplete="tel" maxlength="20" required value="' + esc(vTel) + '" />' +
-          '<small class="muted" data-tel-hint="telefono" hidden></small>' +
-        "</div>" +
-        (atemporal ? '</div>' : '') +
         // Consumo personal: entrega al mismo cliente
         '<div class="modo-sec" data-modo-sec="personal"' + (modoEntrega === "regalo" ? " hidden" : "") + ">" +
           (atemporal ? '' : campoBarrioHTML(vBarrio)) +
           '<div class="field">' +
-            '<label class="field__label" for="fDireccion">' + (atemporal ? 'Dirección o referencia del lugar de entrega (opcional)' : 'Dirección de entrega (opcional)') + '</label>' +
+            '<label class="field__label" for="fDireccion">' + (atemporal ? 'Dirección o punto de referencia' : 'Dirección o punto de referencia') + '</label>' +
             '<input class="field__input" id="fDireccion" name="direccion" type="text" placeholder="' +
               (atemporal ? 'Ej: Hospital, entrada principal, Yamaha…' : 'Calle, número y referencias') + '" autocomplete="street-address" maxlength="160" value="' + esc(vDir) + '" />' +
             (atemporal ? '' : ubicacionHTML()) +
@@ -2647,9 +2581,22 @@
           (atemporal ? '<details class="atemporal-ubicacion"' + (ubicacionAbierta ? ' open' : '') + '><summary>Barrio o ubicación</summary>' +
             campoBarrioHTML(vBarrio, true) + ubicacionHTML() + '</details>' : '') +
         "</div>" +
+        '<div class="pedido-comprador">' +
+        '<div class="field">' +
+          '<label class="field__label" for="fNombre" data-modo-lbl-nombre>' + (modoEntrega === "regalo" ? "Tu nombre *" : "Nombre *") + "</label>" +
+          '<input class="field__input" id="fNombre" name="nombre" type="text" placeholder="Tu nombre" autocomplete="name" maxlength="80" required value="' + esc(vNombre) + '" />' +
+        "</div>" +
+        '<div class="field">' +
+          '<label class="field__label" for="fTelefono" data-modo-lbl-tel>' + (modoEntrega === "regalo" ? "Tu WhatsApp *" : "WhatsApp *") + "</label>" +
+          '<input class="field__input" id="fTelefono" name="telefono" type="tel" inputmode="numeric" placeholder="300 123 4567" autocomplete="tel" maxlength="20" required value="' + esc(vTel) + '" />' +
+          '<small class="muted" data-tel-hint="telefono" hidden></small>' +
+        "</div>" +
+        '</div>' +
+        '<input type="hidden" name="modo" value="' + modoEntrega + '">' +
+        '<label class="pedido-regalo"><input type="checkbox" data-es-regalo' + (modoEntrega === "regalo" ? " checked" : "") + '> Es un regalo para otra persona</label>' +
         // Regalo: datos de quien recibe
         '<div class="modo-sec regalo-box" data-modo-sec="regalo"' + (modoEntrega === "regalo" ? "" : " hidden") + ">" +
-          '<h3 class="form__heading">' + (atemporal ? iconoInicio("promos") + 'Si es regalo' : '¿Quién recibe el regalo?') + '</h3>' +
+          '<h3 class="form__heading">' + (atemporal ? iconoInicio("promos") + '¿Quién recibe el regalo?' : '¿Quién recibe el regalo?') + '</h3>' +
           '<div class="field">' +
             '<label class="field__label" for="fRNombre">Nombre de quien recibe *</label>' +
             '<input class="field__input" id="fRNombre" name="r_nombre" type="text" maxlength="80" placeholder="Ej: María Gómez" autocomplete="off" value="' + esc(destPrevio ? destPrevio.nombre : "") + '" />' +
@@ -2667,13 +2614,8 @@
           "</div>" +
           (atemporal ? mensajeAtemporalHTML(groups[0]) :
             '<div data-editor-regalo></div>' +
-            '<p class="form__hint">Si no sabes la dirección exacta, escribe un punto de referencia (un negocio, una esquina). Le escribiremos por WhatsApp a quien recibe para confirmar. El pago y las dudas del pedido se hablan contigo.</p>') +
+            '<p class="form__hint">Le escribiremos por WhatsApp a quien recibe para confirmar. El pago y las dudas del pedido se hablan contigo.</p>') +
         "</div>" +
-        opcionesEntrega +
-        (atemporal ? '' : '<div class="field" data-nota-entrega>' +
-          '<label class="field__label" for="fNotas">Notas del pedido (opcional)</label>' +
-          '<input class="field__input" id="fNotas" form="pedidoForm" name="notas" type="text" maxlength="200" placeholder="Ej: escribir a quien recibe para confirmar la dirección" value="' + esc(vNotas) + '" />' +
-        "</div>") +
         '<div class="field">' +
           '<span class="field__label">Forma de pago</span>' +
           '<div class="pay">' +
@@ -2682,16 +2624,22 @@
           "</div>" +
           (atemporal ? '' : '<div class="cart-note cart-note--transferencia" id="datosTransferencia" hidden></div>') +
         "</div>" +
+        (atemporal ? '' : '<div class="field" data-nota-entrega>' +
+          '<label class="field__label" for="fNotas">Notas del pedido (opcional)</label>' +
+          '<input class="field__input" id="fNotas" form="pedidoForm" name="notas" type="text" maxlength="200" placeholder="Ej: escribir a quien recibe para confirmar la dirección" value="' + esc(vNotas) + '" />' +
+        "</div>") +
         (groups.length === 1 && groups[0].rest.tiempo ? '<p class="pedido-tiempo">' + iconoInicio("reloj") + '<span>Tiempo estimado <b>' + esc(groups[0].rest.tiempo) + '</b></span></p>' : '') +
         (atemporal ? '<div class="cart-note cart-note--transferencia" id="datosTransferencia" hidden></div>' : '') +
+        '<div id="resumenTotales">' + resumenTotalesHTML(datosPrevios, atemporal) + "</div>" +
         quienRespondeHTML(groups) +
-        '<div class="actions">' +
-          '<button type="submit" class="btn-whatsapp" id="btnWhatsapp" disabled>Enviar pedido por WhatsApp</button>' +
-          '<button type="button" class="btn-copy" data-copy>Copiar el pedido</button>' +
+        '<div class="pedido-enviar"><p class="pedido-enviar__total" data-total-enviar aria-hidden="true"></p>' +
           '<p class="copy-msg copy-msg--falta" id="faltaInfo" role="status" aria-live="polite" hidden></p>' +
+          '<button type="submit" class="btn-whatsapp" id="btnWhatsapp" disabled>Enviar pedido por WhatsApp</button></div>' +
+        '<div class="actions">' +
+          '<button type="button" class="btn-copy" data-copy>Copiar el pedido</button>' +
           '<p class="copy-msg" id="copyMsg" role="status" aria-live="polite"></p>' +
         "</div>" +
-      "</div></form>";
+      "</form>";
 
     enlazarFormulario();
   }
@@ -2724,10 +2672,10 @@
       });
       var av = $("#faltaInfo");
       if (av) {
-        // No regañamos al abrir el carrito: el aviso sale al escribir o si ya hay datos.
-        var ver = mostrar || !!(datos.nombre && datos.telefono);
-        av.hidden = !faltan.length || !ver;
-        av.textContent = faltan.length ? "Falta " + faltan.join(", ") + " para enviar el pedido." : "";
+        // Siempre dice qué falta: un botón apagado sin explicación hace que la gente se vaya.
+        av.hidden = !faltan.length;
+        av.textContent = faltan.length ? "Para enviar falta " + faltan.join(", ") + "." : "";
+        av.classList.toggle("copy-msg--falta", !!mostrar);
       }
     }
     function aplicarModo() {
@@ -2744,15 +2692,12 @@
       });
       form.querySelector("[data-referencia-regalo]").hidden = recoger;
       var t = form.querySelector("[data-modo-titulo]");
-      if (t) {
-        if (atemporal) t.hidden = !regalo;
-        t.textContent = regalo ? "Tus datos (quien compra)" : recoger ? "Datos para recoger" : "Dirección de entrega";
-      }
+      if (t) t.textContent = regalo ? "Tus datos (quien compra)" : recoger ? "¿Quién lo recoge?" : "¿Dónde te lo llevamos?";
       var ln = form.querySelector("[data-modo-lbl-nombre]");
       if (ln) ln.textContent = regalo ? "Tu nombre *" : "Nombre *";
       var lt = form.querySelector("[data-modo-lbl-tel]");
-      if (lt) lt.textContent = regalo ? "Tu teléfono (WhatsApp) *" : "Teléfono (WhatsApp) *";
-      distribuirBolsa();
+      if (lt) lt.textContent = regalo ? "Tu WhatsApp *" : "WhatsApp *";
+      ubicarMensajesRegalo();
       // "Para" y "De" del mensaje en vaso/tarjeta: solo cuando es regalo.
       document.querySelectorAll("[data-solo-regalo]").forEach(function (el) {
         el.hidden = !regalo;
@@ -2769,13 +2714,9 @@
       pintarPrecioGPS(form, datos);
       var cont = $("#resumenTotales");
       if (cont) cont.innerHTML = resumenTotalesHTML(datos, atemporal);
-      var direccion = form.querySelector(".entrega-direccion");
-      if (!direccion) return;
-      direccion.hidden = datos.recoger;
-      direccion.querySelector("[data-direccion-titulo]").textContent = datos.modo === "regalo" ? "Entrega del regalo" : "Dirección de entrega";
-      direccion.querySelector("[data-direccion-resumen]").textContent = datos.modo === "regalo"
-        ? datos.destinatario.referencia || "Agregar referencia" : [datos.direccion,datos.barrio].filter(Boolean).join(" · ") || (datos.ubicacion ? "Ubicación compartida" : "Agregar dirección o ubicación");
-      form.querySelector("[data-costo-entrega]").textContent = datos.recoger ? "Sin costo" : datos.domicilio == null ? "Por confirmar" : money(datos.domicilio);
+      // El total acompaña siempre al botón de enviar.
+      var total = Array.from(cont?.querySelectorAll(".cart-total") || []).pop();
+      form.querySelector("[data-total-enviar]").innerHTML = total ? total.innerHTML : "";
     }
     form.addEventListener("input", function (e) {
       var t = e.target;
@@ -2798,12 +2739,13 @@
       validar(false);
     });
     form.addEventListener("change", function (e) {
-      if (e.target && ["modo","entrega"].includes(e.target.name)) {
+      if (e.target && e.target.matches("[data-es-regalo]")) form.elements.modo.value = e.target.checked ? "regalo" : "personal";
+      if (e.target && (e.target.name === "entrega" || e.target.matches("[data-es-regalo]"))) {
         aplicarModo();
         validar(true);
-        if (datosAbiertos && modoEntrega === "regalo") { var rn = $("#fRNombre"); if (rn && !rn.value) rn.focus(); }
+        if (e.target.name !== "entrega" && modoEntrega === "regalo") { var rn = $("#fRNombre"); if (rn && !rn.value) rn.focus(); }
       }
-      if (e.target && ["pago","modo","entrega","barrio"].includes(e.target.name)) pintarTransferencia();
+      if (e.target && (["pago","entrega","barrio"].includes(e.target.name) || e.target.matches("[data-es-regalo]"))) pintarTransferencia();
       actualizarTotales();
     });
     aplicarModo();
@@ -2813,7 +2755,7 @@
 
     form.addEventListener("submit", async function (e) {
       e.preventDefault();
-      if (!pasoEntrega || !datosAbiertos || btnWa.disabled || enviandoPedido) return;
+      if (btnWa.disabled || enviandoPedido) return;
       if (!window.GhostMaintenance?.canOrder()) { toast("Tienda no disponible para pedidos reales."); return; }
       var datos=leerFormulario(form), grupos=groupedCart();
       if (datos.ubicacion && form._tarifaMostrada !== datos.domicilio) {
@@ -3344,26 +3286,6 @@
   });
 
   document.addEventListener("click", function (e) {
-    var avanzar = e.target.closest("[data-paso-datos]");
-    if (avanzar) {
-      datosAbiertos = true;
-      if (avanzar.dataset.tipoAtemporal) {
-        var modo = $("#pedidoForm").elements.modo;
-        modo.value = avanzar.dataset.tipoAtemporal;
-        modo.dispatchEvent(new Event("change", { bubbles: true }));
-      } else distribuirBolsa();
-      elSheetBody.scrollTop = 0;
-      var foco = avanzar.hasAttribute("data-editar-direccion") ? (modoEntrega === "regalo" ? "#fRReferencia" : "#fDireccion") : "#fNombre";
-      elSheetBody.querySelector(foco)?.focus({preventScroll:true});
-      return;
-    }
-    if (e.target.closest("[data-bolsa-paso]")) {
-      datosAbiertos = false;
-      pasoEntrega = !pasoEntrega;
-      distribuirBolsa();
-      elSheetBody.scrollTop = 0;
-      $("#sheetTitle").focus({preventScroll:true});
-    }
     var quitar = e.target.closest("[data-tarj-quitar]");
     if (quitar) {
       var tarjeta = quitar.closest(".cart-tarj");
@@ -3588,7 +3510,11 @@
   }
   // Los dos negocios que salen en el menú de la franja actual.
   function localesDelMenu(tipo) {
-    return rotarPorDia(restaurantesDia(tipo)).filter(function (r) { return platoDestacado(r, tipo); })
+    var arriba = tipo === "rapida" ? platosPopulares().map(function (x) { return x.item; }) : [];
+    return rotarPorDia(restaurantesDia(tipo)).filter(function (r) {
+      var plato = platoDestacado(r, tipo);
+      return plato && !arriba.includes(plato);
+    })
       .sort(function (a,b) {
         // Primero los abiertos; entre ellos, los que tienen foto real del plato.
         return Number(abiertoAhora(b)) - Number(abiertoAhora(a)) ||
@@ -3607,11 +3533,8 @@
     $("#tituloDia").textContent = meta.titulo;
     document.querySelectorAll("[data-franja]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.franja === tipo)); });
     var html = localesDelMenu(tipo).map(function (r) { return tarjetaDeHoy(r, tipo); }).join("");
-    if (!html) {
-      html = '<div class="sg-sin-menu"><span>' + (tipo === "rapida" ? "Por ahora no hay cartas de comidas rápidas en la vitrina." :
-        "Los locales aún no han publicado " + (tipo === "almuerzo" ? "el corrientazo" : "el desayuno") + " de hoy.") +
-        '</span><button class="sg-enlace" type="button" data-destino="restaurantes">Explorar restaurantes</button></div>';
-    }
+    // Sin menú publicado la sección no aparece: no se anuncia algo que no hay.
+    $("#almuerzos").hidden = !html || enModoFiltro();
     var grid = $("#gridAlmuerzos");
     if (grid.dataset.contenido !== html) { grid.innerHTML = html; grid.dataset.contenido = html; }
   }
@@ -3856,11 +3779,7 @@
   /* ------------------------- Lo más pedido ------------------------ */
   // El panel calcula los platos más vendidos y los publica en Ajustes.
   var MAX_POPULARES_POR_LOCAL = 2; // ningún negocio ocupa toda la sección
-  function renderPopulares() {
-    var sec = document.getElementById("populares");
-    var cont = document.getElementById("gridPopulares");
-    if (!sec || !cont) return;
-    if (enModoFiltro()) { sec.hidden = true; return; }
+  function platosPopulares() {
     var lista = (Array.isArray(AJUSTES.populares) ? AJUSTES.populares : [])
       .map(function (p) {
         var r = findRest(p.rest);
@@ -3869,7 +3788,15 @@
       })
       .filter(Boolean);
     lista = enPares(limitarPorLocal(lista, MAX_POPULARES_POR_LOCAL, function (x) { return x.rest.id; }).slice(0, 4));
-    sec.hidden = lista.length < 2;
+    return lista.length < 2 ? [] : lista;
+  }
+  function renderPopulares() {
+    var sec = document.getElementById("populares");
+    var cont = document.getElementById("gridPopulares");
+    if (!sec || !cont) return;
+    if (enModoFiltro()) { sec.hidden = true; return; }
+    var lista = platosPopulares();
+    sec.hidden = !lista.length;
     cont.innerHTML = sec.hidden ? "" : lista.map(function (x) { return tarjetaPlato(x.rest, x.item); }).join("");
   }
 
@@ -4177,14 +4104,7 @@
   }
   function retrocederPedidoGhost() {
     if (enviandoPedido) return;
-    if (_mostrandoConfirmacion || !elSheetBody.querySelector("#pedidoForm") || !pasoEntrega) closeSheet();
-    else {
-      if (datosAbiertos) datosAbiertos = false;
-      else pasoEntrega = false;
-      distribuirBolsa();
-      elSheetBody.scrollTop = 0;
-      $("#sheetTitle").focus({preventScroll:true});
-    }
+    closeSheet();
   }
   function ventanaGhost() {
     if (!$("#fotoVisor")?.hidden && $("#fotoVisor")) return "foto";
@@ -4642,7 +4562,8 @@
     var sec = document.getElementById("recomendado");
     var grid = document.getElementById("gridRecomendados");
     var aviso = document.getElementById("recomendadosAviso");
-    if (enModoFiltro()) { sec.hidden = true; return; }
+    // Solo reemplaza a "Lo más pedido" cuando todavía no hay ventas para mostrarlo.
+    if (enModoFiltro() || platosPopulares().length) { sec.hidden = true; return; }
 
     var abiertos = DATA.filter(abiertoAhora);
     var populares = Array.isArray(AJUSTES.populares) ? AJUSTES.populares : [];
@@ -4694,7 +4615,7 @@
       return grupo.estados.map(function (estado) { return {local:grupo.local, estado:estado}; });
     });
     var zona = $("#estadosLocales");
-    zona.hidden = !DATA.length;
+    zona.hidden = !grupos.length; // sin estados publicados no se muestra nada
     var contenedor = $("#estadosLista");
     var html = grupos.map(function (grupo) {
       var local = grupo.local;
@@ -4705,15 +4626,9 @@
       return '<button type="button" aria-label="Estados de ' + esc(local.nombre) + '" data-estado-local="' + esc(local.id) + '" class="'+(visto?'gh-seen':'gh-unseen')+'" style="--estado-color:' + colorEstado(local) + '">' +
         '<span class="estado-medio">' + medio + '</span>' + (grupo.estados.length > 1 ? '<span class="estado-cantidad">' + grupo.estados.length + '</span>' : '') + '<strong>' + esc(nombreCorto(local)) + '</strong></button>';
     }).join("");
-    var conEstado = new Set(grupos.map(function (g) { return g.local.id; }));
-    var otros = DATA.filter(function (r) { return !conEstado.has(r.id); }).slice(0, Math.max(0, 6 - grupos.length));
     var novedades = lista.length ? '<button type="button" data-novedades><span class="estado-medio sg-novedades">' +
       imagenInicio("assets/inicio/ghost.webp") + '</span><strong>Novedades</strong></button>' : '';
-    html = novedades + html + otros.map(function (r) {
-      return '<button type="button" data-explorar-carta="' + esc(r.id) + '" aria-label="Ver carta de ' + esc(r.nombre) + '"><span class="estado-medio sg-local">' +
-        visualLocal(r) + '</span><strong>' + esc(nombreCorto(r)) + '</strong></button>';
-    }).join("") + '<button type="button" data-destino="restaurantes"><span class="estado-medio sg-todos">' +
-      iconoInicio("mas") + '</span><strong>Ver todos</strong></button>';
+    html = novedades + html;
     if (contenedor.dataset.contenido !== html) {
       contenedor.innerHTML = html;
       contenedor.dataset.contenido = html;

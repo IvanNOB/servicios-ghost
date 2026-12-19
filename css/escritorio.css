@@ -16,10 +16,6 @@
   html:not(.modo-panel) body:not(.modo-panel):has(#vistaInicio:not([hidden])) .header__nav a {font-size:.88rem;}
   html:not(.modo-panel) body:not(.modo-panel):has(#vistaInicio:not([hidden])) .header__cart {flex:none;}
   html:not(.modo-panel) body:not(.modo-panel) #vistaInicio {width:100%; max-width:none; margin-inline:auto;}
-  html:not(.modo-panel) body:not(.modo-panel) #vistaInicio:not([hidden]):not(.inicio--filtrado):has(> #estadosLocales:not([hidden])):has(> #especialAtemporal:not([hidden])) {
-    grid-template-columns:minmax(0, 1fr) minmax(0, 1.2fr);
-    gap:20px 24px; align-items:start;
-  }
   html:not(.modo-panel) body:not(.modo-panel) #vistaInicio #buscadorFijo {width:100%; max-width:860px; margin:12px auto 18px;}
   html:not(.modo-panel) body:not(.modo-panel) #vistaInicio .directorio__buscar .search__input {min-height:48px; font-size:1rem;}
   html:not(.modo-panel) body:not(.modo-panel) #vistaInicio .sg-seccion h2,
