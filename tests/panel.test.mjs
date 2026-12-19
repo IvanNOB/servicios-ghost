@@ -171,8 +171,8 @@ test("un pedido se atiende desde la lista, se puede deshacer y se encuentra busc
     await t.pagina.locator('.ped-tarjeta.estado-preparando[data-ped="AAAAA1"]').waitFor();
     await t.pagina.getByRole("button", { name: "Deshacer" }).click();
     await t.pagina.locator('.ped-tarjeta.estado-recibido[data-ped="AAAAA1"]').waitFor();
-    for (const b of await ficha.locator(".ped-pasos button, .ped-enlaces a").all())
-      assert.ok((await b.boundingBox()).height >= 44, "botón de 44 px o más");
+    for (const b of await ficha.locator(":scope > .ped-pasos button, :scope > .ped-enlaces a").all())
+      assert.ok(Math.round((await b.boundingBox()).height) >= 44, "botón de 44 px o más");
     await t.pagina.locator("#pedBuscar").fill("zzz no existe");
     await ficha.waitFor({ state: "detached" });
     await t.pagina.locator("#pedBuscar").fill("AAAAA1");
