@@ -28,8 +28,8 @@
   });
   window.addEventListener("appinstalled", function () {
     yaInstalada = true;
-    if (elInstalar) elInstalar.textContent = "✅ App instalada";
-    toast("¡Listo! Servicios Ghost quedó instalada 👻");
+    if (elInstalar) elInstalar.textContent = "App instalada";
+    toast("¡Listo! Servicios Ghost quedó instalada");
   });
   // El botón se muestra siempre que la app no esté ya instalada. Muchas veces
   // Chrome no ofrece el aviso automático (app ya instalada, navegador interno de
@@ -38,7 +38,7 @@
   // al tocarlo explicamos los pasos del teléfono o del computador.
   if (elInstalar) {
     elInstalar.hidden = false;
-    if (yaInstalada) elInstalar.textContent = "✅ App instalada";
+    if (yaInstalada) elInstalar.textContent = "App instalada";
   }
   function enNavegadorInterno() {
     return /FBAN|FBAV|FB_IAB|Instagram|Line\/|WhatsApp|Twitter|Snapchat|; wv\)/i.test(navigator.userAgent || "");
@@ -48,7 +48,7 @@
       return [
         "Estás dentro de WhatsApp, Instagram o Facebook, y esos navegadores no dejan instalar apps.",
         "Toca el menú ⋯ (arriba a la derecha) y elige “Abrir en el navegador” o “Abrir en Chrome”.",
-        "Ya en Chrome o Safari, toca otra vez “📲 Instalar la app” y sigue los pasos.",
+        "Ya en Chrome o Safari, toca otra vez “Instalar la app” y sigue los pasos.",
       ];
     }
     if (esIOS) {
@@ -79,14 +79,14 @@
     d.innerHTML = '<div class="sheet__backdrop" data-inst-close></div>' +
       '<div class="sheet__panel" role="dialog" aria-modal="true" aria-labelledby="instalarTitle">' +
         '<div class="sheet__head">' +
-          '<h2 class="sheet__title" id="instalarTitle">📲 Instalar la app</h2>' +
+          '<h2 class="sheet__title" id="instalarTitle">Instalar la app</h2>' +
           '<button type="button" class="icon-btn" data-inst-close aria-label="Cerrar">' +
             '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>' +
           "</button>" +
         "</div>" +
         '<div class="sheet__body" style="padding:16px">' +
           '<p style="margin-top:0">' + (yaInstalada
-            ? "✅ Ya estás usando la app instalada. Si quieres instalarla en otro teléfono, sigue estos pasos."
+            ? "Ya estás usando la app instalada. Si quieres instalarla en otro teléfono, sigue estos pasos."
             : "Así la app queda en tu pantalla de inicio y pides más rápido.") + "</p>" +
           '<ol class="instalar__pasos">' + pasosInstalar().map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("") + "</ol>" +
           '<p class="muted" style="font-size:.85rem">Si ya la tenías instalada, búscala en tu pantalla de inicio con el nombre <strong>Ghost</strong>.</p>' +

@@ -65,9 +65,9 @@ const NOMBRE_NEGOCIO = "Servicios Ghost";
    Si dejas el array vacío ([]) no se muestra la franja.
 --------------------------------------------------------------------- */
 const PROMOCIONES = [
-  { emoji: "🔥", titulo: "Combos del día", texto: "Pide tus favoritos y ahorra." },
-  { emoji: "🛵", titulo: "Domicilio rápido", texto: "A tu puerta en Cartagena del Chairá." },
-  { emoji: "💬", titulo: "Pide por WhatsApp", texto: "Confirmamos tu pedido al instante." },
+  { titulo: "Combos del día", texto: "Pide tus favoritos y ahorra." },
+  { titulo: "Domicilio rápido", texto: "A tu puerta en Cartagena del Chairá." },
+  { titulo: "Pide por WhatsApp", texto: "Confirmamos tu pedido al instante." },
 ];
 
 // Salsas a elegir para las alitas de ZZ Chicken Wings (sin costo extra).
@@ -2426,7 +2426,7 @@ const RESTAURANTES = [
           tipo: "unico",
           opciones: [
             { n: "Menú del día", precio: 13000 },
-            { n: "⭐ Especial del día: Churrasquillo", precio: 16000 },
+            { n: "Especial del día: Churrasquillo", precio: 16000 },
           ],
         },
         { nombre: "Sopa", tipo: "unico", opciones: [{ n: "Ajiaco" }] },

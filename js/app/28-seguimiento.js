@@ -71,7 +71,7 @@
         return;
       }
       out.innerHTML = lineaDeTiempo(p) + (p.estado === "recibido" ? ayudaSinRespuestaHTML(codigo) : "") +
-        '<a class="btn-copy track-wa" href="' + esc(waAyuda) + '" target="_blank" rel="noopener">💬 Escribirnos por este pedido</a>';
+        '<a class="btn-copy track-wa" href="' + esc(waAyuda) + '" target="_blank" rel="noopener">Escribirnos por este pedido</a>';
       // Actualiza solo mientras el pedido sigue en curso.
       if (_trackTimer) clearInterval(_trackTimer);
       if (p.estado !== "entregado" && p.estado !== "cancelado") {
@@ -127,9 +127,9 @@
         (items.length ? '<details class="track-items"><summary>Ver productos (' + items.length + ")</summary><ul>" +
           items.map(function (x) {
             return "<li>" + esc(x.cantidad) + " × " + esc(x.plato) + ' <span class="muted">· ' + esc(x.restaurante) + "</span>" +
-              (x.nota ? '<br><span class="muted">✏️ ' + esc(x.nota) + "</span>" : "") +
+              (x.nota ? '<br><span class="muted">Nota: ' + esc(x.nota) + "</span>" : "") +
               (Array.isArray(x.tarjeta) ? x.tarjeta : x.tarjeta ? [x.tarjeta] : []).map(function (t) {
-                return t && t.msg ? '<br><span class="muted">💌 Mensaje' + (t.u ? " #" + esc(t.u) : "") + (t.para ? " para " + esc(t.para) : "") + ": “" + esc(t.msg) + "”</span>" : "";
+                return t && t.msg ? '<br><span class="muted">Mensaje' + (t.u ? " #" + esc(t.u) : "") + (t.para ? " para " + esc(t.para) : "") + ": “" + esc(t.msg) + "”</span>" : "";
               }).join("") + "</li>";
           }).join("") + "</ul>" +
           (p.total ? '<p class="track-total">Productos: <strong>' + esc(money(p.total)) + "</strong></p>" : "") +

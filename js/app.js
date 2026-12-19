@@ -208,8 +208,8 @@
   // Menús del día: el desayuno y el almuerzo funcionan igual (se publican a
   // diario desde el panel → pestaña "Menú del día" y se ocultan solos al día siguiente).
   var MENUS = {
-    desayuno: { campo: "desayuno", titulo: "Desayuno del día", emoji: "🍳", nombre: "desayuno", plural: "Desayunos" },
-    almuerzo: { campo: "almuerzo", titulo: "Almuerzo del día", emoji: "🍲", nombre: "almuerzo", plural: "Almuerzos" },
+    desayuno: { campo: "desayuno", titulo: "Desayuno del día", nombre: "desayuno", plural: "Desayunos" },
+    almuerzo: { campo: "almuerzo", titulo: "Almuerzo del día", nombre: "almuerzo", plural: "Almuerzos" },
   };
   var TIPOS_MENU = ["desayuno", "almuerzo"];
 
@@ -603,7 +603,7 @@
     elChips.innerHTML = cats.map(function (k) {
       var n = k === "todos" ? 0 : DATA.filter(function (r) { return cumpleFiltro(r, k); }).length;
       return '<button type="button" class="chip" data-chip="' + esc(k) + '" aria-pressed="' + (k === filtroCategoria) + '">' +
-        iconoInicio(k === "todos" ? "menus" : /rapida|hamburg/.test(k) ? "rapida" : "restaurantes") + esc(etiquetaFiltro(k)) + (n ? ' <span class="chip__n">' + n + "</span>" : "") + "</button>";
+        esc(etiquetaFiltro(k)) + (n ? ' <span class="chip__n">' + n + "</span>" : "") + "</button>";
     }).join("");
   }
 
@@ -822,11 +822,7 @@
     var html = "";
     for (var i = 0; i < lista.length; i++) {
       var r = lista[i];
-      // Respeta la portada que el negocio configuró. Si falta, usa una foto de su carta.
-      var disponibles = productosDisponibles(r);
-      var platoFoto = disponibles.find(function (it) { return it.foto; }) ||
-        disponibles.find(function (it) { return fotoPlatoPortada(r, it); });
-      var foto = (platoFoto && fotoPlatoPortada(r, platoFoto)) || r.logo || "";
+      // El logo como el negocio lo acomodó en el panel, o sus iniciales.
       var cover = r.logo && r.logoPos
         ? LogoGhost.recuadro(r, "card__cover", { mosaico: true, sinLazy: i < 2 })
         : '<div class="card__cover card__cover--fondo">' +
@@ -839,13 +835,13 @@
         '<button type="button" class="card' + (estado.abierto ? "" : " card--cerrado") + '" data-rest="' + esc(r.id) +
         '" title="' + esc(r.nombre + " · " + r.cat + " · " + r.tiempo) + '"' +
         ' aria-label="Ver la carta de ' + esc(r.nombre + ". " + estado.texto + (estado.detalle ? ". " + estado.detalle : "")) + '">' +
-          '<span class="card__plato" aria-hidden="true">' + (foto ? '<img src="' + esc(fotoMiniatura(foto)) + '" alt="" loading="lazy" decoding="async">' : '<span class="card__plato--sin-foto">' + iconoInicio('restaurantes') + '<small>Carta digital</small></span>') + '</span>' + cover +
+          cover +
           '<div class="card__body">' +
             '<div class="card__name">' + esc(r.nombre) + "</div>" +
             '<div class="card__info">' + [r.cat, r.tiempo].filter(Boolean).map(esc).join(" · ") + "</div>" +
             (promoVigente(r) ? '<div class="card__promo">' + esc(r.promo.texto) + "</div>" : "") +
             (menuHoy ? '<div class="card__horario">' + menuHoy + "</div>" : "") +
-            '<div class="card__meta">' + estadoHTML(r, false) + '<span class="card__ver" aria-hidden="true">→</span></div>' +
+            '<div class="card__meta">' + estadoHTML(r, false) + '</div>' +
             (!estado.abierto && estado.detalle ? '<div class="card__horario">' + esc(estado.detalle) + "</div>" : "") +
           "</div>" +
         "</button>";
@@ -879,21 +875,21 @@
     var filtrosCarta = r.id === "granizados-dbarrio" ? "" : '<h2 class="carta-categorias">Categorías</h2><p class="carta-ayuda">Explora nuestro menú</p>' +
       '<nav class="carta-chips" aria-label="Categorías de la carta">' + categorias.map(function (cat) {
         return '<button type="button" class="chip" data-categoria-carta="' + cat.id + '" aria-pressed="' +
-          (cat.id === _buscaCarta.categoria) + '">' + iconoCategoriaCarta(cat.nombre) + esc(cat.nombre) + '</button>';
+          (cat.id === _buscaCarta.categoria) + '">' + esc(cat.nombre) + '</button>';
       }).join("") + '</nav>';
     var secciones = "";
     for (var s = 0; s < r.carta.length; s++) {
       var sec = r.carta[s];
       var abierto = abiertos ? abiertos.includes("sec-" + s) : true;
       var platos = "";
-      var itemsSeccion = ordenarConFotoPrimero(r, sec.items);
+      var itemsSeccion = ordenarConFotoPrimero(sec.items);
       for (var i = 0; i < itemsSeccion.length; i++) {
-        platos += dishHTML(r, itemsSeccion[i], sec.sec, s === 0 && i < 2 ? "eager" : "lazy");
+        platos += dishHTML(r, itemsSeccion[i], s === 0 && i < 2 ? "eager" : "lazy");
       }
       secciones +=
         '<details class="section carta-grupo" id="sec-' + s + '" data-sec="' + s + '"' + (abierto ? " open" : "") + '>' +
           '<summary class="section__title carta-grupo__titulo">' +
-            iconoCategoriaCarta(sec.sec) + '<span class="carta-grupo__nombre">' + esc(sec.sec) + '</span>' +
+            '<span class="carta-grupo__nombre">' + esc(sec.sec) + '</span>' +
           '</summary><div class="dishes">' + platos + '</div>' +
         '</details>';
     }
@@ -907,10 +903,10 @@
 
     elVistaCarta.innerHTML =
       (r.visible === false && !MODO_PANEL
-        ? '<div class="previa-aviso">👁️ <strong>Vista previa.</strong> Este negocio aún no está publicado: los clientes no lo ven en la tienda. Se publica desde el panel.</div>'
+        ? '<div class="previa-aviso"><strong>Vista previa.</strong> Este negocio aún no está publicado: los clientes no lo ven en la tienda. Se publica desde el panel.</div>'
         : "") +
       (MODO_PANEL
-        ? '<div class="panel-aviso"><span>👁️ <strong>Vista previa de tu negocio.</strong> ' +
+        ? '<div class="panel-aviso"><span><strong>Vista previa de tu negocio.</strong> ' +
             (r.visible === false ? "Aún no está publicado: tus clientes todavía no lo ven. Se publica desde tu panel." : "Así lo ven tus clientes.") + "</span>" +
             '<button type="button" class="btn-primary-sm" data-volver-panel>← Volver a mi panel</button></div>'
         : "") +
@@ -919,14 +915,14 @@
         "<div>" +
           '<h1 class="rest-head__name">' + esc(r.nombre) + "</h1>" + botonFavorito(r) +
           (r.cat || r.desc ? '<p class="rest-head__desc">' + esc(r.cat || r.desc) + "</p>" : "") +
-          '<div class="rest-head__meta"><span>⏱ ' + esc(r.tiempo) + "</span>" +
-            (domicilioVisible() ? '<span class="rest-head__domicilio">🛵 ' + esc(domicilioVisible()) + "</span>" : "") +
+          '<div class="rest-head__meta"><span>' + esc(r.tiempo) + "</span>" +
+            (domicilioVisible() ? '<span class="rest-head__domicilio">' + esc(domicilioVisible()) + "</span>" : "") +
             estadoHTML(r) +
             (r.visible === false ? "" : '<button type="button" class="btn-link" data-compartir="' + esc(r.id) + '">Compartir</button>') +
           "</div>" +
         "</div>" +
       "</div>" +
-      (promoVigente(r) ? '<div class="promo-carta">🔥 <strong>' + esc(r.promo.texto) + "</strong>" + (r.promo.hasta ? ' <span class="muted">· hasta el ' + esc(r.promo.hasta.slice(8, 10) + "/" + r.promo.hasta.slice(5, 7)) + "</span>" : "") + "</div>" : "") +
+      (promoVigente(r) ? '<div class="promo-carta"><strong>' + esc(r.promo.texto) + "</strong>" + (r.promo.hasta ? ' <span class="muted">· hasta el ' + esc(r.promo.hasta.slice(8, 10) + "/" + r.promo.hasta.slice(5, 7)) + "</span>" : "") + "</div>" : "") +
       (r.id === "granizados-dbarrio" ? '<figure class="gd-anuncio"><img src="assets/granizados-dbarrio/afiche-960.webp" srcset="assets/granizados-dbarrio/afiche-900.webp 900w, assets/granizados-dbarrio/afiche-960.webp 960w" sizes="(max-width: 1240px) 100vw, 960px" width="960" height="1051" alt="Afiche de Granizados D’Barrio: 8 oz $10.000, 12 oz $13.000 y 16 oz $17.000. Con licor: Ahy Mango (tequila), Terros de Barrio (vodka), Beso Negro, Frutos Rojos (tequila), Smirnoff de Lulo, Cremoso (ron viejo de Caldas) y Flow de Barrio (aguardiente amarillo). Sin licor: Fresa Maracuyá, Mango Biche y Mora Azul." loading="eager" decoding="async"></figure>' : "") +
       (r.id === "granizados-dbarrio" ? "" : especialAtemporalCarta(r)) +
       (r.id === "granizados-dbarrio" ? "" : almuerzoBloque) + (secciones ? filtrosCarta : "") +
@@ -941,18 +937,6 @@
 
   /* ---------------- Carta: buscador e índice de secciones ---------------- */
   var _buscaCarta = { rest: null, q: "", abiertos: null };
-
-  function iconoCategoriaCarta(nombre) {
-    var categoria = norm(nombre);
-    var trazos = /helad|postre|maltead/.test(categoria)
-      ? '<path d="m7 13 5 9 5-9M7 14a3 3 0 0 1-2-5 6 6 0 0 1 12 0 3 3 0 0 1 0 5c-1 1-3 1-5 0-2 1-4 1-5 0Z"/>'
-      : /bebida|limonada|graniz|jugo/.test(categoria)
-      ? '<path d="M5 7h14l-2 14H7L5 7Zm8 0 2-5h4M4 7h16"/>'
-      : /oblea|waffle/.test(categoria)
-      ? '<ellipse cx="12" cy="12" rx="9" ry="6"/><path d="m8 9 7 6m-3-7 6 5M7 13l6-5m-1 8 6-5"/>'
-      : '<path d="M3 15a9 9 0 0 1 18 0M2 15h20l-2 4H4l-2-4Z"/><path d="M12 6V4"/>';
-    return '<svg class="carta-grupo__icono" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + trazos + '</svg>';
-  }
 
   // "granizado" también encuentra "granizada" y "granizados".
   function raices(t) {
@@ -1000,20 +984,15 @@
     return Array.isArray(locales) && locales.includes(restId);
   }
 
-  // En estos negocios los platos con foto van primero dentro de cada sección,
-  // sin cambiar el orden entre ellos ni el de la carta guardada.
-  var FOTOS_PRIMERO = { donatello: true };
-  function ordenarConFotoPrimero(r, items) {
-    if (!FOTOS_PRIMERO[r.id]) return items;
+  // Los platos con foto van primero dentro de cada sección, sin cambiar
+  // el orden entre ellos ni el de la carta guardada.
+  function ordenarConFotoPrimero(items) {
     return items.filter(function (it) { return it.foto; })
       .concat(items.filter(function (it) { return !it.foto; }));
   }
 
-  function dishHTML(r, it, seccion, carga) {
-    var arrozChino = /comida chin[ao]|restaurante chin[ao]/.test(norm(r.cat + " " + r.nombre)) ||
-      /arroz chino/.test(norm(it.n + " " + seccion));
-    var estiloCompacto = arrozChino || r.id === "zz-chicken-wings";
-    var imagenClase = (estiloCompacto ? " dish--compacto" : "") + (it.foto ? " dish--foto" : " dish--sin-foto");
+  function dishHTML(r, it, carga) {
+    var imagenClase = it.foto ? " dish--foto" : " dish--sin-foto";
     var agotadoClase = it.agotado ? " dish--agotado" : "";
     var etiqueta = it.agotado ? ' <span class="agotado-tag">Agotado</span>' : "";
     var sePuedePedir = !it.agotado && abiertoAhora(r);
@@ -1027,7 +1006,7 @@
         "</div>" +
         '<div class="dish__pie">' +
           '<div class="dish__price' + (it.p > 0 ? "" : " dish__price--confirmar") + '">' + esc((it.p > 0 && tieneOpciones(it) ? "desde " : "") + precioTxt(it.p)) + "</div>" +
-          (sePuedePedir ? '<div class="dish__action"><button type="button" class="add-btn" data-producto-detalle data-rest="' + esc(r.id) + '" data-item="' + esc(it.id) + '" aria-haspopup="dialog">Agregar +</button></div>' : '<div class="dish__action"><span class="muted">' + (it.agotado ? "Agotado" : "Cerrado") + '</span></div>') +
+          (sePuedePedir ? '<div class="dish__action"><button type="button" class="add-btn" data-producto-detalle data-rest="' + esc(r.id) + '" data-item="' + esc(it.id) + '" aria-haspopup="dialog">Agregar</button></div>' : '<div class="dish__action"><span class="muted">' + (it.agotado ? "Agotado" : "Cerrado") + '</span></div>') +
         "</div>" +
       "</div>"
     );
@@ -1071,7 +1050,7 @@
     if (!it.foto) return "";
     var atributo = carga === "plegado" ? "data-src" : "src";
     return '<img class="dish__foto" ' + atributo + '="' + esc(fotoMiniatura(it.foto)) + '" alt="' + esc(it.n) +
-      '" loading="' + (carga === "eager" ? "eager" : "lazy") + '" decoding="async" width="96" height="96" data-foto-ver="' + esc(it.foto) + '" title="Ver foto" />';
+      '" loading="' + (carga === "eager" ? "eager" : "lazy") + '" decoding="async" width="128" height="128" data-foto-ver="' + esc(it.foto) + '" title="Ver foto" />';
 
   }
 
@@ -1157,7 +1136,7 @@
       if (r.id === "atemporal" && norm(g.nombre) === "chantilly" && ops.length === 2 && ops.some(function(op){return /^sin\s+chantilly/i.test(op.n);}) && ops.some(function(op){return /^con\s+chantilly/i.test(op.n);})) {
         var primeraChantilly = ops.findIndex(function(op){return !op.agotado;});
         faltanOpciones = faltanOpciones || primeraChantilly < 0;
-        html += '<fieldset class="at-chantilly"><legend><span aria-hidden="true">♧</span> Chantilly <small>(opcional)</small></legend><div class="at-chantilly-grid">' +
+        html += '<fieldset class="at-chantilly"><legend>Chantilly <small>(opcional)</small></legend><div class="at-chantilly-grid">' +
           ops.map(function(op,oi){
             var sin = /^sin\s+chantilly/i.test(op.n), extra = Number(op.precio)||0;
             var icono = sin ? '<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="12"/><path d="M7.5 24.5l17-17"/></svg>' : '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3c-1 4 7 6 5 10 5 1 5 6 2 8 6 2 6 8 0 8H9c-7 0-7-6-1-8-3-3-1-7 4-8-3-3 4-7 4-10Z" fill="#fff0d5" stroke="#d4ab65"/><path d="M12 13c3 2 6 2 9 0M8 21c5 2 10 2 15 0" stroke="#b9915b"/></svg>';
@@ -1200,7 +1179,7 @@
     adic = adic.filter(function(a){return !empaques.some(function(p){return p.n===a.n;});});
     if (adic.length) {
       html += '<details class="dish-adic" data-adic-box>' +
-        '<summary>➕ Agregar adiciones <span class="dish-adic__n" data-adic-n></span></summary>' +
+        '<summary>Agregar adiciones <span class="dish-adic__n" data-adic-n></span></summary>' +
         '<div class="dish-adic__lista">' +
         adic.map(function (a) {
           return '<label class="dish-adic__op"><input type="checkbox" data-adic value="' + esc(a.n) + '" data-precio="' + (Number(a.precio) || 0) + '" />' +
@@ -1540,7 +1519,7 @@
       var empaque = cont.querySelector('[name="detalle-empaque"]:checked');
       if (empaque?.value) total += empaquesCheckout(r, it).find(function (p) { return p.id === empaque.value; })?.precio || 0;
       detalleProducto.querySelector(".detalle-precio strong").textContent = precioTxt(total);
-      btn.textContent = "Agregar al pedido · " + precioTxt(total * cantidad) + " →";
+      btn.textContent = "Agregar al pedido · " + precioTxt(total * cantidad);
     } else btn.textContent = "Agregar · " + (selectorTarjetas ? precioTxt(total) : money(total));
   }
   document.addEventListener("change", function (e) {
@@ -1638,13 +1617,13 @@
       '<div class="almuerzo' + (enVentana ? " almuerzo--ventana" : "") + '" data-menu-box data-rest="' + esc(r.id) + '" data-tipo="' + tipo + '">' +
         (a.foto ? '<img class="almuerzo__foto" src="' + esc(a.foto) + '" alt="' + esc(a.titulo || M.titulo) + '" loading="lazy" decoding="async" data-foto-ver data-foto-titulo="' + esc(a.titulo || M.titulo) + '" />' : "") +
         '<div class="almuerzo__head">' +
-          '<h3 class="section__title">' + M.emoji + " " + esc(a.titulo || M.titulo) + "</h3>" +
+          '<h3 class="section__title">' + esc(a.titulo || M.titulo) + "</h3>" +
           (a.precio ? '<span class="almuerzo__precio">' + esc(money(a.precio)) + "</span>" : "") +
         "</div>" +
         (enVentana ? '<p class="muted almuerzo__rest">' + esc(r.nombre) + " · " + estadoHTML(r) + "</p>" : "") +
         (a.desc ? '<p class="almuerzo__desc">' + esc(a.desc) + "</p>" : "") +
         (grupos.some(function (g) { return !grupoMenuObligatorio(g); })
-          ? '<p class="almuerzo__nota">💡 ¿No quieres algo? Déjalo sin marcar y no te lo llevamos.</p>' : "") +
+          ? '<p class="almuerzo__nota">¿No quieres algo? Déjalo sin marcar y no te lo llevamos.</p>' : "") +
         gruposHTML +
         '<div class="sg-menu-total"><span>Total <strong data-menu-total>' + esc(precioTxt(a.precio)) + '</strong></span>' +
         '<button type="button" class="add-btn almuerzo__btn" data-menu-add' + (abierto ? "" : " disabled") + ">" +
@@ -1768,7 +1747,7 @@
     if (!r || !elMenuSheet || !menuVigente(r, tipo)) { if (r) abrirCarta(restId); return; }
     document.getElementById("menuTitle").textContent = tipo === "almuerzo" ? "Arma tu corrientazo" : "Arma tu desayuno";
     elMenuBody.innerHTML = menuHTML(r, tipo, true) +
-      '<button type="button" class="btn-link menu-ver-carta" data-menu-carta="' + esc(r.id) + '">Ver la carta completa de ' + esc(r.nombre) + " →</button>";
+      '<button type="button" class="btn-link menu-ver-carta" data-menu-carta="' + esc(r.id) + '">Ver la carta completa de ' + esc(r.nombre) + "</button>";
     elMenuSheet.hidden = false;
     document.body.classList.add("no-scroll");
     elMenuBody.scrollTop = 0;
@@ -2047,7 +2026,7 @@
         '</div><div><b>Método de pago</b>' + esc(datos.pago) + '</div></div>' +
         (botones ? '<div class="confirm__wa">' + botones + '</div>' : '') +
         '<div class="confirm-acciones"><button type="button" class="btn-copy" data-compartir-pedido="' + esc(codigo) + '">Compartir pedido</button>' +
-        '<button type="button" class="btn-copy" data-track-open="' + esc(codigo) + '">Seguir mi pedido →</button></div>' +
+        '<button type="button" class="btn-copy" data-track-open="' + esc(codigo) + '">Seguir mi pedido</button></div>' +
         '<button type="button" class="btn confirm-inicio" data-confirm-inicio>Volver al inicio</button>' +
       '</div>';
     elSheetBody.scrollTop = 0;
@@ -2065,10 +2044,10 @@
   function avisosCerrados(groups) {
     var cerrados = groups.filter(function (g) { return !abiertoAhora(g.rest); });
     var dudosos = groups.filter(function (g) { return estadoApertura(g.rest).porConfirmar; });
-    var duda = dudosos.length ? '<p class="cart-note">🕒 ' + esc(dudosos.map(function (g) { return g.rest.nombre; }).join(", ")) +
+    var duda = dudosos.length ? '<p class="cart-note">' + esc(dudosos.map(function (g) { return g.rest.nombre; }).join(", ")) +
       ": horario por confirmar. Te responden por WhatsApp si están atendiendo. No transfieras antes de esa respuesta.</p>" : "";
     if (!cerrados.length) return duda;
-    return '<p class="cart-warn">⏰ ' + esc(cerrados.map(function (g) { return g.rest.nombre; }).join(", ")) +
+    return '<p class="cart-warn">' + esc(cerrados.map(function (g) { return g.rest.nombre; }).join(", ")) +
       (cerrados.length === 1 ? " está cerrado" : " están cerrados") +
       " en este momento. Guardamos tu pedido aquí para que lo envíes cuando abra.</p>" + duda;
   }
@@ -2319,9 +2298,9 @@
     el.hidden = false;
     if(hayPorConfirmar()){el.textContent="Hay productos con precio por confirmar. No transfieras hasta que el restaurante confirme el valor completo.";return;}
     el.innerHTML = lista.length
-      ? "🏦 <strong>Transfiere a:</strong><br>" + lista.map(function (x) {
+      ? "<strong>Transfiere a:</strong><br>" + lista.map(function (x) {
           var tel = telCol(x.texto);
-          var nequi = tel ? '<br><a href="https://pay.nequi.com/co/pagar/' + tel + '" class="btn-nequi" target="_blank" rel="noopener">💳 Pagar en Nequi</a>' : "";
+          var nequi = tel ? '<br><a href="https://pay.nequi.com/co/pagar/' + tel + '" class="btn-nequi" target="_blank" rel="noopener">Pagar en Nequi</a>' : "";
           return "• " + esc(x.nombre) + ": " + esc(x.texto).replace(/\n/g, "<br>") + nequi;
         }).join("<br>")
       : "El negocio te confirma por WhatsApp los datos para transferir.";
@@ -2363,7 +2342,7 @@
   // cuando el pedido es un regalo; en consumo personal queda solo la nota.
   function tarjetasHTML(key, qty, max, lista, regalo) {
     var html = '<div class="cart-tarj"' + (lista ? "" : " hidden") + ">" +
-      '<span class="cart-tarj__tit">💌 Mensaje en vaso o tarjeta <button type="button" class="btn-link cart-tarj__quitar" data-tarj-quitar="' + esc(key) + '">Quitar</button></span>' +
+      '<span class="cart-tarj__tit">Mensaje en vaso o tarjeta <button type="button" class="btn-link cart-tarj__quitar" data-tarj-quitar="' + esc(key) + '">Quitar</button></span>' +
       (qty > 1 ? '<small class="muted">Puedes poner un mensaje distinto en cada uno. Deja vacío el que no lleve.</small>' : "");
     for (var i = 0; i < qty; i++) {
       var t = (lista && lista[i]) || {}, msg = String(t.msg || "").slice(0, max);
@@ -2374,7 +2353,7 @@
           '<input class="field__input"' + attrs + ' data-campo-t="para" maxlength="40" value="' + esc(t.para || "") + '" placeholder="Para (ej. Mamá)" />' +
           '<input class="field__input"' + attrs + ' data-campo-t="de" maxlength="40" value="' + esc(t.de || "") + '" placeholder="De (ej. Juan)" />' +
         "</div>" +
-        '<textarea class="field__textarea"' + attrs + ' data-campo-t="msg" maxlength="' + max + '" rows="' + (max > 80 ? 3 : 2) + '" placeholder="Escribe el mensaje ❤ (máx. ' + max + ' letras)">' + esc(msg) + "</textarea>" +
+        '<textarea class="field__textarea"' + attrs + ' data-campo-t="msg" maxlength="' + max + '" rows="' + (max > 80 ? 3 : 2) + '" placeholder="Escribe el mensaje (máx. ' + max + ' letras)">' + esc(msg) + "</textarea>" +
         '<small class="muted cart-tarj__n" data-max="' + max + '">' + msg.length + "/" + max + "</small>" +
       "</div>";
     }
@@ -2556,7 +2535,7 @@
       var directo = window.Store && Store.normalizarWhatsapp && Store.normalizarWhatsapp(g.rest.whatsapp);
       gruposHTML +=
         '<div class="cart-group"><div class="cart-group__name">' +
-        esc(g.rest.nombre) + (directo ? ' <span class="cart-group__directo">📲 Le llega directo al restaurante</span>' : "") +
+        esc(g.rest.nombre) + (directo ? ' <span class="cart-group__directo">Le llega directo al restaurante</span>' : "") +
         "</div>" + lineas + "</div>";
     }
 
@@ -2594,8 +2573,8 @@
       '<div id="resumenTotales">' + resumenTotalesHTML(datosPrevios, atemporal) + "</div>" +
       (hayPorConfirmar()
         ? '<p class="cart-note">Algunos productos tienen precio a confirmar: te lo decimos por WhatsApp.</p>' : "") +
-      '<button type="button" class="btn-link cart-vaciar" data-vaciar-pedido>🗑️ Vaciar todo el pedido</button>' +
-      '<button class="btn btn--primary" type="button" data-bolsa-paso>Finalizar pedido →</button></section>' +
+      '<button type="button" class="btn-link cart-vaciar" data-vaciar-pedido>Vaciar todo el pedido</button>' +
+      '<button class="btn btn--primary" type="button" data-bolsa-paso>Finalizar pedido</button></section>' +
       '<form class="form" id="pedidoForm" novalidate' + (atemporal ? ' data-atemporal' : '') + '>' +
       (atemporal ? selectorAtemporalHTML() : '<div data-selector-entrega>' +
         '<p class="entrega-subtitulo">Elige cómo quieres recibir tu pedido</p><fieldset class="entrega-opciones"><legend class="sr-only">Entrega</legend>' +
@@ -2612,7 +2591,7 @@
         '<div class="entrega-direccion"><strong data-direccion-titulo>Dirección de entrega</strong><button type="button" data-paso-datos data-editar-direccion><span data-direccion-resumen></span><b>Editar</b></button></div>' +
         '<div class="entrega-cifras">' + (groups.length === 1 && groups[0].rest.tiempo ? '<div>' + iconoInicio("reloj") + '<span>Tiempo estimado<strong>' + esc(groups[0].rest.tiempo) + '</strong></span></div>' : '') +
         '<div>' + iconoInicio("envio") + '<span>Domicilio<strong data-costo-entrega></strong></span></div></div>' +
-        '<button type="button" class="btn" data-paso-datos>Continuar con el pedido →</button></div>') +
+        '<button type="button" class="btn" data-paso-datos>Continuar con el pedido</button></div>') +
         '<div data-datos-entrega hidden>' +
         '<h3 class="form__heading" data-modo-titulo>' + (modoEntrega === "regalo" ? "Tus datos (quien compra)" : "Datos de entrega") + "</h3>" +
         (!atemporal && c.nombre ? '<p class="form__hint form__hint--ok">✓ Revisa tus datos de entrega guardados.</p>' : "") +
@@ -2659,7 +2638,7 @@
           "</div>" +
           (atemporal ? mensajeAtemporalHTML(groups[0]) :
             '<div data-editor-regalo></div>' +
-            '<p class="form__hint">📲 Si no sabes la dirección exacta, escribe un punto de referencia (un negocio, una esquina). Le escribiremos por WhatsApp a quien recibe para confirmar. El pago y las dudas del pedido se hablan contigo.</p>') +
+            '<p class="form__hint">Si no sabes la dirección exacta, escribe un punto de referencia (un negocio, una esquina). Le escribiremos por WhatsApp a quien recibe para confirmar. El pago y las dudas del pedido se hablan contigo.</p>') +
         "</div>" +
         opcionesEntrega +
         (atemporal ? '' : '<div class="field" data-nota-entrega>' +
@@ -2669,8 +2648,8 @@
         '<div class="field">' +
           '<span class="field__label">Forma de pago</span>' +
           '<div class="pay">' +
-            '<label class="pay__option"><input type="radio" name="pago" value="Efectivo"' + (vPago !== "Transferencia" ? " checked" : "") + ' /> 💵 Efectivo</label>' +
-            '<label class="pay__option"><input type="radio" name="pago" value="Transferencia"' + (vPago === "Transferencia" ? " checked" : "") + ' /> 📲 Transferencia</label>' +
+            '<label class="pay__option"><input type="radio" name="pago" value="Efectivo"' + (vPago !== "Transferencia" ? " checked" : "") + ' /> Efectivo</label>' +
+            '<label class="pay__option"><input type="radio" name="pago" value="Transferencia"' + (vPago === "Transferencia" ? " checked" : "") + ' /> Transferencia</label>' +
           "</div>" +
           (atemporal ? '' : '<div class="cart-note cart-note--transferencia" id="datosTransferencia" hidden></div>') +
         "</div>" +
@@ -2678,7 +2657,7 @@
         (atemporal ? '<div class="cart-note cart-note--transferencia" id="datosTransferencia" hidden></div>' : '') +
         quienRespondeHTML(groups) +
         '<div class="actions">' +
-          '<button type="submit" class="btn-whatsapp" id="btnWhatsapp" disabled><span aria-hidden="true">🟢</span> Enviar pedido por WhatsApp</button>' +
+          '<button type="submit" class="btn-whatsapp" id="btnWhatsapp" disabled>Enviar pedido por WhatsApp</button>' +
           '<button type="button" class="btn-copy" data-copy>Copiar el pedido</button>' +
           '<p class="copy-msg copy-msg--falta" id="faltaInfo" role="status" aria-live="polite" hidden></p>' +
           '<p class="copy-msg" id="copyMsg" role="status" aria-live="polite"></p>' +
@@ -2712,7 +2691,7 @@
         var ok = !!telCol(valor);
         h.hidden = false;
         h.style.color = ok ? "" : "#f87171";
-        h.textContent = ok ? "✅ Celular colombiano" : "Escribe un celular colombiano de 10 dígitos que empiece por 3.";
+        h.textContent = ok ? "Celular colombiano" : "Escribe un celular colombiano de 10 dígitos que empiece por 3.";
       });
       var av = $("#faltaInfo");
       if (av) {
@@ -3281,7 +3260,7 @@
       // Desde la ventana del inicio: cerramos y avisamos.
       if (ok && caja.closest("#menuSheet")) {
         cerrarMenuVentana();
-        toast(MENUS[caja.getAttribute("data-tipo")].emoji + " Agregado a tu pedido ✓");
+        toast("Agregado a tu pedido");
       }
       return;
     }
@@ -3565,13 +3544,9 @@
     if (!items.length) items = productosDisponibles(r);
     return items.find(function (it) { return it.foto; }) || items[0];
   }
-  function fotoPlatoPortada(r, plato) {
-    if (plato.foto) return plato.foto;
-    return r.id === "zz-chicken-wings" && /^zz-al-/.test(plato.id) ? "assets/inicio/alitas.webp" : "";
-  }
   function fotoDeHoy(r, tipo) {
     var plato = platoDestacado(r, tipo);
-    return plato ? (tipo === "rapida" ? fotoPlatoPortada(r, plato) : plato.foto) : "";
+    return plato ? plato.foto : "";
   }
   function tarjetaDeHoy(r, tipo) {
     var plato = platoDestacado(r, tipo);
@@ -3581,25 +3556,33 @@
       'data-menu-detalle="' + esc(r.id) + '" data-tipo="' + tipo + '"';
     var precio = rapido ? plato.p : plato.precio;
     var etiqueta = rapido && tieneOpciones(plato) && precio ? 'Desde ' : '';
-    var foto = fotoPlatoPortada(r, plato) || r.logo;
+    var foto = plato.foto || r.logo;
     return '<button type="button" class="sg-plato" ' + destino + '><span class="sg-plato__foto">' +
       visualLocal(r, foto && fotoMiniatura(foto)) + '</span><span class="sg-plato__contenido"><small>' +
       esc(r.nombre) + '</small><strong>' + esc(plato.titulo || plato.n || MENUS[tipo]?.titulo || r.nombre) +
       '</strong><b class="sg-precio">' + etiqueta + esc(precioTxt(precio)) + '</b>' + estadoHTML(r, false) +
       '<span class="sg-ver">Ver ' + (rapido ? 'plato' : 'menú') + '</span></span></button>';
   }
+  // Los dos negocios que salen en el menú de la franja actual.
+  function localesDelMenu(tipo) {
+    return rotarPorDia(restaurantesDia(tipo)).filter(function (r) { return platoDestacado(r, tipo); })
+      .sort(function (a,b) {
+        // Primero los abiertos; entre ellos, los que tienen foto real del plato.
+        return Number(abiertoAhora(b)) - Number(abiertoAhora(a)) ||
+          Number(!!fotoDeHoy(b, tipo)) - Number(!!fotoDeHoy(a, tipo));
+      }).slice(0, 2);
+  }
+  // Para que "Recomendados" no repita el plato que el cliente acaba de ver arriba.
+  function saleEnElMenu(r, it) {
+    var tipo = franjaActual();
+    return localesDelMenu(tipo).some(function (x) { return x.id === r.id && platoDestacado(x, tipo) === it; });
+  }
   function renderMenuDia() {
     var tipo = franjaActual();
     var meta = franjas[tipo];
     $("#tituloDia").innerHTML = iconoInicio(meta.icono) + esc(meta.titulo);
     document.querySelectorAll("[data-franja]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.franja === tipo)); });
-    var lista = rotarPorDia(restaurantesDia(tipo)).filter(function (r) { return platoDestacado(r, tipo); })
-      .sort(function (a,b) {
-        // Primero los abiertos; entre ellos, los que tienen foto real del plato.
-        return Number(abiertoAhora(b)) - Number(abiertoAhora(a)) ||
-          Number(!!fotoDeHoy(b, tipo)) - Number(!!fotoDeHoy(a, tipo));
-      });
-    var html = lista.slice(0, 2).map(function (r) { return tarjetaDeHoy(r, tipo); }).join("");
+    var html = localesDelMenu(tipo).map(function (r) { return tarjetaDeHoy(r, tipo); }).join("");
     if (!html) {
       html = '<div class="sg-sin-menu"><span>' + (tipo === "rapida" ? "Por ahora no hay cartas de comidas rápidas en la vitrina." :
         "Los locales aún no han publicado " + (tipo === "almuerzo" ? "el corrientazo" : "el desayuno") + " de hoy.") +
@@ -3832,11 +3815,11 @@
       var destino = p.rest && findRest(p.rest);
       if (p.rest && !destino && _vitrinaOcultos[p.rest]) continue;  // promo de un negocio escondido por la vitrina
       var interior =
-        '<span class="promo__emoji" aria-hidden="true">' + esc(p.emoji || "✨") + "</span>" +
+        (p.emoji ? '<span class="promo__emoji" aria-hidden="true">' + esc(p.emoji) + "</span>" : "") +
         '<div class="promo__text">' +
           '<div class="promo__title">' + esc(p.titulo || "") + "</div>" +
           '<div class="promo__sub">' + esc(p.texto || "") + "</div>" +
-          (destino ? '<div class="promo__cta">Ver en ' + esc(destino.nombre) + " →</div>" : "") +
+          (destino ? '<div class="promo__cta">Ver en ' + esc(destino.nombre) + "</div>" : "") +
         "</div>";
       html += destino
         ? '<button type="button" class="promo promo--link" data-ir-rest="' + esc(destino.id) + '">' + interior + "</button>"
@@ -3865,7 +3848,7 @@
     if (lista.length < 2) { sec.hidden = true; cont.innerHTML = ""; return; }
     sec.hidden = false;
     cont.innerHTML = lista.map(function (x, i) {
-      var foto = fotoPlatoPortada(x.rest, x.item);
+      var foto = x.item.foto;
       var img = foto
         ? '<img class="pop__img" src="' + esc(fotoMiniatura(foto)) + '" alt="" loading="lazy" decoding="async" />'
         : imagenProductoSinFoto(x.rest, "pop__img");
@@ -3926,7 +3909,7 @@
     return '<div class="repetir">' +
         '<div class="repetir__txt"><strong>¿Lo mismo de la última vez?</strong>' +
           "<span>" + n + (n === 1 ? " producto" : " productos") + " · " + esc(fechaRelativa(u.fecha)) + "</span></div>" +
-        '<button type="button" class="btn-copy" data-repetir>🔁 Repetir pedido</button>' +
+        '<button type="button" class="btn-copy" data-repetir>Repetir pedido</button>' +
       "</div>";
   }
   // El aviso "¿Lo mismo de la última vez?" ya no sale en el inicio (se veía de más).
@@ -3968,7 +3951,7 @@
     if (vistaActual) { var y = window.scrollY; abrirCarta(vistaActual); window.scrollTo(0, y); }
     var nombresCerrados = Object.keys(cerrados);
     var txtCerrados = nombresCerrados.length ? nombresCerrados.join(", ") + (nombresCerrados.length === 1 ? " está cerrado" : " están cerrados") + " ahora" : "";
-    if (!agregados) { toast(txtCerrados ? txtCerrados + ". Intenta más tarde ⏰" : "Esos productos ya no están disponibles 😕", 4500); return; }
+    if (!agregados) { toast(txtCerrados ? txtCerrados + ". Intenta más tarde" : "Esos productos ya no están disponibles", 4500); return; }
     toast("Agregamos " + agregados + (agregados === 1 ? " producto" : " productos") +
       (faltan ? " (" + faltan + " ya no está disponible)" : "") + (empaquesOmitidos?" · Revisa empaques":"") + " ✓" + (txtCerrados ? " · " + txtCerrados : ""), txtCerrados ? 4500 : 2800);
     openSheet();
@@ -4047,7 +4030,7 @@
         return;
       }
       out.innerHTML = lineaDeTiempo(p) + (p.estado === "recibido" ? ayudaSinRespuestaHTML(codigo) : "") +
-        '<a class="btn-copy track-wa" href="' + esc(waAyuda) + '" target="_blank" rel="noopener">💬 Escribirnos por este pedido</a>';
+        '<a class="btn-copy track-wa" href="' + esc(waAyuda) + '" target="_blank" rel="noopener">Escribirnos por este pedido</a>';
       // Actualiza solo mientras el pedido sigue en curso.
       if (_trackTimer) clearInterval(_trackTimer);
       if (p.estado !== "entregado" && p.estado !== "cancelado") {
@@ -4103,9 +4086,9 @@
         (items.length ? '<details class="track-items"><summary>Ver productos (' + items.length + ")</summary><ul>" +
           items.map(function (x) {
             return "<li>" + esc(x.cantidad) + " × " + esc(x.plato) + ' <span class="muted">· ' + esc(x.restaurante) + "</span>" +
-              (x.nota ? '<br><span class="muted">✏️ ' + esc(x.nota) + "</span>" : "") +
+              (x.nota ? '<br><span class="muted">Nota: ' + esc(x.nota) + "</span>" : "") +
               (Array.isArray(x.tarjeta) ? x.tarjeta : x.tarjeta ? [x.tarjeta] : []).map(function (t) {
-                return t && t.msg ? '<br><span class="muted">💌 Mensaje' + (t.u ? " #" + esc(t.u) : "") + (t.para ? " para " + esc(t.para) : "") + ": “" + esc(t.msg) + "”</span>" : "";
+                return t && t.msg ? '<br><span class="muted">Mensaje' + (t.u ? " #" + esc(t.u) : "") + (t.para ? " para " + esc(t.para) : "") + ": “" + esc(t.msg) + "”</span>" : "";
               }).join("") + "</li>";
           }).join("") + "</ul>" +
           (p.total ? '<p class="track-total">Productos: <strong>' + esc(money(p.total)) + "</strong></p>" : "") +
@@ -4330,8 +4313,8 @@
   });
   window.addEventListener("appinstalled", function () {
     yaInstalada = true;
-    if (elInstalar) elInstalar.textContent = "✅ App instalada";
-    toast("¡Listo! Servicios Ghost quedó instalada 👻");
+    if (elInstalar) elInstalar.textContent = "App instalada";
+    toast("¡Listo! Servicios Ghost quedó instalada");
   });
   // El botón se muestra siempre que la app no esté ya instalada. Muchas veces
   // Chrome no ofrece el aviso automático (app ya instalada, navegador interno de
@@ -4340,7 +4323,7 @@
   // al tocarlo explicamos los pasos del teléfono o del computador.
   if (elInstalar) {
     elInstalar.hidden = false;
-    if (yaInstalada) elInstalar.textContent = "✅ App instalada";
+    if (yaInstalada) elInstalar.textContent = "App instalada";
   }
   function enNavegadorInterno() {
     return /FBAN|FBAV|FB_IAB|Instagram|Line\/|WhatsApp|Twitter|Snapchat|; wv\)/i.test(navigator.userAgent || "");
@@ -4350,7 +4333,7 @@
       return [
         "Estás dentro de WhatsApp, Instagram o Facebook, y esos navegadores no dejan instalar apps.",
         "Toca el menú ⋯ (arriba a la derecha) y elige “Abrir en el navegador” o “Abrir en Chrome”.",
-        "Ya en Chrome o Safari, toca otra vez “📲 Instalar la app” y sigue los pasos.",
+        "Ya en Chrome o Safari, toca otra vez “Instalar la app” y sigue los pasos.",
       ];
     }
     if (esIOS) {
@@ -4381,14 +4364,14 @@
     d.innerHTML = '<div class="sheet__backdrop" data-inst-close></div>' +
       '<div class="sheet__panel" role="dialog" aria-modal="true" aria-labelledby="instalarTitle">' +
         '<div class="sheet__head">' +
-          '<h2 class="sheet__title" id="instalarTitle">📲 Instalar la app</h2>' +
+          '<h2 class="sheet__title" id="instalarTitle">Instalar la app</h2>' +
           '<button type="button" class="icon-btn" data-inst-close aria-label="Cerrar">' +
             '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>' +
           "</button>" +
         "</div>" +
         '<div class="sheet__body" style="padding:16px">' +
           '<p style="margin-top:0">' + (yaInstalada
-            ? "✅ Ya estás usando la app instalada. Si quieres instalarla en otro teléfono, sigue estos pasos."
+            ? "Ya estás usando la app instalada. Si quieres instalarla en otro teléfono, sigue estos pasos."
             : "Así la app queda en tu pantalla de inicio y pides más rápido.") + "</p>" +
           '<ol class="instalar__pasos">' + pasosInstalar().map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("") + "</ol>" +
           '<p class="muted" style="font-size:.85rem">Si ya la tenías instalada, búscala en tu pantalla de inicio con el nombre <strong>Ghost</strong>.</p>' +
@@ -4596,7 +4579,7 @@
       el.setAttribute("role", "status");
       ancla.appendChild(el);
     }
-    var txt = String(v.mensaje || "").trim() || "✨ Muy pronto más negocios en Servicios Ghost";
+    var txt = String(v.mensaje || "").trim() || "Muy pronto más negocios en Servicios Ghost";
     el.innerHTML = '<span class="vitrina-aviso__txt">' + esc(txt) + "</span>";
   }
 
@@ -4616,7 +4599,7 @@
   // Respeta el orden de popularidad del panel y alterna locales en cada pasada.
   function seleccionarRecomendados(locales, populares) {
     var grupos = locales.map(function (r) {
-      var disponibles = productosDisponibles(r).filter(function (it) { return it.p > 0; });
+      var disponibles = productosDisponibles(r).filter(function (it) { return it.p > 0 && !saleEnElMenu(r, it); });
       var pedidos = populares.filter(function (p) { return p.rest === r.id; })
         .map(function (p) { return p.item; });
       var items = disponibles.map(function (it, i) {
@@ -4629,7 +4612,7 @@
     }).filter(function (items) { return items.length; });
     // Es una vitrina de fotos: si hay platos con foto real, solo se usan esos.
     var conFoto = grupos.map(function (items) {
-      return items.filter(function (x) { return fotoPlatoPortada(x.r, x.it); });
+      return items.filter(function (x) { return x.it.foto; });
     }).filter(function (items) { return items.length; });
     if (conFoto.length) grupos = conFoto;
     grupos = rotarPorDia(grupos);
@@ -4649,7 +4632,7 @@
     var grid = document.getElementById("gridRecomendados");
     var expandido = grid.classList.toggle("sg-home-expanded");
     masRecomendados.setAttribute("aria-expanded", String(expandido));
-    masRecomendados.textContent = expandido ? "Ver menos recomendaciones ↑" : "Ver más recomendaciones ↓";
+    masRecomendados.textContent = expandido ? "Ver menos recomendaciones" : "Ver más recomendaciones";
   });
   function renderRecomendados() {
     var sec = document.getElementById("recomendado");
@@ -4666,7 +4649,7 @@
     var tarjetas = [];
     lista.forEach(function (x) {
       var r = x.r, it = x.it;
-      var foto = fotoPlatoPortada(r, it);
+      var foto = it.foto;
       var imagen = foto
         ? '<img class="recomendado-card__foto" src="' + esc(fotoMiniatura(foto)) + '" alt="" loading="lazy" decoding="async" />'
         : imagenProductoSinFoto(r, "recomendado-card__ilustracion");

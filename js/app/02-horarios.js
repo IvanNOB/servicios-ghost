@@ -95,8 +95,8 @@
   // Menús del día: el desayuno y el almuerzo funcionan igual (se publican a
   // diario desde el panel → pestaña "Menú del día" y se ocultan solos al día siguiente).
   var MENUS = {
-    desayuno: { campo: "desayuno", titulo: "Desayuno del día", emoji: "🍳", nombre: "desayuno", plural: "Desayunos" },
-    almuerzo: { campo: "almuerzo", titulo: "Almuerzo del día", emoji: "🍲", nombre: "almuerzo", plural: "Almuerzos" },
+    desayuno: { campo: "desayuno", titulo: "Desayuno del día", nombre: "desayuno", plural: "Desayunos" },
+    almuerzo: { campo: "almuerzo", titulo: "Almuerzo del día", nombre: "almuerzo", plural: "Almuerzos" },
   };
   var TIPOS_MENU = ["desayuno", "almuerzo"];
 

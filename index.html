@@ -83,13 +83,15 @@
     }
   </script>
   <link rel="stylesheet" href="css/carga.min.css?v=a6c45146df">
-  <link rel="stylesheet" href="css/style.min.css?v=f3a0725c07">
-  <link rel="stylesheet" href="css/barra-dbarrio.min.css?v=e47eb5c013">
-  <link rel="stylesheet" href="css/distribucion.min.css?v=235510e91d">
+  <link rel="stylesheet" href="css/style.min.css?v=8da46d2b98">
+  <link rel="stylesheet" href="css/barra-dbarrio.min.css?v=3504d0a7f2">
+  <link rel="stylesheet" href="css/distribucion.min.css?v=cbc7462d5d">
   <link rel="stylesheet" href="css/estados.min.css?v=f18455c83b">
-  <link rel="stylesheet" href="css/portada.min.css?v=c237a9d55f">
-  <link rel="stylesheet" href="css/dorado.min.css?v=1643d2b162">
-  <link rel="stylesheet" href="css/escritorio.min.css?v=35116c458d" media="screen and (min-width: 1024px)">
+  <link rel="stylesheet" href="css/portada.min.css?v=3dbc17ff19">
+  <link rel="stylesheet" href="css/dorado.min.css?v=86d0112736">
+  <link rel="stylesheet" href="css/locales.min.css?v=55fcdc4300">
+  <link rel="stylesheet" href="css/platos.min.css?v=e0c86f21ef">
+  <link rel="stylesheet" href="css/escritorio.min.css?v=2ad5d3dae1" media="screen and (min-width: 1024px)">
   <link rel="stylesheet" href="css/checkout-atemporal.min.css?v=b0a2edd3ab">
   <link rel="stylesheet" href="css/ghost-chat.css">
   <script defer src="js/ghost-chat-integracion.js"></script>
@@ -98,12 +100,12 @@
 <div id="ghostLoading" role="status" aria-live="polite"><span class="gm-load-brand"><img src="assets/inicio/ghost.webp" alt="" width="104" height="90"><span>Servicios <b>Ghost</b></span></span><span class="gm-spinner" aria-hidden="true"></span><span class="gm-load-label">Preparando tu experiencia…</span><span class="gm-load-caption">Un momento, estamos conectando la tienda.</span></div>
 <section id="ghostMaintenance" role="status" aria-live="polite" hidden>
   <div class="gm-card"><img src="assets/inicio/ghost.webp" alt="Servicios Ghost" width="132" height="96"><span class="gm-brand">SERVICIOS <b>GHOST</b></span>
-    <span class="gm-kicker">✦ Actualización de la plataforma</span>
+    <span class="gm-kicker">Actualización de la plataforma</span>
     <h1 data-maint-title>Preparando Servicios Ghost</h1><p data-maint-message>Estamos comprobando la disponibilidad de la tienda.</p>
     <div class="gm-actions"><button type="button" data-maint-retry hidden>Volver a intentar</button><a class="gm-whatsapp" data-maint-whatsapp hidden href="https://wa.me/573214286626?text=Hola%20Servicios%20Ghost%2C%20quiero%20hacer%20un%20pedido." target="_blank" rel="noopener">Pedir por WhatsApp</a><a href="admin.html">Acceso de administradores y restaurantes</a></div>
     <small>Cartagena del Chairá · Servicios Ghost</small>
   </div></section>
-<div id="ghostMaintenancePreview" hidden>⚒ Vista de prueba · Mantenimiento activo · Pedidos reales deshabilitados <a href="admin.html">Volver al panel</a></div>
+<div id="ghostMaintenancePreview" hidden>Vista de prueba · Mantenimiento activo · Pedidos reales deshabilitados <a href="admin.html">Volver al panel</a></div>
   <svg class="sg-sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
     <symbol id="sg-inicio" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7M5 9v12h5v-7h4v7h5V9"/></symbol>
     <symbol id="sg-restaurantes" viewBox="0 0 24 24"><path d="M5 3v5a3 3 0 0 0 6 0V3M8 3v18M18 21v-8h-3c0-6 1.5-9 4-10v18"/></symbol>
@@ -184,7 +186,7 @@
           </div>
         </div>
         <section id="estadosLocales" aria-label="Novedades y locales" hidden>
-          <div class="sg-seccion"><div><h2>Estados</h2><p>Novedades de tus establecimientos favoritos</p></div><button type="button" class="sg-enlace" data-ver-estados>Ver todos →</button></div>
+          <div class="sg-seccion"><div><h2>Estados</h2><p>Novedades de tus establecimientos favoritos</p></div><button type="button" class="sg-enlace" data-ver-estados>Ver todos</button></div>
           <div id="estadosLista"></div><article id="ghStoryFeatured" hidden aria-label="Historia destacada"></article>
           <div id="estadoVisor" role="dialog" aria-modal="true" aria-labelledby="estadoLocal" hidden>
             <div id="estadoProgreso" class="estado-visor__progreso" aria-hidden="true"></div>
@@ -213,7 +215,7 @@
       </section>
       <section id="restaurantes" class="bloque bloque--compacto" aria-labelledby="tituloRestaurantes">
         <div class="bloque__head directorio__head">
-          <h2 class="bloque__title" id="tituloRestaurantes">Establecimientos</h2><button type="button" class="sg-enlace" data-destino="locales">Ver todos →</button>
+          <h2 class="bloque__title" id="tituloRestaurantes">Establecimientos</h2><button type="button" class="sg-enlace" data-destino="locales">Ver todos</button>
           <span class="locales__resumen" id="resumenAbiertos" hidden></span>
         </div>
         <p class="locales-subtitulo">Restaurantes disponibles en Servicios Ghost</p>
@@ -236,7 +238,7 @@
       <!-- ======================== LO MÁS PEDIDO ======================== -->
       <details open id="populares" class="bloque bloque--compacto populares-inicio" hidden data-portada>
         <summary><h2 class="bloque__title"><svg class="sg-icon" aria-hidden="true"><use href="#sg-estrella"/></svg>Lo más pedido</h2></summary>
-        <p class="sg-home-swipe">Desliza para descubrir los favoritos →</p>
+        <p class="sg-home-swipe">Desliza para descubrir los favoritos</p>
         <div class="pop-grid" id="gridPopulares"></div>
       </details>
 
@@ -251,7 +253,7 @@
         </div>
         <p class="recomendados__aviso" id="recomendadosAviso" hidden>Por ahora los locales están cerrados. Puedes mirar sus cartas y consultar cuándo abren.</p>
         <div class="recomendados-grid" id="gridRecomendados"></div>
-        <button type="button" class="sg-home-more" id="masRecomendados" aria-controls="gridRecomendados" aria-expanded="false" hidden>Ver más recomendaciones ↓</button>
+        <button type="button" class="sg-home-more" id="masRecomendados" aria-controls="gridRecomendados" aria-expanded="false" hidden>Ver más recomendaciones</button>
       </section>
 
       <div class="promos" id="promos" aria-label="Promociones" data-portada></div>
@@ -289,7 +291,7 @@
         <h2 class="cta__title">¿Tienes hambre?</h2>
         <p class="cta__text">Escríbenos y te llevamos tu pedido.</p>
         <a class="btn btn--dark" id="ctaWa" href="#" target="_blank" rel="noopener">Pedir por WhatsApp</a>
-        <button type="button" class="btn btn--ghost" id="btnInstalar" hidden>📲 Instalar la app</button>
+        <button type="button" class="btn btn--ghost" id="btnInstalar" hidden>Instalar la app</button>
       </section>
     </section>
 
@@ -315,7 +317,7 @@
       <span class="cart-bar__badge" id="cartBarCount">0</span>
       <span class="pedido-bar-nombre"><strong>Tu pedido</strong><span class="cart-bar__prod" id="cartBarProductos">0 productos</span></span>
     </span>
-    <span class="cart-bar__total" id="cartBarTotal"></span><span class="pedido-bar-cta">Ver pedido →</span>
+    <span class="cart-bar__total" id="cartBarTotal"></span><span class="pedido-bar-cta">Ver pedido</span>
   </button>
 
   <!-- ===================== HOJA INFERIOR (CARRITO) =================== -->
@@ -370,7 +372,7 @@
   <div class="fab" id="fab">
     <div class="fab__fondo" data-fab-cerrar hidden></div>
     <div class="fab__menu" id="fabMenu" role="menu" aria-label="¿Qué quieres hacer?" hidden></div>
-    <span class="fab__pista" id="fabPista" hidden>¡Tócame! 👻 Aquí está todo</span>
+    <span class="fab__pista" id="fabPista" hidden>¡Tócame! Aquí está todo</span>
     <button type="button" class="logo-flotante" id="fabBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="fabMenu" aria-label="Abrir menú: qué puedo hacer">
       <img src="assets/inicio/ghost.webp" width="64" height="47" alt="" onerror="this.style.display='none'" />
       <span class="fab__badge" id="fabBadge" hidden>0</span>
@@ -382,7 +384,7 @@
       <span class="footer__brand"><span class="gold">SERVICIOS</span> GHOST</span>
       <span class="footer__meta">Cartagena del Chairá · WhatsApp 321 428 6626</span>
       <nav class="footer__legal" aria-label="Información">
-        <a class="footer__link" href="#" data-track-open="">📦 Seguir mi pedido</a>
+        <a class="footer__link" href="#" data-track-open="">Seguir mi pedido</a>
         <a class="footer__link" href="restaurantes/">Restaurantes</a>
       </nav>
     </div>
@@ -393,13 +395,13 @@
        la tienda usa los restaurantes de respaldo de data.js. -->
   <script defer src="js/vendor/supabase-js.js?v=ee3be8de19"></script>
   <script defer src="js/comun.min.js?v=415fb2466f"></script>
-  <script defer src="js/data.min.js?v=44b9b65569"></script>
+  <script defer src="js/data.min.js?v=a81c42cf63"></script>
   <script defer src="js/supabase-config.js?v=35fd075a23"></script>
   <script defer src="js/logo.min.js?v=34ff431f94"></script>
   <script defer src="js/store.min.js?v=98f8a74e4b"></script>
   <script defer src="js/visitas.min.js?v=909d59daaf"></script>
   <script defer src="js/mantenimiento.min.js?v=40a1e1df1e"></script>
   <script defer src="js/negocios.min.js?v=a3251a7dbc"></script>
-  <script defer src="js/app.min.js?v=0b3831443c" onerror="document.documentElement.dataset.arranque='error'"></script>
+  <script defer src="js/app.min.js?v=ed06357cb5" onerror="document.documentElement.dataset.arranque='error'"></script>
 </body>
 </html>

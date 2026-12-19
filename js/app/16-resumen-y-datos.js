@@ -74,9 +74,9 @@
     el.hidden = false;
     if(hayPorConfirmar()){el.textContent="Hay productos con precio por confirmar. No transfieras hasta que el restaurante confirme el valor completo.";return;}
     el.innerHTML = lista.length
-      ? "🏦 <strong>Transfiere a:</strong><br>" + lista.map(function (x) {
+      ? "<strong>Transfiere a:</strong><br>" + lista.map(function (x) {
           var tel = telCol(x.texto);
-          var nequi = tel ? '<br><a href="https://pay.nequi.com/co/pagar/' + tel + '" class="btn-nequi" target="_blank" rel="noopener">💳 Pagar en Nequi</a>' : "";
+          var nequi = tel ? '<br><a href="https://pay.nequi.com/co/pagar/' + tel + '" class="btn-nequi" target="_blank" rel="noopener">Pagar en Nequi</a>' : "";
           return "• " + esc(x.nombre) + ": " + esc(x.texto).replace(/\n/g, "<br>") + nequi;
         }).join("<br>")
       : "El negocio te confirma por WhatsApp los datos para transferir.";

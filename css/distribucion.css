@@ -30,21 +30,6 @@
 .directorio__resultados {margin-bottom:20px}
 .directorio__resultados h2,#tituloCoincidencias {font-size:1.05rem;margin:0 0 10px;overflow-wrap:anywhere}
 #vistaInicio :is(#resultados,#gridRestaurantes,#almuerzos,#restaurantes) {scroll-margin-top:calc(var(--alto-header,64px) + 12px)}
-#gridRestaurantes .card {
-  display:flex;flex-direction:column;align-items:stretch;min-width:0;padding:0;
-  overflow:hidden;border:1px solid var(--border);border-radius:16px;background:var(--surface-2);
-}
-#gridRestaurantes .card:hover {border-color:#766536}
-#gridRestaurantes .card__cover {flex:none}
-#gridRestaurantes .card__body {flex:1;flex-direction:column;align-items:stretch;gap:5px}
-#gridRestaurantes .card__name {display:block;overflow-wrap:anywhere}
-#gridRestaurantes .card__info {white-space:normal}
-#gridRestaurantes .card__meta {display:contents}
-#gridRestaurantes .state {align-self:flex-start;background:none;padding:0;font-size:.84rem}
-#gridRestaurantes .card__ver {
-  order:1;margin-top:auto;display:grid;place-items:center;font-weight:750;font-size:.94rem;
-}
-#gridRestaurantes .card__promo {position:static;max-width:100%;background:none;box-shadow:none;padding:0;white-space:normal}
 #vistaInicio #estadosLocales {border-top:1px solid var(--border)}
 #vistaInicio.inicio--filtrado #estadosLocales {display:none}
 #vistaInicio #recomendado {border-top:1px solid var(--border)}
@@ -84,7 +69,6 @@ body:has(#vistaInicio:not([hidden])) .fab__menu {bottom:calc(64px + env(safe-are
 body:has(#vistaInicio:not([hidden])) :is(.fab__pista,.fab__badge) {display:none}
 @media(max-width:650px) {
   .recomendados-lista {grid-template-columns:minmax(0,1fr)}
-  #vistaInicio #gridRestaurantes {grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
   .recomendados-fotos .recomendado-card__accion {display:none}
 }
 @media(min-width:760px) {
@@ -92,9 +76,7 @@ body:has(#vistaInicio:not([hidden])) :is(.fab__pista,.fab__badge) {display:none}
 }
 #vistaCarta .carta-grupo.section {border-inline:0;border-radius:0;margin:0;border-bottom:0}
 #vistaCarta .carta-grupo:last-of-type {border-bottom:1px solid var(--border)}
-#vistaCarta .carta-grupo__titulo {align-items:center;padding-inline:4px}
-#vistaCarta .carta-grupo > .dishes {padding-inline:0}
-#vistaCarta .dish__info {line-height:1.45}
+#vistaCarta .carta-grupo__titulo {align-items:center}
 @media(max-width:600px){
  #vistaInicio .bloque__head--menu {align-items:flex-start;flex-direction:column}
  #vistaCarta .carta-nav {position:static}
@@ -121,56 +103,7 @@ body:has(#vistaInicio:not([hidden])) :is(.fab__pista,.fab__badge) {display:none}
 .opciones-tarjetas__opciones input:focus-visible + span {outline:2px solid #ffc579;outline-offset:2px}
 .opciones-tarjetas__opciones input:disabled + span {opacity:.62;cursor:default}
 .dishes .opciones-tarjetas [data-opc-add] {width:100%;min-height:44px;margin:0}
-
-/* Cada categoría presenta dos productos por fila. */
-#vistaCarta .carta-grupo > .dishes {
-  padding-block:4px 14px;
-}
-#vistaCarta .dishes > .dish:not(.vaso-dbarrio) {
-  min-width:0;
-  grid-template-columns:minmax(0,1fr);
-  grid-template-areas:"foto" "info" "pie";
-  grid-template-rows:auto 1fr auto;
-  align-content:start;
-  gap:9px;
-  padding:clamp(8px,1.8vw,13px);
-  border:1px solid var(--border);
-  border-radius:14px;
-  background:var(--surface);
-}
-#vistaCarta .dishes > .dish--opciones:not(.vaso-dbarrio) {
-  grid-template-areas:"foto" "info" "opc";
-}
-#vistaCarta .dishes .dish__foto {
-  width:100%;
-  height:auto;
-  aspect-ratio:4/3;
-  object-fit:cover;
-  object-position:center;
-  align-self:start;
-}
-#vistaCarta .dishes .dish__info {min-width:0;overflow-wrap:anywhere}
-#vistaCarta .dishes .dish__pie {
-  display:flex;
-  flex-wrap:wrap;
-  align-self:end;
-  gap:6px;
-}
-#vistaCarta .dishes .dish__action {max-width:100%}
-#vistaCarta .dishes .dish-opc {min-width:0;align-self:end}
-#vistaCarta .dish-opc :is(select,.dish-adic,.dish-opc__add) {width:100%;min-width:0;max-width:100%}
-#vistaCarta .dishes .dish-opc__add {min-height:44px;padding-inline:6px}
 #vistaCarta .dishes .opciones-tarjetas {padding:8px}
-
-/* Una categoría con un solo producto aprovecha ambas columnas. */
-#vistaCarta .dishes > .dish:nth-child(1 of .dish:not([hidden])):nth-last-child(1 of .dish:not([hidden])) {
-  grid-column:1/-1;
-}
-#vistaCarta .dishes > .dish--opciones.dish--foto:has(.opciones-tarjetas):nth-child(1 of .dish:not([hidden])):nth-last-child(1 of .dish:not([hidden])) {
-  grid-template-columns:clamp(60px,18vw,100px) minmax(0,1fr);
-  grid-template-areas:"foto info" "opc opc";
-  grid-template-rows:auto auto;
-}
 #vistaCarta .dishes .opciones-tarjetas__opciones {
   grid-template-columns:repeat(auto-fit,minmax(min(100%,62px),1fr));
 }
@@ -222,35 +155,3 @@ body:has(.carta-tamanos[open]) {overflow:hidden}
 #vistaCarta .dish--opciones-tarjetas > .opciones-tarjetas .opciones-tarjetas__opciones {gap:9px}
 #vistaCarta .dish--opciones-tarjetas > .opciones-tarjetas legend {margin-bottom:9px}
 #vistaCarta .dish--opciones-tarjetas > .opciones-tarjetas label > span {min-height:52px;padding:8px}
-
-
-/* Tarjetas horizontales: carta de productos Servicios Ghost. */
-#vistaCarta .dishes > .dish:not(.vaso-dbarrio):not(.dish--compacto) {
-  grid-template-columns:clamp(88px,29vw,144px) minmax(0,1fr);
-  grid-template-areas:"foto info" "foto pie";
-  grid-template-rows:auto auto;gap:8px 12px;
-  padding:12px;border:1px solid var(--border);border-radius:16px;
-  background:var(--surface);align-content:start;
-}
-#vistaCarta .dishes > .dish--opciones:not(.vaso-dbarrio):not(.dish--compacto) {
-  grid-template-areas:"foto info" "opc opc";
-}
-#vistaCarta .dishes > .dish:not(.vaso-dbarrio):not(.dish--compacto):focus-within {border-color:var(--primary)}
-#vistaCarta .dishes > .dish:not(.dish--compacto) > .dish__foto {
-  width:100%;height:auto;aspect-ratio:1;object-fit:cover;border-radius:12px;align-self:start;
-}
-#vistaCarta .dishes > .dish:not(.dish--compacto) .dish__name {font-size:1.05rem;line-height:1.25;font-weight:800}
-#vistaCarta .dishes > .dish:not(.dish--compacto) .dish__desc {font-size:.88rem;line-height:1.4}
-#vistaCarta .dishes > .dish:not(.dish--compacto) .dish__price {font-size:1.08rem;font-weight:800;color:var(--primary)}
-#vistaCarta .dishes > .dish:not(.dish--compacto) .dish__pie {display:flex;justify-content:space-between;align-items:center;gap:8px}
-#vistaCarta .dishes > .dish:not(.dish--compacto) .dish__action .add-btn,
-#vistaCarta .dishes > .dish:not(.dish--compacto) .dish-opc__add {width:auto;max-width:100%;min-height:44px;padding:8px 16px;border-radius:999px;font-size:.9rem;font-weight:800}
-#vistaCarta .dishes > .dish:not(.dish--compacto) > .dish-opc:not(.opciones-tarjetas) {display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-#vistaCarta .dishes > .dish:not(.dish--compacto) > .dish-opc:not(.opciones-tarjetas) .dish-opc__select {flex:1 1 130px;width:auto;min-height:44px;border-radius:12px}
-#vistaCarta .dishes > .dish:not(.dish--compacto) > .dish-opc:not(.opciones-tarjetas) .dish-opc__label {flex:0 0 100%}
-#vistaCarta .dishes > .dish:not(.dish--compacto) > .dish-opc:not(.opciones-tarjetas) .dish-opc__add {flex:0 0 auto;margin-left:auto}
-#vistaCarta .dishes > .dish:not(.dish--compacto) .dish__action .add-btn[data-add] {width:auto;padding-inline:16px}
-@media(min-width:850px){#vistaCarta .carta-grupo > .dishes {grid-template-columns:repeat(2,minmax(0,1fr))}}
-#vistaCarta .carta-grupo > .dishes:has(>.dish--compacto) {grid-template-columns:repeat(2,minmax(0,1fr))}
-#vistaCarta .dishes > .dish:not(.dish--compacto) .dish__action .add-btn[data-add] {font-size:0}
-#vistaCarta .dishes > .dish:not(.dish--compacto) .dish__action .add-btn[data-add]::after {content:"Agregar";font-size:.9rem}

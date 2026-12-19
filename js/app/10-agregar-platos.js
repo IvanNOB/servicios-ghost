@@ -90,7 +90,7 @@
       var empaque = cont.querySelector('[name="detalle-empaque"]:checked');
       if (empaque?.value) total += empaquesCheckout(r, it).find(function (p) { return p.id === empaque.value; })?.precio || 0;
       detalleProducto.querySelector(".detalle-precio strong").textContent = precioTxt(total);
-      btn.textContent = "Agregar al pedido · " + precioTxt(total * cantidad) + " →";
+      btn.textContent = "Agregar al pedido · " + precioTxt(total * cantidad);
     } else btn.textContent = "Agregar · " + (selectorTarjetas ? precioTxt(total) : money(total));
   }
   document.addEventListener("change", function (e) {

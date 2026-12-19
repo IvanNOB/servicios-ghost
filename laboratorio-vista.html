@@ -50,13 +50,15 @@
 
   
   <link rel="stylesheet" href="css/carga.css?v=15281491e2">
-  <link rel="stylesheet" href="css/style.css?v=f268fbef19">
-  <link rel="stylesheet" href="css/barra-dbarrio.css?v=4902628501">
-  <link rel="stylesheet" href="css/distribucion.css?v=8e844d7ae5">
+  <link rel="stylesheet" href="css/style.css?v=7392f4faed">
+  <link rel="stylesheet" href="css/barra-dbarrio.css?v=b2f9ae1db5">
+  <link rel="stylesheet" href="css/distribucion.css?v=bd81a065b0">
   <link rel="stylesheet" href="css/estados.css?v=c906fc7030">
-  <link rel="stylesheet" href="css/portada.css?v=b119e01ee7">
-  <link rel="stylesheet" href="css/dorado.css?v=11ff456d06">
-  <link rel="stylesheet" href="css/escritorio.css?v=c5d1f25baf" media="screen and (min-width: 1024px)">
+  <link rel="stylesheet" href="css/portada.css?v=f88fa48472">
+  <link rel="stylesheet" href="css/dorado.css?v=2818803f7c">
+  <link rel="stylesheet" href="css/locales.css?v=d06d96af7f">
+  <link rel="stylesheet" href="css/platos.css?v=e49cab4fab">
+  <link rel="stylesheet" href="css/escritorio.css?v=92f1fb606a" media="screen and (min-width: 1024px)">
   <link rel="stylesheet" href="css/checkout-atemporal.css?v=5b6663a15e">
 <link rel="stylesheet" href="css/laboratorio-vista.css?v=c75ea056ab">
 </head>
@@ -64,7 +66,7 @@
 <div id="ghostLoading" role="status" aria-live="polite"><span class="gm-load-brand"><img src="assets/inicio/ghost.webp" alt="" width="104" height="90"><span>Servicios <b>Ghost</b></span></span><span class="gm-spinner" aria-hidden="true"></span><span class="gm-load-label">Preparando tu experiencia…</span><span class="gm-load-caption">Un momento, estamos conectando la tienda.</span></div>
 <section id="ghostMaintenance" role="status" aria-live="polite" hidden>
   <div class="gm-card"><img src="assets/inicio/ghost.webp" alt="Servicios Ghost" width="132" height="96"><span class="gm-brand">SERVICIOS <b>GHOST</b></span>
-    <span class="gm-kicker">✦ Actualización de la plataforma</span>
+    <span class="gm-kicker">Actualización de la plataforma</span>
     <h1 data-maint-title>Preparando Servicios Ghost</h1><p data-maint-message>Estamos comprobando la disponibilidad de la tienda.</p>
     <div class="gm-actions"><button type="button" data-maint-retry hidden>Volver a intentar</button><a class="gm-whatsapp" data-maint-whatsapp hidden href="https://wa.me/573214286626?text=Hola%20Servicios%20Ghost%2C%20quiero%20hacer%20un%20pedido." target="_blank" rel="noopener">Pedir por WhatsApp</a><a href="admin.html">Acceso de administradores y restaurantes</a></div>
     <small>Cartagena del Chairá · Servicios Ghost</small>
@@ -150,7 +152,7 @@
           </div>
         </div>
         <section id="estadosLocales" aria-label="Novedades y locales" hidden>
-          <div class="sg-seccion"><div><h2>Estados</h2><p>Novedades de tus establecimientos favoritos</p></div><button type="button" class="sg-enlace" data-ver-estados>Ver todos →</button></div>
+          <div class="sg-seccion"><div><h2>Estados</h2><p>Novedades de tus establecimientos favoritos</p></div><button type="button" class="sg-enlace" data-ver-estados>Ver todos</button></div>
           <div id="estadosLista"></div><article id="ghStoryFeatured" hidden aria-label="Historia destacada"></article>
           <div id="estadoVisor" role="dialog" aria-modal="true" aria-labelledby="estadoLocal" hidden>
             <div id="estadoProgreso" class="estado-visor__progreso" aria-hidden="true"></div>
@@ -179,7 +181,7 @@
       </section>
       <section id="restaurantes" class="bloque bloque--compacto" aria-labelledby="tituloRestaurantes">
         <div class="bloque__head directorio__head">
-          <h2 class="bloque__title" id="tituloRestaurantes">Establecimientos</h2><button type="button" class="sg-enlace" data-destino="locales">Ver todos →</button>
+          <h2 class="bloque__title" id="tituloRestaurantes">Establecimientos</h2><button type="button" class="sg-enlace" data-destino="locales">Ver todos</button>
           <span class="locales__resumen" id="resumenAbiertos" hidden></span>
         </div>
         <p class="locales-subtitulo">Restaurantes disponibles en Servicios Ghost</p>
@@ -202,7 +204,7 @@
       <!-- ======================== LO MÁS PEDIDO ======================== -->
       <details open id="populares" class="bloque bloque--compacto populares-inicio" hidden data-portada>
         <summary><h2 class="bloque__title"><svg class="sg-icon" aria-hidden="true"><use href="#sg-estrella"/></svg>Lo más pedido</h2></summary>
-        <p class="sg-home-swipe">Desliza para descubrir los favoritos →</p>
+        <p class="sg-home-swipe">Desliza para descubrir los favoritos</p>
         <div class="pop-grid" id="gridPopulares"></div>
       </details>
 
@@ -217,7 +219,7 @@
         </div>
         <p class="recomendados__aviso" id="recomendadosAviso" hidden>Por ahora los locales están cerrados. Puedes mirar sus cartas y consultar cuándo abren.</p>
         <div class="recomendados-grid" id="gridRecomendados"></div>
-        <button type="button" class="sg-home-more" id="masRecomendados" aria-controls="gridRecomendados" aria-expanded="false" hidden>Ver más recomendaciones ↓</button>
+        <button type="button" class="sg-home-more" id="masRecomendados" aria-controls="gridRecomendados" aria-expanded="false" hidden>Ver más recomendaciones</button>
       </section>
 
       <div class="promos" id="promos" aria-label="Promociones" data-portada></div>
@@ -255,7 +257,7 @@
         <h2 class="cta__title">¿Tienes hambre?</h2>
         <p class="cta__text">Escríbenos y te llevamos tu pedido.</p>
         <a class="btn btn--dark" id="ctaWa" href="#" target="_blank" rel="noopener">Pedir por WhatsApp</a>
-        <button type="button" class="btn btn--ghost" id="btnInstalar" hidden>📲 Instalar la app</button>
+        <button type="button" class="btn btn--ghost" id="btnInstalar" hidden>Instalar la app</button>
       </section>
     </section>
 
@@ -281,7 +283,7 @@
       <span class="cart-bar__badge" id="cartBarCount">0</span>
       <span class="pedido-bar-nombre"><strong>Tu pedido</strong><span class="cart-bar__prod" id="cartBarProductos">0 productos</span></span>
     </span>
-    <span class="cart-bar__total" id="cartBarTotal"></span><span class="pedido-bar-cta">Ver pedido →</span>
+    <span class="cart-bar__total" id="cartBarTotal"></span><span class="pedido-bar-cta">Ver pedido</span>
   </button>
 
   <!-- ===================== HOJA INFERIOR (CARRITO) =================== -->
@@ -336,7 +338,7 @@
   <div class="fab" id="fab">
     <div class="fab__fondo" data-fab-cerrar hidden></div>
     <div class="fab__menu" id="fabMenu" role="menu" aria-label="¿Qué quieres hacer?" hidden></div>
-    <span class="fab__pista" id="fabPista" hidden>¡Tócame! 👻 Aquí está todo</span>
+    <span class="fab__pista" id="fabPista" hidden>¡Tócame! Aquí está todo</span>
     <button type="button" class="logo-flotante" id="fabBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="fabMenu" aria-label="Abrir menú: qué puedo hacer">
       <img src="assets/inicio/ghost.webp" width="64" height="47" alt="" />
       <span class="fab__badge" id="fabBadge" hidden>0</span>
@@ -348,18 +350,18 @@
       <span class="footer__brand"><span class="gold">SERVICIOS</span> GHOST</span>
       <span class="footer__meta">Cartagena del Chairá · WhatsApp 321 428 6626</span>
       <nav class="footer__legal" aria-label="Información">
-        <a class="footer__link" href="#" data-track-open="">📦 Seguir mi pedido</a>
+        <a class="footer__link" href="#" data-track-open="">Seguir mi pedido</a>
         <a class="footer__link" href="restaurantes/">Restaurantes</a>
       </nav>
     </div>
   </footer>
 
-<script defer src="js/data.js?v=b7a5901c5a"></script>
+<script defer src="js/data.js?v=5824380156"></script>
 <script defer src="js/comun.js?v=fe9a97f626"></script>
 <script defer src="js/logo.js?v=611c6884f9"></script>
 <script defer src="js/store.js?v=464ad7f274"></script>
 <script defer src="js/laboratorio-vista.js?v=d9ae1df67a"></script>
 <script defer src="js/negocios.js?v=9e6f77e280"></script>
-<script defer src="js/laboratorio-app.js?v=0d45a183ed"></script>
+<script defer src="js/laboratorio-app.js?v=a10f85cfc1"></script>
 </body>
 </html>

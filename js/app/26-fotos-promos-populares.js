@@ -40,11 +40,11 @@
       var destino = p.rest && findRest(p.rest);
       if (p.rest && !destino && _vitrinaOcultos[p.rest]) continue;  // promo de un negocio escondido por la vitrina
       var interior =
-        '<span class="promo__emoji" aria-hidden="true">' + esc(p.emoji || "✨") + "</span>" +
+        (p.emoji ? '<span class="promo__emoji" aria-hidden="true">' + esc(p.emoji) + "</span>" : "") +
         '<div class="promo__text">' +
           '<div class="promo__title">' + esc(p.titulo || "") + "</div>" +
           '<div class="promo__sub">' + esc(p.texto || "") + "</div>" +
-          (destino ? '<div class="promo__cta">Ver en ' + esc(destino.nombre) + " →</div>" : "") +
+          (destino ? '<div class="promo__cta">Ver en ' + esc(destino.nombre) + "</div>" : "") +
         "</div>";
       html += destino
         ? '<button type="button" class="promo promo--link" data-ir-rest="' + esc(destino.id) + '">' + interior + "</button>"
@@ -73,7 +73,7 @@
     if (lista.length < 2) { sec.hidden = true; cont.innerHTML = ""; return; }
     sec.hidden = false;
     cont.innerHTML = lista.map(function (x, i) {
-      var foto = fotoPlatoPortada(x.rest, x.item);
+      var foto = x.item.foto;
       var img = foto
         ? '<img class="pop__img" src="' + esc(fotoMiniatura(foto)) + '" alt="" loading="lazy" decoding="async" />'
         : imagenProductoSinFoto(x.rest, "pop__img");

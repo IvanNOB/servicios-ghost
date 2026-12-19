@@ -49,7 +49,7 @@
       var directo = window.Store && Store.normalizarWhatsapp && Store.normalizarWhatsapp(g.rest.whatsapp);
       gruposHTML +=
         '<div class="cart-group"><div class="cart-group__name">' +
-        esc(g.rest.nombre) + (directo ? ' <span class="cart-group__directo">📲 Le llega directo al restaurante</span>' : "") +
+        esc(g.rest.nombre) + (directo ? ' <span class="cart-group__directo">Le llega directo al restaurante</span>' : "") +
         "</div>" + lineas + "</div>";
     }
 
@@ -87,8 +87,8 @@
       '<div id="resumenTotales">' + resumenTotalesHTML(datosPrevios, atemporal) + "</div>" +
       (hayPorConfirmar()
         ? '<p class="cart-note">Algunos productos tienen precio a confirmar: te lo decimos por WhatsApp.</p>' : "") +
-      '<button type="button" class="btn-link cart-vaciar" data-vaciar-pedido>🗑️ Vaciar todo el pedido</button>' +
-      '<button class="btn btn--primary" type="button" data-bolsa-paso>Finalizar pedido →</button></section>' +
+      '<button type="button" class="btn-link cart-vaciar" data-vaciar-pedido>Vaciar todo el pedido</button>' +
+      '<button class="btn btn--primary" type="button" data-bolsa-paso>Finalizar pedido</button></section>' +
       '<form class="form" id="pedidoForm" novalidate' + (atemporal ? ' data-atemporal' : '') + '>' +
       (atemporal ? selectorAtemporalHTML() : '<div data-selector-entrega>' +
         '<p class="entrega-subtitulo">Elige cómo quieres recibir tu pedido</p><fieldset class="entrega-opciones"><legend class="sr-only">Entrega</legend>' +
@@ -105,7 +105,7 @@
         '<div class="entrega-direccion"><strong data-direccion-titulo>Dirección de entrega</strong><button type="button" data-paso-datos data-editar-direccion><span data-direccion-resumen></span><b>Editar</b></button></div>' +
         '<div class="entrega-cifras">' + (groups.length === 1 && groups[0].rest.tiempo ? '<div>' + iconoInicio("reloj") + '<span>Tiempo estimado<strong>' + esc(groups[0].rest.tiempo) + '</strong></span></div>' : '') +
         '<div>' + iconoInicio("envio") + '<span>Domicilio<strong data-costo-entrega></strong></span></div></div>' +
-        '<button type="button" class="btn" data-paso-datos>Continuar con el pedido →</button></div>') +
+        '<button type="button" class="btn" data-paso-datos>Continuar con el pedido</button></div>') +
         '<div data-datos-entrega hidden>' +
         '<h3 class="form__heading" data-modo-titulo>' + (modoEntrega === "regalo" ? "Tus datos (quien compra)" : "Datos de entrega") + "</h3>" +
         (!atemporal && c.nombre ? '<p class="form__hint form__hint--ok">✓ Revisa tus datos de entrega guardados.</p>' : "") +
@@ -152,7 +152,7 @@
           "</div>" +
           (atemporal ? mensajeAtemporalHTML(groups[0]) :
             '<div data-editor-regalo></div>' +
-            '<p class="form__hint">📲 Si no sabes la dirección exacta, escribe un punto de referencia (un negocio, una esquina). Le escribiremos por WhatsApp a quien recibe para confirmar. El pago y las dudas del pedido se hablan contigo.</p>') +
+            '<p class="form__hint">Si no sabes la dirección exacta, escribe un punto de referencia (un negocio, una esquina). Le escribiremos por WhatsApp a quien recibe para confirmar. El pago y las dudas del pedido se hablan contigo.</p>') +
         "</div>" +
         opcionesEntrega +
         (atemporal ? '' : '<div class="field" data-nota-entrega>' +
@@ -162,8 +162,8 @@
         '<div class="field">' +
           '<span class="field__label">Forma de pago</span>' +
           '<div class="pay">' +
-            '<label class="pay__option"><input type="radio" name="pago" value="Efectivo"' + (vPago !== "Transferencia" ? " checked" : "") + ' /> 💵 Efectivo</label>' +
-            '<label class="pay__option"><input type="radio" name="pago" value="Transferencia"' + (vPago === "Transferencia" ? " checked" : "") + ' /> 📲 Transferencia</label>' +
+            '<label class="pay__option"><input type="radio" name="pago" value="Efectivo"' + (vPago !== "Transferencia" ? " checked" : "") + ' /> Efectivo</label>' +
+            '<label class="pay__option"><input type="radio" name="pago" value="Transferencia"' + (vPago === "Transferencia" ? " checked" : "") + ' /> Transferencia</label>' +
           "</div>" +
           (atemporal ? '' : '<div class="cart-note cart-note--transferencia" id="datosTransferencia" hidden></div>') +
         "</div>" +
@@ -171,7 +171,7 @@
         (atemporal ? '<div class="cart-note cart-note--transferencia" id="datosTransferencia" hidden></div>' : '') +
         quienRespondeHTML(groups) +
         '<div class="actions">' +
-          '<button type="submit" class="btn-whatsapp" id="btnWhatsapp" disabled><span aria-hidden="true">🟢</span> Enviar pedido por WhatsApp</button>' +
+          '<button type="submit" class="btn-whatsapp" id="btnWhatsapp" disabled>Enviar pedido por WhatsApp</button>' +
           '<button type="button" class="btn-copy" data-copy>Copiar el pedido</button>' +
           '<p class="copy-msg copy-msg--falta" id="faltaInfo" role="status" aria-live="polite" hidden></p>' +
           '<p class="copy-msg" id="copyMsg" role="status" aria-live="polite"></p>' +

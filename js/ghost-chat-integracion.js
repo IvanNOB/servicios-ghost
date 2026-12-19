@@ -10,7 +10,7 @@
   const make=(tag,cls,label)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(label)n.textContent=label;return n;};
   function badge() {
     if(!launch)return;
-    const label=isAdmin?(mode==="supervision"?"Supervisión Ghost Chat":"Mensajes"):"💬 Hablar con el restaurante";
+    const label=isAdmin?(mode==="supervision"?"Supervisión Ghost Chat":"Mensajes"):"Hablar con el restaurante";
     launch.replaceChildren();if(!isAdmin){const ns="http://www.w3.org/2000/svg",svg=document.createElementNS(ns,"svg"),p=document.createElementNS(ns,"path");svg.setAttribute("viewBox","0 0 24 24");svg.setAttribute("class","gc-svg");svg.setAttribute("fill","none");svg.setAttribute("stroke","currentColor");svg.setAttribute("stroke-width","1.8");svg.setAttribute("aria-hidden","true");p.setAttribute("d","M20 11a8 8 0 0 1-8 8 9 9 0 0 1-3-.5L4 20l1-4a8 8 0 1 1 15-5ZM8 11h1m3 0h1m3 0h1");svg.append(p);launch.append(svg,make("span","","Hablar con el restaurante"+(unread?" ("+unread+")":"")));}else launch.textContent=label+(unread?" ("+unread+")":"");
   }
   function tell() {

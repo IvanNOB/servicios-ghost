@@ -3,7 +3,7 @@
   // cuando el pedido es un regalo; en consumo personal queda solo la nota.
   function tarjetasHTML(key, qty, max, lista, regalo) {
     var html = '<div class="cart-tarj"' + (lista ? "" : " hidden") + ">" +
-      '<span class="cart-tarj__tit">💌 Mensaje en vaso o tarjeta <button type="button" class="btn-link cart-tarj__quitar" data-tarj-quitar="' + esc(key) + '">Quitar</button></span>' +
+      '<span class="cart-tarj__tit">Mensaje en vaso o tarjeta <button type="button" class="btn-link cart-tarj__quitar" data-tarj-quitar="' + esc(key) + '">Quitar</button></span>' +
       (qty > 1 ? '<small class="muted">Puedes poner un mensaje distinto en cada uno. Deja vacío el que no lleve.</small>' : "");
     for (var i = 0; i < qty; i++) {
       var t = (lista && lista[i]) || {}, msg = String(t.msg || "").slice(0, max);
@@ -14,7 +14,7 @@
           '<input class="field__input"' + attrs + ' data-campo-t="para" maxlength="40" value="' + esc(t.para || "") + '" placeholder="Para (ej. Mamá)" />' +
           '<input class="field__input"' + attrs + ' data-campo-t="de" maxlength="40" value="' + esc(t.de || "") + '" placeholder="De (ej. Juan)" />' +
         "</div>" +
-        '<textarea class="field__textarea"' + attrs + ' data-campo-t="msg" maxlength="' + max + '" rows="' + (max > 80 ? 3 : 2) + '" placeholder="Escribe el mensaje ❤ (máx. ' + max + ' letras)">' + esc(msg) + "</textarea>" +
+        '<textarea class="field__textarea"' + attrs + ' data-campo-t="msg" maxlength="' + max + '" rows="' + (max > 80 ? 3 : 2) + '" placeholder="Escribe el mensaje (máx. ' + max + ' letras)">' + esc(msg) + "</textarea>" +
         '<small class="muted cart-tarj__n" data-max="' + max + '">' + msg.length + "/" + max + "</small>" +
       "</div>";
     }

@@ -87,7 +87,7 @@
         '</div><div><b>Método de pago</b>' + esc(datos.pago) + '</div></div>' +
         (botones ? '<div class="confirm__wa">' + botones + '</div>' : '') +
         '<div class="confirm-acciones"><button type="button" class="btn-copy" data-compartir-pedido="' + esc(codigo) + '">Compartir pedido</button>' +
-        '<button type="button" class="btn-copy" data-track-open="' + esc(codigo) + '">Seguir mi pedido →</button></div>' +
+        '<button type="button" class="btn-copy" data-track-open="' + esc(codigo) + '">Seguir mi pedido</button></div>' +
         '<button type="button" class="btn confirm-inicio" data-confirm-inicio>Volver al inicio</button>' +
       '</div>';
     elSheetBody.scrollTop = 0;
@@ -105,10 +105,10 @@
   function avisosCerrados(groups) {
     var cerrados = groups.filter(function (g) { return !abiertoAhora(g.rest); });
     var dudosos = groups.filter(function (g) { return estadoApertura(g.rest).porConfirmar; });
-    var duda = dudosos.length ? '<p class="cart-note">🕒 ' + esc(dudosos.map(function (g) { return g.rest.nombre; }).join(", ")) +
+    var duda = dudosos.length ? '<p class="cart-note">' + esc(dudosos.map(function (g) { return g.rest.nombre; }).join(", ")) +
       ": horario por confirmar. Te responden por WhatsApp si están atendiendo. No transfieras antes de esa respuesta.</p>" : "";
     if (!cerrados.length) return duda;
-    return '<p class="cart-warn">⏰ ' + esc(cerrados.map(function (g) { return g.rest.nombre; }).join(", ")) +
+    return '<p class="cart-warn">' + esc(cerrados.map(function (g) { return g.rest.nombre; }).join(", ")) +
       (cerrados.length === 1 ? " está cerrado" : " están cerrados") +
       " en este momento. Guardamos tu pedido aquí para que lo envíes cuando abra.</p>" + duda;
   }

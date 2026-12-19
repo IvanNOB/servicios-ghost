@@ -54,13 +54,13 @@
       '<div class="almuerzo' + (enVentana ? " almuerzo--ventana" : "") + '" data-menu-box data-rest="' + esc(r.id) + '" data-tipo="' + tipo + '">' +
         (a.foto ? '<img class="almuerzo__foto" src="' + esc(a.foto) + '" alt="' + esc(a.titulo || M.titulo) + '" loading="lazy" decoding="async" data-foto-ver data-foto-titulo="' + esc(a.titulo || M.titulo) + '" />' : "") +
         '<div class="almuerzo__head">' +
-          '<h3 class="section__title">' + M.emoji + " " + esc(a.titulo || M.titulo) + "</h3>" +
+          '<h3 class="section__title">' + esc(a.titulo || M.titulo) + "</h3>" +
           (a.precio ? '<span class="almuerzo__precio">' + esc(money(a.precio)) + "</span>" : "") +
         "</div>" +
         (enVentana ? '<p class="muted almuerzo__rest">' + esc(r.nombre) + " · " + estadoHTML(r) + "</p>" : "") +
         (a.desc ? '<p class="almuerzo__desc">' + esc(a.desc) + "</p>" : "") +
         (grupos.some(function (g) { return !grupoMenuObligatorio(g); })
-          ? '<p class="almuerzo__nota">💡 ¿No quieres algo? Déjalo sin marcar y no te lo llevamos.</p>' : "") +
+          ? '<p class="almuerzo__nota">¿No quieres algo? Déjalo sin marcar y no te lo llevamos.</p>' : "") +
         gruposHTML +
         '<div class="sg-menu-total"><span>Total <strong data-menu-total>' + esc(precioTxt(a.precio)) + '</strong></span>' +
         '<button type="button" class="add-btn almuerzo__btn" data-menu-add' + (abierto ? "" : " disabled") + ">" +
@@ -184,7 +184,7 @@
     if (!r || !elMenuSheet || !menuVigente(r, tipo)) { if (r) abrirCarta(restId); return; }
     document.getElementById("menuTitle").textContent = tipo === "almuerzo" ? "Arma tu corrientazo" : "Arma tu desayuno";
     elMenuBody.innerHTML = menuHTML(r, tipo, true) +
-      '<button type="button" class="btn-link menu-ver-carta" data-menu-carta="' + esc(r.id) + '">Ver la carta completa de ' + esc(r.nombre) + " →</button>";
+      '<button type="button" class="btn-link menu-ver-carta" data-menu-carta="' + esc(r.id) + '">Ver la carta completa de ' + esc(r.nombre) + "</button>";
     elMenuSheet.hidden = false;
     document.body.classList.add("no-scroll");
     elMenuBody.scrollTop = 0;

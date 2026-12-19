@@ -24,21 +24,21 @@
     var filtrosCarta = r.id === "granizados-dbarrio" ? "" : '<h2 class="carta-categorias">Categorías</h2><p class="carta-ayuda">Explora nuestro menú</p>' +
       '<nav class="carta-chips" aria-label="Categorías de la carta">' + categorias.map(function (cat) {
         return '<button type="button" class="chip" data-categoria-carta="' + cat.id + '" aria-pressed="' +
-          (cat.id === _buscaCarta.categoria) + '">' + iconoCategoriaCarta(cat.nombre) + esc(cat.nombre) + '</button>';
+          (cat.id === _buscaCarta.categoria) + '">' + esc(cat.nombre) + '</button>';
       }).join("") + '</nav>';
     var secciones = "";
     for (var s = 0; s < r.carta.length; s++) {
       var sec = r.carta[s];
       var abierto = abiertos ? abiertos.includes("sec-" + s) : true;
       var platos = "";
-      var itemsSeccion = ordenarConFotoPrimero(r, sec.items);
+      var itemsSeccion = ordenarConFotoPrimero(sec.items);
       for (var i = 0; i < itemsSeccion.length; i++) {
-        platos += dishHTML(r, itemsSeccion[i], sec.sec, s === 0 && i < 2 ? "eager" : "lazy");
+        platos += dishHTML(r, itemsSeccion[i], s === 0 && i < 2 ? "eager" : "lazy");
       }
       secciones +=
         '<details class="section carta-grupo" id="sec-' + s + '" data-sec="' + s + '"' + (abierto ? " open" : "") + '>' +
           '<summary class="section__title carta-grupo__titulo">' +
-            iconoCategoriaCarta(sec.sec) + '<span class="carta-grupo__nombre">' + esc(sec.sec) + '</span>' +
+            '<span class="carta-grupo__nombre">' + esc(sec.sec) + '</span>' +
           '</summary><div class="dishes">' + platos + '</div>' +
         '</details>';
     }
@@ -52,10 +52,10 @@
 
     elVistaCarta.innerHTML =
       (r.visible === false && !MODO_PANEL
-        ? '<div class="previa-aviso">👁️ <strong>Vista previa.</strong> Este negocio aún no está publicado: los clientes no lo ven en la tienda. Se publica desde el panel.</div>'
+        ? '<div class="previa-aviso"><strong>Vista previa.</strong> Este negocio aún no está publicado: los clientes no lo ven en la tienda. Se publica desde el panel.</div>'
         : "") +
       (MODO_PANEL
-        ? '<div class="panel-aviso"><span>👁️ <strong>Vista previa de tu negocio.</strong> ' +
+        ? '<div class="panel-aviso"><span><strong>Vista previa de tu negocio.</strong> ' +
             (r.visible === false ? "Aún no está publicado: tus clientes todavía no lo ven. Se publica desde tu panel." : "Así lo ven tus clientes.") + "</span>" +
             '<button type="button" class="btn-primary-sm" data-volver-panel>← Volver a mi panel</button></div>'
         : "") +
@@ -64,14 +64,14 @@
         "<div>" +
           '<h1 class="rest-head__name">' + esc(r.nombre) + "</h1>" + botonFavorito(r) +
           (r.cat || r.desc ? '<p class="rest-head__desc">' + esc(r.cat || r.desc) + "</p>" : "") +
-          '<div class="rest-head__meta"><span>⏱ ' + esc(r.tiempo) + "</span>" +
-            (domicilioVisible() ? '<span class="rest-head__domicilio">🛵 ' + esc(domicilioVisible()) + "</span>" : "") +
+          '<div class="rest-head__meta"><span>' + esc(r.tiempo) + "</span>" +
+            (domicilioVisible() ? '<span class="rest-head__domicilio">' + esc(domicilioVisible()) + "</span>" : "") +
             estadoHTML(r) +
             (r.visible === false ? "" : '<button type="button" class="btn-link" data-compartir="' + esc(r.id) + '">Compartir</button>') +
           "</div>" +
         "</div>" +
       "</div>" +
-      (promoVigente(r) ? '<div class="promo-carta">🔥 <strong>' + esc(r.promo.texto) + "</strong>" + (r.promo.hasta ? ' <span class="muted">· hasta el ' + esc(r.promo.hasta.slice(8, 10) + "/" + r.promo.hasta.slice(5, 7)) + "</span>" : "") + "</div>" : "") +
+      (promoVigente(r) ? '<div class="promo-carta"><strong>' + esc(r.promo.texto) + "</strong>" + (r.promo.hasta ? ' <span class="muted">· hasta el ' + esc(r.promo.hasta.slice(8, 10) + "/" + r.promo.hasta.slice(5, 7)) + "</span>" : "") + "</div>" : "") +
       (r.id === "granizados-dbarrio" ? '<figure class="gd-anuncio"><img src="assets/granizados-dbarrio/afiche-960.webp" srcset="assets/granizados-dbarrio/afiche-900.webp 900w, assets/granizados-dbarrio/afiche-960.webp 960w" sizes="(max-width: 1240px) 100vw, 960px" width="960" height="1051" alt="Afiche de Granizados D’Barrio: 8 oz $10.000, 12 oz $13.000 y 16 oz $17.000. Con licor: Ahy Mango (tequila), Terros de Barrio (vodka), Beso Negro, Frutos Rojos (tequila), Smirnoff de Lulo, Cremoso (ron viejo de Caldas) y Flow de Barrio (aguardiente amarillo). Sin licor: Fresa Maracuyá, Mango Biche y Mora Azul." loading="eager" decoding="async"></figure>' : "") +
       (r.id === "granizados-dbarrio" ? "" : especialAtemporalCarta(r)) +
       (r.id === "granizados-dbarrio" ? "" : almuerzoBloque) + (secciones ? filtrosCarta : "") +
@@ -86,18 +86,6 @@
 
   /* ---------------- Carta: buscador e índice de secciones ---------------- */
   var _buscaCarta = { rest: null, q: "", abiertos: null };
-
-  function iconoCategoriaCarta(nombre) {
-    var categoria = norm(nombre);
-    var trazos = /helad|postre|maltead/.test(categoria)
-      ? '<path d="m7 13 5 9 5-9M7 14a3 3 0 0 1-2-5 6 6 0 0 1 12 0 3 3 0 0 1 0 5c-1 1-3 1-5 0-2 1-4 1-5 0Z"/>'
-      : /bebida|limonada|graniz|jugo/.test(categoria)
-      ? '<path d="M5 7h14l-2 14H7L5 7Zm8 0 2-5h4M4 7h16"/>'
-      : /oblea|waffle/.test(categoria)
-      ? '<ellipse cx="12" cy="12" rx="9" ry="6"/><path d="m8 9 7 6m-3-7 6 5M7 13l6-5m-1 8 6-5"/>'
-      : '<path d="M3 15a9 9 0 0 1 18 0M2 15h20l-2 4H4l-2-4Z"/><path d="M12 6V4"/>';
-    return '<svg class="carta-grupo__icono" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + trazos + '</svg>';
-  }
 
   // "granizado" también encuentra "granizada" y "granizados".
   function raices(t) {

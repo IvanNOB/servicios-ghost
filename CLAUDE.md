@@ -40,6 +40,10 @@ Agrega una prueba en `tests/` para cada comportamiento nuevo.
 - Máximo 2 platos por negocio en "Lo más pedido".
 - Estilos: no repitas un selector en otro archivo; cambia el que ya existe.
   Los colores salen de las variables de `css/style.css` y `css/dorado.css`.
+- Cómo se ve un plato se cambia solo en `css/platos.css`; un restaurante de la portada, solo en
+  `css/locales.css`. Las fotos de la carta miden siempre lo mismo.
+- Sin adornos de relleno: nada de emojis ni flechas en botones y títulos, ni el mismo ícono repetido.
+  Plato sin foto = solo texto. El mensaje de WhatsApp sí conserva sus emojis.
 - Mascota dentro de la tienda: fantasma blanco (`assets/inicio/ghost.webp`).
 - Las reglas de un negocio concreto van en `js/negocios.js`.
 

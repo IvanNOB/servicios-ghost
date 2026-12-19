@@ -17,7 +17,7 @@
     return '<div class="repetir">' +
         '<div class="repetir__txt"><strong>¿Lo mismo de la última vez?</strong>' +
           "<span>" + n + (n === 1 ? " producto" : " productos") + " · " + esc(fechaRelativa(u.fecha)) + "</span></div>" +
-        '<button type="button" class="btn-copy" data-repetir>🔁 Repetir pedido</button>' +
+        '<button type="button" class="btn-copy" data-repetir>Repetir pedido</button>' +
       "</div>";
   }
   // El aviso "¿Lo mismo de la última vez?" ya no sale en el inicio (se veía de más).
@@ -59,7 +59,7 @@
     if (vistaActual) { var y = window.scrollY; abrirCarta(vistaActual); window.scrollTo(0, y); }
     var nombresCerrados = Object.keys(cerrados);
     var txtCerrados = nombresCerrados.length ? nombresCerrados.join(", ") + (nombresCerrados.length === 1 ? " está cerrado" : " están cerrados") + " ahora" : "";
-    if (!agregados) { toast(txtCerrados ? txtCerrados + ". Intenta más tarde ⏰" : "Esos productos ya no están disponibles 😕", 4500); return; }
+    if (!agregados) { toast(txtCerrados ? txtCerrados + ". Intenta más tarde" : "Esos productos ya no están disponibles", 4500); return; }
     toast("Agregamos " + agregados + (agregados === 1 ? " producto" : " productos") +
       (faltan ? " (" + faltan + " ya no está disponible)" : "") + (empaquesOmitidos?" · Revisa empaques":"") + " ✓" + (txtCerrados ? " · " + txtCerrados : ""), txtCerrados ? 4500 : 2800);
     openSheet();

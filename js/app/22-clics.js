@@ -175,7 +175,7 @@
       // Desde la ventana del inicio: cerramos y avisamos.
       if (ok && caja.closest("#menuSheet")) {
         cerrarMenuVentana();
-        toast(MENUS[caja.getAttribute("data-tipo")].emoji + " Agregado a tu pedido ✓");
+        toast("Agregado a tu pedido");
       }
       return;
     }

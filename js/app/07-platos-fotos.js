@@ -3,20 +3,15 @@
     return Array.isArray(locales) && locales.includes(restId);
   }
 
-  // En estos negocios los platos con foto van primero dentro de cada sección,
-  // sin cambiar el orden entre ellos ni el de la carta guardada.
-  var FOTOS_PRIMERO = { donatello: true };
-  function ordenarConFotoPrimero(r, items) {
-    if (!FOTOS_PRIMERO[r.id]) return items;
+  // Los platos con foto van primero dentro de cada sección, sin cambiar
+  // el orden entre ellos ni el de la carta guardada.
+  function ordenarConFotoPrimero(items) {
     return items.filter(function (it) { return it.foto; })
       .concat(items.filter(function (it) { return !it.foto; }));
   }
 
-  function dishHTML(r, it, seccion, carga) {
-    var arrozChino = /comida chin[ao]|restaurante chin[ao]/.test(norm(r.cat + " " + r.nombre)) ||
-      /arroz chino/.test(norm(it.n + " " + seccion));
-    var estiloCompacto = arrozChino || r.id === "zz-chicken-wings";
-    var imagenClase = (estiloCompacto ? " dish--compacto" : "") + (it.foto ? " dish--foto" : " dish--sin-foto");
+  function dishHTML(r, it, carga) {
+    var imagenClase = it.foto ? " dish--foto" : " dish--sin-foto";
     var agotadoClase = it.agotado ? " dish--agotado" : "";
     var etiqueta = it.agotado ? ' <span class="agotado-tag">Agotado</span>' : "";
     var sePuedePedir = !it.agotado && abiertoAhora(r);
@@ -30,7 +25,7 @@
         "</div>" +
         '<div class="dish__pie">' +
           '<div class="dish__price' + (it.p > 0 ? "" : " dish__price--confirmar") + '">' + esc((it.p > 0 && tieneOpciones(it) ? "desde " : "") + precioTxt(it.p)) + "</div>" +
-          (sePuedePedir ? '<div class="dish__action"><button type="button" class="add-btn" data-producto-detalle data-rest="' + esc(r.id) + '" data-item="' + esc(it.id) + '" aria-haspopup="dialog">Agregar +</button></div>' : '<div class="dish__action"><span class="muted">' + (it.agotado ? "Agotado" : "Cerrado") + '</span></div>') +
+          (sePuedePedir ? '<div class="dish__action"><button type="button" class="add-btn" data-producto-detalle data-rest="' + esc(r.id) + '" data-item="' + esc(it.id) + '" aria-haspopup="dialog">Agregar</button></div>' : '<div class="dish__action"><span class="muted">' + (it.agotado ? "Agotado" : "Cerrado") + '</span></div>') +
         "</div>" +
       "</div>"
     );
@@ -74,7 +69,7 @@
     if (!it.foto) return "";
     var atributo = carga === "plegado" ? "data-src" : "src";
     return '<img class="dish__foto" ' + atributo + '="' + esc(fotoMiniatura(it.foto)) + '" alt="' + esc(it.n) +
-      '" loading="' + (carga === "eager" ? "eager" : "lazy") + '" decoding="async" width="96" height="96" data-foto-ver="' + esc(it.foto) + '" title="Ver foto" />';
+      '" loading="' + (carga === "eager" ? "eager" : "lazy") + '" decoding="async" width="128" height="128" data-foto-ver="' + esc(it.foto) + '" title="Ver foto" />';
 
   }
 

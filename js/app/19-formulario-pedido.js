@@ -22,7 +22,7 @@
         var ok = !!telCol(valor);
         h.hidden = false;
         h.style.color = ok ? "" : "#f87171";
-        h.textContent = ok ? "✅ Celular colombiano" : "Escribe un celular colombiano de 10 dígitos que empiece por 3.";
+        h.textContent = ok ? "Celular colombiano" : "Escribe un celular colombiano de 10 dígitos que empiece por 3.";
       });
       var av = $("#faltaInfo");
       if (av) {

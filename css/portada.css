@@ -72,7 +72,7 @@ body:has(#vistaCarta:not([hidden])) .sg-menu,html[data-arranque="carta"] .sg-men
 .sg-ver {color:var(--sg-amarillo);font-weight:700;font-size:.88rem}
 .sg-sin-menu {grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:12px;background:#151411;border:1px solid #39352a;border-radius:14px;padding:10px 16px;color:#e2dccf}
 #vistaInicio #recomendado,#vistaInicio #restaurantes {border-top:0}
-#vistaInicio .recomendados-fotos .recomendado-card,#gridRestaurantes .card {border-color:#423b2e;border-radius:16px;background:#161512}
+#vistaInicio .recomendados-fotos .recomendado-card {border-color:#423b2e;border-radius:16px;background:#161512}
 #vistaInicio #tituloRestaurantes {font-size:clamp(1.35rem,3.4vw,2rem)}
 #vistaInicio.inicio--filtrado :is(.sg-ciudad,.sg-tabs) {display:none}
 #fabBtn,.fab__pista {display:none!important}

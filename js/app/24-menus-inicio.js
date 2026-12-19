@@ -76,13 +76,9 @@
     if (!items.length) items = productosDisponibles(r);
     return items.find(function (it) { return it.foto; }) || items[0];
   }
-  function fotoPlatoPortada(r, plato) {
-    if (plato.foto) return plato.foto;
-    return r.id === "zz-chicken-wings" && /^zz-al-/.test(plato.id) ? "assets/inicio/alitas.webp" : "";
-  }
   function fotoDeHoy(r, tipo) {
     var plato = platoDestacado(r, tipo);
-    return plato ? (tipo === "rapida" ? fotoPlatoPortada(r, plato) : plato.foto) : "";
+    return plato ? plato.foto : "";
   }
   function tarjetaDeHoy(r, tipo) {
     var plato = platoDestacado(r, tipo);
@@ -92,25 +88,33 @@
       'data-menu-detalle="' + esc(r.id) + '" data-tipo="' + tipo + '"';
     var precio = rapido ? plato.p : plato.precio;
     var etiqueta = rapido && tieneOpciones(plato) && precio ? 'Desde ' : '';
-    var foto = fotoPlatoPortada(r, plato) || r.logo;
+    var foto = plato.foto || r.logo;
     return '<button type="button" class="sg-plato" ' + destino + '><span class="sg-plato__foto">' +
       visualLocal(r, foto && fotoMiniatura(foto)) + '</span><span class="sg-plato__contenido"><small>' +
       esc(r.nombre) + '</small><strong>' + esc(plato.titulo || plato.n || MENUS[tipo]?.titulo || r.nombre) +
       '</strong><b class="sg-precio">' + etiqueta + esc(precioTxt(precio)) + '</b>' + estadoHTML(r, false) +
       '<span class="sg-ver">Ver ' + (rapido ? 'plato' : 'menú') + '</span></span></button>';
   }
+  // Los dos negocios que salen en el menú de la franja actual.
+  function localesDelMenu(tipo) {
+    return rotarPorDia(restaurantesDia(tipo)).filter(function (r) { return platoDestacado(r, tipo); })
+      .sort(function (a,b) {
+        // Primero los abiertos; entre ellos, los que tienen foto real del plato.
+        return Number(abiertoAhora(b)) - Number(abiertoAhora(a)) ||
+          Number(!!fotoDeHoy(b, tipo)) - Number(!!fotoDeHoy(a, tipo));
+      }).slice(0, 2);
+  }
+  // Para que "Recomendados" no repita el plato que el cliente acaba de ver arriba.
+  function saleEnElMenu(r, it) {
+    var tipo = franjaActual();
+    return localesDelMenu(tipo).some(function (x) { return x.id === r.id && platoDestacado(x, tipo) === it; });
+  }
   function renderMenuDia() {
     var tipo = franjaActual();
     var meta = franjas[tipo];
     $("#tituloDia").innerHTML = iconoInicio(meta.icono) + esc(meta.titulo);
     document.querySelectorAll("[data-franja]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.franja === tipo)); });
-    var lista = rotarPorDia(restaurantesDia(tipo)).filter(function (r) { return platoDestacado(r, tipo); })
-      .sort(function (a,b) {
-        // Primero los abiertos; entre ellos, los que tienen foto real del plato.
-        return Number(abiertoAhora(b)) - Number(abiertoAhora(a)) ||
-          Number(!!fotoDeHoy(b, tipo)) - Number(!!fotoDeHoy(a, tipo));
-      });
-    var html = lista.slice(0, 2).map(function (r) { return tarjetaDeHoy(r, tipo); }).join("");
+    var html = localesDelMenu(tipo).map(function (r) { return tarjetaDeHoy(r, tipo); }).join("");
     if (!html) {
       html = '<div class="sg-sin-menu"><span>' + (tipo === "rapida" ? "Por ahora no hay cartas de comidas rápidas en la vitrina." :
         "Los locales aún no han publicado " + (tipo === "almuerzo" ? "el corrientazo" : "el desayuno") + " de hoy.") +

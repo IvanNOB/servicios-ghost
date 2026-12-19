@@ -189,3 +189,45 @@ test("los platos sin foto van solo con texto, sin emojis ni dibujos de relleno",
     }
   } finally { await t.cerrar(); }
 });
+
+for (const ancho of [360, 1280]) {
+  test(`todas las fotos de la carta miden lo mismo a ${ancho} px`, async () => {
+    const t = await abrirTienda();
+    try {
+      await t.pagina.setViewportSize({ width: ancho, height: 800 });
+      await conAjustes(t);
+      for (const id of ["doble-capricho", "donatello", "obleas-y-mas"]) {
+        await t.pagina.goto("about:blank");
+        await t.pagina.goto(t.url + "#r=" + id);
+        await t.pagina.locator("#vistaCarta .dish__foto").first().waitFor();
+        const medidas = await t.pagina.evaluate(() => {
+          document.querySelectorAll(".carta-grupo").forEach((g) => { g.open = true; });
+          return [...new Set([...document.querySelectorAll("#vistaCarta .dish__foto")].map((f) => {
+            const m = f.getBoundingClientRect(); return Math.round(m.width) + "x" + Math.round(m.height);
+          }))];
+        });
+        assert.equal(medidas.length, 1, id + ": " + medidas.join(", "));
+        const [ancha, alta] = medidas[0].split("x");
+        assert.equal(ancha, alta, "foto cuadrada");
+      }
+    } finally { await t.cerrar(); }
+  });
+}
+
+test("la portada no repite platos, ni logos, ni lleva flechas o emojis de relleno", async () => {
+  const t = await abrirTienda();
+  try {
+    await conAjustes(t);
+    await t.pagina.clock.setFixedTime(new Date("2026-12-09T18:30:00-05:00"));
+    await t.pagina.goto(t.url);
+    await t.pagina.locator("#gridRecomendados [data-ir-item]").first().waitFor();
+    const ids = (sel) => t.pagina.locator(sel).evaluateAll((x) => x.map((b) => b.dataset.irRest + "/" + b.dataset.irItem));
+    const menu = await ids("#gridAlmuerzos [data-ir-item]");
+    assert.equal(menu.length, 2);
+    assert.deepEqual((await ids("#gridRecomendados [data-ir-item]")).filter((x) => menu.includes(x)), []);
+    for (const local of await t.pagina.locator("#gridRestaurantes .card").all()) {
+      assert.equal(await local.locator(".card__cover").count(), 1);
+    }
+    assert.doesNotMatch(await t.pagina.locator("#vistaInicio").innerText(), /[→✨]|\p{Emoji_Presentation}/u);
+  } finally { await t.cerrar(); }
+});

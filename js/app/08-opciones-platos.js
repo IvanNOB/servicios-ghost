@@ -80,7 +80,7 @@
       if (r.id === "atemporal" && norm(g.nombre) === "chantilly" && ops.length === 2 && ops.some(function(op){return /^sin\s+chantilly/i.test(op.n);}) && ops.some(function(op){return /^con\s+chantilly/i.test(op.n);})) {
         var primeraChantilly = ops.findIndex(function(op){return !op.agotado;});
         faltanOpciones = faltanOpciones || primeraChantilly < 0;
-        html += '<fieldset class="at-chantilly"><legend><span aria-hidden="true">♧</span> Chantilly <small>(opcional)</small></legend><div class="at-chantilly-grid">' +
+        html += '<fieldset class="at-chantilly"><legend>Chantilly <small>(opcional)</small></legend><div class="at-chantilly-grid">' +
           ops.map(function(op,oi){
             var sin = /^sin\s+chantilly/i.test(op.n), extra = Number(op.precio)||0;
             var icono = sin ? '<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="12"/><path d="M7.5 24.5l17-17"/></svg>' : '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3c-1 4 7 6 5 10 5 1 5 6 2 8 6 2 6 8 0 8H9c-7 0-7-6-1-8-3-3-1-7 4-8-3-3 4-7 4-10Z" fill="#fff0d5" stroke="#d4ab65"/><path d="M12 13c3 2 6 2 9 0M8 21c5 2 10 2 15 0" stroke="#b9915b"/></svg>';
@@ -123,7 +123,7 @@
     adic = adic.filter(function(a){return !empaques.some(function(p){return p.n===a.n;});});
     if (adic.length) {
       html += '<details class="dish-adic" data-adic-box>' +
-        '<summary>➕ Agregar adiciones <span class="dish-adic__n" data-adic-n></span></summary>' +
+        '<summary>Agregar adiciones <span class="dish-adic__n" data-adic-n></span></summary>' +
         '<div class="dish-adic__lista">' +
         adic.map(function (a) {
           return '<label class="dish-adic__op"><input type="checkbox" data-adic value="' + esc(a.n) + '" data-precio="' + (Number(a.precio) || 0) + '" />' +

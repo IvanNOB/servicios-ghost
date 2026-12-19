@@ -255,36 +255,6 @@ a { color: inherit; text-decoration: none; }
   letter-spacing: -0.01em;
 }
 
-.dish {
-  display: flex;
-  gap: 12px;
-  align-items: flex-start;
-  justify-content: space-between;
-  padding: 14px 0;
-  border-bottom: 1px solid var(--border);
-}
-
-.dish:last-child { border-bottom: 0; }
-
-.dish__info { min-width: 0; }
-
-.dish__name { font-weight: 600; }
-
-.dish__desc {
-  color: var(--text-2);
-  font-size: 0.88rem;
-  margin-top: 2px;
-}
-
-.dish__price {
-  color: var(--text);
-  font-weight: 700;
-  margin-top: 6px;
-  font-size: 0.95rem;
-}
-
-.dish__action { flex: 0 0 auto; }
-
 /* Botón Agregar y stepper */
 .add-btn {
   background: linear-gradient(135deg, var(--gold-soft), var(--primary));
@@ -1053,6 +1023,7 @@ button.logo-flotante img { border-radius: 50%; }
 }
 .cta__title { font-family: var(--font-title); font-weight: 800; font-size: clamp(24px, 5vw, 36px); }
 .cta__text { margin: 8px 0 22px; font-weight: 500; }
+.cta .btn { margin: 4px; }
 /* Sobre el fondo dorado, el botón fantasma dorado quedaba invisible. */
 .cta .btn--ghost { color: var(--text-oscuro); border-color: color-mix(in srgb, var(--text-oscuro) 45%, transparent); }
 .cta .btn--ghost:hover { background: color-mix(in srgb, var(--text-oscuro) 10%, transparent); }
@@ -1144,9 +1115,6 @@ a:focus-visible, button:focus-visible, input:focus-visible, .chip:focus-visible 
 }
 .alm-card__foot { flex-wrap: wrap; }
 .alm-card__foot .add-btn { white-space: nowrap; flex: 1 1 auto; text-align: center; }
-
-/* ------------------- Plato con opciones (ej. salsa) ------------------- */
-.dish--opciones { flex-wrap: wrap; }
 .dish-opc {
   display: flex;
   flex-wrap: wrap;
@@ -1195,15 +1163,6 @@ a:focus-visible, button:focus-visible, input:focus-visible, .chip:focus-visible 
   font: inherit; font-weight: 700; padding: 0 16px; cursor: pointer; white-space: nowrap;
 }
 .btn-primary-sm:hover { background: var(--primary-hover); }
-
-/* Fotos de platos */
-.dish--foto { align-items: center; }
-.dish__foto {
-  width: 84px; height: 84px; flex: 0 0 84px; object-fit: cover;
-  border-radius: 12px; background: var(--surface-2); border: 1px solid var(--border);
-}
-.dish--opciones.dish--foto .dish__foto { align-self: flex-start; }
-@media (min-width: 640px) { .dish__foto { width: 96px; height: 96px; flex-basis: 96px; } }
 .dish--destacado { animation: destacar 2.2s ease; }
 @keyframes destacar {
   0%, 100% { box-shadow: 0 0 0 0 transparent; }
@@ -1369,9 +1328,6 @@ a:focus-visible, button:focus-visible, input:focus-visible, .chip:focus-visible 
 .almuerzo--ventana { border: 0; padding: 0; background: transparent; margin: 0; }
 .almuerzo__rest { margin: -2px 0 10px; font-size: 0.88rem; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .menu-ver-carta { display: block; margin: 14px auto 0; }
-
-/* Fotos de platos: se pueden ampliar */
-.dish__foto { cursor: zoom-in; }
 .visor { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; padding: 20px; }
 .visor__fondo { position: absolute; inset: 0; background: rgba(0,0,0,.88); }
 .visor__fig { position: relative; margin: 0; max-width: min(92vw, 900px); }
@@ -1551,37 +1507,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, .chip:focus-visible 
   font-size: 0.72rem; font-weight: 700; color: var(--text-2);
   background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-pill); padding: 1px 8px;
 }
-
-/* Platos en tarjetas: 1 columna en el celular, 2-3 en el computador */
-.dishes { display: grid; grid-template-columns: 1fr; gap: 10px; }
-@media (min-width: 760px) { .dishes { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } }
-@media (min-width: 1180px) { .dishes { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-
-.dishes .dish {
-  display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "info" "pie";
-  gap: 10px; align-content: space-between; align-items: start;
-  background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
-  padding: 12px 14px; transition: border-color .15s ease;
-}
-.dishes .dish:hover { border-color: color-mix(in srgb, var(--primary) 45%, var(--border)); }
-.dishes .dish--foto { grid-template-columns: 84px minmax(0, 1fr); grid-template-areas: "foto info" "foto pie"; column-gap: 12px; }
-.dishes .dish__foto { grid-area: foto; width: 84px; height: 84px; align-self: center; }
-.dishes .dish__info { grid-area: info; }
-.dishes .dish__name { font-weight: 700; line-height: 1.25; }
-.dishes .dish__desc { font-size: 0.84rem; line-height: 1.4; margin-top: 4px; }
-.dish__pie { grid-area: pie; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-.dishes .dish__price { margin: 0; color: var(--primary); font-weight: 800; font-size: 1rem; }
 .dishes .dish__price--confirmar { color: var(--text-2); font-size: 0.88rem; }
-.dishes .add-btn { padding: 9px 18px; font-size: 0.86rem; box-shadow: none; }
-.dishes .stepper__btn { width: 34px; height: 34px; }
-
-/* Plato con opciones (tamaño, salsa…): las opciones ocupan todo el ancho */
-.dishes .dish--opciones { grid-template-areas: "info" "opc"; }
-.dishes .dish--opciones.dish--foto { grid-template-areas: "foto info" "opc opc"; }
-.dishes .dish--opciones .dish__price { margin-top: 6px; }
-.dishes .dish--opciones .dish__foto { align-self: start; }
-.dishes .dish-opc { grid-area: opc; margin-top: 0; }
-.dishes .dish-opc__label { flex: 0 0 100%; margin-bottom: -4px; font-size: 0.8rem; }
 
 /* =====================================================================
    Foto de perfil de cada negocio, acomodada por el propio negocio
@@ -1753,28 +1679,9 @@ a:focus-visible, button:focus-visible, input:focus-visible, .chip:focus-visible 
 /* Portada de locales y antojos destacados */
 .locales__resumen { margin: -4px 0 12px; }
 #restaurantes .bloque__title { font-size: clamp(1.5rem, 5vw, 2rem); }
-#gridRestaurantes .card {
-  min-width: 0;
-  align-items: stretch;
-  background: linear-gradient(145deg, var(--surface-2), var(--surface));
-}
-#gridRestaurantes .card--cerrado { opacity: 1; }
 .card--cerrado .card__cover { filter: saturate(.65); }
-#gridRestaurantes .card__cover { aspect-ratio: 16 / 9; }
-.card__cover--fondo { background: radial-gradient(ellipse at center, #383021, var(--bg)); }
+.card__cover--fondo { background: var(--surface-2); }
 .card__foto { width: 100%; height: 100%; object-fit: cover; display: block; }
-#gridRestaurantes .card__name { font-size: clamp(.98rem, 2.8vw, 1.15rem); font-weight: 800; }
-#gridRestaurantes .card__meta { margin-top: auto; padding-top: 6px; justify-content: space-between; gap: 4px 6px; }
-#gridRestaurantes .state { font-size: .75rem; }
-.card__ver {
-  background: linear-gradient(145deg, var(--gold-soft), var(--primary));
-  border-radius: 8px;
-  padding: 5px 8px;
-  color: var(--text-oscuro);
-  font-size: .78rem;
-  font-weight: 800;
-  white-space: nowrap;
-}
 .card__horario { color: var(--text-2); font-size: .76rem; line-height: 1.3; }
 
 .recomendados__aviso {
@@ -1815,7 +1722,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, .chip:focus-visible 
   aspect-ratio: 16 / 9;
   place-items: center;
   overflow: hidden;
-  background: radial-gradient(ellipse at center, #383021, var(--bg));
+  background: var(--surface-2);
 }
 .recomendado-card__foto { display: block; width: 100%; height: 100%; object-fit: cover; min-height: 0; }
 .recomendado-card__info { display: grid; gap: 4px; width: 100%; flex: 1; padding: 10px; overflow-wrap: anywhere; }
@@ -2549,54 +2456,9 @@ body:has(#vistaCarta:not([hidden])) .carta-count:not([hidden]) {
   border-width: 0 2px 2px 0;
   transform: rotate(45deg);
 }
-.carta-grupo__icono { color: var(--silver); flex: none; }
-.carta-grupo[open] .carta-grupo__icono, .carta-grupo[open] .carta-grupo__titulo::after { color: var(--primary); }
+.carta-grupo[open] .carta-grupo__titulo::after { color: var(--primary); }
 .carta-grupo[open] .carta-grupo__titulo::after { transform: rotate(225deg); margin-top: 4px; }
-.carta-grupo > .dishes { grid-template-columns: minmax(0, 1fr); gap: 0; border-top: 1px solid var(--border); padding: 0 10px; }
-.carta-grupo .dishes > .dish:not(.vaso-dbarrio) {
-  background: transparent;
-  border: 0;
-  border-radius: 0;
-  padding: 9px 0;
-  gap: 5px 10px;
-}
-.carta-grupo .dishes > .dish:not([hidden]) ~ .dish:not([hidden]):not(.vaso-dbarrio) { border-top: 1px solid var(--border); }
-.carta-grupo .dish--foto:not(.dish--opciones) {
-  grid-template-columns: clamp(54px, 17vw, 84px) minmax(0, 1fr) auto;
-  grid-template-areas: "foto info accion" "foto precio accion";
-  align-content: center;
-}
-.carta-grupo .dish__foto { width: clamp(54px, 17vw, 84px); height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 10px; }
-.carta-grupo .dish--opciones.dish--foto { grid-template-columns: clamp(54px, 17vw, 84px) minmax(0, 1fr); }
-.carta-grupo .dish--foto:not(.dish--opciones) .dish__pie { display: contents; }
-.carta-grupo .dish__pie .dish__price { grid-area: precio; }
-.carta-grupo .dish__action { grid-area: accion; align-self: center; }
-.carta-grupo .dish__desc { overflow-wrap: anywhere; }
-.carta-grupo .dish__action .add-btn[data-add] { width: 44px; height: 44px; padding: 0; font-size: 1.45rem; }
-.carta-grupo .dish__action .add-btn:disabled { max-width: 80px; padding-inline: 6px; }
 .carta-grupo .vaso-dbarrio { margin-block: 10px; grid-column: 1 / -1; }
-
-/* Las fotos reales tienen más espacio sin estrechar el nombre ni el precio. */
-.carta-grupo .dish--foto {
-  --carta-foto: clamp(100px, 31vw, 144px);
-}
-.carta-grupo .dish--foto > .dish__foto {
-  width: var(--carta-foto);
-  max-width: 100%;
-  object-fit: contain;
-}
-.carta-grupo .dish--foto:not(.dish--opciones) {
-  grid-template-columns: var(--carta-foto) minmax(0, 1fr);
-  grid-template-areas: "foto info" "foto pie";
-}
-.carta-grupo .dish--foto:not(.dish--opciones) .dish__pie {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 5px 8px;
-}
-.carta-grupo .dish--opciones.dish--foto {
-  grid-template-columns: var(--carta-foto) minmax(0, 1fr);
-}
 /* La preparación fotográfica sigue a la selección del cliente. */
 .vaso-dbarrio__toma {
   --escala-vaso: 1;
@@ -2653,8 +2515,6 @@ body:has(#vistaCarta:not([hidden])) .carta-count:not([hidden]) {
   }
 }
 
-
-
 /* Precios visibles de Granizados D’Barrio; las tarjetas usan el diseño común. */
 #vistaCarta:has(.gd-precios) .gd-precios {
   display: grid;
@@ -2679,7 +2539,6 @@ body:has(#vistaCarta:not([hidden])) .carta-count:not([hidden]) {
   font-family: var(--font-title);
   font-size: 1.15rem;
 }
-
 
 /* Anuncio de sabores Granizados D’Barrio */
 .gd-anuncio { margin: 16px 0 22px; border-radius: 18px; overflow: hidden; background: #090909; }

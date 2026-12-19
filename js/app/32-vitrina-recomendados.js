@@ -29,7 +29,7 @@
       el.setAttribute("role", "status");
       ancla.appendChild(el);
     }
-    var txt = String(v.mensaje || "").trim() || "✨ Muy pronto más negocios en Servicios Ghost";
+    var txt = String(v.mensaje || "").trim() || "Muy pronto más negocios en Servicios Ghost";
     el.innerHTML = '<span class="vitrina-aviso__txt">' + esc(txt) + "</span>";
   }
 
@@ -49,7 +49,7 @@
   // Respeta el orden de popularidad del panel y alterna locales en cada pasada.
   function seleccionarRecomendados(locales, populares) {
     var grupos = locales.map(function (r) {
-      var disponibles = productosDisponibles(r).filter(function (it) { return it.p > 0; });
+      var disponibles = productosDisponibles(r).filter(function (it) { return it.p > 0 && !saleEnElMenu(r, it); });
       var pedidos = populares.filter(function (p) { return p.rest === r.id; })
         .map(function (p) { return p.item; });
       var items = disponibles.map(function (it, i) {
@@ -62,7 +62,7 @@
     }).filter(function (items) { return items.length; });
     // Es una vitrina de fotos: si hay platos con foto real, solo se usan esos.
     var conFoto = grupos.map(function (items) {
-      return items.filter(function (x) { return fotoPlatoPortada(x.r, x.it); });
+      return items.filter(function (x) { return x.it.foto; });
     }).filter(function (items) { return items.length; });
     if (conFoto.length) grupos = conFoto;
     grupos = rotarPorDia(grupos);
@@ -82,7 +82,7 @@
     var grid = document.getElementById("gridRecomendados");
     var expandido = grid.classList.toggle("sg-home-expanded");
     masRecomendados.setAttribute("aria-expanded", String(expandido));
-    masRecomendados.textContent = expandido ? "Ver menos recomendaciones ↑" : "Ver más recomendaciones ↓";
+    masRecomendados.textContent = expandido ? "Ver menos recomendaciones" : "Ver más recomendaciones";
   });
   function renderRecomendados() {
     var sec = document.getElementById("recomendado");
@@ -99,7 +99,7 @@
     var tarjetas = [];
     lista.forEach(function (x) {
       var r = x.r, it = x.it;
-      var foto = fotoPlatoPortada(r, it);
+      var foto = it.foto;
       var imagen = foto
         ? '<img class="recomendado-card__foto" src="' + esc(fotoMiniatura(foto)) + '" alt="" loading="lazy" decoding="async" />'
         : imagenProductoSinFoto(r, "recomendado-card__ilustracion");

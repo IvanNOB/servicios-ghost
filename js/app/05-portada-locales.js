@@ -141,11 +141,7 @@
     var html = "";
     for (var i = 0; i < lista.length; i++) {
       var r = lista[i];
-      // Respeta la portada que el negocio configuró. Si falta, usa una foto de su carta.
-      var disponibles = productosDisponibles(r);
-      var platoFoto = disponibles.find(function (it) { return it.foto; }) ||
-        disponibles.find(function (it) { return fotoPlatoPortada(r, it); });
-      var foto = (platoFoto && fotoPlatoPortada(r, platoFoto)) || r.logo || "";
+      // El logo como el negocio lo acomodó en el panel, o sus iniciales.
       var cover = r.logo && r.logoPos
         ? LogoGhost.recuadro(r, "card__cover", { mosaico: true, sinLazy: i < 2 })
         : '<div class="card__cover card__cover--fondo">' +
@@ -158,13 +154,13 @@
         '<button type="button" class="card' + (estado.abierto ? "" : " card--cerrado") + '" data-rest="' + esc(r.id) +
         '" title="' + esc(r.nombre + " · " + r.cat + " · " + r.tiempo) + '"' +
         ' aria-label="Ver la carta de ' + esc(r.nombre + ". " + estado.texto + (estado.detalle ? ". " + estado.detalle : "")) + '">' +
-          '<span class="card__plato" aria-hidden="true">' + (foto ? '<img src="' + esc(fotoMiniatura(foto)) + '" alt="" loading="lazy" decoding="async">' : '<span class="card__plato--sin-foto">' + iconoInicio('restaurantes') + '<small>Carta digital</small></span>') + '</span>' + cover +
+          cover +
           '<div class="card__body">' +
             '<div class="card__name">' + esc(r.nombre) + "</div>" +
             '<div class="card__info">' + [r.cat, r.tiempo].filter(Boolean).map(esc).join(" · ") + "</div>" +
             (promoVigente(r) ? '<div class="card__promo">' + esc(r.promo.texto) + "</div>" : "") +
             (menuHoy ? '<div class="card__horario">' + menuHoy + "</div>" : "") +
-            '<div class="card__meta">' + estadoHTML(r, false) + '<span class="card__ver" aria-hidden="true">→</span></div>' +
+            '<div class="card__meta">' + estadoHTML(r, false) + '</div>' +
             (!estado.abierto && estado.detalle ? '<div class="card__horario">' + esc(estado.detalle) + "</div>" : "") +
           "</div>" +
         "</button>";
