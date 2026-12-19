@@ -144,6 +144,8 @@
         completarDobleCapricho(nube, base);
         agregarFotosObleas(nube);
       }
+      // El panel recuerda cómo estaba cada negocio al abrirlo, para no pisar a otros al guardar.
+      else if (window.GhostCambios) nube.forEach(recordarBase);
       var idsNube = {};
       for (var i = 0; i < nube.length; i++) idsNube[nube[i].id] = true;
       var faltantes = base.filter(function (r) { return !idsNube[r.id]; });
@@ -443,12 +445,9 @@
     throw new Error("No se pudo guardar.");
   }
 
-  // Crea o actualiza un restaurante. Con { soloActualizar: true } usa UPDATE
-  // (necesario para los aliados, que pueden editar pero no crear).
-  async function guardar(rest, opciones) {
-    var sb = client();
-    if (!sb) throw new Error("Supabase no está configurado.");
-    var fila = {
+  // Un negocio en el formato de la tabla.
+  function restauranteAFila(rest) {
+    return {
       id: rest.id,
       nombre: rest.nombre,
       cat: rest.cat,
@@ -468,15 +467,62 @@
       horario: normalizarHorario(rest.horario),
       orden: typeof rest.orden === "number" ? rest.orden : 0,
     };
-    var soloActualizar = opciones && opciones.soloActualizar;
+  }
+  // En texto: así una copia en edición nunca cambia sin querer la versión original.
+  function recordarBase(rest) { rest._base = JSON.stringify(restauranteAFila(rest)); }
+
+  var NOMBRE_CAMPO = { nombre: "el nombre", cat: "la categoría", tiempo: "el tiempo", abierto: "si recibe pedidos", color: "el color",
+    descripcion: "la descripción", logo: "la foto de perfil", logo_ajuste: "la foto de perfil", visible: "si está publicado", promo: "la promoción",
+    whatsapp: "el WhatsApp", transferencia: "los datos de transferencia", almuerzo: "el almuerzo", desayuno: "el desayuno", horario: "el horario", orden: "el orden" };
+
+  // Solo lo que cambié yo, junto con lo que otra persona haya cambiado mientras tanto.
+  async function cambiosSinPisar(sb, fila, base, encima) {
+    var Cambios = window.GhostCambios;
+    var campos = Object.keys(fila).filter(function (k) { return !Cambios.igual(fila[k], base[k]); });
+    if (!campos.length) return {};
+    var res = await sb.from("restaurantes").select("*").eq("id", fila.id);
+    if (res.error) throw res.error;
+    if (!res.data || !res.data.length) throw new Error("Este negocio ya no existe o no tienes permiso para verlo.");
+    var rest = filaARestaurante(res.data[0]);
+    quitarIlustraciones([rest]);
+    var actual = restauranteAFila(rest), enviar = {}, choques = [];
+    campos.forEach(function (k) {
+      enviar[k] = fila[k];
+      if (encima || Cambios.igual(actual[k], base[k]) || Cambios.igual(actual[k], fila[k])) return;
+      if (k !== "carta") { choques.push(NOMBRE_CAMPO[k] || k); return; }
+      var junta = Cambios.combinarCarta(base.carta, fila.carta, actual.carta);
+      if (junta.choques.length) choques = choques.concat(junta.choques);
+      else enviar.carta = junta.carta;
+    });
+    if (choques.length) {
+      var error = new Error("Otra persona acaba de cambiar " + choques.slice(0, 3).join(", ") + ".");
+      error.code = "CAMBIO_AJENO";
+      throw error;
+    }
+    return enviar;
+  }
+
+  // Crea o actualiza un restaurante. Con { soloActualizar: true } usa UPDATE
+  // (necesario para los aliados, que pueden editar pero no crear). Si el negocio
+  // ya existía, envía solo lo que cambió. { encima: true } = aunque otro lo haya cambiado.
+  async function guardar(rest, opciones) {
+    var sb = client();
+    if (!sb) throw new Error("Supabase no está configurado.");
+    var fila = restauranteAFila(rest);
+    var conocido = !!(rest._base && window.GhostCambios);
+    var soloActualizar = conocido || !!(opciones && opciones.soloActualizar);
+    var envio = conocido ? await cambiosSinPisar(sb, fila, JSON.parse(rest._base), opciones && opciones.encima) : fila;
+    if (!Object.keys(envio).length) return fila;
     var res = await escribirResiliente(function (f) {
       return soloActualizar
-        ? sb.from("restaurantes").update(f).eq("id", f.id).select()
+        ? sb.from("restaurantes").update(f).eq("id", fila.id).select()
         : sb.from("restaurantes").upsert(f, { onConflict: "id" }).select();
-    }, fila);
+    }, envio);
     if (soloActualizar && (!res.data || !res.data.length)) {
       throw new Error("No tienes permiso para editar este restaurante.");
     }
+    // Lo que yo tengo pasa a ser mi punto de partida; lo del otro se ve al recargar la lista.
+    if (window.GhostCambios) rest._base = JSON.stringify(fila);
     return res.data && res.data[0];
   }
 

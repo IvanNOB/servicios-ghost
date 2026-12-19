@@ -167,6 +167,7 @@
         var sig = ESTADOS[idx + 1];
         acciones += '<button type="button" class="btn-primary" data-avanzar="' + esc(p.id) + '" data-estado="' + esc(sig) + '">Marcar: ' + esc(ESTADO_LABEL[sig]) + " →</button>";
       }
+      if (idx < ESTADOS.length - 2) acciones += '<button type="button" class="btn-copy" data-avanzar="' + esc(p.id) + '" data-estado="entregado">Ya se entregó</button>';
       acciones += '<button type="button" class="btn-danger btn-sm ped-cancelar" data-cancelar="' + esc(p.id) + '">Cancelar</button>';
     }
     if (puedeBorrarPedido(p)) acciones += '<button type="button" class="btn-link btn-sm ped-borrar' + (acciones ? "" : " ped-cancelar") + '" data-ped-borrar="' + esc(p.id) + '" title="' + (esAliado() ? "Borrar este pedido cancelado" : "Borrar para siempre (pedidos de prueba)") + '">🗑 Borrar</button>';
@@ -193,11 +194,16 @@
     );
   }
 
+  // Pone en pantalla el pedido ya guardado, sin volver a bajar todos los demás.
+  function aplicarPedido(fila, id) {
+    if (!fila) throw new Error("no tienes permiso o el pedido ya no existe");
+    pedidos = pedidos.map(function (p) { return p.id === id ? fila : p; });
+    pintarPedidos();
+  }
   async function avanzarPedido(id, estado) {
     try {
-      await window.Store.actualizarEstadoPedido(id, estado);
+      aplicarPedido(await window.Store.actualizarEstadoPedido(id, estado), id);
       toast("Pedido → " + (ESTADO_LABEL[estado] || estado));
-      await recargarPedidos();
     } catch (ex) {
       toast("No se pudo actualizar: " + (ex && ex.message ? ex.message : "error"), true);
     }
@@ -207,9 +213,8 @@
     var motivo = prompt("Motivo de la cancelación (opcional). El cliente lo verá al seguir su pedido:", "");
     if (motivo === null) return; // canceló el prompt
     try {
-      await window.Store.actualizarEstadoPedido(id, "cancelado", motivo || "");
+      aplicarPedido(await window.Store.actualizarEstadoPedido(id, "cancelado", motivo || ""), id);
       toast("Pedido cancelado");
-      await recargarPedidos();
     } catch (ex) {
       toast("No se pudo cancelar: " + (ex && ex.message ? ex.message : "error"), true);
     }

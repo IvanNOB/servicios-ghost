@@ -4,6 +4,20 @@
     return n;
   }
 
+  // Las casillas solo muestran nombre, precio y agotado. Lo demás que tenga una opción
+  // (su foto, si es obligatoria…) se conserva buscándola por su nombre.
+  function conservarDatosOpciones(grupos, antes) {
+    return grupos.map(function (g) {
+      var previo = (antes || []).find(function (x) { return x.nombre === g.nombre; });
+      if (!previo) return g;
+      return Object.assign({}, previo, g, { opciones: g.opciones.map(function (o) {
+        var op = Object.assign({}, (previo.opciones || []).find(function (x) { return x.n === o.n; }));
+        delete op.precio; delete op.agotado;
+        return Object.assign(op, o);
+      }) });
+    });
+  }
+
   // Lee los valores actuales del formulario hacia el objeto "editando".
   function leerEditor() {
     var r = editando;
@@ -21,7 +35,8 @@
     var imp = $("#importTexto");
     if (imp) r._importTexto = imp.value;
     if (elEditorBody.querySelector("[data-hor]")) r.horario = leerHorario();
-    var usadosIds = {};
+    var usadosIds = {}, previos = {};
+    (r.carta || []).forEach(function (s) { (s.items || []).forEach(function (it) { previos[it.id] = it; }); });
 
     // Secciones y platos
     var nuevasSecs = [];
@@ -48,6 +63,8 @@
           p: p ? Number(p.value) || 0 : 0,
           agotado: ag ? ag.checked : false,
         };
+        var oculto = pEl.querySelector("[data-plato-oculto]");
+        if (oculto && oculto.checked) plato.oculto = true;
         var fotoEl = pEl.querySelector('[data-plato-foto="' + key + '"]');
         if (fotoEl && fotoEl.value) plato.foto = fotoEl.value;
         var msgEl = pEl.querySelector("[data-plato-msg]");
@@ -62,7 +79,7 @@
           plato.ded = { max: Math.min(DED_MAX_TOPE, Math.max(5, nMax)) };
         }
         // Opciones del plato (salsa, tamaño…). Antes se perdían al guardar.
-        var gruposOpc = leerOpcionesPlato(pEl);
+        var gruposOpc = conservarDatosOpciones(leerOpcionesPlato(pEl), (previos[idPlato] || {}).opciones);
         if (gruposOpc.length) plato.opciones = gruposOpc;
         items.push(plato);
       });

@@ -50,9 +50,10 @@
     } catch (e) { /* sin audio */ }
   }
 
+  // Cada 20 segundos: solo la última semana y lo justo para avisar, para no gastar datos.
   async function sondearPedidos() {
     var lista;
-    try { lista = await window.Store.listarPedidos("recibido", null, "id, codigo, cliente, total, creado_en"); } catch (e) { return; }
+    try { lista = await window.Store.listarPedidos("recibido", desdeRango("7"), "id,codigo,total,creado_en,nombre:cliente->>nombre"); } catch (e) { return; }
     var badge = $("#badgePedidos");
     // Mientras la pestaña de Pedidos no está abierta, la insignia cuenta los
     // pendientes del rango de fechas elegido (si no, la pone pintarPedidos).
@@ -68,7 +69,7 @@
       var nuevos = lista.filter(function (p) { return !avisos.vistos[p.id]; });
       if (nuevos.length) {
         var txt = nuevos.length === 1
-          ? "Pedido nuevo " + (nuevos[0].codigo || "") + " · " + ((nuevos[0].cliente || {}).nombre || "") + " · " + money(nuevos[0].total || 0)
+          ? "Pedido nuevo " + (nuevos[0].codigo || "") + " · " + (nuevos[0].nombre || "") + " · " + money(nuevos[0].total || 0)
           : nuevos.length + " pedidos nuevos";
         toast("🛎️ " + txt);
         if (avisos.on) {

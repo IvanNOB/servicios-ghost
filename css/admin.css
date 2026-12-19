@@ -756,7 +756,7 @@ code {
 .ped-fila__ico { text-align: center; }
 .ped-wa { display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 999px; font-size: 0.74rem; font-weight: 800; color: #052e16 !important; background: #22c55e; text-decoration: none; }
 
-.ped-acciones { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-top: 1px solid var(--border); background: color-mix(in srgb, var(--surface-2) 60%, transparent); }
+.ped-acciones { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-top: 1px solid var(--border); background: color-mix(in srgb, var(--surface-2) 60%, transparent); flex-wrap: wrap; }
 .ped-acciones .btn-primary { flex: 1 1 auto; max-width: 320px; }
 .ped-cancelar { margin-left: auto; }
 

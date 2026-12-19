@@ -79,6 +79,7 @@
     dispGuardando = (async function () {
       try {
         await window.Store.guardar(copia, { soloActualizar: esAliado() });
+        if (dispCopia && dispCopia.id === copia.id) dispCopia._base = copia._base;
         reemplazarEnMemoria(copia);
         if (est) { est.textContent = "✓ Guardado"; est.className = "disp-estado disp-estado--ok"; }
       } catch (ex) {

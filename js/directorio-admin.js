@@ -85,7 +85,7 @@ function crearDirectorioAdmin(api) {
       return;
     }
     const v=Object.hasOwn(ventas,r.id)?ventas[r.id]:Object.hasOwn(ventas,r.nombre)?ventas[r.nombre]:{};
-    nodo.innerHTML='<span><b>'+ (v.pedidos || 0) +'</b>Pedidos entregados</span><span><b>'+esc(api.money(v.ventas || 0))+'</b>Ventas</span>';
+    nodo.innerHTML='<span><b>'+ (v.recibidos || 0) +'</b>Pedidos</span><span><b>'+esc(api.money(v.valor || 0))+'</b>Valor</span>';
   }
   function detalle(r) {
     const panel=$("dirDetalle");

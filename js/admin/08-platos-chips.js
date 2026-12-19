@@ -189,7 +189,7 @@
   // Al guardar: fuera filas y grupos vacíos.
   function limpiarOpciones(grupos) {
     return (grupos || []).map(function (g) {
-      return { nombre: g.nombre || "Opción", opciones: (g.opciones || []).filter(function (o) { return o.n; }) };
+      return Object.assign({}, g, { nombre: g.nombre || "Opción", opciones: (g.opciones || []).filter(function (o) { return o.n; }) });
     }).filter(function (g) { return g.opciones.length; });
   }
 

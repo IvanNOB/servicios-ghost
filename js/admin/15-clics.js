@@ -317,7 +317,17 @@
       delete r._esNuevo;
       delete r._importTexto;
       delete r._importMsg;
-      await window.Store.guardar(r, { soloActualizar: esAliado() });
+      try {
+        await window.Store.guardar(r, { soloActualizar: esAliado() });
+      } catch (ex) {
+        if (ex.code !== "CAMBIO_AJENO") throw ex;
+        if (!confirm(ex.message + "\n\nAceptar: queda lo tuyo y se pierde lo que puso la otra persona.\nCancelar: no se guarda nada y sigues editando.")) {
+          btn.disabled = false;
+          btn.textContent = "Guardar cambios";
+          return;
+        }
+        await window.Store.guardar(r, { soloActualizar: esAliado(), encima: true });
+      }
       var falta = window.Store.columnasFaltantes();
       // Los datos de transferencia no se pudieron guardar porque a la base le falta la columna.
       if (String(r.transferencia || "").trim() && window.Store.columnasRechazadas().indexOf("transferencia") !== -1) {

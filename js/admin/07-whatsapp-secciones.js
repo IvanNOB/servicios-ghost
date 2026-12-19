@@ -129,6 +129,8 @@
             esc(it.p != null ? it.p : "") + '" placeholder="Precio" aria-label="Precio' + (Array.isArray(it.opciones) && it.opciones.length ? " (el más bajo)" : "") + '" /></label>' +
           '<label class="agotado-check"><input type="checkbox" data-plato-ag="' + si + "-" + pi + '"' +
             (it.agotado ? " checked" : "") + " /> Agotado</label>" +
+          '<label class="agotado-check" title="Se guarda en la carta, pero el cliente no lo ve"><input type="checkbox" data-plato-oculto' +
+            (it.oculto ? " checked" : "") + " /> Oculto</label>" +
         "</div>" +
         (it.p > 0 || !it.n ? "" : '<span class="falta-precio">⚠️ Falta el precio</span>') +
         '<input class="field__input" data-plato-d="' + si + "-" + pi + '" value="' + esc(it.d || "") +

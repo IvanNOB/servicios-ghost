@@ -255,7 +255,7 @@
       html += '<details class="pedido-ficha" data-pedido-detalle="' + esc(p.id) + '"' + (desplegados.has(p.id) ? " open" : "") + '><summary>' +
         '<span><strong>' + esc(p.codigo || p.id.slice(0, 6)) + '</strong> · ' + esc(locales.join(", ")) +
         '<small>' + esc(ESTADO_LABEL[p.estado] || p.estado) + ' · ' + esc(haceCuanto(p.creado_en) || fechaCorta(p.creado_en)) + '</small>' +
-        (pedidoSinRespuesta(p) ? '<em class="op-alerta">⏰ Sin respuesta: llama al negocio</em>' : '') + '</span>' +
+        (pedidoSinRespuesta(p) ? '<em class="op-alerta">' + (esAliado() ? "Sin responder: confírmale al cliente" : "Sin respuesta: llama al negocio") + "</em>" : '') + '</span>' +
         '<b>' + esc(importe) + '</b></summary>' + pedidoHTML(p, pedRest) + '</details>';
     });
     cont.innerHTML = html;

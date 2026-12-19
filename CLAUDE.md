@@ -53,6 +53,12 @@ Agrega una prueba en `tests/` para cada comportamiento nuevo.
 - Mascota dentro de la tienda: fantasma blanco (`assets/inicio/ghost.webp`).
 - Las reglas de un negocio concreto van en `js/negocios.js`.
 
+## Reglas del panel
+- Guardar un negocio pasa siempre por `Store.guardar`: envía solo lo que cambió y junta lo que otra persona
+  haya cambiado (`js/cambios.js`). Nunca escribas la fila completa por otro lado.
+- Si un plato u opción gana un dato nuevo, agrégalo a `leerEditor` (`js/admin/10-guardar.js`) o se pierde al guardar.
+- "Valor de los pedidos" = no cancelados. Comisión y domicilios = solo entregados.
+
 ## Todavía por mejorar
 - `js/admin/15-clics.js` pasa de 300 líneas porque es una sola función.
 - `js/mapa-admin.js`, `js/store.js` y `css/style.css` siguen grandes.

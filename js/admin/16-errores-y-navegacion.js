@@ -8,6 +8,7 @@
       return "Falta una columna en la base de datos. Ejecuta el SQL de supabase/migraciones/001_setup.sql " +
              "(o el ALTER TABLE de la columna almuerzo) en Supabase y vuelve a intentar.";
     }
+    if (code === "CAMBIO_AJENO") return msg + " Recarga el panel y vuelve a intentarlo.";
     if (/No tienes permiso para editar/i.test(msg)) return msg;
     // Sesión caducada / sin permisos → RLS
     if (code === "42501" || /row-level security|JWT|not authorized|permission denied/i.test(msg)) {

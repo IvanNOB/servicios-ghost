@@ -48,10 +48,10 @@
     var localesHTML=abiertos.length?'<div class="ga-local-grid">'+abiertos.slice(0,5).map(r=>'<button type="button" class="ga-local-tile" data-tab-ir="restaurantes"><i class="ga-live-dot"></i>'+(r.logo?'<img loading="lazy" src="'+esc(r.logo)+'" alt="">':gaIcon("store"))+'<b>'+esc(r.nombre)+'</b></button>').join("")+'<button class="ga-local-tile" data-tab-ir="restaurantes"><strong>···</strong><b>Ver todos</b></button></div>':'<p class="ga-empty">No hay establecimientos habilitados.</p>';
     var repHTML=reparto.length?reparto.slice(0,3).map(p=>'<div class="ga-local"><span>'+gaIcon("bike")+'<b>'+esc(p.codigo||"Pedido")+'</b></span><small>'+esc(ESTADO_LABEL[p.estado])+'</small></div>').join(""):'<div class="ga-reparto-empty">'+gaIcon("bike")+'<span>No hay pedidos listos ni en camino hoy.</span></div>';
     var acciones=[["cart","Gestionar pedidos","data-tab-ir","pedidos"],["book","Gestionar carta","data-acceso","disp"],["image","Subir estado","data-acceso","estado"],["megaphone","Crear promoción","data-acceso","promo"],["settings","Configuración","data-tab-ir","ajustes"]];
-    var horas=Array(24).fill(0);lista.filter(p=>p.estado==="entregado").forEach(p=>{var h=Number(new Intl.DateTimeFormat("en-GB",{hour:"2-digit",hourCycle:"h23",timeZone:"America/Bogota"}).format(new Date(p.creado_en)));if(Number.isInteger(h)&&h>=0&&h<24)horas[h]+=Number(p.total)||0;});
+    var horas=Array(24).fill(0);lista.filter(p=>p.estado!=="cancelado").forEach(p=>{var h=Number(new Intl.DateTimeFormat("en-GB",{hour:"2-digit",hourCycle:"h23",timeZone:"America/Bogota"}).format(new Date(p.creado_en)));if(Number.isInteger(h)&&h>=0&&h<24)horas[h]+=Number(p.total)||0;});
     var acum=0, vals=horas.map(x=>(acum+=x)), max=Math.max(1,...vals), puntos=vals.map((x,i)=>(i*300/23).toFixed(1)+","+(76-x/max*65).toFixed(1)).join(" ");
-    var grafico='<svg class="ga-sales-chart" viewBox="0 0 300 80" preserveAspectRatio="none" role="img" aria-label="Ventas entregadas acumuladas por hora"><defs><linearGradient id="gaArea" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#e7b22c" stop-opacity=".55"/><stop offset="1" stop-color="#e7b22c" stop-opacity=".03"/></linearGradient></defs><polygon points="0,80 '+puntos+' 300,80" fill="url(#gaArea)"/><polyline points="'+puntos+'" fill="none" stroke="#f7ce59" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>';
-    return '<div class="ga-overview"><div class="ga-overview-heading"><div><h1>Resumen de operación</h1><p>Hoy, '+esc(dia)+'</p></div><button type="button" class="ga-refresh" data-tab-ir="resumen">'+gaIcon("calendar")+' Hoy · Actualizar</button></div><div class="ga-kpis">'+kpis.map(k=>'<button type="button" class="ga-kpi ga-kpi-'+k[0]+'" '+(k[4]==="alertas"?'data-ga-alertas':'data-tab-ir="'+k[4]+'"')+'><i>'+gaIcon(k[0])+'</i><span><small>'+k[1]+'</small><strong>'+esc(k[2])+'</strong><em>'+k[3]+'</em></span></button>').join("")+'</div><div class="ga-overview-grid">'+card("ga-orders","cart","Pedidos del día","pedidos",tabla)+'<div class="ga-col ga-right">'+card("ga-delivery","users","Pedidos en reparto","repartos",repHTML)+card("ga-business","store","Establecimientos habilitados","restaurantes",localesHTML)+'</div>'+card("ga-sales-card","chart","Ventas del día","ventas",'<div class="ga-sales"><div><strong>'+esc(money(v.ventas))+'</strong><span>'+v.entregados+' entregados · '+v.pendientes+' pendientes</span></div>'+grafico+'</div>')+card("ga-actions-card","bolt","Acciones rápidas",null,'<div class="ga-actions">'+acciones.map(a=>'<button type="button" '+a[2]+'="'+a[3]+'"><i>'+gaIcon(a[0])+'</i>'+a[1]+'</button>').join("")+'</div>')+card("ga-alert-card","alert","Atención requerida",null,alertas)+'</div></div>';
+    var grafico='<svg class="ga-sales-chart" viewBox="0 0 300 80" preserveAspectRatio="none" role="img" aria-label="Valor de los pedidos acumulado por hora"><defs><linearGradient id="gaArea" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#e7b22c" stop-opacity=".55"/><stop offset="1" stop-color="#e7b22c" stop-opacity=".03"/></linearGradient></defs><polygon points="0,80 '+puntos+' 300,80" fill="url(#gaArea)"/><polyline points="'+puntos+'" fill="none" stroke="#f7ce59" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>';
+    return '<div class="ga-overview"><div class="ga-overview-heading"><div><h1>Resumen de operación</h1><p>Hoy, '+esc(dia)+'</p></div><button type="button" class="ga-refresh" data-tab-ir="resumen">'+gaIcon("calendar")+' Hoy · Actualizar</button></div><div class="ga-kpis">'+kpis.map(k=>'<button type="button" class="ga-kpi ga-kpi-'+k[0]+'" '+(k[4]==="alertas"?'data-ga-alertas':'data-tab-ir="'+k[4]+'"')+'><i>'+gaIcon(k[0])+'</i><span><small>'+k[1]+'</small><strong>'+esc(k[2])+'</strong><em>'+k[3]+'</em></span></button>').join("")+'</div><div class="ga-overview-grid">'+card("ga-orders","cart","Pedidos del día","pedidos",tabla)+'<div class="ga-col ga-right">'+card("ga-delivery","users","Pedidos en reparto","repartos",repHTML)+card("ga-business","store","Establecimientos habilitados","restaurantes",localesHTML)+'</div>'+card("ga-sales-card","chart","Ventas del día","ventas",'<div class="ga-sales"><div><strong>'+esc(money(v.ventas+v.ventasPendientes))+'</strong><span>'+v.pedidos+(v.pedidos===1?' pedido · ':' pedidos · ')+v.entregados+' con entrega confirmada</span></div>'+grafico+'</div>')+card("ga-actions-card","bolt","Acciones rápidas",null,'<div class="ga-actions">'+acciones.map(a=>'<button type="button" '+a[2]+'="'+a[3]+'"><i>'+gaIcon(a[0])+'</i>'+a[1]+'</button>').join("")+'</div>')+card("ga-alert-card","alert","Atención requerida",null,alertas)+'</div></div>';
   }
   async function cargarOperacion(tipo, panel) {
     if (perfil?.rol !== "admin") return;
@@ -95,7 +95,8 @@
   }
 
   function calcularVentas(lista) {
-    // Dinero (ventas, comisión, domicilios) = SOLO pedidos marcados "Entregado".
+    // Lo cobrado (ventas, comisión, domicilios) = SOLO pedidos marcados "Entregado".
+    // "valor" = todo lo pedido que no se canceló, esté o no marcado.
     // Lo demás (popularidad, horas pico) cuenta todo lo que no se canceló.
     var r = { pedidos: 0, cancelados: 0, entregados: 0, ventas: 0, domicilios: 0,
       pendientes: 0, ventasPendientes: 0,
@@ -110,9 +111,9 @@
         r.ventas += Number(p.total) || 0;
         var c = p.cliente || {};
         if (typeof c.domicilio === "number") r.domicilios += c.domicilio;
-        var dia = fechaColombia(new Date(p.creado_en));
-        r.porDia[dia] = (r.porDia[dia] || 0) + (Number(p.total) || 0);
       }
+      var dia = fechaColombia(new Date(p.creado_en));
+      r.porDia[dia] = (r.porDia[dia] || 0) + (Number(p.total) || 0);
       try {
         var h = Number(new Intl.DateTimeFormat("en-US", { timeZone: "America/Bogota", hour: "2-digit", hourCycle: "h23" })
           .format(new Date(p.creado_en))) % 24;
@@ -121,12 +122,13 @@
       var restEnPedido = {};
       (p.items || []).forEach(function (it) {
         var rid = it.restaurante_id || it.restaurante || "?";
+        var R = r.porRest[rid] || (r.porRest[rid] = { nombre: it.restaurante || rid, recibidos: 0, valor: 0, pedidos: 0, unidades: 0, ventas: 0 });
+        R.valor += Number(it.subtotal) || 0;
         if (entregado) {
-          var R = r.porRest[rid] || (r.porRest[rid] = { nombre: it.restaurante || rid, pedidos: 0, unidades: 0, ventas: 0 });
           R.unidades += Number(it.cantidad) || 0;
           R.ventas += Number(it.subtotal) || 0;
-          if (!restEnPedido[rid]) { R.pedidos++; restEnPedido[rid] = true; }
         }
+        if (!restEnPedido[rid]) { R.recibidos++; if (entregado) R.pedidos++; restEnPedido[rid] = true; }
         if (/^(almuerzo|desayuno)-/.test(it.plato_id || "")) return; // el menú del día cambia cada día
         var kb = rid + "::" + idBase(it.plato_id);
         var P = r.porPlato[kb] || (r.porPlato[kb] = { rest: rid, item: idBase(it.plato_id), restNombre: it.restaurante,
@@ -155,24 +157,23 @@
     var aj = window.Store.ajustesDisponibles() ? (cacheAjustes().comision || 0) : 0;
     var comision = Number(aj) || 0;
     var kpis = [
-      ["Ventas entregadas", money(v.ventas)],
-      ["Pedidos entregados", v.entregados + " de " + v.pedidos],
-      ["Ticket promedio", money(v.entregados ? Math.round(v.ventas / v.entregados) : 0)],
-      ["Domicilios cobrados", money(v.domicilios)],
-      ["Sin marcar como entregados", v.pendientes + (v.pendientes ? " · " + money(v.ventasPendientes) : "")],
+      ["Valor de los pedidos", money(v.ventas + v.ventasPendientes)],
+      ["Pedidos", String(v.pedidos)],
+      ["Valor promedio", money(v.pedidos ? Math.round((v.ventas + v.ventasPendientes) / v.pedidos) : 0)],
+      ["Entregas confirmadas", v.entregados + " · " + money(v.ventas)],
+      ["Domicilios confirmados", money(v.domicilios)],
       ["Cancelados", String(v.cancelados)],
     ];
     if (comision) kpis.splice(1, 0, ["Comisión (" + comision + "%)", money(Math.round(v.ventas * comision / 100))]);
     var avisoPend = v.pendientes
-      ? '<p class="aviso-sql aviso-sql--inline">Hay ' + v.pendientes + " pedido(s) sin marcar como <strong>Entregado</strong>. " +
-        "Las ventas y la comisión solo cuentan pedidos entregados: márcalos en la pestaña Pedidos.</p>"
+      ? '<p class="aviso-sql aviso-sql--inline">Falta confirmar la entrega de ' + v.pendientes + (v.pendientes === 1 ? " pedido (" : " pedidos (") + esc(money(v.ventasPendientes)) + "). " +
+        "La comisión solo cuenta los entregados: márcalos en Pedidos.</p>"
       : "";
 
     var rest = Object.keys(v.porRest).map(function (k) { return v.porRest[k]; })
-      .sort(function (a, b) { return b.ventas - a.ventas; });
+      .sort(function (a, b) { return b.valor - a.valor; });
     var filasRest = rest.map(function (R) {
-      return "<tr><td>" + esc(R.nombre) + "</td><td>" + R.pedidos + "</td><td>" + R.unidades + "</td><td>" +
-        esc(money(R.ventas)) + ' <span class="muted">(' + pct(R.ventas, v.ventas) + "%)</span></td>" +
+      return "<tr><td>" + esc(R.nombre) + "</td><td>" + R.recibidos + "</td><td>" + esc(money(R.valor)) + "</td><td>" + esc(money(R.ventas)) + "</td>" +
         (comision ? "<td>" + esc(money(Math.round(R.ventas * comision / 100))) + "</td>" : "") + "</tr>";
     }).join("");
 
@@ -181,7 +182,7 @@
 
     var dias = Object.keys(v.porDia).sort();
     var graficoDias = dias.length > 1
-      ? '<div class="ventas-card"><h3>Ventas por día</h3>' +
+      ? '<div class="ventas-card"><h3>Valor de los pedidos por día</h3>' +
           barrasHTML(dias.map(function (d) { return [d.slice(8, 10) + "/" + d.slice(5, 7), v.porDia[d]]; }), money) + "</div>"
       : "";
     var horas = [];
@@ -192,9 +193,9 @@
       }).join("") + "</div>" +
       graficoDias +
       '<div class="ventas-grid">' +
-        '<div class="ventas-card"><h3>Por restaurante <span class="muted" style="font-weight:500;font-size:.8rem">(entregados)</span></h3><div class="tabla-scroll"><table class="tabla">' +
-          "<thead><tr><th>Restaurante</th><th>Pedidos</th><th>Unid.</th><th>Ventas</th>" + (comision ? "<th>Comisión</th>" : "") + "</tr></thead>" +
-          "<tbody>" + (filasRestVacias ? '<tr><td colspan="5" class="muted">Aún no hay pedidos entregados.</td></tr>' : filasRest) + "</tbody></table></div>" +
+        '<div class="ventas-card"><h3>Por restaurante</h3><div class="tabla-scroll"><table class="tabla">' +
+          "<thead><tr><th>Restaurante</th><th>Pedidos</th><th>Valor</th><th>Entregado</th>" + (comision ? "<th>Comisión</th>" : "") + "</tr></thead>" +
+          "<tbody>" + (filasRestVacias ? '<tr><td colspan="5" class="muted">Aún no hay pedidos.</td></tr>' : filasRest) + "</tbody></table></div>" +
           (comision ? "" : '<p class="muted" style="font-size:.82rem">Configura tu % de comisión en Ajustes para ver cuánto le corresponde a Ghost de cada aliado.</p>') +
         "</div>" +
         '<div class="ventas-card"><h3>Platos más vendidos</h3><ol class="top-platos">' +
