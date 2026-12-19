@@ -16,11 +16,11 @@
 
 /* La tarjeta: se atiende sin abrirla */
 .pedidos-list {display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
-@media (min-width: 1000px) {
-  .pedidos-list {grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-flow:row dense;align-items:start}
+@media (min-width: 900px) {
+  .pedidos-list {grid-template-columns:repeat(auto-fill,minmax(360px,1fr));align-items:stretch}
   .pedidos-list > :is(.ped-fecha,.ped-vacio) {grid-column:1/-1}
 }
-.ped-tarjeta {display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padding:14px;border:1px solid var(--border);border-left:4px solid var(--border-fuerte);border-radius:14px;background:var(--surface)}
+.ped-tarjeta {display:flex;flex-direction:column;gap:10px;min-width:0;padding:14px;border:1px solid var(--border);border-left:4px solid var(--border-fuerte);border-radius:14px;background:var(--surface)}
 .ped-tarjeta.estado-recibido {border-left-color:#3b82f6}
 .ped-tarjeta.estado-preparando {border-left-color:#f59e0b}
 .ped-tarjeta.estado-listo {border-left-color:#a855f7}
@@ -31,31 +31,32 @@
 .ped-tarjeta > header strong {min-width:0;overflow-wrap:anywhere}
 .ped-tarjeta > header b {flex:none;color:var(--primary)}
 .ped-tarjeta p {margin:0;overflow-wrap:anywhere}
-.ped-tarjeta__estado {color:var(--text-2);font-size:.85rem}
-.ped-tarjeta__items {display:grid;gap:3px;font-size:.95rem;line-height:1.35}
-.ped-tarjeta__items small {color:var(--text-2);font-size:.82rem}
+.ped-tarjeta__estado {display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;color:var(--text-2);font-size:.85rem}
+.ped-tarjeta__datos {display:grid;gap:8px;padding-top:10px;border-top:1px solid var(--border)}
+.ped-tarjeta__pie {display:grid;gap:8px;margin-top:auto;padding-top:4px}
+.ped-tarjeta__items {display:grid;gap:3px;font-weight:600}
 .ped-tarjeta__items em {color:var(--advertencia);font-style:normal}
-.ped-tarjeta__lugar {color:var(--text-2);font-size:.92rem;line-height:1.4}
-.ped-tarjeta .op-alerta {display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;color:var(--advertencia);font-size:.9rem;font-weight:700}
-.ped-pasos {display:flex;gap:8px}
-.ped-tarjeta > details {margin:0 0 -8px;padding:0}
+.ped-tarjeta .op-alerta {color:var(--advertencia)}
+.ped-tarjeta > details {margin:0;padding:0}
+.ped-tarjeta > details:not([open]) {display:none}
 .ped-pasos .btn-copy {border-color:var(--border-fuerte)}
-.ped-pasos button {flex:1 1 0;min-height:48px;font-size:1rem}
+.ped-pasos {display:grid;grid-auto-columns:minmax(0,1fr);grid-auto-flow:column;gap:8px}
+.ped-pasos button {box-sizing:border-box;min-width:0;margin:0;padding:0 8px;min-height:48px;font-size:1rem}
 .ped-enlaces {display:flex;gap:8px}
-.ped-enlaces .ped-enlace {flex:1 1 0}
+.ped-enlaces .ped-enlace {flex:1 1 0;min-width:0}
+.ped-enlinea {display:inline-block;margin:-12px 0;padding:12px 6px;color:var(--primary);font-weight:700;text-decoration:underline}
+@media (max-width: 480px) {
+  .ped-tarjeta__pie .ped-enlace {gap:5px;padding:0 4px;font-size:.84rem}
+}
 .ped-enlace {display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:0 10px;border:1px solid var(--border-fuerte);border-radius:11px;background:none;color:var(--text);font-family:inherit;font-size:.88rem;font-weight:700;text-decoration:none;cursor:pointer}
 .ped-enlace svg {width:18px;height:18px;color:var(--primary)}
 .ped-check {display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer;font-weight:700}
 .ped-check input {width:22px;height:22px;accent-color:var(--primary)}
-.ped-tarjeta > details > summary {display:flex;align-items:center;min-height:44px;color:var(--text-2);font-size:.9rem;font-weight:700;cursor:pointer}
-
-.ped-tarjeta > details > summary::after {content:"Ver detalle"}
-.ped-tarjeta > details[open] > summary::after {content:"Ocultar detalle"}
-
 /* El detalle. Abierto ocupa todo el ancho y no repite lo que ya dice la tarjeta. */
 .ped-tarjeta:has(> details[open]) {grid-column:1/-1}
-.ped-tarjeta:has(> details[open]) > :is(.ped-tarjeta__items,.ped-tarjeta__lugar,.ped-enlaces) {display:none}
-.ped-tarjeta > .ped-pasos {max-width:560px}
+.ped-tarjeta:has(> details[open]) > .ped-tarjeta__datos {display:none}
+.ped-tarjeta:has(> details[open]) > .ped-tarjeta__pie {max-width:560px;margin-top:0}
+.ped-tarjeta:has(> details[open]) > .ped-tarjeta__pie a {display:none}
 .ped-cuerpo {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:12px;padding:12px 0}
 .ped-fila {display:grid;grid-template-columns:76px minmax(0,1fr);gap:8px;font-size:.92rem;line-height:1.4;overflow-wrap:anywhere}
 .ped-fila > span:first-child {color:var(--text-2)}

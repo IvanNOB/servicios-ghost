@@ -141,7 +141,7 @@ test("ventas muestra todo lo pedido y aparte lo confirmado; entregar es un toque
 
     await t.ir("pedidos");
     const ficha = t.pagina.locator('.ped-tarjeta[data-ped="AAAAA1"]');
-    await ficha.locator("summary").first().click();
+    await ficha.getByRole("button", { name: "Detalle" }).click();
     const ancho = await t.pagina.evaluate(() => [document.documentElement.scrollWidth, innerWidth]);
     assert.ok(ancho[0] <= ancho[1], "el pedido abierto cabe en el celular: " + ancho);
     const antes = t.listas;
@@ -157,7 +157,9 @@ test("al aliado no se le dice que llame al negocio", async () => {
     await t.pagina.clock.setFixedTime(new Date("2026-12-09T12:40:00-05:00"));
     await t.ir("pedidos");
     await t.pagina.locator(".op-alerta").first().waitFor();
-    assert.match(await t.pagina.locator(".op-alerta").first().innerText(), /confírmale al cliente/);
+    const aviso = t.pagina.locator(".op-alerta").first();
+    assert.match(await aviso.innerText(), /sin responder/);
+    assert.doesNotMatch(await t.pagina.locator("#listaPedidos").innerText(), /llama al negocio|Escribirle/);
   } finally { await t.cerrar(); }
 });
 
@@ -171,7 +173,7 @@ test("un pedido se atiende desde la lista, se puede deshacer y se encuentra busc
     await t.pagina.locator('.ped-tarjeta.estado-preparando[data-ped="AAAAA1"]').waitFor();
     await t.pagina.getByRole("button", { name: "Deshacer" }).click();
     await t.pagina.locator('.ped-tarjeta.estado-recibido[data-ped="AAAAA1"]').waitFor();
-    for (const b of await ficha.locator(":scope > .ped-pasos button, :scope > .ped-enlaces a").all())
+    for (const b of await ficha.locator(".ped-tarjeta__pie :is(button, a)").all())
       assert.ok(Math.round((await b.boundingBox()).height) >= 44, "botón de 44 px o más");
     await t.pagina.locator("#pedBuscar").fill("zzz no existe");
     await ficha.waitFor({ state: "detached" });
@@ -198,7 +200,7 @@ test("el pedido abierto usa todo el ancho y separa productos, entrega y cliente"
     await t.pagina.setViewportSize({ width: 1280, height: 800 });
     await t.ir("pedidos");
     const ficha = t.pagina.locator('.ped-tarjeta[data-ped="AAAAA1"]');
-    await ficha.locator("summary").first().click();
+    await ficha.getByRole("button", { name: "Detalle" }).click();
     const [f, l] = [await ficha.boundingBox(), await t.pagina.locator("#listaPedidos").boundingBox()];
     assert.ok(Math.abs(f.width - l.width) < 2, "ocupa todo el ancho de la lista");
     const cajas = await Promise.all((await ficha.locator(".ped-bloque").all()).map((b) => b.boundingBox()));
@@ -246,5 +248,35 @@ test("desde el resumen se abre el pedido exacto", async () => {
     await t.pagina.locator("#tabPedidos .ped-tarjeta").first().waitFor();
     const textos = await t.pagina.locator("#tabPedidos .ped-tarjeta__estado").allInnerTexts();
     assert.ok(textos.length >= 1 && textos.every((x) => x.includes(codigo)), codigo + ": " + textos);
+  } finally { await t.cerrar(); }
+});
+
+test("las tarjetas de una misma fila quedan parejas, con los botones a la misma altura", async () => {
+  const t = await abrirPanel();
+  try {
+    await t.pagina.setViewportSize({ width: 1440, height: 900 });
+    await t.ir("pedidos");
+    await t.pagina.locator(".ped-tarjeta").first().waitFor();
+    const filas = await t.pagina.evaluate(() => {
+      const g = {};
+      document.querySelectorAll(".ped-tarjeta").forEach((c) => {
+        const a = c.getBoundingClientRect(), pie = c.querySelector(".ped-tarjeta__pie").getBoundingClientRect();
+        const anchos = [...c.querySelectorAll(".ped-pasos button")].map((b) => b.getBoundingClientRect().width);
+        (g[Math.round(a.top)] ||= []).push([Math.round(a.height), Math.round(pie.bottom), Math.round(Math.max(0, ...anchos) - Math.min(...anchos, Infinity))]);
+      });
+      return Object.values(g);
+    });
+    // Cada pedido va debajo de su propio día, nunca de otro.
+    const orden = await t.pagina.evaluate(() => {
+      let y = 0, x = 0;
+      return [...document.querySelectorAll("#listaPedidos > *")].every((e) => {
+        const c = e.getBoundingClientRect(), bien = c.top > y || (c.top === y && c.left > x); y = c.top; x = c.left; return bien;
+      });
+    });
+    assert.ok(orden, "los pedidos siguen el orden de los días");
+    for (const f of filas) for (const c of f) {
+      assert.ok(Math.abs(c[0] - f[0][0]) <= 1 && Math.abs(c[1] - f[0][1]) <= 1, "misma altura: " + JSON.stringify(f));
+      assert.ok(!(c[2] > 1), "Aceptar y Entregado del mismo ancho");
+    }
   } finally { await t.cerrar(); }
 });

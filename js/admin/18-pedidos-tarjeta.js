@@ -16,35 +16,56 @@
   }
   function urlMapa(u) { return "https://maps.google.com/?q=" + u.lat + "," + u.lng; }
 
+  // Renglón "rótulo | dato": todas las tarjetas leen igual, en el mismo orden.
+  function datoTarjeta(rotulo, valor) {
+    return valor ? '<div class="ped-fila"><span>' + rotulo + "</span><span>" + valor + "</span></div>" : "";
+  }
   function tarjetaPedidoHTML(p, abierto) {
     var c = p.cliente || {}, regalo = c.modo === "regalo" && c.destinatario;
     var items = (p.items || []).filter(function (it) { return !pedRest || restDeItem(it) === pedRest; });
     var locales = Array.from(new Set(items.map(function (it) { return it.restaurante || restDeItem(it); })));
-    var lugar = (regalo ? ["Entregar a " + (c.destinatario.nombre || "quien recibe"), c.destinatario.referencia] : [c.barrio, c.direccion]).filter(Boolean).join(" · ");
+    var lugar = (regalo ? ["Para " + (c.destinatario.nombre || "quien recibe"), c.destinatario.referencia] : [c.barrio, c.direccion]).filter(Boolean).join(" · ");
     var total = money((Number(p.total) || 0) + (Number(c.domicilio) || 0)) + (c.domicilio == null ? " + dom." : "");
     var terminado = p.estado === "entregado" || p.estado === "cancelado", paso = siguientePaso(p);
     var enlaces = (c.telefono ? enlaceTarjeta("https://wa.me/" + telWa(c.telefono), "chat", "WhatsApp") +
-        enlaceTarjeta("tel:+" + telWa(c.telefono), "phone", "Llamar") : "") +
-      (ubicacionValida(c.ubicacion) ? enlaceTarjeta(urlMapa(c.ubicacion), "mapa", "Mapa") : "");
+        enlaceTarjeta("tel:+" + telWa(c.telefono), "phone", "Llamar") : "");
     var negocio = !esAliado() && pedidoSinRespuesta(p) && restPorId(restDeItem(items[0] || {}));
     var waNegocio = negocio && window.Store.normalizarWhatsapp(negocio.whatsapp);
+    function enLinea(href, texto) { return ' <a class="ped-enlinea" target="_blank" rel="noopener" href="' + esc(href) + '">' + texto + "</a>"; }
+    var mapa = ubicacionValida(c.ubicacion) && !regalo ? enLinea(urlMapa(c.ubicacion), "Ver mapa") : "";
+    var avisar = waNegocio ? enLinea("https://wa.me/" + waNegocio + "?text=" + encodeURIComponent("Hola, ¿vieron el pedido " + p.codigo + "?"), "Escribirle") : "";
+    var hace = haceCuanto(p.creado_en) || fechaCorta(p.creado_en);
     return '<article class="ped-tarjeta estado-' + esc(p.estado) + (pedSel[p.id] ? " pedido--sel" : "") + '" data-ped="' + esc(p.id) + '">' +
         (pedEligiendo ? '<label class="ped-check"><input type="checkbox" data-ped-sel="' + esc(p.id) + '"' + (pedSel[p.id] ? " checked" : "") + " /> Seleccionar</label>" : "") +
         '<header><strong>' + esc(c.nombre || "Sin nombre") + (regalo ? ' <span class="ped-tag ped-tag--regalo">Regalo</span>' : "") + "</strong><b>" + esc(total) + "</b></header>" +
-        '<p class="ped-tarjeta__estado"><span class="estado-badge estado-badge--' + esc(p.estado) + '">' + esc(ESTADO_LABEL[p.estado] || p.estado) + "</span> " +
-          esc(haceCuanto(p.creado_en) || fechaCorta(p.creado_en)) + " · " + esc(p.codigo || p.id.slice(0, 6)) + "</p>" +
-        '<p class="ped-tarjeta__items"><small>' + esc(locales.join(", ")) + "</small>" + items.map(function (it) {
-          return "<span>" + (Number(it.cantidad) || 1) + " × " + esc(it.plato) + (it.nota ? " <em>(" + esc(it.nota) + ")</em>" : "") + "</span>";
-        }).join("") + "</p>" +
-        '<p class="ped-tarjeta__lugar">' + (esc(lugar) || "Sin dirección: confirmar por WhatsApp") + (c.pago ? " · " + esc(c.pago) : "") + "</p>" +
-        (pedidoSinRespuesta(p) ? '<p class="op-alerta">' + (esAliado() ? "Sin responder: confírmale al cliente" : "Sin respuesta: llama al negocio") +
-          (waNegocio ? " " + enlaceTarjeta("https://wa.me/" + waNegocio + "?text=" + encodeURIComponent("Hola, ¿vieron el pedido " + p.codigo + "?"), "chat", "Escribirle") : "") + "</p>" : "") +
-        (terminado ? "" : '<div class="ped-pasos">' + (paso ? botonEstado(p, paso[0], paso[1], "btn-primary") : "") +
-          botonEstado(p, "entregado", "Entregado", paso ? "btn-copy" : "btn-primary") + "</div>") +
-        (enlaces ? '<div class="ped-enlaces">' + enlaces + "</div>" : "") +
-        '<details data-pedido-detalle="' + esc(p.id) + '"' + (abierto ? " open" : "") + "><summary></summary>" + pedidoHTML(p, pedRest) + "</details>" +
+        '<p class="ped-tarjeta__estado"><span class="estado-badge estado-badge--' + esc(p.estado) + '">' + esc(ESTADO_LABEL[p.estado] || p.estado) + "</span>" +
+          (pedidoSinRespuesta(p) ? '<b class="op-alerta">' + esc(hace) + " sin responder</b>" : "<span>" + esc(hace) + "</span>") +
+          "<span>" + esc(p.codigo || p.id.slice(0, 6)) + "</span></p>" +
+        '<div class="ped-tarjeta__datos">' +
+          datoTarjeta("Pedido", '<span class="ped-tarjeta__items">' + items.map(function (it) {
+            return "<span>" + (Number(it.cantidad) || 1) + " × " + esc(it.plato) + (it.nota ? " <em>(" + esc(it.nota) + ")</em>" : "") + "</span>";
+          }).join("") + "</span>") +
+          (esAliado() ? "" : datoTarjeta("Negocio", esc(locales.join(", ")) + avisar)) +
+          datoTarjeta("Entrega", (esc(lugar) || "Sin dirección: confirmar por WhatsApp") + mapa) +
+          datoTarjeta("Pago", esc(c.pago || "")) +
+        "</div>" +
+        '<div class="ped-tarjeta__pie">' +
+          (terminado ? "" : '<div class="ped-pasos">' + (paso ? botonEstado(p, paso[0], paso[1], "btn-primary") : "") +
+            botonEstado(p, "entregado", "Entregado", paso ? "btn-copy" : "btn-primary") + "</div>") +
+          '<div class="ped-enlaces">' + enlaces + '<button type="button" class="ped-enlace" data-ped-detalle-ver aria-expanded="' + !!abierto + '">' + (abierto ? "Ocultar" : "Detalle") + "</button></div>" +
+        "</div>" +
+        '<details data-pedido-detalle="' + esc(p.id) + '"' + (abierto ? " open" : "") + "><summary hidden></summary>" + pedidoHTML(p, pedRest) + "</details>" +
       "</article>";
   }
+  // "Detalle" abre y cierra el pedido completo dentro de su tarjeta.
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest("[data-ped-detalle-ver]");
+    if (!b) return;
+    var d = b.closest(".ped-tarjeta").querySelector("details[data-pedido-detalle]");
+    d.open = !d.open;
+    b.textContent = d.open ? "Ocultar" : "Detalle";
+    b.setAttribute("aria-expanded", String(d.open));
+  });
 
   /* ---- Accesos de arriba: Activos, Nuevos, En proceso, Terminados ---- */
   var ACCESOS_PED = [["activos", "Activos"], ["nuevos", "Nuevos"], ["proceso", "En proceso"], ["terminados", "Terminados"]];
