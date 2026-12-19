@@ -30,8 +30,7 @@
     return '<details class="quien-responde"><summary>¿Quién me responde y cómo pago?</summary><ul>' +
       "<li><b>Te responde:</b> " + esc(responde) + ", por WhatsApp.</li>" +
       "<li><b>Pago:</b> confirma primero el total y a quién le pagas. No transfieras antes de que te respondan.</li>" +
-      "<li><b>Reclamos:</b> escríbele a " + esc(NOMBRE_NEGOCIO) + " con el código de tu pedido.</li></ul></details>" +
-      '<p class="form__hint">Al enviar aceptas la <a href="privacidad.html" target="_blank" rel="noopener">política de datos</a> y los <a href="terminos.html" target="_blank" rel="noopener">términos</a>.</p>';
+      "<li><b>Reclamos:</b> escríbele a " + esc(NOMBRE_NEGOCIO) + " con el código de tu pedido.</li></ul></details>";
   }
 
   // Lo que el cliente ya escribió (aunque no haya enviado) para no borrarlo

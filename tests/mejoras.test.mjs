@@ -62,7 +62,6 @@ test("antes y después de enviar se explica quién responde y qué hacer si no c
     await agregarPlato(t.pagina, "Tortuga");
     await llenarParaRecoger(t.pagina);
     assert.match(await t.pagina.locator(".quien-responde").textContent(), /Te responde/);
-    assert.equal(await t.pagina.locator('#pedidoForm a[href="privacidad.html"]').count(), 1);
   } finally { await t.cerrar(); }
 });
 
@@ -95,11 +94,11 @@ test("ningún negocio ocupa toda la sección Lo más pedido", async () => {
   } finally { await t.cerrar(); }
 });
 
-test("las páginas legales, la 404 y los restaurantes abren y caben en el celular", async () => {
+test("la 404 y los restaurantes abren y caben en el celular", async () => {
   const t = await abrirTienda();
   try {
     await t.pagina.setViewportSize({ width: 360, height: 740 });
-    for (const ruta of ["404.html", "privacidad.html", "terminos.html", "restaurantes/index.html", "restaurantes/tricarne.html"]) {
+    for (const ruta of ["404.html", "restaurantes/index.html", "restaurantes/tricarne.html"]) {
       await t.pagina.goto(t.url + ruta);
       assert.equal(await t.pagina.locator("h1").count(), 1, ruta);
       assert.ok(await t.pagina.evaluate(() => document.documentElement.scrollWidth <= innerWidth), ruta + " se desborda");

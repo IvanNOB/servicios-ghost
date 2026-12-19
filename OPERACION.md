@@ -1,12 +1,13 @@
 # Pendientes de Ivan y operación diaria
 
-## Antes de publicar esta versión
+## Textos legales (pendientes, no están publicados)
+Los borradores están en la rama `textos-legales`.
 - [ ] Completar los `[COMPLETAR]` de `privacidad.html` y `terminos.html`: titular, cédula o NIT,
       dirección, correo, fecha, cancelaciones, reclamos y tiempo de conservación.
       Luego quitar el aviso de BORRADOR y la línea `noindex`.
 - [ ] Hacer un pedido real de principio a fin en hora pico (ver abajo).
 
-## El mismo día que se publique
+## Primer día con esta versión
 - [ ] Panel → **Configuración**: cargar el horario de cada local. Cada uno tiene un botón para preguntárselo por WhatsApp.
 - [ ] Panel → **Pedidos**: filtrar los viejos, seleccionar los que sí se entregaron y tocar **Marcar entregados**.
 - [ ] Panel → **Estadísticas**: abrir "Últimos 30 días" para repartir "Lo más pedido".
