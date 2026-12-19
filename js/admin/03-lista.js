@@ -25,7 +25,7 @@
     if(location.hash==="#mapa" && perfil.rol==="admin") abrirMapaGhost();
     await recargarLista();
     if (!esAliado()) { cargarVitrinaPrincipal(); revisarSql(); if(tabActual()==="resumen") cargarOperacion("resumen",$("#tabResumen")); }
-    else if (perfil.restaurante_id === "atemporal") cambiarTab("especial");
+    else if (perfil.restaurante_id === "atemporal") cambiarTab("restaurantes");
     iniciarAvisos();
   }
 
@@ -37,13 +37,13 @@
     document.body.classList.toggle("ghost-admin-general", perfil?.rol === "admin");
     var marca = document.querySelector("#logoPanel img"); if (marca) marca.src = "assets/inicio/ghost.webp";
     document.querySelectorAll(".at-nav-extra,.at-brand-header,.at-sidebar-footer,.at-header-title").forEach(function(el){el.hidden = !at;});
-    var packTab = document.querySelector("[data-tab=empaques]"); if(packTab) packTab.hidden = false;
+    var packTab = document.querySelector("[data-tab=empaques]"); if(packTab) packTab.hidden = !!at; // Atemporal trabaja sin empaques
     var especialTab = document.querySelector("[data-tab=especial]"); if (especialTab) especialTab.hidden = !aliado || perfil.restaurante_id !== "atemporal";
     document.body.classList.toggle("modo-aliado", aliado);
     document.querySelectorAll("[data-solo-admin]").forEach(function (el) { el.hidden = aliado && el.getAttribute("data-tab") !== "pedidos"; });
     var tag = document.querySelector(".admin-header .logo__tag"); if (tag) tag.textContent = aliado ? "Mi negocio" : "Admin";
     var tabP0 = document.querySelector("[data-tab=pedidos]"); if (tabP0) tabP0.hidden = false;
-    var tabR = document.querySelector("[data-tab=restaurantes]"); if (tabR) tabR.querySelector("span").textContent = at ? "Inicio · Mi negocio" : aliado ? "Mi negocio" : "Establecimientos";
+    var tabR = document.querySelector("[data-tab=restaurantes]"); if (tabR) tabR.querySelector("span").textContent = aliado ? "Mi negocio" : "Establecimientos";
     ["#btnNuevo", "#btnNuevoLugarAlm"].forEach(function (s) { var el = $(s); if (el) el.hidden = aliado; });
     var labTab = document.querySelector("[data-tab=laboratorio]"); if (labTab) labTab.hidden = perfil?.rol !== "admin" || !!perfil?.legado;
     if (perfil?.rol === "admin") configurarAdminGeneral();

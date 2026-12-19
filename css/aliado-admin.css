@@ -1,0 +1,109 @@
+/* Panel del aliado: menú, encabezado, tablero "Mi negocio" y primeros pasos. */
+
+.bienvenida { background: var(--surface); border: 1px solid color-mix(in srgb, var(--primary) 45%, var(--border)); border-radius: 18px; padding: 18px; margin-bottom: 6px; }
+.bienvenida h3 { margin: 0 0 6px; font-size: 1.2rem; }
+.bienvenida__pasos { list-style: none; padding: 0; margin: 12px 0; display: grid; gap: 6px; }
+.bienvenida__pasos li { color: var(--text-2); }
+.bienvenida__pasos li.hecho { color: var(--text); }
+.bienvenida__ayuda { margin-top: 12px; font-size: 0.88rem; }
+.bienvenida__ayuda summary { cursor: pointer; color: var(--primary); font-weight: 700; }
+.bienvenida__ayuda pre { white-space: pre-wrap; background: rgba(0,0,0,.35); padding: 10px; border-radius: 10px; font-size: 0.8rem; }
+.bienvenida__ok { color: var(--success, #10b981); font-weight: 700; margin: 10px 0 0; }
+.tablero { display: grid; gap: 14px; margin-bottom: 4px; }
+.tablero__estado strong { display: block; font-size: 1.05rem; }
+.tablero__estado small { color: var(--text-2); }
+.tablero__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; }
+.tile__ico { width: 26px; height: 26px; margin-bottom: 4px; color: var(--primary); }
+.tile__ico svg { width: 100%; height: 100%; display: block; }
+.tile strong { font-size: 0.98rem; }
+.tile small { color: var(--text-2); font-size: 0.8rem; line-height: 1.35; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.progreso { height: 8px; background: var(--surface-2, #161616); border-radius: 999px; overflow: hidden; margin-top: 8px; }
+.progreso span { display: block; height: 100%; background: linear-gradient(90deg, var(--primary), #e8c766); border-radius: 999px; transition: width .3s ease; }
+.tablero__estado {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  border-radius: 16px; padding: 14px 16px;
+  background: color-mix(in srgb, #ef4444 10%, var(--surface)); border: 1px solid color-mix(in srgb, #ef4444 45%, transparent);
+}
+.tablero__estado--on { background: color-mix(in srgb, var(--success, #10b981) 10%, var(--surface)); border-color: color-mix(in srgb, var(--success, #10b981) 45%, transparent); }
+.tile {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 4px; text-align: left; cursor: pointer;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 14px; color: var(--text); font: inherit;
+  transition: border-color .15s ease, transform .15s ease;
+}
+.tile--on { border-color: color-mix(in srgb, var(--primary) 60%, var(--border)); background: color-mix(in srgb, var(--primary) 7%, var(--surface)); }
+.tile:hover { border-color: var(--primary); transform: translateY(-2px); }
+
+/* =====================================================================
+   Mi negocio: tablero ordenado (cabecera, grupos y secciones plegables)
+   ===================================================================== */
+.negocio-head {
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 12px 14px;
+}
+.negocio-head__logo { width: 56px; height: 56px; border-radius: 14px; overflow: hidden; flex: 0 0 auto; }
+.negocio-head__logo img { width: 100%; height: 100%; object-fit: cover; }
+.negocio-head__logo--vacio { display: grid; place-items: center; font-weight: 800; color: #fff; font-size: 1.1rem; }
+.negocio-head__info { flex: 1 1 160px; min-width: 0; }
+.negocio-head__nombre { margin: 0; font-size: 1.1rem; line-height: 1.25; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.negocio-head__meta { margin: 2px 0 0; font-size: .85rem; }
+.negocio-head__acc { display: flex; gap: 8px; flex: 0 0 auto; }
+@media (max-width: 420px) { .negocio-head__acc { width: 100%; } .negocio-head__acc > * { flex: 1 1 0; text-align: center; justify-content: center; } }
+
+.tablero__grupo { display: grid; gap: 8px; }
+.tablero__rotulo { margin: 2px 0 0; font-size: .78rem; text-transform: uppercase; letter-spacing: .06em; color: var(--text-2); }
+
+.portada-caja { border: 1px solid var(--border); border-radius: 16px; background: var(--surface); padding: 0 14px; }
+.portada-caja > summary { cursor: pointer; padding: 12px 0; font-weight: 600; list-style: none; }
+.portada-caja > summary::-webkit-details-marker { display: none; }
+.portada-caja > summary::after { content: "›"; float: right; color: var(--text-2); font-size: 1.2rem; line-height: 1; transition: transform .2s; }
+.portada-caja[open] > summary::after { transform: rotate(90deg); }
+.portada-caja__body { padding-bottom: 12px; display: grid; gap: 8px; justify-items: start; }
+.portada-caja__img { width: 100%; max-height: 200px; aspect-ratio: 5 / 2; border-radius: 12px; border: 1px solid var(--border); background: #111; }
+.portada-caja__img--vacia { display: grid; place-items: center; color: var(--text-2); font-size: .9rem; border-style: dashed; }
+
+.bienvenida { padding: 0 16px 16px; }
+.bienvenida__head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 12px 0; cursor: pointer; list-style: none; }
+.bienvenida__head::-webkit-details-marker { display: none; }
+.bienvenida__head::after { content: "›"; order: 1; margin-left: auto; color: var(--text-2); font-size: 1.2rem; line-height: 1; transition: transform .2s; }
+.bienvenida[open] .bienvenida__head::after { transform: rotate(90deg); }
+.bienvenida__head .progreso { order: 2; flex: 1 1 100%; margin-top: 4px; }
+
+/* Tablero aliado: más compacto y sin título repetido */
+body.modo-aliado #tabRestaurantes .panel__title { display: none; }
+body.modo-aliado .tablero__grid { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+body.modo-aliado .tile { padding: 12px; border-radius: 14px; }
+.tile__ico svg { width: 100%; height: 100%; display: block; }
+body.modo-aliado .tile strong { font-size: .92rem; }
+body.modo-aliado .tablero { gap: 12px; }
+
+
+/* Encabezado del aliado en el celular: un solo renglón. */
+@media (max-width: 640px) {
+  body.modo-aliado .admin-header {flex-wrap:nowrap;gap:8px;padding:8px 12px}
+  body.modo-aliado .admin-header :is(.logo__tag, .admin-user) {display:none}
+  body.modo-aliado .admin-header__right {flex-wrap:nowrap;gap:6px}
+  body.modo-aliado .admin-header__right .btn-copy {padding:6px 10px;font-size:.8rem;line-height:1.2}
+  body.modo-aliado .admin-header .logo__text {font-size:.95rem;line-height:1.1}
+}
+
+/* Menú del aliado en el celular: fijo abajo, con lo de todos los días.
+   Lo demás se abre desde los cuadros de "Mi negocio". */
+@media (max-width: 899px) {
+  body.panel-activo.modo-aliado .panel-nav {position:fixed;inset:auto 0 0 0;z-index:29;display:block;width:auto;margin:0;padding:6px 8px max(6px,env(safe-area-inset-bottom));border:0;border-top:1px solid var(--border-fuerte);border-radius:0;background:var(--surface);overflow:visible}
+  body.panel-activo.modo-aliado .panel-nav__principal {display:flex;gap:4px;overflow:visible}
+  body.panel-activo.modo-aliado .panel-nav .tab {display:none}
+  body.panel-activo.modo-aliado .panel-nav .tab:is([data-tab="pedidos"],[data-tab="restaurantes"],[data-tab="almuerzos"],.gc-launch):not([hidden]) {position:relative;display:grid;flex:1 1 0;justify-content:center;justify-items:center;align-content:center;gap:2px;width:auto;min-width:0;min-height:52px;margin:0;padding:4px 2px;font-size:.78rem;line-height:1.15;text-align:center;white-space:normal}
+  body.panel-activo.modo-aliado .panel-nav .tab :is(i,.gc-svg) {display:block;width:24px;height:24px}
+  body.panel-activo.modo-aliado .panel-nav .tab i svg {display:block;width:100%;height:100%}
+  body.panel-activo.modo-aliado .panel-nav .tab__badge {position:absolute;top:2px;left:calc(50% + 6px);margin:0}
+  body.panel-activo.modo-aliado .at-sidebar-footer {display:none}
+  body.panel-activo.modo-aliado .admin-main {padding-bottom:calc(88px + env(safe-area-inset-bottom))}
+}
+/* En el computador, los íconos del menú van del mismo tamaño. */
+@media (min-width: 900px) {
+  body.modo-aliado .panel-nav .tab i svg {display:block;width:20px;height:20px}
+}
+/* Con cinco cuadros o más, filas de tres para que no quede uno solo. */
+@media (min-width: 640px) {
+  body.modo-aliado :is(.tablero__grid,.at-home-tools):has(> :nth-child(5)) {grid-template-columns:repeat(3,minmax(0,1fr))}
+}

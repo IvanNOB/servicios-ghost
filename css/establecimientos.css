@@ -120,7 +120,10 @@
  .dir-interior button {min-height:44px}
 }
 .dir-operacion {list-style:none;padding:0;border:1px solid var(--linea);border-radius:12px;background:var(--ficha)}
-.dir-operacion li {display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 16px}
+.dir-operacion li {display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px 16px;padding:14px 16px}
+.dir-operacion li > span {display:grid;justify-items:start;gap:3px;min-width:0;overflow-wrap:anywhere}
+.dir-operacion li small {color:var(--text-2);font-size:.85rem}
+.dir-operacion li .ped-enlaces {flex:0 1 340px}
 .dir-operacion li+li {border-top:1px solid var(--linea)}
 
 .dir-modo {display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:9px 13px;border:1px solid var(--linea);border-radius:12px;background:#161615}
@@ -168,3 +171,6 @@
  .dir-programar-form {width:min(460px,calc(100vw - 56px))}
  .dir-modo-control {font-size:.94rem}
 }
+/* La barra de publicar sale solo cuando hay algo por publicar. */
+.dir-publicacion:not(:has([data-aj="guardar-vitrina"]:enabled)) {display:none}
+.dir-pestanas button {min-height:44px}

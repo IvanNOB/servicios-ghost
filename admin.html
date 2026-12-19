@@ -12,14 +12,15 @@
   <meta name="theme-color" content="#0B0B0B" />
   <!-- La versión (?v=) la pone scripts/construir.mjs según el contenido. -->
   <link rel="stylesheet" href="css/style.css?v=50c6188504" />
-  <link rel="stylesheet" href="css/admin.css?v=0c71780a4e" />
-<link rel="stylesheet" href="css/establecimientos.css?v=63f72c14f1">
-<link rel="stylesheet" href="css/atemporal-admin.css?v=3152cb7aaa">
-<link rel="stylesheet" href="css/empaques-admin.css?v=06a52a2243">
-<link rel="stylesheet" href="css/pedidos-admin.css?v=edc981c34c">
-<link rel="stylesheet" href="css/admin-general.css?v=352f15db1a">
-<link rel="stylesheet" href="css/historias-admin.css?v=313ee4d874">
-<link rel="stylesheet" href="css/laboratorio-admin.css?v=1d64e72564">
+  <link rel="stylesheet" href="css/admin.css?v=97359ac6f1" />
+<link rel="stylesheet" href="css/establecimientos.css?v=4ba1e6cf54">
+<link rel="stylesheet" href="css/atemporal-admin.css?v=5b0fb61455">
+<link rel="stylesheet" href="css/empaques-admin.css?v=5bb245c87d">
+<link rel="stylesheet" href="css/aliado-admin.css?v=305ccc21ea" />
+  <link rel="stylesheet" href="css/pedidos-admin.css?v=621aba4d5a">
+<link rel="stylesheet" href="css/admin-general.css?v=3af375f4ac">
+<link rel="stylesheet" href="css/historias-admin.css?v=04df6e8127">
+<link rel="stylesheet" href="css/laboratorio-admin.css?v=7308cbba17">
   <link rel="stylesheet" href="css/ghost-chat.css">
   <script defer src="js/ghost-chat-integracion.js"></script>
 </head>
@@ -75,12 +76,12 @@
 
       <nav class="panel-nav" aria-label="Secciones del panel">
         <div class="panel-nav__principal">
-<button type="button" class="tab" data-tab="resumen" data-solo-admin><i aria-hidden="true">⌂</i><span>Resumen</span></button>
+<button type="button" class="tab" data-tab="resumen" data-solo-admin><i aria-hidden="true"></i><span>Resumen</span></button>
+<button type="button" class="tab" data-tab="pedidos"><i aria-hidden="true"></i><span>Pedidos en tiempo real</span> <span class="tab__badge" id="badgePedidos" hidden>0</span></button>
+<button type="button" class="tab" data-tab="restaurantes"><i aria-hidden="true"></i><span>Establecimientos</span></button>
 <button type="button" class="tab" data-tab="empaques" hidden><i aria-hidden="true"></i><span>Empaques</span></button>
 <button type="button" class="tab" data-tab="especial" hidden><i aria-hidden="true"></i><span>Especial de la semana</span></button>
 <button type="button" class="tab" data-tab="vitrina" data-solo-admin><i aria-hidden="true"></i><span>Vitrina</span></button>
-<button type="button" class="tab" data-tab="pedidos"><i aria-hidden="true"></i><span>Pedidos en tiempo real</span> <span class="tab__badge" id="badgePedidos" hidden>0</span></button>
-<button type="button" class="tab" data-tab="restaurantes"><i aria-hidden="true"></i><span>Establecimientos</span></button>
 <button type="button" class="tab at-nav-extra" data-ali-disp="atemporal" hidden><i aria-hidden="true"></i><span>Carta / Productos</span></button>
 <button type="button" class="tab at-nav-extra" data-ali-estado="atemporal" hidden><i aria-hidden="true"></i><span>Estados</span></button>
 <button type="button" class="tab at-nav-extra" data-ali-promo="atemporal" hidden><i aria-hidden="true"></i><span>Promociones</span></button>
@@ -88,7 +89,7 @@
 <button type="button" class="tab" data-tab="almuerzos"><i aria-hidden="true"></i><span>Corrientazos y menús</span></button>
 <button type="button" class="tab" data-acceso="disp" data-solo-admin><i aria-hidden="true"></i><span>Productos y precios</span></button>
 <button type="button" class="tab" data-acceso="estado" data-solo-admin><i aria-hidden="true"></i><span>Estados e historias</span></button>
-<button type="button" class="tab" data-tab="repartos" data-solo-admin><i aria-hidden="true">⇢</i><span>Repartos</span></button>
+<button type="button" class="tab" data-tab="repartos" data-solo-admin><i aria-hidden="true"></i><span>Repartos</span></button>
 <button type="button" class="tab" data-tab="clientes" data-solo-admin><i aria-hidden="true"></i><span>Clientes</span></button>
 <button type="button" class="tab" data-acceso="promo" data-solo-admin><i aria-hidden="true"></i><span>Promociones</span></button>
 <button type="button" class="tab" data-tab="ventas" data-solo-admin><i aria-hidden="true"></i><span>Estadísticas</span></button>
@@ -153,9 +154,9 @@
 
       <!-- Pestaña Ajustes -->
       <div id="tabAjustes" class="tab-panel" hidden>
-        <h2 class="panel__title">Ajustes del negocio</h2>
-        <div id="contHorarios"></div>
+        <h2 class="panel__title">Configuración</h2>
         <div id="contAjustes"></div>
+        <div id="contHorarios"></div>
       </div>
 
       <!-- Pestaña Menú del día (desayunos y almuerzos) -->
@@ -304,7 +305,7 @@
   <script src="js/store.js?v=3ad8666a0c"></script>
   <script src="js/importar.js?v=cddf9edfd0"></script>
   <script src="js/directorio-admin.js?v=83512c39f8"></script>
-  <script src="js/historias-admin.js?v=e37856016a"></script>
-  <script src="js/admin.js?v=bd779052b8"></script>
+  <script src="js/historias-admin.js?v=a48add36fa"></script>
+  <script src="js/admin.js?v=4aea6d5eb9"></script>
 </body>
 </html>

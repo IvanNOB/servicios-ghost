@@ -142,3 +142,5 @@
 #atEmpaquesAdmin #packIndividualGrid .pack-product:has(input:indeterminate) {border-color:#9a804a;background:#211c13}
 #atEmpaquesAdmin #packIndividualGrid input:indeterminate {accent-color:#c7a54e}
 #atEmpaquesAdmin #packCantidad {font-size:.8rem;line-height:1.4}
+#atEmpaquesAdmin .at-pack-vacio {margin:0;padding:14px;color:var(--text-2)}
+#atEmpaquesAdmin .at-pack-table:has(.at-pack-vacio) .at-pack-head {display:none}

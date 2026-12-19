@@ -25,14 +25,14 @@
       case "add-horario":
         ajLocal.horarios = ajLocal.horarios || [];
         ajLocal.horarios.push({ desde: "", hasta: "", p: "" });
-        renderAjustes();
+        renderAjustes(); cargarAliados();
         var hs = document.querySelectorAll("#ajHorarios [data-h-desde]");
         if (hs.length) hs[hs.length - 1].focus();
         return;
       case "del-horario":
         ajLocal.horarios = ajLocal.horarios || [];
         ajLocal.horarios.splice(i, 1);
-        renderAjustes();
+        renderAjustes(); cargarAliados();
         return;
       case "pegar-barrios": {
         var txt = ($("#ajPegarBarrios") || {}).value || "";
@@ -55,7 +55,7 @@
         var horas = [], incompleto = false;
         (ajLocal.horarios || []).forEach(function (h) {
           var desde = String(h.desde || "").trim(), hasta = String(h.hasta || "").trim();
-          if (!desde && !hasta && String(h.p) === "") return; // fila vacía: se ignora
+          if (!desde && !hasta && !Number(h.p)) return; // fila vacía: se ignora
           if (!desde || !hasta) { incompleto = true; return; }
           horas.push({ desde: desde, hasta: hasta, p: Math.max(0, Number(h.p) || 0) });
         });

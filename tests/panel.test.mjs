@@ -205,3 +205,46 @@ test("el pedido abierto usa todo el ancho y separa productos, entrega y cliente"
     assert.ok(cajas.length >= 2 && cajas.every((c) => Math.abs(c.y - cajas[0].y) < 2), "los bloques van en la misma fila");
   } finally { await t.cerrar(); }
 });
+
+test("el menú Más del administrador muestra las secciones una debajo de otra", async () => {
+  const t = await abrirPanel();
+  try {
+    await t.pagina.setViewportSize({ width: 360, height: 800 });
+    await t.pagina.locator("[data-ga-menu]").click();
+    const cajas = await t.pagina.evaluate(() => [...document.querySelectorAll(".ga-nav-group")].map((g) => {
+      const c = g.getBoundingClientRect(); return [Math.round(c.left), Math.round(c.top), Math.round(c.bottom), Math.round(c.width)];
+    }));
+    assert.ok(cajas.length >= 5 && cajas.every((c) => c[0] === cajas[0][0] && c[3] > 180), "una sola columna: " + JSON.stringify(cajas));
+    for (let i = 1; i < cajas.length; i++) assert.ok(cajas[i][1] >= cajas[i - 1][2], "sin encimarse");
+    await t.pagina.mouse.click(340, 300);
+    assert.equal(await t.pagina.evaluate(() => document.body.classList.contains("ga-menu-open")), false, "tocar afuera lo cierra");
+  } finally { await t.cerrar(); }
+});
+
+test("el aliado tiene su menú fijo abajo y llega a Empaques desde Mi negocio", async () => {
+  const t = await abrirPanel("aliado");
+  try {
+    await t.pagina.setViewportSize({ width: 360, height: 800 });
+    const tabs = t.pagina.locator(".panel-nav .tab:visible");
+    assert.deepEqual((await tabs.allInnerTexts()).map((x) => x.replace(/\s*\d+\s*/g, "").trim()), ["Pedidos", "Mi negocio", "Menú del día"]);
+    for (const b of await tabs.all()) { const c = await b.boundingBox(); assert.ok(c.y > 700 && c.y + c.height <= 800 && c.width > 90); }
+    await t.ir("restaurantes");
+    await t.pagina.locator('.tile[data-tab-ir="empaques"]').click();
+    await t.pagina.locator("#tabEmpaques").waitFor();
+  } finally { await t.cerrar(); }
+});
+
+test("desde el resumen se abre el pedido exacto", async () => {
+  const t = await abrirPanel();
+  try {
+    await t.pagina.setViewportSize({ width: 1280, height: 800 });
+    await t.ir("resumen");
+    const ojo = t.pagina.locator("[data-ped-abrir]").first();
+    await ojo.waitFor();
+    const codigo = await ojo.getAttribute("data-ped-abrir");
+    await ojo.click();
+    await t.pagina.locator("#tabPedidos .ped-tarjeta").first().waitFor();
+    const textos = await t.pagina.locator("#tabPedidos .ped-tarjeta__estado").allInnerTexts();
+    assert.ok(textos.length >= 1 && textos.every((x) => x.includes(codigo)), codigo + ": " + textos);
+  } finally { await t.cerrar(); }
+});

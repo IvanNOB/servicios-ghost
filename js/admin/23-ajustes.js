@@ -32,7 +32,6 @@
       portadaEnlaceHTML() +
       // Domicilios
       '<section class="aj-card">' +
-        '<button type="button" class="btn-copy btn-sm" data-ga-mapa="abrir">Ver mapa de domicilios</button>' +
         "<h3>Domicilio por barrio</h3>" +
         '<p class="muted">El cliente elige su barrio al pedir y ve el valor del domicilio y el total a pagar. ' +
           "Si su barrio no está en la lista, se confirma por WhatsApp. Déjala vacía para confirmar siempre por WhatsApp.</p>" +
@@ -67,6 +66,8 @@
         }).join("") : '<p class="muted">Sin horarios: se usa el valor del barrio a cualquier hora.</p>') + "</div>" +
         '<div class="inline-actions">' +
           '<button type="button" class="btn-copy btn-sm" data-aj="add-horario">+ Agregar horario</button>' +
+          '<button type="button" class="btn-primary btn-sm" data-aj="guardar-barrios">Guardar domicilios</button>' +
+          '<button type="button" class="btn-copy btn-sm" data-ga-mapa="abrir">Ver mapa de domicilios</button>' +
         "</div>" +
       "</section>" +
 
@@ -77,12 +78,12 @@
         avisoSql +
         '<div class="aj-filas" id="ajPromos">' + (a.promos.length ? a.promos.map(function (p, i) {
           return '<div class="aj-promo" data-promo="' + i + '">' +
-              '<input class="field__input aj-emoji" data-p-emoji value="' + esc(p.emoji || "") + '" placeholder="" maxlength="4" />' +
+              '<input type="hidden" data-p-emoji value="' + esc(p.emoji || "") + '" />' +
               '<input class="field__input" data-p-titulo value="' + esc(p.titulo || "") + '" placeholder="Título (ej. 2x1 en hamburguesas)" />' +
               '<input class="field__input" data-p-texto value="' + esc(p.texto || "") + '" placeholder="Texto corto" />' +
               '<select class="field__input field__select" data-p-rest aria-label="Restaurante">' + opcionesRestaurantes(p.rest) + "</select>" +
               '<label class="agotado-check"><input type="checkbox" data-p-activo' + (p.activo !== false ? " checked" : "") + " /> Visible</label>" +
-              '<button type="button" class="btn-danger btn-sm" data-aj="del-promo" data-i="' + i + '" aria-label="Quitar promoción">✕</button>' +
+              '<button type="button" class="btn-danger btn-sm" data-aj="del-promo" data-i="' + i + '" >Quitar</button>' +
             "</div>";
         }).join("") : '<p class="muted">No hay promociones.</p>') + "</div>" +
         '<div class="inline-actions">' +
@@ -107,7 +108,7 @@
       '<section class="aj-card">' +
         "<h3>Cuentas de restaurantes aliados</h3>" +
         '<p class="muted">Cada aliado entra a este mismo panel con su correo y <strong>solo</strong> puede editar su carta, ' +
-          "marcar agotados, cambiar su horario y publicar su almuerzo del día. No ve pedidos, ventas ni a los demás restaurantes.</p>" +
+          "marcar agotados, cambiar su horario, publicar su menú del día y atender sus propios pedidos. No ve los pedidos ni las ventas de los demás.</p>" +
         '<ol class="muted aj-pasos">' +
           "<li>En Supabase → <em>Authentication → Users → Add user</em>, crea la cuenta con el correo del aliado y una contraseña (marca <em>Auto Confirm User</em>).</li>" +
           "<li>Aquí abajo escribe ese correo, elige su restaurante y toca <strong>Dar acceso</strong>.</li>" +

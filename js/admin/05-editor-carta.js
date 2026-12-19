@@ -40,10 +40,9 @@
         '<p class="muted">El cliente ve estos datos al elegir <strong>Transferencia</strong> como forma de pago. ' +
           "Ej: Nequi, Daviplata, número de cuenta y a nombre de quién es.</p>" +
       "</div>" +
-      '<label class="pay__option" style="margin:4px 0 6px; max-width:320px">' +
-        '<input type="checkbox" id="campoAbierto" ' + (r.abierto ? "checked" : "") + " /> Recibe pedidos</label>" +
-      '<p class="muted" style="font-size:.82rem;margin:0 0 14px">Desmárcalo para cerrarlo ya (por ejemplo, si hoy no abre); ' +
-        "queda cerrado hasta que lo vuelvas a marcar. Si tiene horario, se abre y se cierra solo según las horas.</p>" +
+      '<div class="publicar publicar--abierto"><label class="publicar__switch"><input type="checkbox" id="campoAbierto"' + (r.abierto ? " checked" : "") + " />" +
+        "<span><strong>Recibe pedidos</strong><small>Desmárcalo para cerrarlo ya; queda cerrado hasta que lo vuelvas a marcar. " +
+        "Si tiene horario, abre y cierra solo.</small></span></label></div>" +
       horarioEditorHTML(r) +
 
       '<h3 class="editor-section__title" style="margin:18px 0 6px">Carta</h3>' +

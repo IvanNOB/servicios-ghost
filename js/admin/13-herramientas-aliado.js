@@ -150,11 +150,8 @@
 
   function tarjetaEstado(local) {
     var estados = window.Store.estadosActivos(local.promo);
-    return '<button type="button" class="tile tile-estado" data-ali-estado="' + esc(local.id) + '">' +
-      '<span class="tile-estado__icono" aria-hidden="true">' +
-      (estados.length ? estados.length : "+") + '</span>' +
-      '<strong>Mi estado</strong><small>' + (estados.length ? estados.length + " en el aire" : "Comparte por 24 h") +
-      '</small><span class="tile-estado__accion">' + "Gestionar estados" + '</span></button>';
+    return tile("play", "Mi estado", estados.length ? estados.length + (estados.length === 1 ? " publicado ahora" : " publicados ahora") : "Comparte una foto o video por 24 horas",
+      "data-ali-estado", local.id, estados.length > 0);
   }
 
   function esVideoArchivoEstado(archivo) {

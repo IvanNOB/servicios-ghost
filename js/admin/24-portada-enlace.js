@@ -8,13 +8,13 @@
       '<figure class="og-prev"><img id="ajPortadaImg" src="' + esc(url ? url + "?t=" + Date.now() : "assets/og.jpg") + '" alt="Portada actual del enlace" ' +
         'data-respaldo="assets/og.jpg" />' +
         '<figcaption class="og-prev__txt"><strong>Servicios Ghost · Domicilios en Cartagena del Chairá</strong>' +
-        "<span>ivannob.github.io</span></figcaption></figure>" +
+        "<span>servicioghost.es</span></figcaption></figure>" +
       '<div class="inline-actions">' +
         '<label class="btn-primary btn-sm" style="cursor:pointer">Cambiar portada<input type="file" accept="image/*" hidden id="ajPortadaFile" /></label>' +
         '<button type="button" class="btn-copy btn-sm" data-aj="portada-original">Volver a la original</button>' +
       "</div>" +
       '<p class="muted plato-opc__ayuda">WhatsApp guarda la vista previa un tiempo: los enlaces que ya compartiste pueden seguir mostrando la anterior. ' +
-        "Para ver la nueva ya, comparte <code>ivannob.github.io/servicios-ghost/?v=2</code> (cambia el número cada vez).</p>" +
+        "Para ver la nueva ya, comparte <code>servicioghost.es/?v=2</code> (cambia el número cada vez).</p>" +
     "</section>";
   }
   // Recorta y ajusta cualquier imagen a 1200 × 630 JPEG (lo que piden WhatsApp y Facebook).

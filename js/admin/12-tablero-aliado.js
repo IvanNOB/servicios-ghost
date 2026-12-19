@@ -30,7 +30,7 @@
 
   function horarioHoyTexto(r) {
     var h = r.horario;
-    if (!h || !Object.keys(h).some(function (k) { return h[k]; })) return "Sin horario: abierto mientras recibas pedidos";
+    if (!h || !Object.keys(h).some(function (k) { return h[k]; })) return "Sin horario: en la tienda sale “Horario por confirmar”";
     var dia = ["dom", "lun", "mar", "mie", "jue", "vie", "sab"][new Date(hoyISO() + "T12:00:00-05:00").getDay()];
     var x = h[dia];
     return x ? "Horario de hoy: " + x.abre + " a " + x.cierra : "Según tu horario, hoy no abres";
@@ -122,6 +122,7 @@
             tile("megaphone", "Mi promoción", promoVigente(r) ? "“" + r.promo.texto + "”" + (r.promo.hasta ? " · hasta " + fechaBonita(r.promo.hasta) : "") : "Destaca una oferta en tu tarjeta", "data-ali-promo", r.id, promoVigente(r)) +
             tile("cloche", "Menú del día", hoyMenu ? hoyMenu + ": publicado hoy" : "Publica tu desayuno o almuerzo de hoy", "data-tab-ir", "almuerzos", !!hoyMenu) +
             tile("edit", "Editar mi carta", platos + " productos · fotos, precios y horario", "data-editar", r.id) +
+            tile("box", "Empaques", "Empaques que elige el cliente y su costo", "data-tab-ir", "empaques") +
           "</div>" +
         "</div>" +
       "</section>";

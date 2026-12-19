@@ -95,7 +95,7 @@
   }
 
   /* Administración general: navegación agrupada y resumen con datos reales. */
-  var gaVitrinaVista="portada", gaAjustesVista="general", gaResumenVersion=0;
+  var gaVitrinaVista="portada", gaAjustesVista="horarios", gaResumenVersion=0;
   // Mapa privado. Solo se carga al abrirlo desde una sesión de administración.
   // Los borradores no sustituyen las tarifas que valida el servidor de pedidos.
   var mapaDialogo = null;
@@ -165,7 +165,7 @@
     var grupos=[
       ["Operación",[["resumen","Resumen","home"],["pedidos","Pedidos","cart"],["repartos","Repartos","bike"]]],
       ["Negocios",[["almuerzos","Corrientazos","cloche"],["empaques","Empaques","box"]]],
-      ["Tienda",[["vitrina","Vitrina","store"],["@estado","Estados","play"],["@promo","Promociones","star"]]],
+      ["Tienda",[["vitrina","Vitrina","store"],["@estado","Estados","play"],["@promo","Promociones","megaphone"]]],
       ["Análisis",[["ventas","Ventas","chart"],["clientes","Clientes","users"],["visitas","Visitas","eye"]]],
       ["Administración",[["laboratorio","Laboratorio de pruebas","tool"],["ajustes","Configuración","settings"]]]
     ];
@@ -187,6 +187,8 @@
     var title=document.createElement("div");title.className="ga-header-title";title.innerHTML='<strong>Panel de operación</strong><small>Administrador general</small>';$("#logoPanel").after(title);
     var menu=document.createElement("button");menu.type="button";menu.id="gaMenu";menu.className="ga-menu-btn";menu.innerHTML=gaIcon("menu");menu.setAttribute("aria-label","Abrir menú");menu.setAttribute("aria-expanded","false");$("#logoPanel").before(menu);
     menu.addEventListener("click",function(){var abierto=document.body.classList.toggle("ga-menu-open");menu.setAttribute("aria-expanded",String(abierto));});
+    // Tocar fuera del menú lo cierra.
+    document.addEventListener("click",function(e){if(!document.body.classList.contains("ga-menu-open")||e.target.closest(".panel-nav,#gaMenu,[data-ga-menu]"))return;document.body.classList.remove("ga-menu-open");menu.setAttribute("aria-expanded","false");});
     var dock=document.createElement("nav");dock.className="ga-mobile-dock";dock.setAttribute("aria-label","Accesos rápidos");dock.innerHTML='<button data-tab-ir="resumen">'+gaIcon("home")+'<small>Resumen</small></button><button data-tab-ir="pedidos">'+gaIcon("cart")+'<small>Pedidos</small></button><button data-tab-ir="vitrina">'+gaIcon("store")+'<small>Vitrina</small></button><button type="button" data-ga-menu>'+gaIcon("menu")+'<small>Más</small></button>';elVistaPanel.appendChild(dock);
   }
   function actualizarEstadoAdmin(c){

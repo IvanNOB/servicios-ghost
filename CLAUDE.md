@@ -62,7 +62,10 @@ Agrega una prueba en `tests/` para cada comportamiento nuevo.
 - Un pedido se atiende desde su tarjeta (`tarjetaPedidoHTML`, `js/admin/18-pedidos-tarjeta.js`): el paso siguiente es un toque
   y siempre se puede deshacer. Los estados se cambian solo con `cambiarEstadoPedido`.
 - Íconos del panel: solo `gaIcon`. Nada de emojis ni flechas, salvo en los textos que salen a WhatsApp.
-- Estilos del panel por tema: `css/pedidos-admin.css`, `css/empaques-admin.css`, `css/atemporal-admin.css`. No van dentro de `admin.html`.
+- Estilos del panel por tema: `css/pedidos-admin.css`, `css/empaques-admin.css`, `css/atemporal-admin.css`,
+  `css/aliado-admin.css` (menú y "Mi negocio"). No van dentro de `admin.html`.
+- El aliado en el celular tiene abajo Pedidos, Mensajes, Mi negocio y Menú del día; lo demás se abre desde los cuadros de "Mi negocio".
+  Si agregas una sección nueva para aliados, agrega también su cuadro en `js/admin/12-tablero-aliado.js`.
 
 ## Todavía por mejorar
 - `js/admin/15-clics.js` pasa de 300 líneas porque es una sola función.

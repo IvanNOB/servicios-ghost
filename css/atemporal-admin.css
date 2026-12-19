@@ -97,7 +97,7 @@ body.panel-activo.at-panel {--at-side:248px;--at-header:76px}
 .at-panel .at-home-kpi {border:1px solid #473a25;border-radius:16px;padding:18px;background:#161411;display:grid;gap:6px}
 .at-panel .at-home-kpi strong {font-size:clamp(1.2rem,2.5vw,2rem);color:#f6cd65;line-height:1.1}
 .at-panel .at-home-kpi small {color:#c4b9aa}
-.at-panel .at-home-tools {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.at-panel .at-home-tools {display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
 .at-panel .at-home-tools .tile {min-width:0;min-height:110px;padding:17px;text-align:left;display:grid;align-content:start;gap:7px}
 .at-panel .at-home-tools .tile strong {font-size:1rem}
 .at-panel .at-home-tools .tile small {font-size:.85rem;color:#c9c2b6}
@@ -182,3 +182,7 @@ body.panel-activo.at-panel .at-sidebar-footer a {display:block;box-sizing:border
 #ajMantenimiento textarea {resize:vertical;min-height:60px}
 #ajMantenimiento .inline-actions {display:flex;flex-wrap:wrap;gap:8px}
 #ajMantenimiento button:disabled {opacity:.45;cursor:not-allowed}
+/* Casillas alineadas con su texto y aire antes de los productos. */
+#ajEspecialAtemporal label:has(> span > input[type=checkbox]) > span {display:flex;align-items:center;gap:10px}
+#ajEspecialAtemporal input[type=checkbox] {flex:none;margin:0}
+#ajEspecialAtemporal .at-editor + h3 {margin-top:22px}

@@ -48,8 +48,8 @@
   }
   function horariosRapidosHTML() {
     var faltan = localesSinHorario();
-    if (!faltan.length) return '<p class="muted">✓ Todos los locales publicados tienen horario.</p>';
-    return '<details class="editor-section op-horarios" open><summary class="editor-section__title">Locales sin horario (' + faltan.length + ")</summary>" +
+    if (!faltan.length) return '<section class="aj-card op-horarios"><h3>Horarios</h3><p class="muted">Todos los negocios publicados tienen horario. Para cambiar uno, ábrelo en Vitrina y toca Editar.</p></section>';
+    return '<section class="aj-card op-horarios"><h3>Negocios sin horario (' + faltan.length + ")</h3>" +
       '<p class="muted">Mientras no tengan horario, la tienda dice “Horario por confirmar”. Marca los días y las horas que te confirme cada negocio.</p>' +
       faltan.map(function (r) {
         var pregunta = "Hola " + r.nombre + ", somos Servicios Ghost 👻. Para mostrar bien tu negocio en la página, ¿qué días abres y a qué hora abres y cierras?";
@@ -61,7 +61,7 @@
           '<label>Cierra <input class="field__input" type="time" name="cierra" required></label>' +
           '<button type="submit" class="btn-primary">Guardar</button>' +
           '<a class="btn-copy" href="' + esc(enlaceWaLocal(r, pregunta)) + '" target="_blank" rel="noopener">Preguntar por WhatsApp</a></div></form></details>';
-      }).join("") + "</details>";
+      }).join("") + "</section>";
   }
   function pintarHorariosRapidos() {
     var cont = $("#contHorarios");

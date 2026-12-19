@@ -38,7 +38,7 @@
     if (!elEditorSheet.hidden) return "editor";
     return null;
   }
-  function inicioPanel() { return perfil?.rol === "admin" ? "resumen" : esAliado() && perfil.restaurante_id === "atemporal" ? "especial" : "restaurantes"; }
+  function inicioPanel() { return perfil?.rol === "admin" ? "resumen" : "restaurantes"; }
   function tabActual() {
     var t = document.querySelector(".tab.tab--active");
     return t ? t.getAttribute("data-tab") : inicioPanel();
@@ -74,7 +74,7 @@
       return;
     }
     if (elVistaPanel && !elVistaPanel.hidden && tabActual() !== inicioPanel()) { cambiarTab(inicioPanel()); window.scrollTo(0, 0); return; }
-    toast("Estás en tu panel Para salir, toca “Cerrar sesión”.");
+    toast("Estás en tu panel. Para salir, toca “Cerrar sesión”.");
   });
 
   /* ------------------------- Pestañas ----------------------------- */
