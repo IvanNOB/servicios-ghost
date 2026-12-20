@@ -67,6 +67,8 @@ Agrega una prueba en `tests/` para cada comportamiento nuevo.
 - Un pedido se atiende desde su tarjeta (`tarjetaPedidoHTML`, `js/admin/18-pedidos-tarjeta.js`): datos en renglones con rótulo (`datoTarjeta`),
   abajo siempre los mismos botones y todas las de una fila con la misma altura. El paso siguiente es un toque
   y siempre se puede deshacer. Los estados se cambian solo con `cambiarEstadoPedido`.
+- Menú del día: se publica tocando fichas (`js/admin/11-menu-partes.js`), nunca escribiendo códigos. "Sin sopa" se guarda como el grupo
+  "Opción" y la sopa con `mostrarSi`, que es lo que valida la base de datos.
 - Íconos del panel: solo `gaIcon`. Nada de emojis ni flechas, salvo en los textos que salen a WhatsApp.
 - Estilos del panel por tema: `css/pedidos-admin.css`, `css/empaques-admin.css`, `css/atemporal-admin.css`,
   `css/aliado-admin.css` (menú y "Mi negocio"). No van dentro de `admin.html`.

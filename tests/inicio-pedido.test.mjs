@@ -1,6 +1,8 @@
 /* Orden de la portada y pedido completo en una sola pantalla. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import vm from "node:vm";
 import { abrirTienda, agregarPlato, registrarOk } from "./ayuda.mjs";
 
 const horarios = [{ desde: "08:00", hasta: "22:00", p: 3000 }];
@@ -60,5 +62,41 @@ test("el botón Atrás cierra el pedido de una vez y conserva lo agregado", asyn
     await p.locator("#sheet").waitFor({ state: "hidden" });
     assert.ok(await p.locator("#vistaCarta").isVisible());
     assert.ok(await p.locator("#cartBar").isVisible());
+  } finally { await t.cerrar(); }
+});
+
+test("el corrientazo dice qué hay hoy y se arma en una sola ventana", async () => {
+  const t = await abrirTienda(), p = t.pagina, c = {};
+  vm.createContext(c);
+  vm.runInContext(readFileSync(new URL("../js/data.js", import.meta.url), "utf8") + ";this.R=RESTAURANTES;", c);
+  const ops = (...n) => n.map((x) => ({ n: x, agotado: false }));
+  const menu = { activo: true, titulo: "Corrientazo", desc: "", foto: "", fecha: "2026-12-09", precio: 12000, grupos: [
+    { nombre: "Opción", tipo: "unico", opciones: [{ n: "Completo (con sopa)", precio: 12000 }, { n: "Sin sopa", precio: 10000 }] },
+    { nombre: "Sopa", tipo: "unico", mostrarSi: { grupo: "Opción", valor: "Completo (con sopa)" }, opciones: ops("Sancocho") },
+    { nombre: "Proteína", tipo: "unico", opciones: [...ops("Res", "Cerdo"), { n: "Pollo", agotado: true }] }] };
+  const filas = c.R.map((r, i) => ({ ...r, visible: true, orden: i, desayuno: null, almuerzo: r.id === "donatello" ? menu : null }));
+  try {
+    await p.context().route(/\/rest\/v1\/restaurantes/, (r) => r.fulfill({ json: filas }));
+    await p.setViewportSize({ width: 360, height: 780 });
+    await conAjustes(t);
+    await p.goto(t.url);
+    const tarjeta = p.locator("#gridAlmuerzos .tarjeta-plato");
+    await tarjeta.waitFor();
+    assert.match(await tarjeta.innerText(), /Sancocho · Res, Cerdo[\s\S]*desde\s\$\s10\.000/, "dice qué hay hoy y desde cuánto, sin lo agotado");
+    await tarjeta.click();
+    const ventana = p.locator("#menuSheet");
+    await ventana.getByText("Arma tu corrientazo").waitFor();
+    assert.equal(await ventana.getByText("Pollo").count(), 0);
+    assert.ok(!await ventana.getByText("Sancocho").isVisible(), "la sopa sale solo con el completo");
+    await ventana.locator(".alm-op", { hasText: "Sin sopa" }).click();
+    await ventana.locator(".alm-op", { hasText: "Res" }).click();
+    await ventana.locator(".alm-op", { hasText: "Res" }).click();
+    assert.equal(await ventana.locator("input:checked").count(), 1, "tocar otra vez lo quita");
+    await ventana.locator(".alm-op", { hasText: "Res" }).click();
+    await ventana.locator("[data-menu-add]").click();
+    await p.locator('.sg-dock [data-destino="pedido"]').click();
+    assert.match(await p.locator("#sheet").innerText(), /Corrientazo \(Sin sopa · Res\)/);
+    assert.match(await p.locator("[data-total-enviar]").innerText(), /13\.000/);
+    assert.deepEqual(t.registro.errores, []);
   } finally { await t.cerrar(); }
 });

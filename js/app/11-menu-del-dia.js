@@ -21,14 +21,14 @@
       var opsHTML = "";
       for (var oi = 0; oi < ops.length; oi++) {
         var op = ops[oi];
-        var agot = !!op.agotado;
+        if (op.agotado) continue; // lo que hoy no hay, no se muestra
         var etqPrecio = (typeof op.precio === "number" && op.precio > 0)
           ? ' <span class="alm-op__precio">' + esc(money(op.precio)) + "</span>" : "";
         opsHTML +=
-          '<label class="alm-op' + (agot ? " alm-op--agotado" : "") + '">' +
+          '<label class="alm-op">' +
             '<input type="' + (multiple ? "checkbox" : "radio") + '" name="' + caja + "-g" + gi + '" ' +
-              'value="' + esc(op.n) + '"' + (agot ? " disabled" : "") + " />" +
-            "<span>" + esc(op.n) + (agot ? " (agotado)" : "") + etqPrecio + "</span>" +
+              'value="' + esc(op.n) + '" />' +
+            "<span>" + esc(op.n) + etqPrecio + "</span>" +
           "</label>";
       }
       // Visibilidad condicional: el grupo puede depender de otra elección.
@@ -45,7 +45,7 @@
             (obligatorio ? ' <span class="muted">(elige 1)</span>'
               : ' <span class="muted">(' + (multiple ? "los que quieras" : "elige 1") + " o ninguno)</span>") +
           "</div>" +
-          '<div class="alm-ops">' + opsHTML + "</div>" +
+          '<div class="alm-ops">' + (opsHTML || '<span class="muted">Hoy no hay</span>') + "</div>" +
         "</div>";
     }
 
@@ -78,6 +78,22 @@
     if (g.obligatorio) return true;
     return (g.opciones || []).some(function (o) { return typeof o.precio === "number" && o.precio > 0; });
   }
+
+  // Tocar otra vez lo marcado lo quita: un círculo de "elige 1 o ninguno" no se puede soltar solo.
+  var menuMarcado = null;
+  document.addEventListener("pointerdown", function (e) {
+    var campo = e.target.closest?.("[data-menu-box] .alm-op")?.querySelector('input[type="radio"]');
+    menuMarcado = campo?.checked ? campo : null;
+  });
+  document.addEventListener("click", function (e) {
+    if (e.target !== menuMarcado) return;
+    var caja = menuMarcado.closest("[data-menu-box]"), menu = findRest(caja.dataset.rest)?.[MENUS[caja.dataset.tipo].campo];
+    if (!grupoMenuObligatorio(menu?.grupos[Number(menuMarcado.closest("[data-alm-grupo]").dataset.almGrupo)])) {
+      menuMarcado.checked = false;
+      actualizarVisibilidadMenu(caja);
+    }
+    menuMarcado = null;
+  });
 
   // Muestra/oculta los grupos condicionales según lo elegido.
   // Ej: el grupo "Sopa" solo se ve si en "Opción" se eligió "Completo (con sopa)".

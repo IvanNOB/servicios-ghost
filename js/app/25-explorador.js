@@ -28,24 +28,6 @@
           }).join("") + '</div>' + (lista.map(function (r) { return filaLocal(r,tipo); }).join("") ||
           '<p class="sg-vacio">Por ahora no hay ' + (tipo ? 'menús publicados' : 'locales') + ' para esta selección.</p>');
         break;
-      case "detalle":
-        var r = findRest(paso.id);
-        var m = r && menuVigente(r, paso.tipo) && r[paso.tipo];
-        titulo = r?.nombre || "Menú del día";
-        if (!m) { html = '<p class="sg-vacio">Este menú ya no está disponible.</p>'; break; }
-        html = '<div class="sg-detalle"><div class="sg-detalle__meta">' + estadoHTML(r) + botonFavorito(r) + '</div>' +
-          (r.carta.some(function (seccion) { return seccion.items.length; })
-            ? '<div class="sg-filtros"><span class="sg-tab-actual">Menú del día</span><button type="button" data-solo-platos data-explorar-carta="' +
-              esc(r.id) + '">Platos a la carta</button></div>' : '') + (m.foto ? '<div class="sg-detalle__foto">' + imagenInicio(m.foto) + '</div>' : '') +
-          '<h3>' + esc(m.titulo || MENUS[paso.tipo].titulo) + '</h3>' +
-          (m.desc ? '<p>' + esc(m.desc) + '</p>' : '') + '<b class="sg-precio">' + esc(precioTxt(m.precio)) + '</b>' +
-          (m.grupos || []).map(function (g) {
-            var opciones = (g.opciones || []).filter(function (o) { return !o.agotado; });
-            return '<details><summary>' + esc(g.nombre) + ' <small>(' + opciones.length + ')</small></summary><p>' +
-              (opciones.map(function (o) { return esc(o.n); }).join(' · ') || "Agotado") + '</p></details>';
-          }).join("") + '<button type="button" class="sg-primario" data-preparar-menu' +
-          (abiertoAhora(r) ? '>' + (paso.tipo === "almuerzo" ? "Armar mi corrientazo" : "Armar mi desayuno") : ' disabled>Cerrado') + '</button></div>';
-        break;
       case "favoritos":
         titulo = "Mis favoritos";
         html = DATA.filter(function (r) { return favoritosLocales.includes(r.id); }).map(function (r) { return filaLocal(r); }).join("") ||
@@ -92,7 +74,7 @@
     $("#explorarTitulo").textContent = titulo;
     var cargando = document.documentElement.classList.contains("esperando-nube");
     var contenido = $("#explorarContenido");
-    var siguiente = cargando && ["lista","detalle","ofertas","promos","favoritos"].includes(paso.vista)
+    var siguiente = cargando && ["lista","ofertas","promos","favoritos"].includes(paso.vista)
       ? '<p class="sg-vacio" role="status">Cargando locales…</p>' : html;
     if (paso.vista === "cuenta" || contenido.dataset.marca !== siguiente) {
       contenido.innerHTML = siguiente;
@@ -103,7 +85,7 @@
   function explorar(paso) {
     if (!dialogoExplorar.open) recorrido = [];
     recorrido.push(paso);
-    marcarDestino(["lista","detalle"].includes(paso.vista) ? "menus" : paso.vista);
+    marcarDestino(paso.vista === "lista" ? "menus" : paso.vista);
     pintarExplorador();
     if (!dialogoExplorar.open) dialogoExplorar.showModal();
     dialogoExplorar.scrollTop = 0;
@@ -145,7 +127,7 @@
     dialogoExplorar.close(); toast("Datos de entrega guardados.");
   });
   function accionInicio(t) {
-    var b = t.closest("[data-destino],[data-franja],[data-categoria-dia],[data-lista-filtro],[data-menu-detalle],[data-preparar-menu],[data-explorar-carta],[data-favorito],[data-explorar-cerrar],[data-explorar-volver],[data-abrir-seguimiento],[data-mas-acciones],[data-novedades]");
+    var b = t.closest("[data-destino],[data-franja],[data-categoria-dia],[data-lista-filtro],[data-menu-detalle],[data-explorar-carta],[data-favorito],[data-explorar-cerrar],[data-explorar-volver],[data-abrir-seguimiento],[data-mas-acciones],[data-novedades]");
     if (!b) return false;
     var d = b.dataset;
     if (d.destino) irADestino(d.destino);
@@ -156,10 +138,9 @@
       pintarExplorador();
       dialogoExplorar.querySelector('[data-lista-filtro="' + d.listaFiltro + '"]').focus();
     }
-    else if (d.menuDetalle) explorar({vista:"detalle", id:d.menuDetalle, tipo:d.tipo});
-    else if (b.hasAttribute("data-preparar-menu")) {
-      var paso = recorrido[recorrido.length-1];
-      dialogoExplorar.close(); abrirMenuVentana(paso.id, paso.tipo);
+    else if (d.menuDetalle) {
+      if (dialogoExplorar.open) dialogoExplorar.close();
+      abrirMenuVentana(d.menuDetalle, d.tipo);
     }
     else if (d.explorarCarta) {
       if (dialogoExplorar.open) dialogoExplorar.close();
