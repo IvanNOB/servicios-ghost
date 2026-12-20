@@ -434,7 +434,7 @@ html:not([data-ghost-maintenance]) #ghostLoading,html[data-ghost-maintenance="ch
   --dorado-panel:linear-gradient(154deg,#242323,#141414 60%,#101010);
   --dorado-borde:#605d57;
 }
-.carta-ayuda {margin:2px 0 8px;color:#dedcd7;font-size:.85rem}
+.locales-subtitulo,.carta-ayuda {margin:2px 0 8px;color:#dedcd7;font-size:.85rem}
 #vistaInicio #restaurantes .bloque__head {margin-bottom:0}
 #vistaInicio #restaurantes {border:0}
 #vistaInicio :is(#populares,#almuerzos,#recomendado) {margin-block:10px;padding-top:5px}
@@ -551,6 +551,18 @@ body:has(#sheet:not([hidden])) .toast-app--producto {display:none}
   body:not(.modo-panel) .header__inner {max-width:1440px;padding-inline:clamp(22px,3vw,48px)}
   body > .sg-dock {padding-inline:max(20px,calc((100% - 1360px)/2))}
   #vistaInicio {max-width:none}
+  #vistaInicio:not([hidden]):not(.inicio--filtrado):has(> #estadosLocales:not([hidden])):has(> #especialAtemporal:not([hidden])) {
+    display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);column-gap:22px;align-items:start
+  }
+  #vistaInicio:not(.inicio--filtrado):has(> #estadosLocales:not([hidden])):has(> #especialAtemporal:not([hidden])) > * {
+    grid-column:1/-1;min-width:0
+  }
+  #vistaInicio:not(.inicio--filtrado):has(> #estadosLocales:not([hidden])):has(> #especialAtemporal:not([hidden])) > #estadosLocales {
+    grid-column:1
+  }
+  #vistaInicio:not(.inicio--filtrado):has(> #estadosLocales:not([hidden])):has(> #especialAtemporal:not([hidden])) > #especialAtemporal {
+    grid-column:2
+  }
   #vistaInicio #estadosLocales {padding:12px 14px;margin:0;border:1px solid var(--dorado-borde);border-radius:15px;background:var(--dorado-panel);min-width:0}
   #vistaInicio #estadosLista {gap:12px;padding:8px 3px;min-width:0;overflow-x:auto}
   #vistaInicio #estadosLista button {flex:0 0 70px}

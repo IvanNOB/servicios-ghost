@@ -30,6 +30,7 @@
 .directorio__resultados {margin-bottom:20px}
 .directorio__resultados h2,#tituloCoincidencias {font-size:1.05rem;margin:0 0 10px;overflow-wrap:anywhere}
 #vistaInicio :is(#resultados,#gridRestaurantes,#almuerzos,#restaurantes) {scroll-margin-top:calc(var(--alto-header,64px) + 12px)}
+#vistaInicio #estadosLocales {border-top:1px solid var(--border)}
 #vistaInicio.inicio--filtrado #estadosLocales {display:none}
 #vistaInicio #recomendado {border-top:1px solid var(--border)}
 .ayuda-inicio[open] .pasos {margin-top:16px}

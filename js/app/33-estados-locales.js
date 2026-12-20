@@ -32,7 +32,7 @@
       return grupo.estados.map(function (estado) { return {local:grupo.local, estado:estado}; });
     });
     var zona = $("#estadosLocales");
-    zona.hidden = !grupos.length; // sin estados publicados no se muestra nada
+    zona.hidden = !DATA.length;
     var contenedor = $("#estadosLista");
     var html = grupos.map(function (grupo) {
       var local = grupo.local;
@@ -43,9 +43,15 @@
       return '<button type="button" aria-label="Estados de ' + esc(local.nombre) + '" data-estado-local="' + esc(local.id) + '" class="'+(visto?'gh-seen':'gh-unseen')+'" style="--estado-color:' + colorEstado(local) + '">' +
         '<span class="estado-medio">' + medio + '</span>' + (grupo.estados.length > 1 ? '<span class="estado-cantidad">' + grupo.estados.length + '</span>' : '') + '<strong>' + esc(nombreCorto(local)) + '</strong></button>';
     }).join("");
+    var conEstado = new Set(grupos.map(function (g) { return g.local.id; }));
+    var otros = DATA.filter(function (r) { return !conEstado.has(r.id); }).slice(0, Math.max(0, 6 - grupos.length));
     var novedades = lista.length ? '<button type="button" data-novedades><span class="estado-medio sg-novedades">' +
       imagenInicio("assets/inicio/ghost.webp") + '</span><strong>Novedades</strong></button>' : '';
-    html = novedades + html;
+    html = novedades + html + otros.map(function (r) {
+      return '<button type="button" data-explorar-carta="' + esc(r.id) + '" aria-label="Ver carta de ' + esc(r.nombre) + '"><span class="estado-medio sg-local">' +
+        visualLocal(r) + '</span><strong>' + esc(nombreCorto(r)) + '</strong></button>';
+    }).join("") + '<button type="button" data-destino="restaurantes"><span class="estado-medio sg-todos">' +
+      iconoInicio("mas") + '</span><strong>Ver todos</strong></button>';
     if (contenedor.dataset.contenido !== html) {
       contenedor.innerHTML = html;
       contenedor.dataset.contenido = html;

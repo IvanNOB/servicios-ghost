@@ -91,11 +91,7 @@
   }
   // Los dos negocios que salen en el menú de la franja actual.
   function localesDelMenu(tipo) {
-    var arriba = tipo === "rapida" ? platosPopulares().map(function (x) { return x.item; }) : [];
-    return rotarPorDia(restaurantesDia(tipo)).filter(function (r) {
-      var plato = platoDestacado(r, tipo);
-      return plato && !arriba.includes(plato);
-    })
+    return rotarPorDia(restaurantesDia(tipo)).filter(function (r) { return platoDestacado(r, tipo); })
       .sort(function (a,b) {
         // Primero los abiertos; entre ellos, los que tienen foto real del plato.
         return Number(abiertoAhora(b)) - Number(abiertoAhora(a)) ||
@@ -114,8 +110,11 @@
     $("#tituloDia").textContent = meta.titulo;
     document.querySelectorAll("[data-franja]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.franja === tipo)); });
     var html = localesDelMenu(tipo).map(function (r) { return tarjetaDeHoy(r, tipo); }).join("");
-    // Sin menú publicado la sección no aparece: no se anuncia algo que no hay.
-    $("#almuerzos").hidden = !html || enModoFiltro();
+    if (!html) {
+      html = '<div class="sg-sin-menu"><span>' + (tipo === "rapida" ? "Por ahora no hay cartas de comidas rápidas en la vitrina." :
+        "Los locales aún no han publicado " + (tipo === "almuerzo" ? "el corrientazo" : "el desayuno") + " de hoy.") +
+        '</span><button class="sg-enlace" type="button" data-destino="restaurantes">Explorar restaurantes</button></div>';
+    }
     var grid = $("#gridAlmuerzos");
     if (grid.dataset.contenido !== html) { grid.innerHTML = html; grid.dataset.contenido = html; }
   }
