@@ -1506,12 +1506,10 @@
   var almEditando = null; // restaurante cuyo menú se está publicando
   var MENUS_ADM = {
     desayuno: { campo: "desayuno", titulo: "Desayuno del día", nombre: "desayuno",
-      ejemploDesc: "Ej: Calentado, huevos al gusto, arepa y bebida caliente",
-      ejemploOpc: "Huevos: Pericos, Revueltos, Fritos&#10;Acompañante: Arepa, Pan, Calentado&#10;Bebida: Chocolate, Café con leche, Jugo de naranja (precio=9000)",
+      partes: ["Huevos", "Acompañante", "Bebida"], ejemploDesc: "Ej: Incluye bebida caliente",
       ejemploPrecio: "Ej: 8000" },
     almuerzo: { campo: "almuerzo", titulo: "Almuerzo del día", nombre: "almuerzo",
-      ejemploDesc: "Ej: Sopa, arroz, principio, proteína, ensalada y jugo",
-      ejemploOpc: "Sopa: Sancocho, Ajiaco&#10;Proteína: Pollo frito, Res, Cerdo (agotado)&#10;Principio: Fríjol, Lenteja&#10;Bebida: Limonada, Jugo de mango",
+      partes: ["Sopa", "Proteína", "Principio", "Bebida"], ejemploDesc: "Ej: Incluye arroz, ensalada y jugo",
       ejemploPrecio: "Ej: 13000" },
   };
   var tipoAdm = "almuerzo";
@@ -1548,7 +1546,7 @@
       var hoy = menuHoy(r, tipoAdm);
       var estado = hoy
         ? '<span class="estado-badge estado-badge--entregado">Publicado hoy</span>'
-        : (a.fecha ? '<span class="estado-badge estado-badge--cancelado">Último: ' + esc(a.fecha) + "</span>"
+        : (a.fecha ? "Última vez: " + esc(fechaLarga(a.fecha))
                    : '<span class="estado-badge estado-badge--preparando">Sin publicar</span>');
       var resumen = hoy ? esc((a.titulo || M.titulo) + (a.precio ? " · " + money(a.precio) : "")) : "";
       return '<div class="admin-card">' +
@@ -1559,11 +1557,16 @@
           "</div>" +
           '<div class="admin-card__actions">' +
             '<button type="button" class="btn-primary btn-sm" data-alm-publicar="' + esc(r.id) + '">' +
-              (hoy ? "Editar hoy" : "Publicar hoy") + "</button>" +
+              (hoy ? "Cambiar" : "Publicar hoy") + "</button>" +
+            (!hoy && a.precio ? '<button type="button" class="btn-copy btn-sm" data-alm-repetir="' + esc(r.id) + '">Repetir el último</button>' : "") +
             (hoy ? '<button type="button" class="btn-danger btn-sm" data-alm-quitar="' + esc(r.id) + '">Quitar</button>' : "") +
           "</div>" +
         "</div>";
     }).join("");
+  }
+
+  function fechaLarga(iso) {
+    return new Date(iso + "T12:00:00-05:00").toLocaleDateString("es-CO", { weekday: "long", day: "numeric", month: "long", timeZone: "America/Bogota" });
   }
 
   function cambiarTipoMenu(t) {
@@ -1579,44 +1582,41 @@
     almEditando = JSON.parse(JSON.stringify(r));
     almEditando._tipoMenu = tipoAdm;
     var a = almEditando[M.campo] || {};
-    var opciones = window.Importar ? window.Importar.opcionesATexto(a.grupos || []) : "";
+    menuEnEdicion = leerMenuGuardado(a, tipoAdm);
     $("#almSheetTitle").textContent = (tipoAdm === "desayuno" ? "Desayuno" : "Almuerzo") + " de hoy · " + r.nombre;
     var faltaColumna = tipoAdm === "desayuno" && window.Store.columnasFaltantes().indexOf("desayuno") !== -1;
     elAlmBody.innerHTML =
       (faltaColumna ? '<p class="aviso-sql aviso-sql--inline">Para guardar desayunos falta un paso en Supabase: mira el aviso amarillo de arriba.</p>' : "") +
-      '<p class="muted" style="margin-bottom:12px">Hoy es <strong>' + esc(new Date(hoyISO() + "T12:00:00-05:00").toLocaleDateString("es-CO", { weekday: "long", day: "numeric", month: "long", timeZone: "America/Bogota" })) + "</strong>. " +
-        "Lo de la última vez ya viene cargado: solo cambia lo que sea distinto y pulsa Publicar.</p>" +
-      '<div class="pub-foto" id="pubFotoBox">' + pubFotoHTML(a.foto) + "</div>" +
-      '<div class="grid-2">' +
-        '<div class="field"><label class="field__label" for="pubTitulo">Título</label>' +
-          '<input class="field__input" id="pubTitulo" value="' + esc(a.titulo || M.titulo) + '" /></div>' +
-        '<div class="field"><label class="field__label" for="pubPrecio">Precio</label>' +
-          '<input class="field__input" id="pubPrecio" type="number" min="0" step="500" value="' +
-            esc(a.precio || "") + '" placeholder="' + M.ejemploPrecio + '" /></div>' +
-      "</div>" +
-      '<div class="field"><label class="field__label" for="pubDesc">¿Qué incluye? (opcional)</label>' +
-        '<input class="field__input" id="pubDesc" value="' + esc(a.desc || "") +
-        '" placeholder="' + M.ejemploDesc + '" /></div>' +
-      '<div class="field"><label class="field__label" for="pubOpciones">Opciones que elige el cliente (una línea por grupo)</label>' +
-        '<textarea class="field__textarea" id="pubOpciones" rows="7" placeholder="' + M.ejemploOpc + '">' +
-          esc(opciones) + "</textarea>" +
-        '<p class="muted" style="font-size:.82rem;margin-top:6px">Formato: <code>Grupo: opción, opción</code>. ' +
-          "Marca <code>(agotado)</code> si se acabó, o <code>(precio=10000)</code> si esa opción cambia el precio. " +
-          "Si no hay opciones, déjalo vacío.</p>" +
-        '<p class="muted" style="font-size:.82rem;margin-top:4px">El cliente puede <strong>dejar sin marcar</strong> lo que no quiera ' +
-          "(ej. sin principio) y en el pedido sale “Sin principio”. Si un grupo se debe escoger sí o sí, escribe " +
-          "<code>(obligatorio)</code> después del nombre: <code>Proteína (obligatorio): Pollo, Res</code>.</p>" +
-      "</div>" +
+      '<p class="muted menu-hoy">Hoy es <strong>' + esc(fechaLarga(hoyISO())) + "</strong>. Toca lo que hay hoy y publica.</p>" +
+      '<div class="field"><label class="field__label" for="pubPrecio">Precio' + (tipoAdm === "almuerzo" ? " del completo" : "") + "</label>" +
+        '<input class="field__input" id="pubPrecio" type="number" inputmode="numeric" min="0" step="500" value="' +
+          esc(menuEnEdicion.precio || "") + '" placeholder="' + M.ejemploPrecio + '" /></div>' +
+      (tipoAdm === "almuerzo"
+        ? '<label class="menu-check"><input type="checkbox" id="pubSinSopa"' + (menuEnEdicion.sinSopa ? " checked" : "") + " /> También lo vendo sin sopa</label>" +
+          '<div class="field" id="pubSinSopaCaja"' + (menuEnEdicion.sinSopa ? "" : " hidden") + '><label class="field__label" for="pubPrecioSinSopa">Precio sin sopa</label>' +
+            '<input class="field__input" id="pubPrecioSinSopa" type="number" inputmode="numeric" min="0" step="500" value="' + esc(menuEnEdicion.sinSopa || "") + '" placeholder="Ej: 10000" /></div>'
+        : "") +
+      '<div id="pubGrupos"></div>' +
+      '<div class="menu-agregar"><input class="field__input" id="pubGrupoNuevo" maxlength="40" aria-label="Nombre de otra parte del menú" placeholder="Otra parte. Ej: Ensalada" />' +
+        '<button type="button" class="btn-copy" data-menu-grupo-agregar>Agregar</button></div>' +
+      '<details class="menu-mas"' + (a.foto || a.desc ? " open" : "") + "><summary>Foto, nombre y qué incluye</summary>" +
+        '<div class="pub-foto" id="pubFotoBox">' + pubFotoHTML(a.foto) + "</div>" +
+        '<div class="field"><label class="field__label" for="pubTitulo">Nombre</label>' +
+          '<input class="field__input" id="pubTitulo" maxlength="60" value="' + esc(a.titulo || M.titulo) + '" /></div>' +
+        '<div class="field"><label class="field__label" for="pubDesc">¿Qué incluye? (opcional)</label>' +
+          '<input class="field__input" id="pubDesc" maxlength="160" value="' + esc(a.desc || "") + '" placeholder="' + M.ejemploDesc + '" /></div>' +
+      "</details>" +
       '<input type="hidden" id="pubFoto" value="' + esc(a.foto || "") + '" />' +
-      '<div class="actions">' +
+      '<div class="actions menu-publicar">' +
         '<button type="button" class="btn-primary" id="btnPublicarAlm">Publicar para hoy</button>' +
       "</div>";
+    pintarGruposMenu();
     elAlmSheet.hidden = false;
     document.body.classList.add("no-scroll");
   }
 
   function pubFotoHTML(foto) {
-    return (foto ? '<img src="' + esc(foto) + '" alt="" />' : '<div class="pub-foto__vacia">Foto del plato de hoy (opcional)<br><small>Con foto se vende más y puede salir en “Recomendado”.</small></div>') +
+    return (foto ? '<img src="' + esc(foto) + '" alt="" />' : '<div class="pub-foto__vacia">Foto del plato de hoy (opcional)</div>') +
       '<div class="inline-actions">' +
         '<label class="btn-copy btn-sm" style="cursor:pointer"><span id="pubFotoTxt">' + (foto ? "Cambiar foto" : "Subir foto") + "</span>" +
           '<input type="file" accept="image/*" hidden id="pubFotoInput" /></label>' +
@@ -1661,19 +1661,14 @@
     var r = almEditando;
     if (!r) return;
     var tipo = r._tipoMenu || tipoAdm, M = MENUS_ADM[tipo];
-    var anterior = r[M.campo] || {};
-    var grupos = window.Importar.parsearOpciones($("#pubOpciones").value);
-    // Conservar condiciones (ej. "Sopa" solo si eligen "Con sopa") de grupos con el mismo nombre.
-    grupos.forEach(function (g) {
-      (anterior.grupos || []).forEach(function (p) {
-        if (p.nombre && p.nombre.toLowerCase() === g.nombre.toLowerCase()) {
-          if (p.mostrarSi) g.mostrarSi = p.mostrarSi;
-          if (p.tipo) g.tipo = p.tipo;
-          if (p.opcional) g.opcional = true;
-        }
-      });
-    });
+    // Lo que quedó escrito sin tocar "Agregar" también cuenta.
+    elAlmBody.querySelectorAll("[data-menu-nueva]").forEach(function (campo) { agregarOpcionesMenu(campo, true); });
+    var sinSopa = $("#pubSinSopa")?.checked ? Number($("#pubPrecioSinSopa").value) || 0 : 0;
     var precio = Number($("#pubPrecio").value) || 0;
+    if ($("#pubSinSopa")?.checked && !sinSopa) { toast("Escribe el precio sin sopa o quita la marca", true); return; }
+    var armado = gruposParaGuardar(menuEnEdicion.grupos, precio, sinSopa);
+    if (armado.error) { toast(armado.error, true); return; }
+    var grupos = armado.grupos;
     var hayPrecioOpcion = grupos.some(function (g) {
       return (g.opciones || []).some(function (o) { return o.precio > 0; });
     });
@@ -1701,6 +1696,25 @@
     }
   }
 
+  // Publica hoy lo mismo de la última vez, con un toque. Si algo cambió, "Cambiar" lo corrige.
+  async function repetirMenu(id, btn) {
+    var M = MENUS_ADM[tipoAdm], r = restPorId(id);
+    if (!r || !r[M.campo]) return;
+    var copia = JSON.parse(JSON.stringify(r));
+    copia[M.campo].activo = true;
+    copia[M.campo].fecha = hoyISO();
+    var menu = leerMenuGuardado(copia[M.campo], tipoAdm), armado = gruposParaGuardar(menu.grupos, menu.precio, menu.sinSopa);
+    if (armado.error) { abrirPublicarAlmuerzo(id); toast(armado.error, true); return; }
+    copia[M.campo].grupos = armado.grupos;
+    btn.disabled = true;
+    try {
+      await guardarRestauranteAlm(copia, (tipoAdm === "desayuno" ? "Desayuno" : "Almuerzo") + " publicado para hoy. Si algo cambió, toca Cambiar.");
+    } catch (ex) {
+      toast(mensajeErrorGuardar(ex), true);
+      btn.disabled = false;
+    }
+  }
+
   async function quitarAlmuerzo(id) {
     var M = MENUS_ADM[tipoAdm];
     var r = restaurantes.filter(function (x) { return x.id === id; })[0];
@@ -1722,6 +1736,129 @@
   var dispCopia = null, dispTimer = null, dispGuardando = null;
 
   function restPorId(id) { return restaurantes.filter(function (x) { return x.id === id; })[0]; }
+  /* ------------- Partes del menú del día: se tocan, no se escriben códigos ------------- */
+  // menuEnEdicion = { precio, sinSopa, grupos:[{ nombre, tipo, obligatorio, opciones:[{ n, precio, agotado }] }] }
+  // "agotado" es lo que hoy no hay: queda guardado para prenderlo otro día.
+  var menuEnEdicion = null;
+  var OPCION_SOPA = "Opción", CON_SOPA = "Completo (con sopa)", SIN_SOPA = "Sin sopa";
+
+  function esSopa(g) { return /^sopas?$/i.test(String(g.nombre || "").trim()); }
+
+  // El grupo "Completo / Sin sopa" se maneja con los dos precios, no como una parte más.
+  function esGrupoSinSopa(g) {
+    var ops = g.opciones || [];
+    return ops.length === 2 && ops.every(function (o) { return o.precio > 0; }) &&
+      ops.some(function (o) { return /^sin sopa$/i.test(o.n); });
+  }
+
+  function leerMenuGuardado(a, tipo) {
+    var grupos = JSON.parse(JSON.stringify(Array.isArray(a.grupos) ? a.grupos : []));
+    var m = { precio: a.precio || 0, sinSopa: 0, grupos: grupos };
+    var doble = grupos.find(esGrupoSinSopa);
+    if (doble && grupos.some(esSopa)) {
+      doble.opciones.forEach(function (o) {
+        if (/^sin sopa$/i.test(o.n)) m.sinSopa = o.precio; else m.precio = o.precio;
+      });
+      m.grupos = grupos.filter(function (g) { return g !== doble; });
+      m.grupos.forEach(function (g) { if (g.mostrarSi && g.mostrarSi.grupo === doble.nombre) delete g.mostrarSi; });
+    }
+    if (!m.grupos.length) {
+      m.grupos = MENUS_ADM[tipo].partes.map(function (n) { return { nombre: n, tipo: "unico", opciones: [] }; });
+    }
+    return m;
+  }
+
+  // Deja los grupos como los entiende la tienda. Las partes vacías no se guardan.
+  function gruposParaGuardar(grupos, precio, sinSopa) {
+    var lista = JSON.parse(JSON.stringify(grupos)).filter(function (g) { return g.opciones.length; });
+    var apagado = lista.find(function (g) { return g.obligatorio && g.opciones.every(function (o) { return o.agotado; }); });
+    if (apagado) return { error: "Marca qué hay hoy en " + apagado.nombre };
+    if (sinSopa) {
+      var sopa = lista.find(esSopa);
+      if (!sopa || sopa.opciones.every(function (o) { return o.agotado; })) return { error: "Marca cuál sopa hay hoy, o quita “sin sopa”" };
+      if (!precio) return { error: "Ponle precio al completo" };
+      sopa.mostrarSi = { grupo: OPCION_SOPA, valor: CON_SOPA };
+      lista.unshift({ nombre: OPCION_SOPA, tipo: "unico", opciones: [{ n: CON_SOPA, precio: precio, agotado: false }, { n: SIN_SOPA, precio: sinSopa, agotado: false }] });
+    }
+    return { grupos: lista };
+  }
+
+  function pintarGruposMenu() {
+    $("#pubGrupos").innerHTML = menuEnEdicion.grupos.map(function (g, i) {
+      return '<section class="menu-parte" aria-label="' + esc(g.nombre) + '">' +
+        '<div class="menu-parte__head"><strong>' + esc(g.nombre) + "</strong>" +
+          '<button type="button" class="btn-link" data-menu-grupo-quitar="' + i + '" aria-label="Quitar ' + esc(g.nombre) + '">Quitar</button></div>' +
+        (g.opciones.length ? '<div class="menu-fichas">' + g.opciones.map(function (o, k) {
+          return '<span class="menu-ficha' + (o.agotado ? "" : " menu-ficha--si") + '">' +
+            '<button type="button" data-menu-opcion="' + i + "-" + k + '" aria-pressed="' + !o.agotado + '">' + esc(o.n) +
+              (o.precio ? " <small>" + esc(money(o.precio)) + "</small>" : "") + "</button>" +
+            '<button type="button" class="menu-ficha__x" data-menu-opcion-borrar="' + i + "-" + k + '" aria-label="Borrar ' + esc(o.n) + '">×</button></span>';
+        }).join("") + "</div>" : "") +
+        '<div class="menu-agregar"><input class="field__input" data-menu-nueva="' + i + '" aria-label="Agregar a ' + esc(g.nombre) + '" placeholder="Escribe y agrega" enterkeyhint="done" />' +
+          '<button type="button" class="btn-copy" data-menu-opcion-agregar>Agregar</button></div>' +
+        '<label class="menu-check"><input type="checkbox" data-menu-obligatorio="' + i + '"' + (g.obligatorio ? " checked" : "") + " /> El cliente tiene que escoger</label>" +
+      "</section>";
+    }).join("");
+  }
+
+  // Acepta varias separadas por coma, y un precio distinto al final: "Costilla 15000".
+  function agregarOpcionesMenu(campo, sinPintar) {
+    var i = Number(campo.getAttribute("data-menu-nueva")), g = menuEnEdicion.grupos[i];
+    if (!campo.value.trim()) return;
+    window.Importar.parsearAdiciones(campo.value).forEach(function (o) {
+      var igual = g.opciones.find(function (x) { return x.n.toLowerCase() === o.n.toLowerCase(); });
+      var dato = igual || { n: o.n };
+      dato.agotado = false;
+      if (o.precio) dato.precio = o.precio;
+      if (!igual) g.opciones.push(dato);
+    });
+    campo.value = "";
+    if (sinPintar) return;
+    pintarGruposMenu();
+    $('[data-menu-nueva="' + i + '"]').focus();
+  }
+
+  function agregarParteMenu() {
+    var campo = $("#pubGrupoNuevo"), nombre = campo.value.trim();
+    if (!nombre) return;
+    if (menuEnEdicion.grupos.some(function (g) { return g.nombre.toLowerCase() === nombre.toLowerCase(); })) { toast("Ya tienes " + nombre, true); return; }
+    menuEnEdicion.grupos.push({ nombre: nombre, tipo: "unico", opciones: [] });
+    campo.value = "";
+    pintarGruposMenu();
+    $('[data-menu-nueva="' + (menuEnEdicion.grupos.length - 1) + '"]').focus();
+  }
+
+  elAlmBody.addEventListener("click", function (e) {
+    var b = e.target.closest("button");
+    if (!b || !menuEnEdicion) return;
+    var d = b.dataset, par = (d.menuOpcion || d.menuOpcionBorrar || "").split("-").map(Number);
+    if (d.menuOpcion) {
+      var o = menuEnEdicion.grupos[par[0]].opciones[par[1]];
+      o.agotado = !o.agotado;
+      pintarGruposMenu();
+      $('[data-menu-opcion="' + d.menuOpcion + '"]').focus();
+    } else if (d.menuOpcionBorrar) {
+      menuEnEdicion.grupos[par[0]].opciones.splice(par[1], 1);
+      pintarGruposMenu();
+    } else if (d.menuGrupoQuitar) {
+      var g = menuEnEdicion.grupos[Number(d.menuGrupoQuitar)];
+      if (g.opciones.length && !confirm("¿Quitar " + g.nombre + " con todo lo que tiene?")) return;
+      menuEnEdicion.grupos.splice(Number(d.menuGrupoQuitar), 1);
+      pintarGruposMenu();
+    } else if ("menuOpcionAgregar" in d) agregarOpcionesMenu(b.parentElement.querySelector("input"));
+    else if ("menuGrupoAgregar" in d) agregarParteMenu();
+  });
+  elAlmBody.addEventListener("change", function (e) {
+    var i = e.target.getAttribute("data-menu-obligatorio");
+    if (i !== null) { if (e.target.checked) menuEnEdicion.grupos[i].obligatorio = true; else delete menuEnEdicion.grupos[i].obligatorio; }
+    if (e.target.id === "pubSinSopa") $("#pubSinSopaCaja").hidden = !e.target.checked;
+  });
+  elAlmBody.addEventListener("keydown", function (e) {
+    if (e.key !== "Enter") return;
+    if (e.target.hasAttribute("data-menu-nueva")) { e.preventDefault(); agregarOpcionesMenu(e.target); }
+    if (e.target.id === "pubGrupoNuevo") { e.preventDefault(); agregarParteMenu(); }
+  });
+
   function enlaceTienda(id) { return location.href.replace(/admin\.html.*$/, "index.html") + "#r=" + encodeURIComponent(id); }
   function fechaBonita(iso) {
     try { return new Date(iso + "T12:00:00-05:00").toLocaleDateString("es-CO", { weekday: "short", day: "numeric", month: "short" }); }
@@ -2206,6 +2343,8 @@
     if (t.closest("[data-alm-close]")) { cerrarPublicarAlmuerzo(); return; }
     var pub = t.closest("[data-alm-publicar]");
     if (pub) { abrirPublicarAlmuerzo(pub.getAttribute("data-alm-publicar")); return; }
+    var rep = t.closest("[data-alm-repetir]");
+    if (rep) { repetirMenu(rep.getAttribute("data-alm-repetir"), rep); return; }
     var qui = t.closest("[data-alm-quitar]");
     if (qui) { quitarAlmuerzo(qui.getAttribute("data-alm-quitar")); return; }
     if (t.closest("#btnPublicarAlm")) { publicarAlmuerzo(); return; }

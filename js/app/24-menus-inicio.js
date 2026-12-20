@@ -85,11 +85,28 @@
     if (!plato) return "";
     if (tipo === "rapida") return tarjetaPlato(r, plato);
     return tarjetaPlato(r, {
-      n: plato.titulo || MENUS[tipo]?.titulo || r.nombre, p: plato.precio, foto: plato.foto,
+      n: plato.titulo || MENUS[tipo]?.titulo || r.nombre, foto: plato.foto, menu: true,
+      detalle: resumenDelMenu(plato), precio: precioDesde(plato),
       destino: 'data-menu-detalle="' + esc(r.id) + '" data-tipo="' + tipo + '"'
     });
   }
-  // Los dos negocios que salen en el menú de la franja actual.
+  // Lo que hay hoy, en una frase: es lo que la gente mira para decidir su almuerzo.
+  function resumenDelMenu(menu) {
+    var partes = (menu.grupos || []).filter(function (g) {
+      return !(g.opciones || []).some(function (o) { return o.precio > 0; });
+    }).map(function (g) {
+      return (g.opciones || []).filter(function (o) { return !o.agotado; }).map(function (o) { return o.n; }).join(", ");
+    }).filter(Boolean);
+    return partes.join(" · ") || menu.desc || "";
+  }
+  function precioDesde(menu) {
+    var precios = (menu.grupos || []).flatMap(function (g) { return g.opciones || []; })
+      .filter(function (o) { return !o.agotado && o.precio > 0; }).map(function (o) { return o.precio; });
+    if (!precios.length) return precioTxt(menu.precio);
+    var menor = Math.min.apply(null, precios.concat(menu.precio || []));
+    return (precios.some(function (p) { return p !== menor; }) || (menu.precio || menor) !== menor ? "desde " : "") + precioTxt(menor);
+  }
+  // Los negocios que salen en el menú de la franja actual.
   function localesDelMenu(tipo) {
     var arriba = tipo === "rapida" ? platosPopulares().map(function (x) { return x.item; }) : [];
     return rotarPorDia(restaurantesDia(tipo)).filter(function (r) {
@@ -100,7 +117,7 @@
         // Primero los abiertos; entre ellos, los que tienen foto real del plato.
         return Number(abiertoAhora(b)) - Number(abiertoAhora(a)) ||
           Number(!!fotoDeHoy(b, tipo)) - Number(!!fotoDeHoy(a, tipo));
-      }).slice(0, 2);
+      }).slice(0, tipo === "rapida" ? 2 : 4);
   }
   // Platos que el cliente acaba de ver arriba, para que "Recomendados" no los repita.
   // Se calcula una sola vez por pintada: hacerlo plato por plato congela el celular.
@@ -115,7 +132,12 @@
     document.querySelectorAll("[data-franja]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.franja === tipo)); });
     var html = localesDelMenu(tipo).map(function (r) { return tarjetaDeHoy(r, tipo); }).join("");
     // Sin menú publicado la sección no aparece: no se anuncia algo que no hay.
-    $("#almuerzos").hidden = !html || enModoFiltro();
+    var seccion = $("#almuerzos");
+    seccion.hidden = !html || enModoFiltro();
+    // A la hora del desayuno y del almuerzo va de primero: es lo que la gente busca y se acaba.
+    var antesDe = tipo === "rapida" ? $("#especialAtemporal") : $("#populares");
+    if (seccion.nextElementSibling !== antesDe) antesDe.before(seccion);
+    seccion.classList.toggle("bloque--menu", tipo !== "rapida");
     var grid = $("#gridAlmuerzos");
     if (grid.dataset.contenido !== html) { grid.innerHTML = html; grid.dataset.contenido = html; }
   }

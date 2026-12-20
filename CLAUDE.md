@@ -45,7 +45,7 @@ Agrega una prueba en `tests/` para cada comportamiento nuevo.
   foto cuadrada arriba y texto debajo, de a dos por fila; los platos sin foto, en su tarjeta con borde.
   Nunca la foto a un lado del texto. En la portada, todo plato se pinta con `tarjetaPlato`.
   Si una foto sale corrida, se encuadra en `ENCUADRES` de `js/negocios.js`.
-- Orden de la portada: buscador, categorías, Lo más pedido, menú del día, Atemporal, Establecimientos (de a dos en el celular),
+- Orden de la portada: buscador, categorías, (menú del día de primero a la hora del desayuno y del almuerzo), Lo más pedido, menú del día, Atemporal, Establecimientos (de a dos en el celular),
   Estados y promociones. Estados y menú del día solo salen si alguien publicó; Recomendados solo si aún no hay "Lo más pedido".
 - "Tu pedido" es una sola pantalla (`renderSheet`, estilos en `css/pedido.css`): no la dividas en pasos. El total, lo que falta
   y el botón de enviar quedan siempre a la vista.
@@ -67,6 +67,8 @@ Agrega una prueba en `tests/` para cada comportamiento nuevo.
 - Un pedido se atiende desde su tarjeta (`tarjetaPedidoHTML`, `js/admin/18-pedidos-tarjeta.js`): datos en renglones con rótulo (`datoTarjeta`),
   abajo siempre los mismos botones y todas las de una fila con la misma altura. El paso siguiente es un toque
   y siempre se puede deshacer. Los estados se cambian solo con `cambiarEstadoPedido`.
+- Menú del día: se publica tocando fichas (`js/admin/11-menu-partes.js`), nunca escribiendo códigos. "Sin sopa" se guarda como el grupo
+  "Opción" y la sopa con `mostrarSi`, que es lo que valida la base de datos.
 - Íconos del panel: solo `gaIcon`. Nada de emojis ni flechas, salvo en los textos que salen a WhatsApp.
 - Estilos del panel por tema: `css/pedidos-admin.css`, `css/empaques-admin.css`, `css/atemporal-admin.css`,
   `css/aliado-admin.css` (menú y "Mi negocio"). No van dentro de `admin.html`.

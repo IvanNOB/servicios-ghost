@@ -18,6 +18,8 @@
     if (t.closest("[data-alm-close]")) { cerrarPublicarAlmuerzo(); return; }
     var pub = t.closest("[data-alm-publicar]");
     if (pub) { abrirPublicarAlmuerzo(pub.getAttribute("data-alm-publicar")); return; }
+    var rep = t.closest("[data-alm-repetir]");
+    if (rep) { repetirMenu(rep.getAttribute("data-alm-repetir"), rep); return; }
     var qui = t.closest("[data-alm-quitar]");
     if (qui) { quitarAlmuerzo(qui.getAttribute("data-alm-quitar")); return; }
     if (t.closest("#btnPublicarAlm")) { publicarAlmuerzo(); return; }

@@ -43,12 +43,13 @@
     var estado = estadoApertura(r);
     var foto = p.foto
       ? '<img class="tarjeta-plato__foto" src="' + esc(fotoMiniatura(p.foto)) + '"' + encuadreHTML(p.foto) + ' alt="" loading="lazy" decoding="async" />'
-      : imagenProductoSinFoto(r, "tarjeta-plato__foto");
+      : p.menu ? "" : imagenProductoSinFoto(r, "tarjeta-plato__foto");
     return '<button type="button" class="tarjeta-plato" data-rest-foto="' + esc(r.id) + '" ' +
         (p.destino || 'data-ir-rest="' + esc(r.id) + '" data-ir-item="' + esc(p.id) + '"') + ">" + foto +
       '<span class="tarjeta-plato__info"><strong>' + esc(p.n) + "</strong>" +
-        '<span class="tarjeta-plato__local">' + esc(r.nombre) + "</span></span>" +
-      '<span class="tarjeta-plato__pie"><b>' + esc((p.p > 0 && tieneOpciones(p) ? "desde " : "") + precioTxt(p.p)) + "</b>" +
+        '<span class="tarjeta-plato__local">' + esc(r.nombre) + "</span>" +
+        (p.detalle ? '<span class="tarjeta-plato__detalle">' + esc(p.detalle) + "</span>" : "") + "</span>" +
+      '<span class="tarjeta-plato__pie"><b>' + esc(p.precio || (p.p > 0 && tieneOpciones(p) ? "desde " : "") + precioTxt(p.p)) + "</b>" +
         (estado.abierto ? "" : '<span class="tarjeta-plato__local">' + esc(estado.detalle || estado.texto) + "</span>") +
       "</span></button>";
   }

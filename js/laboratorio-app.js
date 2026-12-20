@@ -1029,12 +1029,13 @@
     var estado = estadoApertura(r);
     var foto = p.foto
       ? '<img class="tarjeta-plato__foto" src="' + esc(fotoMiniatura(p.foto)) + '"' + encuadreHTML(p.foto) + ' alt="" loading="lazy" decoding="async" />'
-      : imagenProductoSinFoto(r, "tarjeta-plato__foto");
+      : p.menu ? "" : imagenProductoSinFoto(r, "tarjeta-plato__foto");
     return '<button type="button" class="tarjeta-plato" data-rest-foto="' + esc(r.id) + '" ' +
         (p.destino || 'data-ir-rest="' + esc(r.id) + '" data-ir-item="' + esc(p.id) + '"') + ">" + foto +
       '<span class="tarjeta-plato__info"><strong>' + esc(p.n) + "</strong>" +
-        '<span class="tarjeta-plato__local">' + esc(r.nombre) + "</span></span>" +
-      '<span class="tarjeta-plato__pie"><b>' + esc((p.p > 0 && tieneOpciones(p) ? "desde " : "") + precioTxt(p.p)) + "</b>" +
+        '<span class="tarjeta-plato__local">' + esc(r.nombre) + "</span>" +
+        (p.detalle ? '<span class="tarjeta-plato__detalle">' + esc(p.detalle) + "</span>" : "") + "</span>" +
+      '<span class="tarjeta-plato__pie"><b>' + esc(p.precio || (p.p > 0 && tieneOpciones(p) ? "desde " : "") + precioTxt(p.p)) + "</b>" +
         (estado.abierto ? "" : '<span class="tarjeta-plato__local">' + esc(estado.detalle || estado.texto) + "</span>") +
       "</span></button>";
   }
@@ -1615,14 +1616,14 @@
       var opsHTML = "";
       for (var oi = 0; oi < ops.length; oi++) {
         var op = ops[oi];
-        var agot = !!op.agotado;
+        if (op.agotado) continue; // lo que hoy no hay, no se muestra
         var etqPrecio = (typeof op.precio === "number" && op.precio > 0)
           ? ' <span class="alm-op__precio">' + esc(money(op.precio)) + "</span>" : "";
         opsHTML +=
-          '<label class="alm-op' + (agot ? " alm-op--agotado" : "") + '">' +
+          '<label class="alm-op">' +
             '<input type="' + (multiple ? "checkbox" : "radio") + '" name="' + caja + "-g" + gi + '" ' +
-              'value="' + esc(op.n) + '"' + (agot ? " disabled" : "") + " />" +
-            "<span>" + esc(op.n) + (agot ? " (agotado)" : "") + etqPrecio + "</span>" +
+              'value="' + esc(op.n) + '" />' +
+            "<span>" + esc(op.n) + etqPrecio + "</span>" +
           "</label>";
       }
       // Visibilidad condicional: el grupo puede depender de otra elección.
@@ -1639,7 +1640,7 @@
             (obligatorio ? ' <span class="muted">(elige 1)</span>'
               : ' <span class="muted">(' + (multiple ? "los que quieras" : "elige 1") + " o ninguno)</span>") +
           "</div>" +
-          '<div class="alm-ops">' + opsHTML + "</div>" +
+          '<div class="alm-ops">' + (opsHTML || '<span class="muted">Hoy no hay</span>') + "</div>" +
         "</div>";
     }
 
@@ -1672,6 +1673,22 @@
     if (g.obligatorio) return true;
     return (g.opciones || []).some(function (o) { return typeof o.precio === "number" && o.precio > 0; });
   }
+
+  // Tocar otra vez lo marcado lo quita: un círculo de "elige 1 o ninguno" no se puede soltar solo.
+  var menuMarcado = null;
+  document.addEventListener("pointerdown", function (e) {
+    var campo = e.target.closest?.("[data-menu-box] .alm-op")?.querySelector('input[type="radio"]');
+    menuMarcado = campo?.checked ? campo : null;
+  });
+  document.addEventListener("click", function (e) {
+    if (e.target !== menuMarcado) return;
+    var caja = menuMarcado.closest("[data-menu-box]"), menu = findRest(caja.dataset.rest)?.[MENUS[caja.dataset.tipo].campo];
+    if (!grupoMenuObligatorio(menu?.grupos[Number(menuMarcado.closest("[data-alm-grupo]").dataset.almGrupo)])) {
+      menuMarcado.checked = false;
+      actualizarVisibilidadMenu(caja);
+    }
+    menuMarcado = null;
+  });
 
   // Muestra/oculta los grupos condicionales según lo elegido.
   // Ej: el grupo "Sopa" solo se ve si en "Opción" se eligió "Completo (con sopa)".
@@ -3499,11 +3516,28 @@
     if (!plato) return "";
     if (tipo === "rapida") return tarjetaPlato(r, plato);
     return tarjetaPlato(r, {
-      n: plato.titulo || MENUS[tipo]?.titulo || r.nombre, p: plato.precio, foto: plato.foto,
+      n: plato.titulo || MENUS[tipo]?.titulo || r.nombre, foto: plato.foto, menu: true,
+      detalle: resumenDelMenu(plato), precio: precioDesde(plato),
       destino: 'data-menu-detalle="' + esc(r.id) + '" data-tipo="' + tipo + '"'
     });
   }
-  // Los dos negocios que salen en el menú de la franja actual.
+  // Lo que hay hoy, en una frase: es lo que la gente mira para decidir su almuerzo.
+  function resumenDelMenu(menu) {
+    var partes = (menu.grupos || []).filter(function (g) {
+      return !(g.opciones || []).some(function (o) { return o.precio > 0; });
+    }).map(function (g) {
+      return (g.opciones || []).filter(function (o) { return !o.agotado; }).map(function (o) { return o.n; }).join(", ");
+    }).filter(Boolean);
+    return partes.join(" · ") || menu.desc || "";
+  }
+  function precioDesde(menu) {
+    var precios = (menu.grupos || []).flatMap(function (g) { return g.opciones || []; })
+      .filter(function (o) { return !o.agotado && o.precio > 0; }).map(function (o) { return o.precio; });
+    if (!precios.length) return precioTxt(menu.precio);
+    var menor = Math.min.apply(null, precios.concat(menu.precio || []));
+    return (precios.some(function (p) { return p !== menor; }) || (menu.precio || menor) !== menor ? "desde " : "") + precioTxt(menor);
+  }
+  // Los negocios que salen en el menú de la franja actual.
   function localesDelMenu(tipo) {
     var arriba = tipo === "rapida" ? platosPopulares().map(function (x) { return x.item; }) : [];
     return rotarPorDia(restaurantesDia(tipo)).filter(function (r) {
@@ -3514,7 +3548,7 @@
         // Primero los abiertos; entre ellos, los que tienen foto real del plato.
         return Number(abiertoAhora(b)) - Number(abiertoAhora(a)) ||
           Number(!!fotoDeHoy(b, tipo)) - Number(!!fotoDeHoy(a, tipo));
-      }).slice(0, 2);
+      }).slice(0, tipo === "rapida" ? 2 : 4);
   }
   // Platos que el cliente acaba de ver arriba, para que "Recomendados" no los repita.
   // Se calcula una sola vez por pintada: hacerlo plato por plato congela el celular.
@@ -3529,7 +3563,12 @@
     document.querySelectorAll("[data-franja]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.franja === tipo)); });
     var html = localesDelMenu(tipo).map(function (r) { return tarjetaDeHoy(r, tipo); }).join("");
     // Sin menú publicado la sección no aparece: no se anuncia algo que no hay.
-    $("#almuerzos").hidden = !html || enModoFiltro();
+    var seccion = $("#almuerzos");
+    seccion.hidden = !html || enModoFiltro();
+    // A la hora del desayuno y del almuerzo va de primero: es lo que la gente busca y se acaba.
+    var antesDe = tipo === "rapida" ? $("#especialAtemporal") : $("#populares");
+    if (seccion.nextElementSibling !== antesDe) antesDe.before(seccion);
+    seccion.classList.toggle("bloque--menu", tipo !== "rapida");
     var grid = $("#gridAlmuerzos");
     if (grid.dataset.contenido !== html) { grid.innerHTML = html; grid.dataset.contenido = html; }
   }
@@ -3569,24 +3608,6 @@
             return '<button type="button" data-lista-filtro="' + f[0] + '" aria-pressed="' + (f[0] === filtro) + '">' + f[1] + '</button>';
           }).join("") + '</div>' + (lista.map(function (r) { return filaLocal(r,tipo); }).join("") ||
           '<p class="sg-vacio">Por ahora no hay ' + (tipo ? 'menús publicados' : 'locales') + ' para esta selección.</p>');
-        break;
-      case "detalle":
-        var r = findRest(paso.id);
-        var m = r && menuVigente(r, paso.tipo) && r[paso.tipo];
-        titulo = r?.nombre || "Menú del día";
-        if (!m) { html = '<p class="sg-vacio">Este menú ya no está disponible.</p>'; break; }
-        html = '<div class="sg-detalle"><div class="sg-detalle__meta">' + estadoHTML(r) + botonFavorito(r) + '</div>' +
-          (r.carta.some(function (seccion) { return seccion.items.length; })
-            ? '<div class="sg-filtros"><span class="sg-tab-actual">Menú del día</span><button type="button" data-solo-platos data-explorar-carta="' +
-              esc(r.id) + '">Platos a la carta</button></div>' : '') + (m.foto ? '<div class="sg-detalle__foto">' + imagenInicio(m.foto) + '</div>' : '') +
-          '<h3>' + esc(m.titulo || MENUS[paso.tipo].titulo) + '</h3>' +
-          (m.desc ? '<p>' + esc(m.desc) + '</p>' : '') + '<b class="sg-precio">' + esc(precioTxt(m.precio)) + '</b>' +
-          (m.grupos || []).map(function (g) {
-            var opciones = (g.opciones || []).filter(function (o) { return !o.agotado; });
-            return '<details><summary>' + esc(g.nombre) + ' <small>(' + opciones.length + ')</small></summary><p>' +
-              (opciones.map(function (o) { return esc(o.n); }).join(' · ') || "Agotado") + '</p></details>';
-          }).join("") + '<button type="button" class="sg-primario" data-preparar-menu' +
-          (abiertoAhora(r) ? '>' + (paso.tipo === "almuerzo" ? "Armar mi corrientazo" : "Armar mi desayuno") : ' disabled>Cerrado') + '</button></div>';
         break;
       case "favoritos":
         titulo = "Mis favoritos";
@@ -3634,7 +3655,7 @@
     $("#explorarTitulo").textContent = titulo;
     var cargando = document.documentElement.classList.contains("esperando-nube");
     var contenido = $("#explorarContenido");
-    var siguiente = cargando && ["lista","detalle","ofertas","promos","favoritos"].includes(paso.vista)
+    var siguiente = cargando && ["lista","ofertas","promos","favoritos"].includes(paso.vista)
       ? '<p class="sg-vacio" role="status">Cargando locales…</p>' : html;
     if (paso.vista === "cuenta" || contenido.dataset.marca !== siguiente) {
       contenido.innerHTML = siguiente;
@@ -3645,7 +3666,7 @@
   function explorar(paso) {
     if (!dialogoExplorar.open) recorrido = [];
     recorrido.push(paso);
-    marcarDestino(["lista","detalle"].includes(paso.vista) ? "menus" : paso.vista);
+    marcarDestino(paso.vista === "lista" ? "menus" : paso.vista);
     pintarExplorador();
     if (!dialogoExplorar.open) dialogoExplorar.showModal();
     dialogoExplorar.scrollTop = 0;
@@ -3687,7 +3708,7 @@
     dialogoExplorar.close(); toast("Datos de entrega guardados.");
   });
   function accionInicio(t) {
-    var b = t.closest("[data-destino],[data-franja],[data-categoria-dia],[data-lista-filtro],[data-menu-detalle],[data-preparar-menu],[data-explorar-carta],[data-favorito],[data-explorar-cerrar],[data-explorar-volver],[data-abrir-seguimiento],[data-mas-acciones],[data-novedades]");
+    var b = t.closest("[data-destino],[data-franja],[data-categoria-dia],[data-lista-filtro],[data-menu-detalle],[data-explorar-carta],[data-favorito],[data-explorar-cerrar],[data-explorar-volver],[data-abrir-seguimiento],[data-mas-acciones],[data-novedades]");
     if (!b) return false;
     var d = b.dataset;
     if (d.destino) irADestino(d.destino);
@@ -3698,10 +3719,9 @@
       pintarExplorador();
       dialogoExplorar.querySelector('[data-lista-filtro="' + d.listaFiltro + '"]').focus();
     }
-    else if (d.menuDetalle) explorar({vista:"detalle", id:d.menuDetalle, tipo:d.tipo});
-    else if (b.hasAttribute("data-preparar-menu")) {
-      var paso = recorrido[recorrido.length-1];
-      dialogoExplorar.close(); abrirMenuVentana(paso.id, paso.tipo);
+    else if (d.menuDetalle) {
+      if (dialogoExplorar.open) dialogoExplorar.close();
+      abrirMenuVentana(d.menuDetalle, d.tipo);
     }
     else if (d.explorarCarta) {
       if (dialogoExplorar.open) dialogoExplorar.close();
