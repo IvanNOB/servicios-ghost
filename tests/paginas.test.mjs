@@ -70,6 +70,12 @@ test("la carta de D'Barrio (usa js/negocios.js) abre sin errores", async () => {
   try {
     await t.pagina.goto(t.url + "#r=granizados-dbarrio");
     await t.pagina.locator(".gd-anuncio").first().waitFor();
+    await t.pagina.setViewportSize({ width: 360, height: 780 });
+    const alto = await t.pagina.locator(".gd-anuncio").evaluate((n) => n.getBoundingClientRect().height);
+    assert.ok(alto < 200, "el afiche es una franja: " + alto);
+    await t.pagina.locator(".gd-anuncio button").click();
+    await t.pagina.locator("#fotoVisor img").waitFor();
+    await t.pagina.locator("#fotoVisor .visor__x").click();
     await t.pagina.getByText("Terros de Barrio").first().waitFor();
     await t.pagina.waitForTimeout(1500);
     assert.ok(await t.pagina.evaluate(() => typeof window.GhostNegocios?.prepararCatalogo === "function"));
