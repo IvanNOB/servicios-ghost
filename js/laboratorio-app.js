@@ -3615,11 +3615,13 @@
           [['nombre','Nombre','name'],['telefono','WhatsApp','tel'],['barrio','Barrio','address-level3'],['direccion','Dirección','street-address']].map(function (f) {
             return '<label>' + f[1] + '<input class="field__input" name="' + f[0] + '" autocomplete="' + f[2] + '" maxlength="160" ' +
               (f[0] === "telefono" ? 'type="tel" ' : '') + 'value="' + esc(cliente[f[0]] || "") + '"></label>';
-          }).join("") + '<button type="submit" class="sg-primario">Guardar datos</button></form><button type="button" class="sg-secundario" data-abrir-seguimiento>Mis pedidos y seguimiento</button>' +
+          }).join("") + '<button type="submit" class="sg-primario">Guardar datos</button></form><div class="sg-acciones"><button type="button" class="sg-secundario" data-abrir-seguimiento>Mis pedidos y seguimiento</button>' +
           '<button type="button" class="sg-secundario" data-destino="favoritos">Mis favoritos</button>' +
           '<button type="button" class="sg-secundario" data-destino="menus">Desayunos y almuerzos</button>' +
           '<button type="button" class="sg-secundario" data-destino="ofertas">Ofertas de los locales</button>' +
-          '<button type="button" class="sg-secundario" data-mas-acciones>Más acciones</button>';
+          '<button type="button" class="sg-secundario" data-mas-acciones>Más acciones</button></div>' +
+          '<div class="sg-anuncio sg-negocio"><strong>¿Tienes un negocio?</strong><p>Atiende tus pedidos y cambia tu carta, precios y horario.</p>' +
+          '<a class="sg-secundario" href="admin.html">Entrar a mi negocio</a><a class="sg-enlace" href="negocios/">Quiero aparecer</a></div>';
         break;
       case "mas":
         titulo = "Servicios Ghost";

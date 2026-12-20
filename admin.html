@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="css/establecimientos.css?v=4ba1e6cf54">
 <link rel="stylesheet" href="css/atemporal-admin.css?v=5b0fb61455">
 <link rel="stylesheet" href="css/empaques-admin.css?v=5bb245c87d">
-<link rel="stylesheet" href="css/aliado-admin.css?v=305ccc21ea" />
+<link rel="stylesheet" href="css/aliado-admin.css?v=800f1ac14f" />
   <link rel="stylesheet" href="css/pedidos-admin.css?v=2ef37e7916">
 <link rel="stylesheet" href="css/admin-general.css?v=3af375f4ac">
 <link rel="stylesheet" href="css/historias-admin.css?v=04df6e8127">
@@ -29,7 +29,7 @@
     <a class="logo" href="admin.html" id="logoPanel" aria-label="Inicio del panel">
       <img src="assets/inicio/ghost.webp" width="46" height="36" alt="">
       <span class="logo__text">Servicios <span class="logo__accent">Ghost</span></span>
-      <span class="logo__tag">Admin</span><span class="at-brand-header" hidden>ATEMPORAL <small>COFFEE</small></span>
+      <span class="logo__tag">Negocios</span><span class="at-brand-header" hidden>ATEMPORAL <small>COFFEE</small></span>
     </a>
     <strong class="at-header-title" hidden>Panel de administración <small>Gestión de tu establecimiento</small></strong>
     <strong id="nombreSeccion" data-solo-admin>Establecimientos</strong>
@@ -53,8 +53,8 @@
 
     <!-- Login -->
     <section class="panel panel--narrow" id="vistaLogin" hidden>
-      <h2 class="panel__title">Entrar al panel</h2>
-      <p class="muted" style="margin:-6px 0 14px;font-size:.9rem">Para el equipo de Servicios Ghost y los <strong>negocios aliados</strong>. Entra con el correo y la contraseña que te enviamos.</p>
+      <h2 class="panel__title">Entrar a mi negocio</h2>
+      <p class="muted" style="margin:-6px 0 14px;font-size:.9rem">Escribe el correo y la contraseña que te dio Servicios Ghost.</p>
       <form id="loginForm" class="form" novalidate>
         <div class="field">
           <label class="field__label" for="loginEmail">Correo</label>
@@ -66,6 +66,7 @@
         </div>
         <button type="submit" class="btn-primary" id="btnEntrar">Entrar</button>
         <p class="copy-msg copy-msg--error" id="loginError" role="alert"></p>
+        <div class="login-ayuda"><a href="https://wa.me/573214286626?text=Hola%20Servicios%20Ghost%2C%20no%20puedo%20entrar%20a%20mi%20negocio.%20Mi%20negocio%20es%3A%20" target="_blank" rel="noopener">Olvidé mi contraseña</a><a href="index.html">Volver a la tienda</a></div>
       </form>
     </section>
 
@@ -295,7 +296,7 @@
   <!-- Librería local (misma web): el login funciona aunque un bloqueador de
        anuncios o el antivirus bloquee los CDN. -->
   <script src="js/vendor/supabase-js.js?v=ee3be8de19"></script>
-  <script src="js/laboratorio-admin.js?v=315836947b"></script>
+  <script src="js/laboratorio-admin.js?v=f2bbd13e52"></script>
   <!-- La versión (?v=) la pone scripts/construir.mjs según el contenido. -->
   <script src="js/comun.js?v=31da5374fb"></script>
   <script src="js/data.js?v=5824380156"></script>

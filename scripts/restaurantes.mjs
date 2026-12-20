@@ -122,7 +122,7 @@ for (const [f, html] of nuevos) writeFileSync(join(carpeta, f), html);
 writeFileSync(join(RAIZ, "scripts/restaurantes.json"), JSON.stringify(lista.map((r) => r.id)).replace(/,/g, ", ") + "\n");
 writeFileSync(join(RAIZ, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${["", "restaurantes/", ...lista.map((r) => `restaurantes/${r.id}.html`)].map((u) => `  <url><loc>${SITIO}${u}</loc></url>`).join("\n")}
+${["", "negocios/", "restaurantes/", ...lista.map((r) => `restaurantes/${r.id}.html`)].map((u) => `  <url><loc>${SITIO}${u}</loc></url>`).join("\n")}
 </urlset>
 `);
 console.log(`${lista.length} restaurantes y el mapa del sitio, al día.`);

@@ -58,6 +58,7 @@ Agrega una prueba en `tests/` para cada comportamiento nuevo.
 - Las reglas de un negocio concreto van en `js/negocios.js`.
 
 ## Reglas del panel
+- Los locales entran desde la tienda: "Mi cuenta" y el pie de página ("Para negocios", `negocios/index.html`). No quites esos accesos.
 - Guardar un negocio pasa siempre por `Store.guardar`: envía solo lo que cambió y junta lo que otra persona
   haya cambiado (`js/cambios.js`). Nunca escribas la fila completa por otro lado.
 - Si un plato u opción gana un dato nuevo, agrégalo a `leerEditor` (`js/admin/10-guardar.js`) o se pierde al guardar.

@@ -1,4 +1,4 @@
-/* Páginas de texto: legales, 404 y restaurantes/. Independiente de la tienda. */
+/* Páginas de texto: legales, 404, negocios/ y restaurantes/. Independiente de la tienda. */
 *{box-sizing:border-box}
 body{margin:0;background:#0b0b0b;color:#f2f2f2;font:17px/1.6 "DM Sans",system-ui,sans-serif}
 .pag{width:min(100% - 32px,760px);margin:0 auto;padding:18px 0 56px}
@@ -12,6 +12,9 @@ ul{padding-left:20px}
 a{color:#e6c65c}
 .suave{color:#c0c0c0}
 .boton{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:10px 22px;border-radius:999px;background:#d4af37;color:#171005;font-weight:800;text-decoration:none}
+.boton--borde{border:1px solid #d4af37;background:none;color:#e6c65c}
+.tarjeta{display:grid;gap:12px;margin:16px 0;padding:18px;border:1px solid #5c4d22;border-radius:16px;background:#161616}
+.tarjeta h2,.tarjeta p{margin:0}
 .boton--wa{background:#128c4a;color:#fff}
 .botones{display:flex;flex-wrap:wrap;gap:12px;margin:18px 0 26px}
 .platos{list-style:none;padding:0}

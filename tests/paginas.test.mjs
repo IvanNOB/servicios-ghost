@@ -24,6 +24,25 @@ test("el panel muestra el inicio de sesión sin errores", async () => {
   } finally { await t.cerrar(); }
 });
 
+test("un local entra a su negocio desde la tienda, sin que le manden el enlace", async () => {
+  const t = await abrirTienda(), p = t.pagina;
+  try {
+    await p.setViewportSize({ width: 360, height: 780 });
+    await p.goto(t.url);
+    await p.locator('.sg-dock [data-destino="cuenta"]').click();
+    await p.getByRole("link", { name: "Entrar a mi negocio" }).click();
+    await p.locator("#loginEmail").waitFor({ state: "visible" });
+    await p.getByRole("link", { name: "Volver a la tienda" }).click();
+    await p.locator(".footer").getByRole("link", { name: "Para negocios" }).click();
+    await p.waitForURL(/negocios\/$/);
+    assert.match(await p.getByRole("link", { name: "No puedo entrar" }).getAttribute("href"), /wa\.me\/573214286626/);
+    assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= 360));
+    await p.getByRole("link", { name: "Entrar a mi negocio" }).click();
+    await p.locator("#loginEmail").waitFor({ state: "visible" });
+    assert.deepEqual(t.registro.errores, []);
+  } finally { await t.cerrar(); }
+});
+
 test("el laboratorio simula el pedido sin registrarlo ni abrir WhatsApp", async () => {
   const t = await abrirTienda();
   try {

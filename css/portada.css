@@ -183,3 +183,10 @@ body:has(#explorador[open]) {overflow:hidden}
 .sg-tab-actual {display:inline-grid;place-items:center;padding:9px 13px;border-radius:12px;color:#211600;background:var(--sg-oro);font-weight:700}
 #cartaNav {scroll-margin-top:calc(var(--alto-header,64px) + 8px)}
 .esperando-nube #vistaInicio :is(#almuerzos,#recomendado,#populares,#promos) {display:none}
+
+.sg-negocio {display:grid;gap:8px;margin:18px 0 0}
+.sg-negocio p {margin:0}
+.sg-negocio a {display:flex;align-items:center;justify-content:center;min-height:44px;text-align:center;text-decoration:none}
+.sg-negocio .sg-secundario {border-color:var(--sg-oro);color:var(--sg-oro)}
+.sg-acciones {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.sg-acciones > :first-child {grid-column:1/-1}

@@ -11,11 +11,11 @@ const TIPOS = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; ch
 
 export function iniciarServidor() {
   const servidor = createServer(async (req, res) => {
-    const ruta = normalize(decodeURIComponent(new URL(req.url, "http://x").pathname)).replace(/^([/\\])+/, "");
+    const ruta = normalize(decodeURIComponent(new URL(req.url, "http://x").pathname)).replace(/^([/\\])+/, "").replace(/(^|\/)$/, "$1index.html"); // una carpeta abre su index, como en GitHub Pages
     if (ruta.startsWith("..")) { res.writeHead(403).end(); return; }
     try {
-      const datos = await readFile(join(RAIZ, ruta || "index.html"));
-      res.writeHead(200, { "Content-Type": TIPOS[extname(ruta || "index.html")] || "application/octet-stream" }).end(datos);
+      const datos = await readFile(join(RAIZ, ruta));
+      res.writeHead(200, { "Content-Type": TIPOS[extname(ruta)] || "application/octet-stream" }).end(datos);
     } catch { res.writeHead(404).end("no existe"); }
   });
   return new Promise((ok) => servidor.listen(0, "127.0.0.1", () => ok({
