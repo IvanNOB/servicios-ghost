@@ -123,6 +123,8 @@ test("guardar no pisa lo que otra persona cambió; si es lo mismo, pregunta", as
 test("el aviso de pedidos pide solo la última semana y pocos datos", async () => {
   const t = await abrirPanel();
   try {
+    // El aviso consulta por detrás: se le da tiempo antes de revisar.
+    for (let i = 0; i < 50 && !t.sondeos.length; i++) await t.pagina.waitForTimeout(100);
     assert.ok(t.sondeos.length >= 1);
     assert.match(t.sondeos[0], /creado_en=gte\.2026-12-03/);
     assert.match(t.sondeos[0], /select=id,codigo,total,creado_en,nombre:cliente->>nombre/);
