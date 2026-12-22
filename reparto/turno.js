@@ -12,13 +12,14 @@ const cash=v=>Number.isFinite(v)?'$'+v.toLocaleString('es-CO'):'Por confirmar';
 const btn=(k,title,secondary=false)=>`<button data-op="${k}" class="${secondary?'secondary':''}">${title}</button>`;
 const random=()=>Array.from(crypto.getRandomValues(new Uint8Array(32)),b=>b.toString(16).padStart(2,'0')).join('');
 const readKey=()=>{try{return sessionStorage.getItem(sessionKey)}catch{return null}};
-let key=readKey(),session=null,busy=false,epoch=0,timer=null,watch=null,lastFix=0,audio=null,lastAlert='',clock=0;
+let key=readKey()||AvisosTurno.restore(),session=null,busy=false,epoch=0,timer=null,watch=null,lastFix=0,audio=null,lastAlert='',clock=0;
 let linking=valid(invite),gpsSerial=0,signature='',retry=false;
 function say(message=''){
   el('notice').hidden=!message;
   el('notice').textContent=message;
 }
 function wipe(){
+  AvisosTurno.clear(key,true);
   key=null;session=null;signature='';epoch++;
   stopGps(false);
   try{sessionStorage.removeItem(sessionKey)}catch{}
@@ -26,9 +27,9 @@ function wipe(){
   el('controls').hidden=true;
   el('connection').textContent='Reparto';
 }
-async function rpc(op,d={},token=key){
+async function rpc(op,d={},token=key,method='sg_reparto'){
   if(!valid(token))throw Error('Abre una invitación de la central.');
-  const response=await fetch(SUPABASE_URL+'/rest/v1/rpc/sg_reparto',{
+  const response=await fetch(SUPABASE_URL+'/rest/v1/rpc/'+method,{
     method:'POST',credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer',
     headers:{'Content-Type':'application/json',apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+SUPABASE_ANON_KEY},
     body:JSON.stringify({op,d,token}),signal:AbortSignal.timeout(12000)
@@ -79,6 +80,7 @@ function order(j){
   return html+(j.etapa==='aceptado'?btn('recoger','Confirmar recogida'+(j.paradas.length>1?' '+(j.recogidas+1):'')):
     j.etapa==='recogido'?btn('salida','Iniciar entrega'):btn('entrega','Confirmar entrega'));
 }
+const alerts=AvisosTurno.setup({getKey:()=>key,getState:()=>session,call:(op,d,k)=>rpc(op,d,k,'sg_alertas'),update:refresh,beep:sound});
 function paint(){
   const v=el('view');
   el('controls').hidden=true;
@@ -93,14 +95,15 @@ function paint(){
   const j=session.pedido;
   el('connection').textContent=session.turno?'En turno':'Sin turno';
   el('controls').hidden=!session.turno;
+  alerts.sync();
   const next=JSON.stringify([session.nombre,session.turno,j]);
   if(signature===next)return;
   signature=next;
   const left=new Date(session.vence).toLocaleTimeString('es-CO',{timeZone:'America/Bogota',hour:'2-digit',minute:'2-digit'});
   v.innerHTML=`<p class="tag">${esc(session.nombre)} · Acceso hasta las ${esc(left)}</p>`+
-    (!session.turno?'<h1>Mi turno</h1><p>Al entrar, la central podrá ofrecerte pedidos. Compartir tu ubicación es opcional.</p>'+btn('entrar','Entrar en turno'):
+    (!session.turno?'<h1>Mi turno</h1><p>Al entrar, activa los avisos si quieres recibir ofertas con la pantalla bloqueada. Compartir tu ubicación es opcional.</p>'+btn('entrar','Entrar en turno'):
       j?order(j):'<h1>Disponible</h1><p>Esperando la próxima oferta de la central.</p>');
-  if(j?.etapa==='oferta'&&lastAlert!==j.id){sound();lastAlert=j.id}
+  if(j?.etapa==='oferta'&&lastAlert!==j.id){alerts.alert(j.id);lastAlert=j.id}
   tick();
 }
 function failure(err){
@@ -161,7 +164,7 @@ async function run(op){
     }else{
       if(op==='entrar'){try{audio=audio||new AudioContext();await audio.resume()}catch{}}
       const result=await rpc(op,j?{job:j.id,stop:j.recogidas+1}:{});
-      if(op==='salir')stopGps(false);
+      if(op==='salir'){stopGps(false);await AvisosTurno.clear(key,true)}
       if(result.etapa==='entregado'){stopGps(false);say('Entrega registrada. Se cerró el seguimiento de este pedido.')}
     }
   }catch(e){failure(e)}
