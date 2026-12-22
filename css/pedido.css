@@ -18,9 +18,9 @@
 .pedido-enviar {position:sticky;bottom:0;z-index:2;display:grid;gap:6px;margin-inline:-12px;padding:10px 12px 12px;border-top:1px solid var(--dorado-borde);background:#111112;box-shadow:0 14px #111112}
 .pedido-enviar__total {display:flex;justify-content:space-between;gap:10px;margin:0;font-weight:800}
 .pedido-enviar__total span:last-child {color:var(--dorado-claro)}
+#sheet .pedido-enviar .btn-whatsapp {min-height:50px}
+#sheet .pedido-enviar .btn-whatsapp:disabled {background:#2b2925;color:#bdb6a6}
+#sheet .sheet__body:has(.pedido-enviar) {scroll-padding-block:8px 150px}
 #sheet #faltaInfo {margin:0;min-height:0;color:var(--dorado-claro)}
-#sheet .btn-whatsapp {min-height:50px}
-#sheet .btn-whatsapp:disabled {background:#2b2925;color:#bdb6a6}
-#sheet .sheet__body {scroll-padding-block:8px 150px}
 #sheet #resumenTotales {margin:0}
 @media (max-width:330px) {.pedido-comprador {grid-template-columns:minmax(0,1fr)}}
