@@ -8,9 +8,7 @@
    Crea restaurantes/<id>.html, restaurantes/index.html y sitemap.xml.
    - cartas/<id>.html sigue igual: abre la tienda al instante (es el
      enlace que se manda por WhatsApp).
-   - restaurantes/<id>.html es la que Google puede leer: carta en texto y
-     botón para pedir. No lleva precios porque cambian en el panel y aquí
-     quedarían viejos.
+   - restaurantes/<id>.html abre la carta interactiva y conserva el contenido de respaldo.
    Los locales son los de la vitrina; si no hay red, los de
    scripts/restaurantes.json.
    ===================================================================== */
@@ -48,12 +46,12 @@ else {
 const lista = datos.ids.map((id) => datos.locales.find((r) => r.id === id)).filter((r) => r && /^[a-z0-9-]+$/.test(r.id));
 if (!lista.length) throw new Error("No hay restaurantes para publicar.");
 
-function pagina({ titulo, desc, ruta, cuerpo, datosGoogle }) {
+function pagina({ titulo, desc, ruta, cuerpo, datosGoogle, carta }) {
   return `<!doctype html>
 <html lang="es-CO">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+${carta ? `<meta http-equiv="refresh" content="0;url=../#r=${esc(carta)}">\n` : ""}<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(titulo)}</title>
 <meta name="description" content="${esc(desc)}">
 <link rel="canonical" href="${SITIO}${ruta}">
@@ -92,7 +90,7 @@ for (const r of lista) {
   nuevos.set(`${r.id}.html`, pagina({
     titulo: `${r.nombre} · Carta y domicilios en Cartagena del Chairá`,
     desc: `${r.cat ? r.cat + ". " : ""}Pide a domicilio en ${r.nombre}: ${muestra} y más. Cartagena del Chairá, Caquetá.`,
-    ruta,
+    ruta, carta: r.id,
     datosGoogle: { "@context": "https://schema.org", "@type": "Restaurant", name: r.nombre, servesCuisine: r.cat || undefined,
       url: SITIO + ruta, hasMenu: SITIO + ruta,
       address: { "@type": "PostalAddress", addressLocality: "Cartagena del Chairá", addressRegion: "Caquetá", addressCountry: "CO" } },
@@ -114,7 +112,7 @@ nuevos.set("index.html", pagina({
   cuerpo: `<h1>Restaurantes con domicilio en Cartagena del Chairá</h1>
 <p class="suave">Elige uno para ver su carta.</p>
 <ul class="locales">
-${lista.map((r) => `<li><a href="${r.id}.html">${esc(r.nombre)}<span>${esc(limpio(r.cat))}</span></a></li>`).join("\n")}
+${lista.map((r) => `<li><a href="../#r=${r.id}">${esc(r.nombre)}<span>${esc(limpio(r.cat))}</span></a></li>`).join("\n")}
 </ul>`,
 }));
 for (const f of readdirSync(carpeta)) if (f.endsWith(".html") && !nuevos.has(f)) rmSync(join(carpeta, f)); // local que salió de la vitrina
