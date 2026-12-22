@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="es-CO">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101114">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src https://pljbshoffskusdvjmidv.supabase.co; img-src 'self'; style-src 'self'; font-src 'self'; script-src 'self'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Mi reparto · Servicios Ghost</title>
+<link rel="manifest" href="./reparto.webmanifest">
+<link rel="apple-touch-icon" href="../assets/icon-180.png">
+<link rel="stylesheet" href="./turno.css?v=2">
+<script defer src="../js/supabase-config.js"></script>
+<script defer src="./avisos.js?v=2"></script>
+<script defer src="./turno.js?v=2"></script>
+</head>
+<body>
+<header><img src="../assets/inicio/ghost.webp" width="48" height="38" alt=""><div>Servicios <b>Ghost</b><small>Cartagena del Chairá</small></div><span id="connection">Reparto</span></header>
+<main>
+  <p id="notice" role="status" hidden></p>
+  <section id="view" aria-live="polite"><h1>Mi reparto</h1><p>Abriendo tu bandeja…</p></section>
+  <section id="controls" hidden>
+    <h2>Avisos de pedidos</h2>
+    <p id="alertText" role="status"></p>
+    <button id="alerts" type="button">Activar avisos con sonido</button>
+    <p id="alertHelp"></p>
+    <hr>
+    <h2>Ubicación del turno</h2>
+    <p id="gpsText">La central solo recibe tu posición si activas el GPS. Puedes detenerlo en cualquier momento.</p>
+    <button id="gps" class="secondary">Compartir GPS con la central</button>
+    <p>El GPS se actualiza con la página visible. Detente antes de tocar el celular.</p>
+    <div class="pair"><button id="sync" class="secondary">Actualizar</button><button id="out" class="secondary">Salir del turno</button></div>
+  </section>
+  <footer>Servicios Ghost · Acceso de repartidores</footer>
+</main>
+</body></html>
