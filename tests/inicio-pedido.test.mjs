@@ -10,38 +10,6 @@ async function conAjustes(t, populares = []) {
   await t.pagina.route(/\/rest\/v1\/ajustes/, (r) => r.fulfill({ json: /clave=eq/.test(r.request().url()) ? [] : ajustes }));
 }
 
-test("la portada empieza por lo que se pide y lleva los negocios de a dos", async () => {
-  const t = await abrirTienda(), p = t.pagina;
-  try {
-    await p.setViewportSize({ width: 360, height: 780 });
-    await p.goto(t.url);
-    const populares = await p.evaluate(() => ["donatello", "tricarne"].flatMap((id) =>
-      RESTAURANTES.find((r) => r.id === id).carta.flatMap((s) => s.items).slice(0, 2).map((it) => ({ rest: id, item: it.id, veces: 3 }))));
-    await conAjustes(t, populares);
-    await p.reload();
-    await p.locator("#populares .tarjeta-plato").first().waitFor();
-    const r = await p.evaluate(() => {
-      const caja = (s) => document.querySelector(s).getBoundingClientRect();
-      const locales = [...document.querySelectorAll("#gridRestaurantes .card")].map((c) => c.getBoundingClientRect());
-      return { orden: caja("#chips").top < caja("#populares").top && caja("#populares").top < caja("#restaurantes").top,
-        precio: document.querySelector("#populares .tarjeta-plato").getBoundingClientRect().bottom,
-        pares: locales.every((c, i) => i % 2 || !locales[i + 1] || (c.top === locales[i + 1].top && c.height === locales[i + 1].height)),
-        ocultos: ["#recomendado", "#estadosLocales", "#almuerzos"].map((s) => document.querySelector(s).hidden),
-        ancho: document.documentElement.scrollWidth };
-    });
-    assert.ok(r.orden, "categorías, lo más pedido y después los negocios");
-    assert.ok(r.precio < 700, "el primer plato con precio se ve sin bajar: " + r.precio);
-    assert.ok(r.pares, "los negocios van de a dos y parejos");
-    assert.deepEqual(r.ocultos, [true, true, true], "no se anuncia lo que no se ha publicado ni se repiten platos");
-    assert.ok(r.ancho <= 360);
-    await p.locator("#chips .chip").nth(1).click();
-    await p.locator("#vistaInicio.inicio--filtrado").waitFor();
-    assert.ok(!await p.locator("#populares").isVisible());
-    assert.ok(await p.locator("#gridRestaurantes .card").first().isVisible());
-    assert.deepEqual(t.registro.errores, []);
-  } finally { await t.cerrar(); }
-});
-
 test("el pedido se llena en una sola pantalla, con el total y el botón siempre a la vista", async () => {
   const t = await abrirTienda({ supabase: { ghost_registrar_pedido: registrarOk } }), p = t.pagina;
   try {

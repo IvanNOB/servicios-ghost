@@ -743,7 +743,7 @@
     var filtrando = enModoFiltro();
     elVistaInicio.classList.toggle("inicio--filtrado", filtrando);
     if (filtrando) document.querySelectorAll("[data-portada]").forEach(function (el) { el.hidden = true; });
-    $("#almuerzos").hidden = filtrando || !$("#gridAlmuerzos").children.length;
+    $("#almuerzos").hidden = filtrando;
     if (!filtrando) { renderPromos(); renderPopulares(); }
     renderRecomendados();
     renderEspecialAtemporal();
@@ -838,7 +838,7 @@
           cover +
           '<div class="card__body">' +
             '<div class="card__name">' + esc(r.nombre) + "</div>" +
-            '<div class="card__info">' + [r.cat, r.tiempo].filter(Boolean).map(function (x) { return "<span>" + esc(x) + "</span>"; }).join("") + "</div>" +
+            '<div class="card__info">' + [r.cat, r.tiempo].filter(Boolean).map(esc).join(" · ") + "</div>" +
             (promoVigente(r) ? '<div class="card__promo">' + esc(r.promo.texto) + "</div>" : "") +
             (menuHoy ? '<div class="card__horario">' + menuHoy + "</div>" : "") +
             '<div class="card__meta">' + estadoHTML(r, false) + '</div>' +
@@ -3510,11 +3510,7 @@
   }
   // Los dos negocios que salen en el menú de la franja actual.
   function localesDelMenu(tipo) {
-    var arriba = tipo === "rapida" ? platosPopulares().map(function (x) { return x.item; }) : [];
-    return rotarPorDia(restaurantesDia(tipo)).filter(function (r) {
-      var plato = platoDestacado(r, tipo);
-      return plato && !arriba.includes(plato);
-    })
+    return rotarPorDia(restaurantesDia(tipo)).filter(function (r) { return platoDestacado(r, tipo); })
       .sort(function (a,b) {
         // Primero los abiertos; entre ellos, los que tienen foto real del plato.
         return Number(abiertoAhora(b)) - Number(abiertoAhora(a)) ||
@@ -3533,8 +3529,11 @@
     $("#tituloDia").textContent = meta.titulo;
     document.querySelectorAll("[data-franja]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.franja === tipo)); });
     var html = localesDelMenu(tipo).map(function (r) { return tarjetaDeHoy(r, tipo); }).join("");
-    // Sin menú publicado la sección no aparece: no se anuncia algo que no hay.
-    $("#almuerzos").hidden = !html || enModoFiltro();
+    if (!html) {
+      html = '<div class="sg-sin-menu"><span>' + (tipo === "rapida" ? "Por ahora no hay cartas de comidas rápidas en la vitrina." :
+        "Los locales aún no han publicado " + (tipo === "almuerzo" ? "el corrientazo" : "el desayuno") + " de hoy.") +
+        '</span><button class="sg-enlace" type="button" data-destino="restaurantes">Explorar restaurantes</button></div>';
+    }
     var grid = $("#gridAlmuerzos");
     if (grid.dataset.contenido !== html) { grid.innerHTML = html; grid.dataset.contenido = html; }
   }
@@ -3781,7 +3780,11 @@
   /* ------------------------- Lo más pedido ------------------------ */
   // El panel calcula los platos más vendidos y los publica en Ajustes.
   var MAX_POPULARES_POR_LOCAL = 2; // ningún negocio ocupa toda la sección
-  function platosPopulares() {
+  function renderPopulares() {
+    var sec = document.getElementById("populares");
+    var cont = document.getElementById("gridPopulares");
+    if (!sec || !cont) return;
+    if (enModoFiltro()) { sec.hidden = true; return; }
     var lista = (Array.isArray(AJUSTES.populares) ? AJUSTES.populares : [])
       .map(function (p) {
         var r = findRest(p.rest);
@@ -3790,15 +3793,7 @@
       })
       .filter(Boolean);
     lista = enPares(limitarPorLocal(lista, MAX_POPULARES_POR_LOCAL, function (x) { return x.rest.id; }).slice(0, 4));
-    return lista.length < 2 ? [] : lista;
-  }
-  function renderPopulares() {
-    var sec = document.getElementById("populares");
-    var cont = document.getElementById("gridPopulares");
-    if (!sec || !cont) return;
-    if (enModoFiltro()) { sec.hidden = true; return; }
-    var lista = platosPopulares();
-    sec.hidden = !lista.length;
+    sec.hidden = lista.length < 2;
     cont.innerHTML = sec.hidden ? "" : lista.map(function (x) { return tarjetaPlato(x.rest, x.item); }).join("");
   }
 
@@ -4564,8 +4559,7 @@
     var sec = document.getElementById("recomendado");
     var grid = document.getElementById("gridRecomendados");
     var aviso = document.getElementById("recomendadosAviso");
-    // Solo reemplaza a "Lo más pedido" cuando todavía no hay ventas para mostrarlo.
-    if (enModoFiltro() || platosPopulares().length) { sec.hidden = true; return; }
+    if (enModoFiltro()) { sec.hidden = true; return; }
 
     var abiertos = DATA.filter(abiertoAhora);
     var populares = Array.isArray(AJUSTES.populares) ? AJUSTES.populares : [];
@@ -4617,7 +4611,7 @@
       return grupo.estados.map(function (estado) { return {local:grupo.local, estado:estado}; });
     });
     var zona = $("#estadosLocales");
-    zona.hidden = !grupos.length; // sin estados publicados no se muestra nada
+    zona.hidden = !DATA.length;
     var contenedor = $("#estadosLista");
     var html = grupos.map(function (grupo) {
       var local = grupo.local;
@@ -4628,9 +4622,15 @@
       return '<button type="button" aria-label="Estados de ' + esc(local.nombre) + '" data-estado-local="' + esc(local.id) + '" class="'+(visto?'gh-seen':'gh-unseen')+'" style="--estado-color:' + colorEstado(local) + '">' +
         '<span class="estado-medio">' + medio + '</span>' + (grupo.estados.length > 1 ? '<span class="estado-cantidad">' + grupo.estados.length + '</span>' : '') + '<strong>' + esc(nombreCorto(local)) + '</strong></button>';
     }).join("");
+    var conEstado = new Set(grupos.map(function (g) { return g.local.id; }));
+    var otros = DATA.filter(function (r) { return !conEstado.has(r.id); }).slice(0, Math.max(0, 6 - grupos.length));
     var novedades = lista.length ? '<button type="button" data-novedades><span class="estado-medio sg-novedades">' +
       imagenInicio("assets/inicio/ghost.webp") + '</span><strong>Novedades</strong></button>' : '';
-    html = novedades + html;
+    html = novedades + html + otros.map(function (r) {
+      return '<button type="button" data-explorar-carta="' + esc(r.id) + '" aria-label="Ver carta de ' + esc(r.nombre) + '"><span class="estado-medio sg-local">' +
+        visualLocal(r) + '</span><strong>' + esc(nombreCorto(r)) + '</strong></button>';
+    }).join("") + '<button type="button" data-destino="restaurantes"><span class="estado-medio sg-todos">' +
+      iconoInicio("mas") + '</span><strong>Ver todos</strong></button>';
     if (contenedor.dataset.contenido !== html) {
       contenedor.innerHTML = html;
       contenedor.dataset.contenido = html;
