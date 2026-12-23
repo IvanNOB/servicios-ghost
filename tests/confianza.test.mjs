@@ -13,7 +13,7 @@ const FILAS = [
     { sec: "Dorilocos", items: [plato("dp", "Pequeño", 12000), plato("dg", "Grande", 23000)] },
     { sec: "Con licor", items: [plato("ron", "Uva", 10000, { d: "Preparado con ron." })] },
     ...["Arepas", "Perros", "Jugos", "Carnes"].map((sec, k) => ({ sec, items: [1, 2, 3, 4, 5].map((i) => plato(sec + i, sec + " " + i, 9000 + k)) }))] },
-  { id: "dos", nombre: "Local Dos", cat: "Hamburguesas", carta: [{ sec: "Hamburguesas", items: [plato("d1", "Hamburguesa dos", 20000)] }] },
+  { id: "dos", nombre: "Local Dos", cat: "Hamburguesas", carta: [{ sec: "Hamburguesas", items: [plato("d1", "Hawaiana", 20000)] }] },
 ].map((r, i) => ({ tiempo: "30 min", visible: true, abierto: true, orden: i, ...r }));
 
 async function tienda(opciones) {
@@ -47,7 +47,8 @@ test("inicio: precio del domicilio a la vista, sin campana vacía, y el buscador
     await p.fill("#buscador", "hamburguesa");
     await p.locator("#resultadosPlatos .res").first().waitFor();
     const dos = (await p.locator("#resultadosPlatos .res__rest").allTextContents()).slice(0, 2);
-    assert.equal(new Set(dos).size, 2, "los dos primeros son de locales distintos");
+    assert.equal(new Set(dos.map((x) => x.slice(0, 9))).size, 2, "los dos primeros son de locales distintos");
+    assert.ok((await p.locator("#resultadosPlatos .res__rest").allTextContents()).includes("Local Dos · Hamburguesas"));
     await p.fill("#buscador", "sushi");
     await p.getByText("No encontramos “sushi” en los locales de hoy.").waitFor();
     await p.locator("[data-idea]").first().click();

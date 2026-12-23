@@ -668,15 +668,17 @@
           var n = norm(it.n), d = norm(it.d), sec = norm(s.sec);
           var peso = n.indexOf(q) === 0 ? 0 : n.indexOf(q) !== -1 ? 1 : sec.indexOf(q) !== -1 ? 2 : d.indexOf(q) !== -1 ? 3 : -1;
           if (peso < 0) return;
-          out.push({ r: r, it: it, peso: peso + (abiertoAhora(r) ? 0 : 10) + (it.agotado ? 20 : 0) });
+          // Llamarse "Hamburguesa…" o estar en la sección Hamburguesas vale igual para alternar locales.
+          var fila = (peso < 3 ? 0 : 3) + (abiertoAhora(r) ? 0 : 10) + (it.agotado ? 20 : 0);
+          out.push({ r: r, it: it, peso: peso, fila: fila, seccion: peso === 2 ? s.sec.replace(/\s*\(.*?\)/g, "") : "" });
         });
       });
     });
-    out.sort(function (a, b) { return a.peso - b.peso || Number(!!b.it.foto) - Number(!!a.it.foto) || (a.it.p || 0) - (b.it.p || 0); });
+    out.sort(function (a, b) { return a.fila - b.fila || a.peso - b.peso || Number(!!b.it.foto) - Number(!!a.it.foto) || (a.it.p || 0) - (b.it.p || 0); });
     // Alterna los locales: que uno solo no llene toda la pantalla.
     var turnos = {};
-    out.forEach(function (x) { var k = x.peso + "|" + x.r.id; x.turno = turnos[k] = (turnos[k] || 0) + 1; });
-    out.sort(function (a, b) { return a.peso - b.peso || a.turno - b.turno; });
+    out.forEach(function (x) { var k = x.fila + "|" + x.r.id; x.turno = turnos[k] = (turnos[k] || 0) + 1; });
+    out.sort(function (a, b) { return a.fila - b.fila || a.turno - b.turno; });
     return { lista: out.slice(0, max), total: out.length };
   }
 
@@ -704,7 +706,7 @@
       return '<button type="button" class="res' + (x.it.agotado || !abiertoAhora(x.r) ? " res--off" : "") + '" data-ir-rest="' + esc(x.r.id) + '" data-ir-item="' + esc(x.it.id) + '">' +
           img +
           '<span class="res__info"><span class="res__plato">' + resaltar(nombrePlato(x.r.id, x.it), q) + "</span>" +
-            '<span class="res__rest">' + esc(x.r.nombre) + (x.it.agotado ? " · Agotado" : !abiertoAhora(x.r) ? " · Cerrado" : "") + "</span></span>" +
+            '<span class="res__rest">' + esc(x.r.nombre + (x.seccion ? " · " + x.seccion : "")) + (x.it.agotado ? " · Agotado" : !abiertoAhora(x.r) ? " · Cerrado" : "") + "</span></span>" +
           '<span class="res__precio">' + esc(precio) + "</span>" +
         "</button>";
     }).join("") +
