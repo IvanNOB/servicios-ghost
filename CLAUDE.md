@@ -18,6 +18,7 @@ Supabase. `main` se publica sola en GitHub Pages.
 |---|---|
 | `js/app/NN-tema.js` (tienda) | `js/app.js`, `js/app.min.js`, `js/laboratorio-app.js` |
 | `js/admin/NN-tema.js` (panel) | `js/admin.js` |
+| `js/ghost-chat/`, `js/ghost-chat-pedidos/`, `js/barra-dbarrio/`, `js/importar/` (`NN-tema.js`) | el `.js` del mismo nombre |
 | `css/*.css` | `css/*.min.css` |
 | carta en el panel (Supabase) | `restaurantes/*.html`, `sitemap.xml` |
 
@@ -80,3 +81,5 @@ Agrega una prueba en `tests/` para cada comportamiento nuevo.
 ## Todavía por mejorar
 - `js/admin/15-clics.js` pasa de 300 líneas porque es una sola función.
 - `js/mapa-admin.js`, `js/store.js`, `css/style.css` y `css/admin.css` siguen grandes.
+- `css/dorado.css` se partió en `dorado.css` (carta) y `dorado-vistas.css` (portada en celular, escritorio y cabecera), que carga justo después.
+- `js/data.js` es solo datos de respaldo y no cuenta para el límite.

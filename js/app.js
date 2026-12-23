@@ -1031,7 +1031,7 @@
       (MODO_PANEL
         ? '<div class="panel-aviso"><span><strong>Vista previa de tu negocio.</strong> ' +
             (r.visible === false ? "Aún no está publicado: tus clientes todavía no lo ven. Se publica desde tu panel." : "Así lo ven tus clientes.") + "</span>" +
-            '<button type="button" class="btn-primary-sm" data-volver-panel>← Volver a mi panel</button></div>'
+            '<button type="button" class="btn-primary-sm" data-volver-panel>Volver a mi panel</button></div>'
         : "") +
       (secciones ? buscaCartaHTML : '') + '<div class="rest-head carta-rest-head">' +
         (r.logo ? '<img class="carta-rest-logo" src="' + esc(r.logo) + '" alt="" width="128" height="96" decoding="async" />' : "") +
@@ -1620,7 +1620,7 @@
     var btn = cont.querySelector("[data-opc-add]");
     if (btn) {
       var antes = btn.textContent;
-      btn.textContent = "¡Agregado! ✓";
+      btn.textContent = "Agregado";
       btn.classList.add("add-btn--ok");
       setTimeout(function () { btn.textContent = antes; btn.classList.remove("add-btn--ok"); }, 1200);
     }
@@ -1898,7 +1898,7 @@
     setQty(r.id, item.id, 1);
     refreshCart();
 
-    if (err) { err.textContent = "¡" + M.nombre.charAt(0).toUpperCase() + M.nombre.slice(1) + " agregado! ✓"; err.classList.add("almuerzo__error--ok"); }
+    if (err) { err.textContent = M.nombre.charAt(0).toUpperCase() + M.nombre.slice(1) + " agregado"; err.classList.add("almuerzo__error--ok"); }
     box.querySelectorAll("input:checked").forEach(function (c) { c.checked = false; });
     actualizarVisibilidadMenu(box);
     return true;
@@ -3191,8 +3191,8 @@
       await navigator.clipboard.writeText(texto);
       if (copyMsg) {
         copyMsg.textContent = faltan.length
-          ? "Copiado 📋 Ojo: todavía falta " + faltan.join(", ") + "."
-          : "¡Pedido copiado! 📋";
+          ? "Copiado. Ojo: todavía falta " + faltan.join(", ") + "."
+          : "Pedido copiado";
         copyMsg.classList.toggle("copy-msg--error", faltan.length > 0);
       }
     } catch (err) {
@@ -3438,7 +3438,7 @@
     if (!a) return;
     a.classList.add("btn-whatsapp--enviado");
     var ok = a.querySelector(".btn-whatsapp__ok");
-    if (ok) ok.textContent = " ✓";
+    if (ok) ok.textContent = " · enviado";
   });
 
   document.addEventListener("click", function (e) {
@@ -4494,7 +4494,7 @@
 
   function fabOpcion(ico, titulo, sub, attrs, clase) {
     return '<button type="button" role="menuitem" class="fab__op' + (clase ? " " + clase : "") + '" ' + attrs + ">" +
-      '<span class="fab__ico" aria-hidden="true">' + ico + "</span>" +
+      '<span class="fab__ico" aria-hidden="true">' + iconoInicio(ico) + "</span>" +
       '<span class="fab__txt"><strong>' + titulo + "</strong>" + (sub ? "<small>" + sub + "</small>" : "") + "</span></button>";
   }
 
@@ -4504,32 +4504,32 @@
     var cuenta = function (f) { return DATA.filter(function (x) { return cumpleFiltro(x, f); }).length; };
 
     // Lo más importante primero: su pedido.
-    if (n > 0) html += fabOpcion("🛒", "Ver mi pedido", (n === 1 ? "1 producto" : n + " productos") + " · " + money(totalPesos()), 'data-fab="pedido"', "fab__op--dorado");
-    else if (ultimoPedido()) html += fabOpcion("🔁", "Repetir mi último pedido", "Lo mismo de la vez pasada", "data-repetir");
+    if (n > 0) html += fabOpcion("bolsa", "Ver mi pedido", (n === 1 ? "1 producto" : n + " productos") + " · " + money(totalPesos()), 'data-fab="pedido"', "fab__op--dorado");
+    else if (ultimoPedido()) html += fabOpcion("repetir", "Repetir mi último pedido", "Lo mismo de la vez pasada", "data-repetir");
 
-    if (r) html += fabOpcion("🍽️", "Ver todos los restaurantes", "Salir de " + esc(r.nombre), 'data-fab="restaurantes"');
-    html += fabOpcion("🔍", "Buscar un plato", "En todos los restaurantes", 'data-fab="buscar"');
+    if (r) html += fabOpcion("restaurantes", "Ver todos los restaurantes", "Salir de " + esc(r.nombre), 'data-fab="restaurantes"');
+    html += fabOpcion("buscar", "Buscar un plato", "En todos los restaurantes", 'data-fab="buscar"');
 
     var abiertos = cuenta("abiertos");
-    if (abiertos && abiertos < DATA.length) html += fabOpcion("🟢", "Abiertos ahora", abiertos + " de " + DATA.length + " restaurantes", 'data-fab="filtro" data-f="abiertos"');
-    else if (!r) html += fabOpcion("🍽️", "Ver los restaurantes", abiertos ? "Todos abiertos ahora" : "Ahora están cerrados", 'data-fab="restaurantes"');
+    if (abiertos && abiertos < DATA.length) html += fabOpcion("reloj", "Abiertos ahora", abiertos + " de " + DATA.length + " restaurantes", 'data-fab="filtro" data-f="abiertos"');
+    else if (!r) html += fabOpcion("restaurantes", "Ver los restaurantes", abiertos ? "Todos abiertos ahora" : "Ahora están cerrados", 'data-fab="restaurantes"');
     var alm = cuenta("almuerzo"), des = cuenta("desayuno");
-    if (alm) html += fabOpcion("🍲", "Almuerzos de hoy", alm + (alm === 1 ? " restaurante" : " restaurantes"), 'data-fab="filtro" data-f="almuerzo"');
-    if (des) html += fabOpcion("🍳", "Desayunos de hoy", des + (des === 1 ? " restaurante" : " restaurantes"), 'data-fab="filtro" data-f="desayuno"');
+    if (alm) html += fabOpcion("menus", "Almuerzos de hoy", alm + (alm === 1 ? " restaurante" : " restaurantes"), 'data-fab="filtro" data-f="almuerzo"');
+    if (des) html += fabOpcion("desayuno", "Desayunos de hoy", des + (des === 1 ? " restaurante" : " restaurantes"), 'data-fab="filtro" data-f="desayuno"');
     var pro = cuenta("promos");
-    if (pro) html += fabOpcion("🔥", "Promociones", pro + (pro === 1 ? " restaurante" : " restaurantes"), 'data-fab="filtro" data-f="promos"');
+    if (pro) html += fabOpcion("promos", "Promociones", pro + (pro === 1 ? " restaurante" : " restaurantes"), 'data-fab="filtro" data-f="promos"');
 
-    html += fabOpcion("📦", "Seguir mi pedido", "¿Cómo va lo que pedí?", 'data-track-open=""');
+    html += fabOpcion("envio", "Seguir mi pedido", "¿Cómo va lo que pedí?", 'data-track-open=""');
     html += '<a role="menuitem" class="fab__op" data-fab="wa" target="_blank" rel="noopener" href="https://wa.me/' + WHATSAPP + "?text=" +
       encodeURIComponent("Hola " + NOMBRE_NEGOCIO + (r ? ", tengo una pregunta sobre " + r.nombre + "." : ", quiero hacer un pedido.")) + '">' +
-      '<span class="fab__ico" aria-hidden="true">💬</span><span class="fab__txt"><strong>Escribirnos por WhatsApp</strong><small>Te ayudamos con tu pedido</small></span></a>';
-    if (r && r.visible !== false) html += fabOpcion("🔗", "Compartir este restaurante", "Envíale la carta a alguien", 'data-compartir="' + esc(r.id) + '"');
-    html += fabOpcion("📲", "Instalar la app",
+      '<span class="fab__ico" aria-hidden="true">' + iconoInicio("chat") + '</span><span class="fab__txt"><strong>Escribirnos por WhatsApp</strong><small>Te ayudamos con tu pedido</small></span></a>';
+    if (r && r.visible !== false) html += fabOpcion("compartir", "Compartir este restaurante", "Envíale la carta a alguien", 'data-compartir="' + esc(r.id) + '"');
+    html += fabOpcion("instalar", "Instalar la app",
       yaInstalada ? "Ya la tienes en tu pantalla" : "Pide más rápido desde tu pantalla",
       'data-fab="instalar"');
-    if (!r) html += fabOpcion("❓", "¿Cómo funciona?", "Pedir en 3 pasos", 'data-fab="como"');
-    if (window.scrollY > 600) html += fabOpcion("⬆️", "Volver arriba", "", 'data-fab="arriba"');
-    return '<div class="fab__cab">👻 ¿Qué quieres hacer?</div>' + html;
+    if (!r) html += fabOpcion("ayuda", "¿Cómo funciona?", "Pedir en 3 pasos", 'data-fab="como"');
+    if (window.scrollY > 600) html += fabOpcion("subir", "Volver arriba", "", 'data-fab="arriba"');
+    return '<div class="fab__cab">¿Qué quieres hacer?</div>' + html;
   }
 
   function abrirFab() {

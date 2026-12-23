@@ -1,3 +1,4 @@
+/* ARCHIVO GENERADO: no editar. Edita las partes de js/ghost-chat-pedidos/ y ejecuta node scripts/construir.mjs. */
 "use strict";
 /* Ghost Chat. El servidor entrega la carta del hilo y valida cada acción.
    Las únicas tarjetas accionables vienen de la columna pedido, nunca del texto. */

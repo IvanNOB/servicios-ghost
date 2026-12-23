@@ -185,7 +185,7 @@
     setQty(r.id, item.id, 1);
     refreshCart();
 
-    if (err) { err.textContent = "¡" + M.nombre.charAt(0).toUpperCase() + M.nombre.slice(1) + " agregado! ✓"; err.classList.add("almuerzo__error--ok"); }
+    if (err) { err.textContent = M.nombre.charAt(0).toUpperCase() + M.nombre.slice(1) + " agregado"; err.classList.add("almuerzo__error--ok"); }
     box.querySelectorAll("input:checked").forEach(function (c) { c.checked = false; });
     actualizarVisibilidadMenu(box);
     return true;

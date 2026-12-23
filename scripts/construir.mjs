@@ -42,7 +42,7 @@ const PAGINAS = ["index.html", "admin.html", "laboratorio-vista.html"];
 const MINIFICAR = [
   "js/comun.js", "js/data.js", "js/logo.js", "js/store.js", "js/visitas.js", "js/mantenimiento.js", "js/negocios.js", "js/app.js",
   "css/carga.css", "css/fuentes.css", "css/style.css", "css/barra-dbarrio.css", "css/distribucion.css",
-  "css/estados.css", "css/portada.css", "css/dorado.css", "css/locales.css", "css/platos.css", "css/especiales.css", "css/escritorio.css", "css/pedido.css", "css/checkout-atemporal.css",
+  "css/estados.css", "css/portada.css", "css/dorado.css", "css/dorado-vistas.css", "css/locales.css", "css/platos.css", "css/especiales.css", "css/escritorio.css", "css/pedido.css", "css/checkout-atemporal.css",
 ];
 const minificado = (ruta) => ruta.replace(/\.(js|css)$/, ".min.$1");
 
@@ -74,7 +74,11 @@ const huella = (ruta) => sha(bytes(ruta)).slice(0, 10);
 /* ------------------------- 0. Unir las partes ------------------------ */
 // Cada parte es un trozo del mismo bloque (comparten variables), en orden
 // alfabético: 01-…, 02-…. Así cada tema vive en su archivo.
-const UNIDOS = { "js/app.js": "js/app", "js/admin.js": "js/admin" };
+const UNIDOS = {
+  "js/app.js": "js/app", "js/admin.js": "js/admin",
+  "js/barra-dbarrio.js": "js/barra-dbarrio", "js/ghost-chat.js": "js/ghost-chat",
+  "js/ghost-chat-pedidos.js": "js/ghost-chat-pedidos", "js/importar.js": "js/importar",
+};
 for (const [salida, carpeta] of Object.entries(UNIDOS)) {
   const partes = readdirSync(join(RAIZ, carpeta)).filter((f) => f.endsWith(".js")).sort();
   if (!partes.length) throw new Error("No hay partes en " + carpeta);

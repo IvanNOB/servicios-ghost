@@ -226,7 +226,7 @@
     if (!a) return;
     a.classList.add("btn-whatsapp--enviado");
     var ok = a.querySelector(".btn-whatsapp__ok");
-    if (ok) ok.textContent = " ✓";
+    if (ok) ok.textContent = " · enviado";
   });
 
   document.addEventListener("click", function (e) {

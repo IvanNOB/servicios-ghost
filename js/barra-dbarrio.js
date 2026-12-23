@@ -1,3 +1,4 @@
+/* ARCHIVO GENERADO: no editar. Edita las partes de js/barra-dbarrio/ y ejecuta node scripts/construir.mjs. */
 import { crearServicio } from './hielo-dbarrio.js?v=756e557e2b';
 
 // La barra utiliza los mismos controles y precios que la carta.

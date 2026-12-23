@@ -59,7 +59,7 @@
       (MODO_PANEL
         ? '<div class="panel-aviso"><span><strong>Vista previa de tu negocio.</strong> ' +
             (r.visible === false ? "Aún no está publicado: tus clientes todavía no lo ven. Se publica desde tu panel." : "Así lo ven tus clientes.") + "</span>" +
-            '<button type="button" class="btn-primary-sm" data-volver-panel>← Volver a mi panel</button></div>'
+            '<button type="button" class="btn-primary-sm" data-volver-panel>Volver a mi panel</button></div>'
         : "") +
       (secciones ? buscaCartaHTML : '') + '<div class="rest-head carta-rest-head">' +
         (r.logo ? '<img class="carta-rest-logo" src="' + esc(r.logo) + '" alt="" width="128" height="96" decoding="async" />' : "") +

@@ -163,8 +163,8 @@
       await navigator.clipboard.writeText(texto);
       if (copyMsg) {
         copyMsg.textContent = faltan.length
-          ? "Copiado 📋 Ojo: todavía falta " + faltan.join(", ") + "."
-          : "¡Pedido copiado! 📋";
+          ? "Copiado. Ojo: todavía falta " + faltan.join(", ") + "."
+          : "Pedido copiado";
         copyMsg.classList.toggle("copy-msg--error", faltan.length > 0);
       }
     } catch (err) {
