@@ -61,6 +61,7 @@ test("pegar el mensaje de WhatsApp del local llena el corrientazo sin publicarlo
     await p.getByText("Listo: revisa el precio").waitFor();
     assert.equal(t.cambios.length, antes, "llenar no guarda nada");
     assert.equal(await p.inputValue("#pubPrecio"), "12000");
+    assert.equal(await p.isChecked("#pubSinSopa"), false, "la marca sin sopa del menú viejo se quita");
     assert.match(await p.inputValue("#pubDesc"), /^Especial del día: mojarra frita, arroz/);
     assert.match(await p.locator("#pubWhatsappMsg").innerText(), /Bandeja paisa/);
     await p.getByRole("button", { name: "Carne molida", exact: true }).waitFor();

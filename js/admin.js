@@ -1735,6 +1735,9 @@
       return g;
     });
     if (leido.precio) { menuEnEdicion.precio = leido.precio; $("#pubPrecio").value = leido.precio; }
+    // El mensaje trae su propio "Plato": la marca "sin sopa" de la vez pasada se quitaría la sopa al especial.
+    menuEnEdicion.sinSopa = 0;
+    if ($("#pubSinSopa")) { $("#pubSinSopa").checked = false; $("#pubSinSopaCaja").hidden = true; $("#pubPrecioSinSopa").value = ""; }
     if (leido.desc) { $("#pubDesc").value = leido.desc.slice(0, 160); $("#pubDesc").closest("details").open = true; }
     pintarGruposMenu();
     msg.innerHTML = "Listo: revisa el precio y lo que hay hoy, y pulsa Publicar para hoy." +
