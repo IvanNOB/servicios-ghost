@@ -31,7 +31,7 @@ test('Aviso privado, sonido del sistema, duplicados, caducidad y apertura de la 
 test('Reparto a 360 px, permiso voluntario, alta, reapertura y fin de turno con API simulada',async t=>{
  const server=await iniciarServidor();t.after(()=>server.cerrar());
  const browser=await chromium.launch();t.after(()=>browser.close());
- const context=await browser.newContext({viewport:{width:360,height:760}});
+ const context=await browser.newContext({viewport:{width:360,height:760},permissions:['geolocation'],geolocation:{latitude:1.3355,longitude:-74.8445,accuracy:20}});
  let device='',consent=false,subscribed=false;
  const state={nombre:'Moto local',turno:false,avisos:false,pedido:null,ahora:new Date().toISOString(),vence:new Date(Date.now()+600000).toISOString()};
  const observed=[],errors=[];
@@ -65,6 +65,8 @@ test('Reparto a 360 px, permiso voluntario, alta, reapertura y fin de turno con 
  await p.goto(url+'#alta='+'a'.repeat(64));
  for(const op of ['vincular','entrar'])await p.locator('[data-op='+op+']').click();
  await p.locator('#alerts').waitFor();
+ await p.getByText(/Posición compartida con la central/).waitFor();
+ assert.ok(observed.includes('gps'));assert.ok(await p.locator('#gps').isHidden(),'sin botón para detener la ubicación en turno');
  assert.ok(!observed.includes('config'));assert.ok(!subscribed);
  await p.locator('#alerts').click();await p.getByText(/Permiso bloqueado/).waitFor();
  assert.ok(!observed.includes('activar'));
@@ -84,4 +86,29 @@ test('Reparto a 360 px, permiso voluntario, alta, reapertura y fin de turno con 
  assert.equal(state.turno,false);assert.equal(state.avisos,false);
  assert.equal(await q.evaluate(()=>localStorage.getItem('sg.reparto.avisos.v1')),null);
  assert.deepEqual(errors,[]);
+});
+
+test('Sin permiso de ubicación no se entra en turno',async t=>{
+ const server=await iniciarServidor();t.after(()=>server.cerrar());
+ const browser=await chromium.launch();t.after(()=>browser.close());
+ const context=await browser.newContext({viewport:{width:360,height:760}});
+ const state={nombre:'Moto local',turno:false,avisos:false,pedido:null,ahora:new Date().toISOString(),vence:new Date(Date.now()+600000).toISOString()};
+ const observed=[];
+ await context.addInitScript(()=>{
+  navigator.geolocation.getCurrentPosition=(ok,no)=>setTimeout(()=>no({code:1,PERMISSION_DENIED:1}),10);
+ });
+ await context.route('**/*',async route=>{
+  const req=route.request(),url=new URL(req.url());
+  if(url.origin===new URL(server.url).origin)return route.continue();
+  if(!url.pathname.startsWith('/rest/v1/rpc/sg_'))return route.abort();
+  const {op}=req.postDataJSON();observed.push(op);
+  if(op==='entrar')state.turno=true;
+  return route.fulfill({json:op==='config'?{publicKey:'B'+'A'.repeat(86)}:state});
+ });
+ const p=await context.newPage();p.setDefaultTimeout(6000);
+ await p.goto(server.url+'reparto/index.html#alta='+'a'.repeat(64));
+ await p.locator('[data-op=vincular]').click();
+ await p.locator('[data-op=entrar]').click();
+ await p.getByText(/Para entrar en turno activa la ubicación/).waitFor();
+ assert.ok(!observed.includes('entrar'));assert.equal(state.turno,false);
 });

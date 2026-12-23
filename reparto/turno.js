@@ -13,7 +13,18 @@ const btn=(k,title,secondary=false)=>`<button data-op="${k}" class="${secondary?
 const random=()=>Array.from(crypto.getRandomValues(new Uint8Array(32)),b=>b.toString(16).padStart(2,'0')).join('');
 const readKey=()=>{try{return sessionStorage.getItem(sessionKey)}catch{return null}};
 let key=readKey()||AvisosTurno.restore(),session=null,busy=false,epoch=0,timer=null,watch=null,lastFix=0,audio=null,lastAlert='',clock=0;
-let linking=valid(invite),gpsSerial=0,signature='',retry=false;
+let linking=valid(invite),gpsSerial=0,signature='',retry=false,gpsFallo=false,lock=null;
+// En turno la pantalla queda encendida para que la ubicación siga llegando a la central.
+async function despierto(on){
+  try{
+    if(on&&!lock&&navigator.wakeLock&&!document.hidden){lock=await navigator.wakeLock.request('screen');lock.addEventListener('release',()=>{lock=null})}
+    if(!on&&lock){const l=lock;lock=null;await l.release()}
+  }catch{}
+}
+const permisoGps=()=>new Promise((ok,no)=>{
+  if(!navigator.geolocation)return no(Error('Este celular no comparte ubicación.'));
+  navigator.geolocation.getCurrentPosition(ok,()=>no(Error('Para entrar en turno activa la ubicación del celular y permite que la página la use.')),{enableHighAccuracy:true,timeout:20000,maximumAge:30000});
+});
 function say(message=''){
   el('notice').hidden=!message;
   el('notice').textContent=message;
@@ -64,7 +75,7 @@ function tick(){
 function order(j){
   const offering=j.etapa==='oferta';
   const labels={oferta:'Nueva oferta',aceptado:'Recogida',recogido:'Pedido recogido',ruta:'En camino'};
-  const pickup=j.paradas.map((s,i)=>`<div class="${i<j.recogidas?'done':''}">${i<j.recogidas?'✓ ':''}${esc(s.nombre)}</div>
+  const pickup=j.paradas.map((s,i)=>`<div class="${i<j.recogidas?'done':''}">${i<j.recogidas?'Recogido · ':''}${esc(s.nombre)}</div>
     ${!offering&&i===j.recogidas?route(s.punto,'Ir al local'):''}`).join('');
   let html=`<div class="row">${esc(j.codigo)}<span id="code"></span></div><h1>${labels[j.etapa]}</h1>
     <article><small>Recoger en</small>${pickup}`;
@@ -93,6 +104,8 @@ function paint(){
     return;
   }
   const j=session.pedido;
+  if(session.turno&&watch===null&&!gpsFallo)startGps();
+  if(!session.turno&&watch!==null)stopGps(false);
   el('connection').textContent=session.turno?'En turno':'Sin turno';
   el('controls').hidden=!session.turno;
   alerts.sync();
@@ -101,7 +114,7 @@ function paint(){
   signature=next;
   const left=new Date(session.vence).toLocaleTimeString('es-CO',{timeZone:'America/Bogota',hour:'2-digit',minute:'2-digit'});
   v.innerHTML=`<p class="tag">${esc(session.nombre)} · Acceso hasta las ${esc(left)}</p>`+
-    (!session.turno?'<h1>Mi turno</h1><p>Al entrar, activa los avisos si quieres recibir ofertas con la pantalla bloqueada. Compartir tu ubicación es opcional.</p>'+btn('entrar','Entrar en turno'):
+    (!session.turno?'<h1>Mi turno</h1><p>Al entrar, activa los avisos si quieres recibir ofertas con la pantalla bloqueada. Tu ubicación se comparte con la central mientras estés en turno.</p>'+btn('entrar','Entrar en turno'):
       j?order(j):'<h1>Disponible</h1><p>Esperando la próxima oferta de la central.</p>');
   if(j?.etapa==='oferta'&&lastAlert!==j.id){alerts.alert(j.id);lastAlert=j.id}
   tick();
@@ -113,7 +126,7 @@ function failure(err){
     el('connection').textContent='Sin actualizar';
     el('view').innerHTML='<h1>Actualizando la bandeja</h1><p>Confirma el estado antes de continuar.</p>';
   }
-  say(err.denied||err.message&&/^(El |Sesión|Termina|La |Invitación|Acceso|Dispositivo|Abre |GPS )/.test(err.message)?err.message:'No se confirmó la operación. Revisa tu conexión y actualiza la bandeja.');
+  say(err.denied||err.message&&/^(El |Sesión|Termina|La |Invitación|Acceso|Dispositivo|Abre |GPS |Para entrar|Este celular)/.test(err.message)?err.message:'No se confirmó la operación. Revisa tu conexión y actualiza la bandeja.');
 }
 async function refresh(){
   if(busy||linking||!valid(key)||document.hidden)return;
@@ -130,24 +143,34 @@ function stopGps(notify=true){
   gpsSerial++;
   if(watch!==null)navigator.geolocation.clearWatch(watch);
   watch=null;lastFix=0;
-  el('gps').textContent='Compartir GPS con la central';
-  el('gpsText').textContent='GPS detenido. Puedes continuar con las referencias de cada pedido.';
-  if(notify&&valid(key))rpc('sin_gps').catch(()=>say('GPS local detenido. La última señal se ocultará al vencer.'));
+  el('gps').hidden=true;
+  el('gpsText').textContent='Tu ubicación se comparte con la central solo mientras estás en turno.';
+  despierto(false);
+  if(notify&&valid(key))rpc('sin_gps').catch(()=>{});
 }
-el('gps').onclick=()=>{
-  if(watch!==null){stopGps();return}
-  if(!session?.turno||!navigator.geolocation){say('GPS no disponible.');return}
-  const seq=++gpsSerial;
-  el('gps').textContent='Detener GPS';el('gpsText').textContent='Buscando señal…';
+// Mientras está en turno, la ubicación se comparte sin parar; no hay botón para detenerla.
+function startGps(){
+  if(watch!==null||!session?.turno)return;
+  if(!navigator.geolocation){gpsFallo=true;say('Este celular no comparte ubicación.');return}
+  const seq=++gpsSerial;gpsFallo=false;
+  el('gps').hidden=true;el('gpsText').textContent='Buscando señal…';
+  despierto(true);
   watch=navigator.geolocation.watchPosition(async pos=>{
-    if(seq!==gpsSerial||document.hidden||Date.now()-lastFix<10000)return;
+    if(seq!==gpsSerial||Date.now()-lastFix<10000)return;
     lastFix=Date.now();
     try{
       await rpc('gps',{lat:pos.coords.latitude,lng:pos.coords.longitude,precision:pos.coords.accuracy});
       if(seq===gpsSerial)el('gpsText').textContent='Posición compartida con la central · ±'+Math.round(pos.coords.accuracy)+' m';
     }catch{if(seq===gpsSerial)el('gpsText').textContent='No se confirmó la posición. Revisa cobertura y precisión.'}
-  },()=>{if(seq===gpsSerial){stopGps();say('No se obtuvo señal. Comprueba el permiso de ubicación.')}},{enableHighAccuracy:true,maximumAge:8000,timeout:24000});
-};
+  },err=>{
+    if(seq!==gpsSerial||err.code===err.TIMEOUT)return;
+    navigator.geolocation.clearWatch(watch);watch=null;gpsFallo=true;
+    el('gps').hidden=false;el('gps').textContent='Activar ubicación';
+    el('gpsText').textContent='La central no está recibiendo tu ubicación.';
+    say('Activa la ubicación del celular. La central necesita verte mientras estás en turno.');
+  },{enableHighAccuracy:true,maximumAge:8000,timeout:24000});
+}
+el('gps').onclick=startGps;
 async function run(op){
   if(busy)return;
   const j=session?.pedido;
@@ -162,10 +185,10 @@ async function run(op){
       await rpc(op,{device},invite);
       linking=false;key=device;
     }else{
-      if(op==='entrar'){try{audio=audio||new AudioContext();await audio.resume()}catch{}}
+      if(op==='entrar'){await permisoGps();try{audio=audio||new AudioContext();await audio.resume()}catch{}}
       const result=await rpc(op,j?{job:j.id,stop:j.recogidas+1}:{});
       if(op==='salir'){stopGps(false);await AvisosTurno.clear(key,true)}
-      if(result.etapa==='entregado'){stopGps(false);say('Entrega registrada. Se cerró el seguimiento de este pedido.')}
+      if(result.etapa==='entregado')say('Entrega registrada.');
     }
   }catch(e){failure(e)}
   finally{busy=false;signature='';if(linking)paint();else await refresh()}
@@ -175,7 +198,7 @@ el('out').onclick=()=>run('salir');
 el('view').onclick=e=>{const b=e.target.closest('[data-op]');if(b)run(b.dataset.op)};
 document.addEventListener('visibilitychange',()=>{
  if(document.hidden){epoch++;signature='';if(session?.pedido)el('view').replaceChildren()}
- else refresh();
+ else{refresh();if(session?.turno)despierto(true)}
 });
 window.addEventListener('pageshow',()=>refresh());
 setInterval(()=>{if(session?.turno||retry)refresh()},7500);
