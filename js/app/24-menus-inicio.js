@@ -33,7 +33,7 @@
     return imagenInicio(url || r.logo) || '<span class="sg-iniciales">' + esc(iniciales(r.nombre)) + '</span>';
   }
   function nombreCorto(r) {
-    return r.nombre.replace(/^restaurante\s+(?:chino\s+)?/i, "") || r.nombre;
+    return r.nombre.replace(/^(?:restaurante\s+(?:chino\s+)?|piqueteadero\s+)/i, "") || r.nombre;
   }
   function marcarDestino(id) {
     document.querySelectorAll(".sg-tabs [data-destino], .sg-dock [data-destino]").forEach(function (b) {

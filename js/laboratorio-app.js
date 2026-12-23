@@ -922,7 +922,7 @@
           cover +
           '<div class="card__body">' +
             '<div class="card__name">' + esc(r.nombre) + "</div>" +
-            '<div class="card__info">' + [r.cat, r.tiempo].filter(Boolean).map(esc).join(" · ") + "</div>" +
+            '<div class="card__info">' + [r.cat && esc(r.cat), r.tiempo && !/confirmar/i.test(r.tiempo) && '<span class="card__tiempo">' + esc(r.tiempo) + "</span>"].filter(Boolean).join(" · ") + "</div>" +
             (promoVigente(r) ? '<div class="card__promo">' + esc(r.promo.texto) + "</div>" : "") +
             (menuHoy ? '<div class="card__horario">' + menuHoy + "</div>" : "") +
             '<div class="card__meta">' + estadoHTML(r, false) + '</div>' +
@@ -3541,7 +3541,7 @@
     return imagenInicio(url || r.logo) || '<span class="sg-iniciales">' + esc(iniciales(r.nombre)) + '</span>';
   }
   function nombreCorto(r) {
-    return r.nombre.replace(/^restaurante\s+(?:chino\s+)?/i, "") || r.nombre;
+    return r.nombre.replace(/^(?:restaurante\s+(?:chino\s+)?|piqueteadero\s+)/i, "") || r.nombre;
   }
   function marcarDestino(id) {
     document.querySelectorAll(".sg-tabs [data-destino], .sg-dock [data-destino]").forEach(function (b) {

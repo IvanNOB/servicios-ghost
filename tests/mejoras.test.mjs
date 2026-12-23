@@ -235,6 +235,26 @@ test("la portada no repite platos, ni logos, ni lleva flechas o emojis de rellen
   } finally { await t.cerrar(); }
 });
 
+test("los establecimientos van de a dos, con portadas iguales y sin desbordarse", async () => {
+  const t = await abrirTienda();
+  try {
+    await t.pagina.setViewportSize({ width: 360, height: 800 });
+    await t.pagina.goto(t.url);
+    await t.pagina.locator("#gridRestaurantes .card").first().waitFor();
+    const m = await t.pagina.evaluate(() => {
+      const cartas = [...document.querySelectorAll("#gridRestaurantes .card")];
+      const caja = (x) => x.getBoundingClientRect();
+      return {
+        columnas: new Set(cartas.map((c) => Math.round(caja(c).left))).size, total: cartas.length,
+        portadas: new Set(cartas.map((c) => Math.round(caja(c.querySelector(".card__cover")).height))).size,
+        cortados: cartas.flatMap((c) => [...c.querySelectorAll(".card__body > *")]).filter((x) => x.scrollWidth > x.clientWidth + 1).map((x) => x.textContent),
+        ancho: document.documentElement.scrollWidth,
+      };
+    });
+    assert.deepEqual(m, { columnas: 2, total: 6, portadas: 1, cortados: [], ancho: 360 });
+  } finally { await t.cerrar(); }
+});
+
 test("en el celular las fotos van de a dos y los platos sin foto van en tarjeta", async () => {
   const t = await abrirTienda();
   try {
