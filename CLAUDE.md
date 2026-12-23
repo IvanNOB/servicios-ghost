@@ -78,6 +78,12 @@ Agrega una prueba en `tests/` para cada comportamiento nuevo.
 - El aliado en el celular tiene abajo Pedidos, Mensajes, Mi negocio y Menú del día; lo demás se abre desde los cuadros de "Mi negocio".
   Si agregas una sección nueva para aliados, agrega también su cuadro en `js/admin/12-tablero-aliado.js`.
 
+## Central de despacho (`central/`)
+- `central/index.html` + `central/central.js`: entrada con la misma sesión del panel. Solo un administrador recibe la llave
+  (tabla `central_llave`) y con ella descifra `central/central.enc` en el celular.
+- `central.enc` se arma en el proyecto del mapa (`IvanNOB/map`, `node lab/cloud.js`): no se edita aquí. La llave nunca va al repositorio.
+- La central solo lee pedidos; lo único que escribe es la ubicación de un local (`central_ubicaciones`).
+
 ## Todavía por mejorar
 - `js/admin/15-clics.js` pasa de 300 líneas porque es una sola función.
 - `js/mapa-admin.js`, `js/store.js`, `css/style.css` y `css/admin.css` siguen grandes.

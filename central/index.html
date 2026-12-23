@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="theme-color" content="#101010">
+  <title>Central de despacho · Servicios Ghost</title>
+  <link rel="icon" href="../assets/inicio/ghost.webp">
+  <link rel="stylesheet" href="../css/central.css?v=1">
+</head>
+<body>
+  <main class="central-entrada" aria-live="polite">
+    <img class="central-logo" src="../assets/inicio/ghost.webp" alt="" width="72" height="72">
+    <h1>Central de despacho</h1>
+    <p class="central-sub">Solo para administradores de Servicios Ghost.</p>
+
+    <form id="centralForm" class="central-form" hidden>
+      <label>Correo
+        <input id="centralCorreo" type="email" autocomplete="username" required>
+      </label>
+      <label>Contraseña
+        <input id="centralClave" type="password" autocomplete="current-password" required>
+      </label>
+      <button type="submit" class="central-boton">Entrar</button>
+    </form>
+
+    <p id="centralEstado" class="central-estado">Revisando tu sesión…</p>
+    <button id="centralSalir" type="button" class="central-boton central-boton--borde" hidden>Salir de esta cuenta</button>
+    <a class="central-volver" href="../admin.html">Ir al panel de la tienda</a>
+  </main>
+  <script src="../js/vendor/supabase-js.js?v=ee3be8de19"></script>
+  <script src="../js/supabase-config.js"></script>
+  <script src="central.js?v=1"></script>
+</body>
+</html>
