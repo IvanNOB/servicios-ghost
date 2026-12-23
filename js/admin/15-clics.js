@@ -23,6 +23,7 @@
     var qui = t.closest("[data-alm-quitar]");
     if (qui) { quitarAlmuerzo(qui.getAttribute("data-alm-quitar")); return; }
     if (t.closest("#btnPublicarAlm")) { publicarAlmuerzo(); return; }
+    if (t.closest("#btnLeerWhatsapp")) { llenarDesdeWhatsapp(); return; }
     var tm = t.closest("[data-tipo-menu]");
     if (tm) { cambiarTipoMenu(tm.getAttribute("data-tipo-menu")); return; }
     if (t.closest("[data-pub-foto-quitar]")) { $("#pubFoto").value = ""; $("#pubFotoBox").innerHTML = pubFotoHTML(""); return; }

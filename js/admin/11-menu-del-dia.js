@@ -87,6 +87,12 @@
     elAlmBody.innerHTML =
       (faltaColumna ? '<p class="aviso-sql aviso-sql--inline">Para guardar desayunos falta un paso en Supabase: mira el aviso amarillo de arriba.</p>' : "") +
       '<p class="muted menu-hoy">Hoy es <strong>' + esc(fechaLarga(hoyISO())) + "</strong>. Toca lo que hay hoy y publica.</p>" +
+      (tipoAdm === "almuerzo" && window.MenuWhatsapp ? '<details class="importar">' +
+        '<summary class="importar__summary">Pegar el menú que el local manda por WhatsApp</summary>' +
+        '<div class="importar__body"><textarea class="field__textarea importar__texto" id="pubWhatsapp" rows="6" ' +
+          'aria-label="Mensaje de WhatsApp del local" placeholder="Pega aquí el mensaje tal como llegó, con emojis y todo"></textarea>' +
+          '<button type="button" class="btn-copy" id="btnLeerWhatsapp">Llenar con este mensaje</button>' +
+          '<div class="importar__msg" id="pubWhatsappMsg" role="status"></div></div></details>' : "") +
       '<div class="field"><label class="field__label" for="pubPrecio">Precio' + (tipoAdm === "almuerzo" ? " del completo" : "") + "</label>" +
         '<input class="field__input" id="pubPrecio" type="number" inputmode="numeric" min="0" step="500" value="' +
           esc(menuEnEdicion.precio || "") + '" placeholder="' + M.ejemploPrecio + '" /></div>' +
@@ -212,6 +218,28 @@
       toast(mensajeErrorGuardar(ex), true);
       btn.disabled = false;
     }
+  }
+
+  // Llena el menú con el mensaje de WhatsApp del local. No publica: se revisa
+  // y se pulsa "Publicar para hoy" como siempre. Las condiciones (principio y
+  // proteína solo con el corriente) viajan en los grupos aunque no se vean.
+  function llenarDesdeWhatsapp() {
+    var leido = window.MenuWhatsapp.leer($("#pubWhatsapp").value), msg = $("#pubWhatsappMsg");
+    if (!almEditando || !menuEnEdicion || !leido.grupos.length) {
+      msg.innerHTML = '<div class="importar__avisos">No encontré sopas, principios ni proteínas en ese mensaje.</div>';
+      return;
+    }
+    menuEnEdicion.grupos = leido.grupos.map(function (g) {
+      g.opciones.forEach(function (o) { o.agotado = false; if (!o.precio) delete o.precio; });
+      return g;
+    });
+    if (leido.precio) { menuEnEdicion.precio = leido.precio; $("#pubPrecio").value = leido.precio; }
+    if (leido.desc) { $("#pubDesc").value = leido.desc.slice(0, 160); $("#pubDesc").closest("details").open = true; }
+    pintarGruposMenu();
+    msg.innerHTML = "Listo: revisa el precio y lo que hay hoy, y pulsa Publicar para hoy." +
+      (leido.avisos.length ? '<div class="importar__avisos"><ul>' + leido.avisos.map(function (x) {
+        return "<li>" + esc(x) + "</li>";
+      }).join("") + "</ul></div>" : "");
   }
 
   async function quitarAlmuerzo(id) {
