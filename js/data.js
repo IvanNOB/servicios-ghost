@@ -1657,18 +1657,27 @@ const RESTAURANTES = [
     color: "#c026d3",
     desc: "Antojos mexicanos y más: birria, quesabirrias, sushi, enchiladas, postres, granizados y bebidas.",
     logo: "",
+    horario: {
+      lun: { abre: "16:00", cierra: "21:00" },
+      mar: { abre: "16:00", cierra: "21:00" },
+      mie: { abre: "16:00", cierra: "21:00" },
+      jue: { abre: "16:00", cierra: "21:00" },
+      vie: { abre: "16:00", cierra: "22:00" },
+      sab: { abre: "16:00", cierra: "22:00" },
+      dom: { abre: "16:00", cierra: "22:00" },
+    },
     carta: [
       {
         sec: "Birriamen",
         items: [
-          { id: "dc-bi-birriamen", foto: "assets/doble-capricho/birriamen.webp", n: "Birriamen", d: "Ramen sumergido en consomé de birria, servido con carne deshebrada, cebolla, cilantro fresco y rodaja de limón.", p: 22000 },
+          { id: "dc-bi-birriamen", foto: "assets/doble-capricho/birriamen.webp", n: "Birriamen", d: "Ramen sumergido en consomé de birria, servido con carne deshebrada, cebolla, cilantro fresco y rodaja de limón.", p: 23000 },
         ],
       },
       {
         sec: "Quesabirrias",
         items: [
-          { id: "dc-qb-x3", foto: "assets/doble-capricho/quesabirrias-x3.webp", n: "Quesabirrias x3", d: "Incluye 3 quesabirrias, consomé de birria y salsa.", p: 24000 },
-          { id: "dc-qb-familiar", foto: "assets/doble-capricho/quesabirrias-x7.webp", n: "Quesabirrias combo familiar x7", d: "Incluye 7 quesabirrias, consomé de birria y salsa.", p: 50000 },
+          { id: "dc-qb-x3", foto: "assets/doble-capricho/quesabirrias-x3.webp", n: "Quesabirrias x3", d: "Incluye 3 quesabirrias, consomé de birria y salsa.", p: 25000 },
+          { id: "dc-qb-familiar", foto: "assets/doble-capricho/quesabirrias-x7.webp", n: "Quesabirrias combo familiar x7", d: "Incluye 7 quesabirrias, consomé de birria y salsa.", p: 51000 },
         ],
       },
       {
@@ -1687,12 +1696,6 @@ const RESTAURANTES = [
           {"id": "dc-bu-burrito", "n": "Burrito Doble Capricho", "d": "Tortilla con carne a la birria, pollo en salsa roja, quesillo, maíz tierno, pico de gallo y guacamole.", "p": 26000, "foto": "assets/doble-capricho/burrito.webp"},
         ] },
       {
-        sec: "Totopos",
-        items: [
-          { id: "dc-to-doble-capricho", n: "Totopos Doble Capricho", d: "Totopos con carne de birria, pollo deshebrado en salsa roja, quesillo, maicitos, pico de gallo, salsa agria y aguacate.", p: 26000 },
-        ],
-      },
-      {
         sec: "Tenders",
         items: [
           {"id": "dc-te-pollo", "n": "Tender de pollo", "d": "5 tenders de pechuga en panko crujiente con papas a la francesa, 2 salsas y un vaso de gaseosa.", "p": 26000, "foto": "assets/doble-capricho/tenders.webp"},
@@ -1701,13 +1704,13 @@ const RESTAURANTES = [
       {
         sec: "Copa merengonera",
         items: [
-          { id: "dc-cm-copa", n: "Copa merengonera", d: "2 frutas, 2 toppings, 1 salsa (mango, fresa, banano, kiwi, lulo, Oreo, quesillo, brownie, almendras, Chocorramo, chips de chocolate, gomitas).", p: 14000 },
+          { id: "dc-cm-copa", foto: "assets/doble-capricho/copa-merengonera.webp", n: "Copa merengonera", d: "Escoge 2 frutas, 2 toppings y 1 salsa. Frutas: banano, mango o fresa. Toppings: quesillo, brownie, galleta Oreo, almendras fileteadas o gomitas. Salsas: lechera, chocolate o arequipe.", p: 14000 },
         ],
       },
       {
         sec: "Paletas preparadas",
         items: [
-          { id: "dc-pa-mango-biche", n: "Paleta de mango biche", d: "Con chamoy, tajín y porción de gomas enchiladas.", p: 8000 },
+          { id: "dc-pa-mango-biche", foto: "assets/doble-capricho/paleta-mango-biche.webp", n: "Paleta de maracumango", d: "Con chamoy, tajín y porción de gomas enchiladas.", p: 8000 },
         ],
       },
       {
@@ -1724,16 +1727,10 @@ const RESTAURANTES = [
         ],
       },
       {
-        sec: "Piña colada",
-        items: [
-          { id: "dc-pc-pina-colada", n: "Piña colada", d: "Cóctel tropical clásico y cremoso con ron blanco.", p: 15000 },
-        ],
-      },
-      {
         sec: "Mangonada y fresada",
         items: [
           { id: "dc-mf-mangonada", n: "Mangonada", d: "Granizado de mango con chamoy, tajín y fruta picada.", p: 15000 },
-          { id: "dc-mf-fresada", n: "Fresada", d: "Granizado de fresa con chamoy, tajín y fruta picada.", p: 15000 },
+          { id: "dc-mf-fresada", n: "Fresada", d: "Granizado de fresa con chamoy, tajín y fruta picada.", p: 15000, agotado: true },
         ],
       },
       {
@@ -1741,16 +1738,15 @@ const RESTAURANTES = [
         items: [
           {"id": "dc-li-sabores", "n": "Limonadas", "d": "Sandía, Cereza, Hierbabuena, Coco.", "p": 12000, "foto": "assets/doble-capricho/limonada-sandia.webp", "opciones": [{"nombre": "Sabor", "opciones": [{"n": "Sandía", "foto": "assets/doble-capricho/limonada-sandia.webp"}, {"n": "Cereza", "foto": "assets/doble-capricho/limonada-cereza.webp"}, {"n": "Hierbabuena", "foto": "assets/doble-capricho/limonada-hierbabuena.webp"}, {"n": "Coco", "foto": "assets/doble-capricho/limonada-coco.webp"}]}]},
           { id: "dc-li-natural-vaso", n: "Limonada casera natural (vaso personal)", d: "", p: 4000 },
-          { id: "dc-li-natural-jarra", n: "Limonada casera natural (jarra)", d: "", p: 10000 },
         ],
       },
       {
         sec: "Otras bebidas",
         items: [
-          { id: "dc-ot-agua-mini", n: "Botella mini de agua", d: "", p: 2000 },
+          { id: "dc-ot-agua-mini", foto: "assets/doble-capricho/agua-mini.webp", n: "Botella mini de agua", d: "", p: 2000 },
           { id: "dc-ot-cocacola-15", n: "Coca-Cola 1.5 L", d: "", p: 9000 },
           { id: "dc-ot-cocacola-vaso", n: "Vaso de Coca-Cola", d: "", p: 3000 },
-          { id: "dc-ot-soda-botella", n: "Soda botella", d: "", p: 4000 },
+          { id: "dc-ot-soda-botella", foto: "assets/doble-capricho/soda-botella.webp", n: "Soda botella", d: "", p: 4000 },
         ],
       },
     ],

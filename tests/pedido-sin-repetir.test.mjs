@@ -6,6 +6,7 @@ import { abrirTienda, cerrarComunicado, llenarParaRecoger } from "./ayuda.mjs";
 async function conUnPlato(opciones) {
   const t = await abrirTienda(opciones), p = t.pagina;
   await p.setViewportSize({ width: 360, height: 740 });
+  await p.clock.setFixedTime(new Date("2026-12-09T18:30:00-05:00")); // Doble Capricho abre a las 4 pm
   await p.goto(t.url + "#r=doble-capricho");
   await cerrarComunicado(p);
   await p.locator('[data-item="dc-bi-birriamen"] .add-btn, .add-btn[data-item="dc-bi-birriamen"]').first().click();
@@ -30,12 +31,12 @@ test("Tu pedido muestra el total una vez, sin descripción, y conserva la nota d
     await p.locator("#cartBar").click();
     assert.equal(await p.locator("#sheet .cart-line__desc").count(), 0);
     assert.match(await p.locator("[data-editor-resumen]").innerText(), /Sin cebolla/);
-    assert.match(await p.locator("[data-total-enviar]").innerText(), /22\.000/);
-    assert.doesNotMatch(await p.locator("#resumenTotales").innerText(), /22\.000/);
+    assert.match(await p.locator("[data-total-enviar]").innerText(), /23\.000/);
+    assert.doesNotMatch(await p.locator("#resumenTotales").innerText(), /23\.000/);
     assert.equal(await p.getByRole("button", { name: "Copiar el pedido" }).isVisible(), false);
     // Con domicilio en cero (recoger) sigue habiendo un solo total a pagar.
     await p.locator(".pay__option", { hasText: "Para recoger" }).click();
-    assert.match(await p.locator("[data-total-enviar]").innerText(), /Total a pagar[\s\S]*22\.000/);
+    assert.match(await p.locator("[data-total-enviar]").innerText(), /Total a pagar[\s\S]*23\.000/);
     assert.equal(await p.locator("#sheet").getByText("Total a pagar").filter({ visible: true }).count(), 1);
   } finally { await t.cerrar(); }
 });
