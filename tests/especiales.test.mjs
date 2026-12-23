@@ -87,7 +87,7 @@ test("Especiales: agotado no sale, y el local cerrado va al final con Consultar 
   } finally { await t.cerrar(); }
 });
 
-test("Especiales: Atemporal conserva lo que elige en su panel y la portada va sin Estados ni recomendaciones", async () => {
+test("Especiales: Atemporal conserva lo que elige en su panel y la portada muestra los locales sin el título Estados", async () => {
   const t = await portada((lista) => {
     lista.find((r) => r.id === "atemporal").promo = { especialAtemporal: { activo: true, banner: true, recomendaciones: true, portada: "at-cereza", titulo: "Solo hoy", mensaje: "Con cereza" } };
   });
@@ -95,7 +95,9 @@ test("Especiales: Atemporal conserva lo que elige en su panel y la portada va si
     const at = t.pagina.locator(".especial", { hasText: "Atemporal Coffee" });
     assert.match(await at.textContent(), /Solo hoy.*Iced Cherry Ginger.*Con cereza.*12\.000/s);
     assert.equal(await t.pagina.getByText("Recomendaciones Atemporal").count(), 0);
-    assert.equal(await t.pagina.locator("#estadosLocales").isVisible(), false);
+    assert.ok(await t.pagina.getByRole("button", { name: "Ver carta de Atemporal Coffee" }).first().isVisible());
+    assert.ok(await t.pagina.locator("#estadosLocales").isVisible());
+    assert.equal(await t.pagina.getByRole("heading", { name: "Estados" }).count(), 0);
   } finally { await t.cerrar(); }
 });
 

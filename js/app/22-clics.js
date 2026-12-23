@@ -156,11 +156,6 @@
       elVistaCarta.querySelectorAll(".carta-grupo").forEach(function (g) { g.hidden = !todas && g.dataset.sec !== _buscaCarta.categoria; g.open = !g.hidden; });
       return;
     }
-    if (t.closest("[data-ver-estados]")) {
-      if (estadosVisibles.length) mostrarEstado(0);
-      else $("#estadosLista").scrollBy({left:$("#estadosLista").clientWidth,behavior:"smooth"});
-      return;
-    }
     var opcAdd = t.closest("[data-opc-add]");
     if (opcAdd) {
       agregarPlatoConOpciones(opcAdd.getAttribute("data-rest"), opcAdd.getAttribute("data-item"));
