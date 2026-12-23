@@ -102,7 +102,7 @@
         renderPromos();
         renderPopulares();
         renderRecomendados();
-        renderEspecialAtemporal();
+        renderEspeciales();
         if (!elSheet.hidden && !_mostrandoConfirmacion) repintarHojaConservando();
         nubeLista("aj");
       })

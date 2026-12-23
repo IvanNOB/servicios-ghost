@@ -28,13 +28,6 @@
   html:not(.modo-panel) body:not(.modo-panel) #vistaInicio #estadosLista {gap:15px; padding-block:12px;}
   html:not(.modo-panel) body:not(.modo-panel) #vistaInicio #estadosLista button {flex:0 0 76px;}
   html:not(.modo-panel) body:not(.modo-panel) #vistaInicio #estadosLista .estado-medio {width:66px; height:66px;}
-  html:not(.modo-panel) body:not(.modo-panel) #vistaInicio #especialAtemporal .at-hero {min-height:220px; border-radius:18px;}
-  html:not(.modo-panel) body:not(.modo-panel) #vistaInicio #especialAtemporal .at-hero:has(.at-hero-photo) {
-    --ancho-foto-destacada:42%; min-height:220px; grid-template-columns:68px minmax(0,1fr);
-    padding:20px calc(var(--ancho-foto-destacada) + 14px) 20px 18px; gap:8px 12px;
-  }
-  html:not(.modo-panel) body:not(.modo-panel) #vistaInicio #especialAtemporal .at-hero .at-hero-photo {object-fit:contain; object-position:center;}
-  html:not(.modo-panel) body:not(.modo-panel) #vistaInicio #especialAtemporal .at-name {font-size:clamp(1.4rem,2vw,2rem);}
   html:not(.modo-panel) body:not(.modo-panel) #vistaInicio #categoriasInicio {margin-block:18px 10px;}
   html:not(.modo-panel) body:not(.modo-panel) #vistaInicio .chips {flex-wrap:wrap; gap:10px; overflow:visible;}
   html:not(.modo-panel) body:not(.modo-panel) #vistaInicio .chips .chip {min-height:42px; padding:8px 16px; font-size:.88rem;}

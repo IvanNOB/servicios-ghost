@@ -81,7 +81,7 @@
   var _vitrinaClave = "";
   var _vitrinaOcultos = {};  // negocios que la vitrina esconde (su carrito no se borra)
   // Reglas de catálogo de cada negocio: js/negocios.js
-  const { SABORES_DBARRIO, GOMITAS_DBARRIO, ENCUADRES } = window.GhostNegocios;
+  const { SABORES_DBARRIO, GOMITAS_DBARRIO, ENCUADRES, ESPECIALES_SEMANA } = window.GhostNegocios;
 
   function claveVitrina(v) {
     return JSON.stringify([v ? v.ids : null, !!v?.gestionarCartas, AJUSTES?.vitrina?.orden || []]);

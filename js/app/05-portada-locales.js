@@ -1,55 +1,3 @@
-  // Espacio independiente de Atemporal: solo productos publicados y disponibles.
-  function renderEspecialAtemporal() {
-    var zona = document.getElementById("especialAtemporal");
-    if (!zona) return;
-    var r = DATA.find(function (local) { return local.id === "atemporal" && local.visible !== false; });
-    var config = Object.assign({}, AJUSTES.vitrina?.especialAtemporal || {}, r?.promo?.especialAtemporal || {});
-    if (AJUSTES.vitrina?.especialAtemporal?.activo === false) config.activo = false;
-    if (!r || enModoFiltro() || config.activo === false) { zona.hidden = true; return; }
-    var items = productosDisponibles(r).filter(function (it) { return Number(it.p) > 0; });
-    if (!items.length) { zona.hidden = true; return; }
-    var patrones = [/manzana.*ginger|ginger.*manzana/i, /fresa.*kiwi|kiwi.*fresa/i, /panini/i];
-    var elegidos = [];
-    patrones.forEach(function (patron) {
-      var item = items.find(function (it) { return patron.test(it.n) && !elegidos.includes(it); });
-      if (item) elegidos.push(item);
-    });
-    items.slice().sort(function (a,b) { return Number(!!b.foto)-Number(!!a.foto); }).forEach(function (it) {
-      if (elegidos.length < 4 && !elegidos.includes(it)) elegidos.push(it);
-    });
-    if (Array.isArray(config.productos)) elegidos = config.productos.map(function (id) { return items.find(function (it) { return it.id === id; }); }).filter(Boolean).slice(0, 3);
-    var portada = config.fotoPersonalizada && /^https:\/\//i.test(config.fotoPersonalizada) ? {foto:config.fotoPersonalizada} : items.find(function (it) { return it.id === config.portada && it.foto; }) || elegidos.find(function (it) { return it.foto; }) || items.find(function (it) { return it.foto; });
-    var ginger = items.some(function (it) { return /ginger/i.test(it.n); });
-    var destino = ' data-ir-rest="' + esc(r.id) + '"';
-    var itemDestacado = items.find(function (it) { return it.id === config.portada; }) || elegidos[0];
-    var accionDestacada = destino + (itemDestacado ? ' data-ir-item="' + esc(itemDestacado.id) + '"' : '');
-    var html = '<div class="at-hero">' +
-      (portada ? '<img class="at-hero-photo" src="' + esc(portada.foto) + '" alt="" loading="lazy" decoding="async">' : '') +
-      '<span class="at-tag">' + esc(config.titulo || "Especial de la semana") + '</span><div class="at-brand">' +
-      (r.logo ? '<img class="at-logo" src="' + esc(r.logo) + '" alt="" loading="lazy" decoding="async">' : '') +
-      '<div><h2 class="at-name">Atemporal Coffee</h2><p class="at-sub">' + esc(r.cat || "Café y bebidas") + '</p></div></div>' +
-      '<p class="at-slogan">' + esc(config.mensaje || (ginger ? "Refresca tu semana con nuestros Iced Ginger" : "Sabor que cambia tu rutina")) + '</p>' +
-      '<div class="at-actions"><button type="button" class="at-cta at-outline"' + destino + '>Ver carta</button><button type="button" class="at-cta"' + accionDestacada + '>' + (abiertoAhora(r) ? "Pedir ahora" : "Consultar carta") + '</button></div></div>' +
-      '<details class="at-recomendaciones plegable"><summary>Recomendaciones Atemporal</summary><div class="platos-grid">' +
-      enPares(elegidos).map(function (it) { return tarjetaPlato(r, it); }).join("") + '</div></details>';
-    var recomendaciones = html.indexOf('<details class="at-recomendaciones');
-    if (config.recomendaciones === false || !elegidos.length) html = html.slice(0, recomendaciones);
-    if (config.banner === false) html = (config.recomendaciones === false || !elegidos.length) ? "" : html.slice(recomendaciones);
-    if (!html) { zona.hidden = true; return; }
-    if (zona._atHTML !== html) { zona.innerHTML = html; zona._atHTML = html; }
-    zona.hidden = false;
-  }
-
-  function especialAtemporalCarta(r) {
-    if (r.id !== "atemporal") return "";
-    var zona = $("#especialAtemporal");
-    var original = zona.querySelector(".at-hero");
-    if (zona.hidden || !original) return "";
-    var banner = original.cloneNode(true);
-    banner.querySelector(".at-outline")?.remove();
-    return banner.outerHTML;
-  }
-
   function actualizarVista() {
     renderChips();
     var filtrando = enModoFiltro();
@@ -58,7 +6,7 @@
     $("#almuerzos").hidden = filtrando;
     if (!filtrando) { renderPromos(); renderPopulares(); }
     renderRecomendados();
-    renderEspecialAtemporal();
+    renderEspeciales();
     renderResultadosPlatos();
     renderGrid();
     var n = restaurantesFiltrados().length;

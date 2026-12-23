@@ -42,7 +42,7 @@ const PAGINAS = ["index.html", "admin.html", "laboratorio-vista.html"];
 const MINIFICAR = [
   "js/comun.js", "js/data.js", "js/logo.js", "js/store.js", "js/visitas.js", "js/mantenimiento.js", "js/negocios.js", "js/app.js",
   "css/carga.css", "css/fuentes.css", "css/style.css", "css/barra-dbarrio.css", "css/distribucion.css",
-  "css/estados.css", "css/portada.css", "css/dorado.css", "css/locales.css", "css/platos.css", "css/escritorio.css", "css/pedido.css", "css/checkout-atemporal.css",
+  "css/estados.css", "css/portada.css", "css/dorado.css", "css/locales.css", "css/platos.css", "css/especiales.css", "css/escritorio.css", "css/pedido.css", "css/checkout-atemporal.css",
 ];
 const minificado = (ruta) => ruta.replace(/\.(js|css)$/, ".min.$1");
 

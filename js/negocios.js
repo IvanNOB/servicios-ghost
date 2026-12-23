@@ -98,9 +98,25 @@
     "1797124101016-45ywwk.webp": "25% 31.5% 0% 31.5%", // Lucarnes: Tacos Tradicionales
     "1797124232738-vbgexb.webp": "25% 31.5% 0% 31.5%", // Lucarnes: Cerezada
     "1797124123305-170mkg.webp": "20% 30% 0% 30%", // Lucarnes: Pechuga Gratinada
+    "pizza-familiar-mixta-6.webp": "0% 25.4% 0% 25.4%", // Donatello: pizza familiar mixta
   };
 
+  /* ---------------- Especiales de la semana (portada) ------------------ */
+  // Los locales que rotan en la portada: máximo 4. Aquí solo va el texto; el precio,
+  // la foto y si está agotado salen siempre de la carta. Si el plato se agota, se oculta
+  // o se queda sin foto, su especial no se muestra. Lo de Atemporal (producto, foto y
+  // mensaje) se elige en el panel; aquí solo está su texto de respaldo.
+  // fondoClaro: la foto tiene fondo blanco y se funde con el panel dorado.
+  // completa: el producto se ve entero (un vaso) en vez de llenar el panel.
+  const ESPECIALES_SEMANA = [
+    { rest: "atemporal", texto: "Refresca tu semana", fondoClaro: true, completa: true },
+    { rest: "donatello", item: "do-pzf-mixta6", titulo: "Pizza mixta familiar", texto: "Mitad hawaiana, mitad carne: 6 porciones", fondoClaro: true },
+    { rest: "doble-capricho", item: "dc-qb-familiar", titulo: "Combo familiar x7", texto: "7 quesabirrias con consomé y salsa" },
+    { rest: "lucarnes", item: "lu-papa-loca", titulo: "Papa Loca", texto: "Carne, pollo, chorizo, tocineta y guacamole" },
+  ];
+
   global.GhostNegocios = Object.freeze({
+    ESPECIALES_SEMANA: ESPECIALES_SEMANA,
     ENCUADRES: ENCUADRES,
     SABORES_DBARRIO: SABORES_DBARRIO,
     GOMITAS_DBARRIO: GOMITAS_DBARRIO,
