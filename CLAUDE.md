@@ -47,6 +47,8 @@ Agrega una prueba en `tests/` para cada comportamiento nuevo.
   Si una foto sale corrida, se encuadra en `ENCUADRES` de `js/negocios.js`.
 - Portada: Ivan prefiere el orden de antes (Estados, Especial de Atemporal, Categorías, Establecimientos en lista, Lo más pedido,
   menú del día, Recomendados). No la reordenes sin que él lo pida.
+  "Estados" está oculto por ahora a pedido de Ivan (`MOSTRAR_ESTADOS` en `js/app/33-estados-locales.js`). El especial rota entre
+  los locales de `ESPECIALES_SEMANA` (`js/negocios.js`) y solo muestra los que estén en la Vitrina.
 - "Tu pedido" es una sola pantalla (`renderSheet`, estilos en `css/pedido.css`): no la dividas en pasos. El total, lo que falta
   y el botón de enviar quedan siempre a la vista.
 - Sin adornos de relleno: nada de emojis ni flechas en botones y títulos, ni el mismo ícono repetido.

@@ -105,4 +105,3 @@
 }
 .plegable[open] > summary {margin-bottom:10px}
 .plegable[open] > summary::after {transform:translateY(2px) rotate(225deg)}
-.at-recomendaciones {margin-block:10px 14px}

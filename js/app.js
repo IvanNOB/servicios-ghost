@@ -712,7 +712,7 @@
     var elegida = porId(config.portada);
     var portada = (elegida?.foto ? elegida : null) || elegidos.find(conFoto) || items.find(conFoto);
     return {
-      r: r, config: config, elegidos: elegidos,
+      r: r, config: config,
       item: elegida || elegidos[0],
       propia: propia, foto: propia || portada?.foto || "",
       ginger: items.some(function (it) { return /ginger/i.test(it.n); }),
@@ -758,10 +758,6 @@
     if (lista.length > 1) html += '<div class="especiales__puntos">' + lista.map(function (e, i) {
       return '<button type="button" data-especial="' + i + '" aria-label="Ver especial de ' + esc(e.r.nombre) + '"' + (i ? "" : ' aria-current="true"') + "></button>";
     }).join("") + "</div>";
-    if (at && at.config.recomendaciones !== false && at.elegidos.length) {
-      html += '<details class="at-recomendaciones plegable"><summary>Recomendaciones Atemporal</summary><div class="platos-grid">' +
-        enPares(at.elegidos).map(function (it) { return tarjetaPlato(at.r, it); }).join("") + "</div></details>";
-    }
     if (zona._html !== html) { zona.innerHTML = html; zona._html = html; }
     zona.hidden = !html;
     girarEspeciales(zona);
@@ -819,7 +815,8 @@
       if (document.hidden || zona.hidden || vistaActual || !p || p.children.length < 2 || p.matches(":hover")) return;
       var caja = p.getBoundingClientRect();
       if (!caja.height || caja.bottom < 0 || caja.top > innerHeight) return;
-      irAEspecial(p, especialActual(p) + 1);
+      // En computador caben dos: al llegar al final vuelve al primero.
+      irAEspecial(p, p.scrollLeft + p.clientWidth >= p.scrollWidth - 4 ? 0 : especialActual(p) + 1);
     }, 6000);
   }
 
@@ -4703,6 +4700,9 @@
     if(pause&&!ghStoryPaused){clearTimeout(ghStoryTimer);ghStoryRemaining=Math.max(50,ghStoryRemaining-(Date.now()-ghStoryStarted));ghStoryPaused=true;if(bar)bar.style.animationPlayState="paused";}
     else if(!pause&&ghStoryPaused){ghStoryPaused=false;ghStoryStarted=Date.now();if(bar)bar.style.animationPlayState="running";ghStoryTimer=setTimeout(function(){if(estadoSeleccionado+1<estadosVisibles.length)mostrarEstado(estadoSeleccionado+1);else cerrarEstado();},ghStoryRemaining);}
   }
+  // Ivan pidió esconder "Estados" en la portada por ahora (23 dic 2026).
+  // Para volver a mostrarlos: cambiar a true. Lo publicado en el panel no se borra.
+  var MOSTRAR_ESTADOS = false;
   function renderEstados() {
     var grupos = DATA.map(function (local) {
       var estados = window.Store?.estadosActivos(local.promo) || [];
@@ -4712,7 +4712,7 @@
       return grupo.estados.map(function (estado) { return {local:grupo.local, estado:estado}; });
     });
     var zona = $("#estadosLocales");
-    zona.hidden = !DATA.length;
+    zona.hidden = !MOSTRAR_ESTADOS || !DATA.length;
     var contenedor = $("#estadosLista");
     var html = grupos.map(function (grupo) {
       var local = grupo.local;

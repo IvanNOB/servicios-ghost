@@ -7,7 +7,7 @@ test("la tienda carga sus restaurantes sin errores", async () => {
   const t = await abrirTienda();
   try {
     await t.pagina.goto(t.url);
-    await t.pagina.getByText("Piqueteadero Lucarnes").first().waitFor();
+    await t.pagina.locator("#gridRestaurantes").getByText("Piqueteadero Lucarnes").first().waitFor();
     assert.equal(await t.pagina.locator('#sgContinuidad').count(), 0, "la tienda abre sin el comunicado temporal");
     assert.equal(await t.pagina.evaluate(() => document.documentElement.dataset.ghostMaintenance), "public");
     assert.deepEqual(t.registro.errores, []);

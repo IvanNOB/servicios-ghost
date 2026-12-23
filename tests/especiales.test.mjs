@@ -12,7 +12,7 @@ const TODO_EL_DIA = Object.fromEntries(["lun", "mar", "mie", "jue", "vie", "sab"
 const FOTO = "assets/doble-capricho/quesabirrias-x7.webp";
 
 function filas(cambiar) {
-  const lista = JSON.parse(JSON.stringify(ctx.R.filter((r) => ["donatello", "doble-capricho", "lucarnes"].includes(r.id))));
+  const lista = JSON.parse(JSON.stringify(ctx.R.filter((r) => ["doble-capricho", "croasan-bloom", "lucarnes"].includes(r.id))));
   const plato = (r, id) => lista.find((x) => x.id === r).carta.flatMap((s) => s.items).find((i) => i.id === id);
   plato("lucarnes", "lu-papa-loca").foto = FOTO;
   lista.push({ id: "atemporal", nombre: "Atemporal Coffee", cat: "Cafetería", tiempo: "30 min", carta: [{ sec: "Gingers", items: [
@@ -34,13 +34,13 @@ async function portada(cambiar) {
 }
 
 test("Especiales: salen los 4 locales con el precio de su carta y nada se desborda a 360 px", async () => {
-  const t = await portada((_, plato) => { plato("donatello", "do-pzf-mixta6").p = 41000; });
+  const t = await portada((_, plato) => { plato("croasan-bloom", "cb-jamon-queso").p = 41000; });
   const p = t.pagina;
   try {
     await p.setViewportSize({ width: 360, height: 740 });
     assert.deepEqual(await p.locator(".especial__titulo").allTextContents(),
-      ["Iced Manzana Ginger", "Pizza mixta familiar", "Combo familiar x7", "Papa Loca"]);
-    assert.match(await p.locator(".especial", { hasText: "Donatello" }).locator(".especial__precio").textContent(), /41\.000/);
+      ["Iced Manzana Ginger", "Combo familiar x7", "Croasan de jamón y queso", "Papa Loca"]);
+    assert.match(await p.locator(".especial", { hasText: "Croasan Bloom" }).locator(".especial__precio").textContent(), /41\.000/);
     const medidas = await p.evaluate(() => ({
       ancho: document.documentElement.scrollWidth,
       botones: [...document.querySelectorAll(".especial__boton,.especiales__puntos button")].map((b) => b.getBoundingClientRect().height),
@@ -82,19 +82,20 @@ test("Especiales: agotado no sale, y el local cerrado va al final con Consultar 
   });
   try {
     assert.deepEqual(await t.pagina.locator(".especial__titulo").allTextContents(),
-      ["Pizza mixta familiar", "Combo familiar x7", "Iced Manzana Ginger"]);
+      ["Combo familiar x7", "Croasan de jamón y queso", "Iced Manzana Ginger"]);
     assert.deepEqual(await t.pagina.locator(".especial__boton").allTextContents(), ["Pedir ahora", "Pedir ahora", "Consultar carta"]);
   } finally { await t.cerrar(); }
 });
 
-test("Especiales: Atemporal conserva lo que elige en su panel y sus recomendaciones", async () => {
+test("Especiales: Atemporal conserva lo que elige en su panel y la portada va sin Estados ni recomendaciones", async () => {
   const t = await portada((lista) => {
     lista.find((r) => r.id === "atemporal").promo = { especialAtemporal: { activo: true, banner: true, recomendaciones: true, portada: "at-cereza", titulo: "Solo hoy", mensaje: "Con cereza" } };
   });
   try {
     const at = t.pagina.locator(".especial", { hasText: "Atemporal Coffee" });
     assert.match(await at.textContent(), /Solo hoy.*Iced Cherry Ginger.*Con cereza.*12\.000/s);
-    assert.ok(await t.pagina.getByText("Recomendaciones Atemporal").isVisible());
+    assert.equal(await t.pagina.getByText("Recomendaciones Atemporal").count(), 0);
+    assert.equal(await t.pagina.locator("#estadosLocales").isVisible(), false);
   } finally { await t.cerrar(); }
 });
 

@@ -110,8 +110,8 @@
   // completa: el producto se ve entero (un vaso) en vez de llenar el panel.
   const ESPECIALES_SEMANA = [
     { rest: "atemporal", texto: "Refresca tu semana", fondoClaro: true, completa: true },
-    { rest: "donatello", item: "do-pzf-mixta6", titulo: "Pizza mixta familiar", texto: "Mitad hawaiana, mitad carne: 6 porciones", fondoClaro: true },
     { rest: "doble-capricho", item: "dc-qb-familiar", titulo: "Combo familiar x7", texto: "7 quesabirrias con consomé y salsa" },
+    { rest: "croasan-bloom", item: "cb-jamon-queso", titulo: "Croasan de jamón y queso", texto: "Con vegetales frescos" },
     { rest: "lucarnes", item: "lu-papa-loca", titulo: "Papa Loca", texto: "Carne, pollo, chorizo, tocineta y guacamole" },
   ];
 

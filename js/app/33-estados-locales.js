@@ -23,6 +23,9 @@
     if(pause&&!ghStoryPaused){clearTimeout(ghStoryTimer);ghStoryRemaining=Math.max(50,ghStoryRemaining-(Date.now()-ghStoryStarted));ghStoryPaused=true;if(bar)bar.style.animationPlayState="paused";}
     else if(!pause&&ghStoryPaused){ghStoryPaused=false;ghStoryStarted=Date.now();if(bar)bar.style.animationPlayState="running";ghStoryTimer=setTimeout(function(){if(estadoSeleccionado+1<estadosVisibles.length)mostrarEstado(estadoSeleccionado+1);else cerrarEstado();},ghStoryRemaining);}
   }
+  // Ivan pidió esconder "Estados" en la portada por ahora (23 dic 2026).
+  // Para volver a mostrarlos: cambiar a true. Lo publicado en el panel no se borra.
+  var MOSTRAR_ESTADOS = false;
   function renderEstados() {
     var grupos = DATA.map(function (local) {
       var estados = window.Store?.estadosActivos(local.promo) || [];
@@ -32,7 +35,7 @@
       return grupo.estados.map(function (estado) { return {local:grupo.local, estado:estado}; });
     });
     var zona = $("#estadosLocales");
-    zona.hidden = !DATA.length;
+    zona.hidden = !MOSTRAR_ESTADOS || !DATA.length;
     var contenedor = $("#estadosLista");
     var html = grupos.map(function (grupo) {
       var local = grupo.local;

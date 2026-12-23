@@ -24,7 +24,7 @@
     var elegida = porId(config.portada);
     var portada = (elegida?.foto ? elegida : null) || elegidos.find(conFoto) || items.find(conFoto);
     return {
-      r: r, config: config, elegidos: elegidos,
+      r: r, config: config,
       item: elegida || elegidos[0],
       propia: propia, foto: propia || portada?.foto || "",
       ginger: items.some(function (it) { return /ginger/i.test(it.n); }),
@@ -70,10 +70,6 @@
     if (lista.length > 1) html += '<div class="especiales__puntos">' + lista.map(function (e, i) {
       return '<button type="button" data-especial="' + i + '" aria-label="Ver especial de ' + esc(e.r.nombre) + '"' + (i ? "" : ' aria-current="true"') + "></button>";
     }).join("") + "</div>";
-    if (at && at.config.recomendaciones !== false && at.elegidos.length) {
-      html += '<details class="at-recomendaciones plegable"><summary>Recomendaciones Atemporal</summary><div class="platos-grid">' +
-        enPares(at.elegidos).map(function (it) { return tarjetaPlato(at.r, it); }).join("") + "</div></details>";
-    }
     if (zona._html !== html) { zona.innerHTML = html; zona._html = html; }
     zona.hidden = !html;
     girarEspeciales(zona);
@@ -131,7 +127,8 @@
       if (document.hidden || zona.hidden || vistaActual || !p || p.children.length < 2 || p.matches(":hover")) return;
       var caja = p.getBoundingClientRect();
       if (!caja.height || caja.bottom < 0 || caja.top > innerHeight) return;
-      irAEspecial(p, especialActual(p) + 1);
+      // En computador caben dos: al llegar al final vuelve al primero.
+      irAEspecial(p, p.scrollLeft + p.clientWidth >= p.scrollWidth - 4 ? 0 : especialActual(p) + 1);
     }, 6000);
   }
 

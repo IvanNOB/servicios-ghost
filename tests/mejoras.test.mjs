@@ -80,7 +80,7 @@ test("ningún negocio ocupa toda la sección Lo más pedido", async () => {
   const t = await abrirTienda();
   try {
     await t.pagina.goto(t.url);
-    await t.pagina.getByText("Piqueteadero Lucarnes").first().waitFor();
+    await t.pagina.locator("#gridRestaurantes").getByText("Piqueteadero Lucarnes").first().waitFor();
     const ids = await t.pagina.evaluate(() => ["tricarne", "lucarnes"].flatMap((id) => {
       const r = RESTAURANTES.find((x) => x.id === id);
       return r.carta.flatMap((s) => s.items).slice(0, 5).map((it) => ({ rest: id, item: it.id, veces: 3 }));
