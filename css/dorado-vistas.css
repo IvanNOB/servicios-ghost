@@ -162,6 +162,8 @@ html:not([data-ghost-maintenance]) #ghostLoading,html[data-ghost-maintenance="ch
 #productoDetalle .sg-dialog-head b,#sheet .pedido-marca b {display:block;font-size:1.18rem}
 #productoDetalle .detalle-foto {aspect-ratio:4/3;max-height:300px;object-fit:cover}
 #productoDetalle:has([data-rest="atemporal"]) .detalle-foto {object-fit:contain;background:#faf9f7}
+/* Vasos altos: la foto cuadrada se ve entera también en el detalle. */
+#productoDetalle .detalle-foto:is([src*="mangonada-completa"],[src*="vaso-completo"]) {aspect-ratio:1;max-height:min(52vh,460px);object-fit:contain}
 #productoDetalle .dish-opc {gap:12px}
 #productoDetalle .dish-opc__add {min-height:46px;font-size:1rem}
 #productoDetalle legend,.detalle-nota {font-size:1rem}
