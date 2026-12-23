@@ -34,7 +34,7 @@ body .header .header__cart,body:has(#vistaInicio:not([hidden])) .header .header_
 }
 .search__input::placeholder,.carta-nav__buscar input::placeholder { color:#e0e0e0;opacity:1; }
 .sg-seccion { display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 8px; }
-.sg-seccion h2,#vistaInicio .bloque__title,.carta-categorias { font:800 clamp(1.2rem,4.5vw,1.85rem)/1.05 var(--font-title);margin:0;letter-spacing:-.02em; }
+.sg-seccion h2,#vistaInicio .bloque__title { font:800 clamp(1.2rem,4.5vw,1.85rem)/1.05 var(--font-title);margin:0;letter-spacing:-.02em; }
 .sg-seccion p { margin:3px 0 0;font-size:.82rem;color:#e4e4e3; }
 .sg-seccion .sg-enlace,.bloque__head .sg-enlace { flex:none;color:var(--dorado);white-space:nowrap; }
 #vistaInicio #estadosLocales { padding:4px 0 7px; }
@@ -113,7 +113,14 @@ body .header .header__cart,body:has(#vistaInicio:not([hidden])) .header .header_
 #vistaCarta .carta-rest-logo { flex:none;width:clamp(60px,14vw,96px);height:auto;aspect-ratio:1;object-fit:contain;border:2px solid var(--dorado);border-radius:50%;padding:4px;background:#121212; }
 #vistaCarta .rest-head__name { margin:0;font-size:clamp(1.28rem,4.6vw,2.25rem); }
 #vistaCarta .rest-head__desc { margin:2px 0;font-size:.85rem; }
-.carta-chips { margin-bottom:7px; }
+/* Al bajar en la carta, las categorías quedan a mano. */
+#vistaCarta .carta-chips { position:sticky;top:var(--alto-header,64px);z-index:20;margin:0 -12px 7px;padding:7px 12px;background:var(--bg); }
+.carta-secciones { scroll-margin-top:calc(var(--alto-header,64px) + 56px); }
+.aviso-licor { margin:6px 0 10px;padding:10px 12px;border:1px solid var(--dorado-borde);border-radius:12px;color:var(--text-2);font-size:.82rem;line-height:1.35; }
+/* Encabezado de la carta en pocos renglones. */
+#vistaCarta .carta-rest-head .state { padding:0;background:none; }
+#vistaCarta .carta-rest-head .state__det { text-wrap:balance; }
+#vistaCarta .carta-rest-head [data-compartir] { min-height:32px;padding:0; }
 #vistaCarta .carta-grupo.section { background:none;border:0;margin-bottom:8px; }
 .detalle-precio strong,.cart-line__price,.cart-line__sub { color:var(--dorado);font-weight:800; }
 .cart-line__quitar,.stepper .stepper__btn {
@@ -420,7 +427,6 @@ html:not([data-ghost-maintenance]) #ghostLoading,html[data-ghost-maintenance="ch
   --dorado-panel:linear-gradient(154deg,#242323,#141414 60%,#101010);
   --dorado-borde:#605d57;
 }
-.carta-ayuda {margin:2px 0 8px;color:#dedcd7;font-size:.85rem}
 #vistaInicio #restaurantes .bloque__head {margin-bottom:0}
 #vistaInicio #restaurantes {border:0}
 #vistaInicio :is(#populares,#almuerzos) {margin-block:10px;padding-top:5px}
@@ -450,7 +456,6 @@ html:not([data-ghost-maintenance]) #ghostLoading,html[data-ghost-maintenance="ch
   inset:0 0 0 auto;width:calc(var(--ancho-foto-destacada) + 3px);z-index:-2;
   clip-path:ellipse(100% 175% at 100% 100%);
 }
-#vistaCarta .carta-categorias {margin:9px 0 0}
 #vistaCarta .carta-grupo__titulo {min-height:44px;background:none;border:0;border-radius:0;padding:0;margin:0;color:var(--dorado);font-size:1.15rem}
 #productoDetalle .sg-dialog-head {display:flex;align-items:center;justify-content:flex-start;gap:7px;padding:6px 0}
 #productoDetalle .sg-dialog-head span,#sheet .pedido-marca span {font-weight:750;line-height:1.02}

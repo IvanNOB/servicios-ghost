@@ -49,9 +49,11 @@
   // Altura del encabezado (para que el buscador quede fijo justo debajo).
   function medirEncabezado() {
     var h = document.querySelector(".header");
-    if (h) document.documentElement.style.setProperty("--alto-header", h.offsetHeight + "px");
+    if (h && h.offsetHeight) document.documentElement.style.setProperty("--alto-header", h.offsetHeight + "px");
   }
   window.addEventListener("resize", medirEncabezado);
+  // Al abrir, el encabezado todavía está oculto: se mide cuando aparece.
+  if (window.ResizeObserver && document.querySelector(".header")) new ResizeObserver(medirEncabezado).observe(document.querySelector(".header"));
   medirEncabezado();
 
   // Etiqueta "Abierto · Hasta las 10 pm" / "Cerrado · Abre mañana 11 am".
@@ -64,6 +66,7 @@
 
   var LOCALES_EN_INICIO = 6;
   function renderGrid() {
+    pintarDomicilioInicio();
     // Los abiertos primero (sin cambiar el orden entre ellos).
     var lista = restaurantesFiltrados();
     if (!AJUSTES.vitrina?.orden?.length) lista = lista
@@ -73,6 +76,7 @@
     if (lista.length === 0) {
       elGrid.innerHTML = "";
       elSinResultados.hidden = false;
+      pintarSinResultados();
       return;
     }
     elSinResultados.hidden = true;

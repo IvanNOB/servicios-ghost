@@ -12,6 +12,7 @@
     } else if (!datos.recoger && !datos.barrio && !datos.direccion && !datos.ubicacion) {
       f.push("tu barrio o la dirección de entrega");
     }
+    if (pedidoConLicor() && !datos.mayor) f.push("confirmar que eres mayor de 18 años");
     return f;
   }
 
@@ -33,6 +34,7 @@
     return {
       modo: regalo ? "regalo" : "personal",
       nombre: v("nombre"), telefono: telCol(v("telefono")) || v("telefono"),
+      mayor: v("mayor") === "si",
       recoger: recoger, direccion: regalo || recoger ? "" : v("direccion"), barrio: barrio,
       pago: v("pago") || "Efectivo", notas: v("notas"),
       domicilio: recoger ? 0 : tarifa, // número, o null si se confirma por WhatsApp

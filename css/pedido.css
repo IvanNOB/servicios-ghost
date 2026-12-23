@@ -14,6 +14,10 @@
 .pedido-comprador {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:10px}
 .pedido-regalo {display:flex;align-items:center;gap:10px;min-height:44px;font-weight:600;cursor:pointer}
 .pedido-regalo input {flex:none;width:22px;height:22px;margin:0;accent-color:var(--dorado)}
+.cart-empty {display:grid;justify-items:center;gap:14px}
+.cart-empty .btn-primary-sm {min-height:44px}
+.pedido-datos {margin:0;color:var(--text-2);font-size:.78rem;line-height:1.4}
+.pedido-licor .aviso-licor {margin-top:0}
 /* El total y el botón de enviar quedan siempre a la vista. */
 .pedido-enviar {position:sticky;bottom:0;z-index:2;display:grid;gap:6px;margin-inline:-12px;padding:10px 12px 12px;border-top:1px solid var(--dorado-borde);background:#111112;box-shadow:0 14px #111112}
 .pedido-enviar__total {display:flex;justify-content:space-between;gap:10px;margin:0;font-weight:800}

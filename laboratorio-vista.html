@@ -50,13 +50,13 @@
 
   
   <link rel="stylesheet" href="css/carga.css?v=15281491e2">
-  <link rel="stylesheet" href="css/style.css?v=8b3f0f6a1b">
-  <link rel="stylesheet" href="css/barra-dbarrio.css?v=b2f9ae1db5">
+  <link rel="stylesheet" href="css/style.css?v=3ebe47450b">
+  <link rel="stylesheet" href="css/barra-dbarrio.css?v=811707f21a">
   <link rel="stylesheet" href="css/distribucion.css?v=7dd9c26218">
   <link rel="stylesheet" href="css/estados.css?v=c906fc7030">
-  <link rel="stylesheet" href="css/portada.css?v=10e617e25d">
-  <link rel="stylesheet" href="css/dorado.css?v=f7c7edfaa4">
-  <link rel="stylesheet" href="css/locales.css?v=29ab189c5c">
+  <link rel="stylesheet" href="css/portada.css?v=0218e8983c">
+  <link rel="stylesheet" href="css/dorado.css?v=5bae36949f">
+  <link rel="stylesheet" href="css/locales.css?v=041d972760">
   <link rel="stylesheet" href="css/platos.css?v=19697d2a1a">
   <link rel="stylesheet" href="css/escritorio.css?v=d76329941b" media="screen and (min-width: 1024px)">
   <link rel="stylesheet" href="css/checkout-atemporal.css?v=52a4e02d9b">
@@ -183,6 +183,7 @@
           <h2 class="bloque__title" id="tituloRestaurantes">Establecimientos</h2><button type="button" class="sg-enlace" data-destino="locales">Ver todos</button>
           <span class="locales__resumen" id="resumenAbiertos" hidden></span>
         </div>
+        <p class="domicilio-inicio" id="domicilioInicio" hidden></p>
         <div class="directorio__seleccion" id="filtrosResumen" hidden>
           <span id="filtroActual"></span>
           <button type="button" class="btn-link" id="btnQuitarFiltros" data-quitar-categoria>Quitar filtro</button>
@@ -193,10 +194,11 @@
         </section>
         <h2 id="tituloCoincidencias" hidden></h2>
         <div class="grid" id="gridRestaurantes" aria-live="polite"></div>
-        <p class="empty" id="sinResultados" hidden>
-          No encontramos locales. Prueba con otra palabra o
-          <button type="button" class="btn-link" data-limpiar-filtros>mira todos los locales</button>.
-        </p>
+        <div class="empty" id="sinResultados" hidden>
+          <p id="sinResultadosTexto"></p>
+          <div class="sin-resultados__ideas" id="sinResultadosIdeas"></div>
+          <button type="button" class="btn-link" data-limpiar-filtros>Ver todos los locales</button>
+        </div>
       </section>
 
       <!-- ======================== LO MÁS PEDIDO ======================== -->
@@ -342,8 +344,8 @@
 <script defer src="js/logo.js?v=611c6884f9"></script>
 <script defer src="js/store.js?v=3ad8666a0c"></script>
 <script defer src="js/laboratorio-vista.js?v=d9ae1df67a"></script>
-<script defer src="js/negocios.js?v=9d4e6f88af"></script>
+<script defer src="js/negocios.js?v=5d1e6d9853"></script>
 <script defer src="js/logos-livianos.js?v=c671501d9d"></script>
-<script defer src="js/laboratorio-app.js?v=a7181fbfeb"></script>
+<script defer src="js/laboratorio-app.js?v=ffde4107b8"></script>
 </body>
 </html>

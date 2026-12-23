@@ -56,6 +56,8 @@
       return;
     }
     if (t.closest("[data-limpiar-filtros]")) { limpiarFiltros(); elBuscador.focus(); return; }
+    var idea = t.closest("[data-idea]");
+    if (idea) { limpiarFiltros(); aplicarFiltro(idea.dataset.idea); return; }
     var chip = t.closest("[data-chip]");
     if (chip) {
       aplicarFiltro(chip.getAttribute("data-chip"));
@@ -154,6 +156,9 @@
       var todas = _buscaCarta.categoria === "todas";
       elVistaCarta.querySelectorAll("[data-categoria-carta]").forEach(function (b) { b.setAttribute("aria-pressed", String(b === categoriaCarta)); });
       elVistaCarta.querySelectorAll(".carta-grupo").forEach(function (g) { g.hidden = !todas && g.dataset.sec !== _buscaCarta.categoria; g.open = !g.hidden; });
+      // Las categorías quedan fijas arriba: al cambiar, se vuelve al comienzo de la lista.
+      var lista = elVistaCarta.querySelector(".carta-secciones");
+      if (lista && lista.getBoundingClientRect().top < 0) lista.scrollIntoView({block:"start"});
       return;
     }
     var opcAdd = t.closest("[data-opc-add]");

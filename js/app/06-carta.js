@@ -21,8 +21,7 @@
     var categorias = [{id:"todas", nombre:"Todas"}].concat(r.carta.map(function (sec, i) {
       return {id:String(i), nombre:sec.sec};
     }));
-    var filtrosCarta = r.id === "granizados-dbarrio" ? "" : '<h2 class="carta-categorias">Categorías</h2><p class="carta-ayuda">Explora nuestro menú</p>' +
-      '<nav class="carta-chips" aria-label="Categorías de la carta">' + categorias.map(function (cat) {
+    var filtrosCarta = r.id === "granizados-dbarrio" ? "" : '<nav class="carta-chips" aria-label="Categorías de la carta">' + categorias.map(function (cat) {
         return '<button type="button" class="chip" data-categoria-carta="' + cat.id + '" aria-pressed="' +
           (cat.id === _buscaCarta.categoria) + '">' + esc(cat.nombre) + '</button>';
       }).join("") + '</nav>';
@@ -67,7 +66,7 @@
         "<div>" +
           '<h1 class="rest-head__name">' + esc(r.nombre) + "</h1>" + botonFavorito(r) +
           (r.cat || r.desc ? '<p class="rest-head__desc">' + esc(r.cat || r.desc) + "</p>" : "") +
-          '<div class="rest-head__meta"><span>' + esc(r.tiempo) + "</span>" +
+          '<div class="rest-head__meta">' + (r.tiempo && !/confirmar/i.test(r.tiempo) ? "<span>" + esc(r.tiempo) + "</span>" : "") +
             (domicilioVisible() ? '<span class="rest-head__domicilio">' + esc(domicilioVisible()) + "</span>" : "") +
             estadoHTML(r) +
             (r.visible === false ? "" : '<button type="button" class="btn-link" data-compartir="' + esc(r.id) + '">Compartir</button>') +
@@ -78,7 +77,7 @@
       (r.id === "granizados-dbarrio" ? '<figure class="gd-anuncio"><button type="button" data-foto-ver="assets/granizados-dbarrio/afiche-960.webp" data-foto-titulo="Afiche de Granizados D’Barrio" aria-label="Ver el afiche completo de Granizados D’Barrio"><img src="assets/granizados-dbarrio/afiche-960.webp" srcset="assets/granizados-dbarrio/afiche-900.webp 900w, assets/granizados-dbarrio/afiche-960.webp 960w" sizes="(max-width: 1240px) 100vw, 960px" width="960" height="1051" alt="Granizados D’Barrio" loading="eager" decoding="async"></button></figure>' : "") +
       (r.id === "granizados-dbarrio" ? "" : especialAtemporalCarta(r)) +
       (r.id === "granizados-dbarrio" ? "" : almuerzoBloque) + (secciones ? filtrosCarta : "") +
-      secciones;
+      (cartaConLicor(r) ? AVISO_LICOR : "") + secciones;
 
     $("#estadoVideo")?.pause();
     elVistaInicio.hidden = true;

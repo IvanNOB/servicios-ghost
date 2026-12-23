@@ -100,6 +100,7 @@
         }
         if (!vistaActual && /^#r=/.test(location.hash)) revisarHash();
         renderPromos();
+        pintarDomicilioInicio();
         renderPopulares();
         renderEspeciales();
         if (!elSheet.hidden && !_mostrandoConfirmacion) repintarHojaConservando();

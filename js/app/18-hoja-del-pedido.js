@@ -7,7 +7,7 @@
 
     if (groups.length === 0) {
       $("#sheetTitle").textContent = "Tu pedido";
-      elSheetBody.innerHTML = '<p class="cart-empty">Tu pedido está vacío.</p>' + repetirHTML();
+      elSheetBody.innerHTML = '<div class="cart-empty"><p>Tu pedido está vacío.</p><button type="button" class="btn-primary-sm" data-destino="restaurantes">Ver locales</button></div>' + repetirHTML();
       return;
     }
 
@@ -27,7 +27,7 @@
         lineas +=
           '<div class="cart-line">' +
             (item.foto ? '<img class="sg-mini-pedido" alt="" src="' + esc(fotoMiniatura(item.foto)) + '">' : '') +
-              '<div class="cart-line__info"><div class="cart-line__name">' + esc(item.n) + "</div>" +
+              '<div class="cart-line__info"><div class="cart-line__name">' + esc(nombrePlato(g.rest.id, item)) + "</div>" +
               '<div class="cart-line__price">'  + esc(item.p > 0 ? money(item.p) + " c/u" : precioTxt(0)) + "</div>" +
             "</div>" +
             '<div class="cart-line__right"><button type="button" class="cart-line__quitar" data-quitar-linea="' + esc(kNota) + '" aria-label="Quitar ' + esc(item.n) + '">×</button>' +
@@ -153,7 +153,9 @@
         (groups.length === 1 && groups[0].rest.tiempo ? '<p class="pedido-tiempo">' + iconoInicio("reloj") + '<span>Tiempo estimado <b>' + esc(groups[0].rest.tiempo) + '</b></span></p>' : '') +
         (atemporal ? '<div class="cart-note cart-note--transferencia" id="datosTransferencia" hidden></div>' : '') +
         '<div id="resumenTotales">' + resumenTotalesHTML(datosPrevios, atemporal) + "</div>" +
+        (pedidoConLicor() ? '<div class="pedido-licor">' + AVISO_LICOR + '<label class="pedido-regalo"><input type="checkbox" name="mayor" value="si"' + (previo?.mayor ? " checked" : "") + '> Confirmo que soy mayor de 18 años</label></div>' : "") +
         quienRespondeHTML(groups) +
+        '<p class="pedido-datos">Usamos tus datos para preparar y llevar este pedido. Los ven Servicios Ghost y el negocio al que le pides.</p>' +
         '<div class="pedido-enviar"><p class="pedido-enviar__total" data-total-enviar></p>' +
           '<p class="copy-msg copy-msg--falta" id="faltaInfo" role="status" aria-live="polite" hidden></p>' +
           '<button type="submit" class="btn-whatsapp" id="btnWhatsapp" disabled>Enviar pedido por WhatsApp</button></div>' +

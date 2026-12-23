@@ -46,7 +46,7 @@
       : p.menu ? "" : imagenProductoSinFoto(r, "tarjeta-plato__foto");
     return '<button type="button" class="tarjeta-plato" data-rest-foto="' + esc(r.id) + '" ' +
         (p.destino || 'data-ir-rest="' + esc(r.id) + '" data-ir-item="' + esc(p.id) + '"') + ">" + foto +
-      '<span class="tarjeta-plato__info"><strong>' + esc(p.n) + "</strong>" +
+      '<span class="tarjeta-plato__info"><strong>' + esc(p.menu ? p.n : nombrePlato(r.id, p)) + "</strong>" +
         '<span class="tarjeta-plato__local">' + esc(r.nombre) + "</span>" +
         (p.detalle ? '<span class="tarjeta-plato__detalle">' + esc(p.detalle) + "</span>" : "") + "</span>" +
       '<span class="tarjeta-plato__pie"><b>' + esc(p.precio || (p.p > 0 && tieneOpciones(p) ? "desde " : "") + precioTxt(p.p)) + "</b>" +

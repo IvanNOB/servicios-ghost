@@ -30,5 +30,10 @@
   color:var(--dorado);font-size:.78rem;white-space:normal;overflow-wrap:anywhere;
 }
 
+.domicilio-inicio {display:flex;align-items:center;gap:7px;margin:4px 0 10px;color:var(--dorado);font-size:.92rem;font-weight:700}
+.domicilio-inicio .sg-icon {flex:none;width:20px;height:20px}
+.sin-resultados__ideas {display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:12px 0}
+.sin-resultados__ideas .chip {min-height:44px}
+
 @media(min-width:740px) {#vistaInicio #gridRestaurantes {grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}}
 @media(min-width:1200px) {#vistaInicio #gridRestaurantes {grid-template-columns:repeat(6,minmax(0,1fr))}}

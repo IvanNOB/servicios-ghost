@@ -37,8 +37,9 @@
         "</div>" +
         (mis.length ? '<div class="track-mis"><span class="muted">Tus pedidos recientes:</span>' +
           mis.map(function (m) {
-            return '<button type="button" class="chip chip--sm" data-track-codigo="' + esc(m.codigo) + '">' + esc(m.codigo) + "</button>";
-          }).join("") + "</div>" : "") +
+            return '<button type="button" class="chip chip--sm" data-track-codigo="' + esc(m.codigo) + '" aria-label="Pedido ' + esc(m.codigo) + '">' +
+              esc([horaCorta(m.fecha), m.total > 0 ? money(m.total) : ""].filter(Boolean).join(" · ") || m.codigo) + "</button>";
+          }).join("") + "</div>" : '<p class="muted">Los pedidos que hagas desde este celular aparecerán aquí, sin escribir el código.</p>') +
       "</form>" +
       '<div id="trackResultado" aria-live="polite"></div>';
     var f = document.getElementById("trackForm");
@@ -70,7 +71,7 @@
           '<a class="btn-whatsapp" href="' + esc(waAyuda) + '" target="_blank" rel="noopener">Preguntar por WhatsApp</a>';
         return;
       }
-      out.innerHTML = lineaDeTiempo(p) + (p.estado === "recibido" ? ayudaSinRespuestaHTML(codigo) : "") +
+      out.innerHTML = lineaDeTiempo(p) + (p.estado === "recibido" && !sinNovedades(p) ? ayudaSinRespuestaHTML(codigo) : "") +
         '<a class="btn-copy track-wa" href="' + esc(waAyuda) + '" target="_blank" rel="noopener">Escribirnos por este pedido</a>';
       // Actualiza solo mientras el pedido sigue en curso.
       if (_trackTimer) clearInterval(_trackTimer);
@@ -103,7 +104,15 @@
     }).join("");
   }
 
+  // Si nadie movió el pedido en 3 horas, la página no sabe en qué va: se dice así, sin inventar un paso.
+  var HORAS_SIN_NOVEDAD = 3;
+  function sinNovedades(p) {
+    return !["entregado", "cancelado"].includes(p.estado) &&
+      Date.now() - Date.parse(p.actualizado || p.creado_en) > HORAS_SIN_NOVEDAD * 3600000;
+  }
+
   function lineaDeTiempo(p) {
+    var viejo = sinNovedades(p);
     var cancelado = p.estado === "cancelado";
     var idx = PASOS.findIndex(function (paso) { return paso.e === p.estado; });
     var items = Array.isArray(p.items) ? p.items : [];
@@ -118,11 +127,12 @@
     return '<div class="track-card">' + calificar +
         '<div class="track-card__head"><span class="track-card__codigo">' + esc(p.codigo) + "</span>" +
           '<span class="estado-pill estado-pill--' + esc(p.estado) + '">' +
-            esc(cancelado ? "Cancelado" : (PASOS[idx] || { t: p.estado }).t) + "</span></div>" +
+            esc(viejo ? "Sin novedades" : cancelado ? "Cancelado" : (PASOS[idx] || { t: p.estado }).t) + "</span></div>" +
         '<p class="muted track-card__fecha">Pedido ' + esc(horaCorta(p.creado_en)) +
           (p.actualizado && p.actualizado !== p.creado_en ? " · actualizado " + esc(horaCorta(p.actualizado)) : "") + "</p>" +
         (cancelado
           ? '<p class="track-cancel">Este pedido fue cancelado' + (p.incidencia ? ": " + esc(p.incidencia) : ".") + "</p>"
+          : viejo ? '<p class="track-msg">El negocio no ha actualizado este pedido en la página. Si todavía no te llega, escríbenos y lo resolvemos.</p>'
           : '<ol class="tpasos">' + pasos + "</ol>") +
         (items.length ? '<details class="track-items"><summary>Ver productos (' + items.length + ")</summary><ul>" +
           items.map(function (x) {

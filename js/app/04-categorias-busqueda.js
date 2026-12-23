@@ -106,7 +106,11 @@
         });
       });
     });
-    out.sort(function (a, b) { return a.peso - b.peso || (a.it.p || 0) - (b.it.p || 0); });
+    out.sort(function (a, b) { return a.peso - b.peso || Number(!!b.it.foto) - Number(!!a.it.foto) || (a.it.p || 0) - (b.it.p || 0); });
+    // Alterna los locales: que uno solo no llene toda la pantalla.
+    var turnos = {};
+    out.forEach(function (x) { var k = x.peso + "|" + x.r.id; x.turno = turnos[k] = (turnos[k] || 0) + 1; });
+    out.sort(function (a, b) { return a.peso - b.peso || a.turno - b.turno; });
     return { lista: out.slice(0, max), total: out.length };
   }
 
@@ -133,12 +137,20 @@
       var precio = x.it.p > 0 ? (tieneOpciones(x.it) ? "desde " : "") + money(x.it.p) : precioTxt(0);
       return '<button type="button" class="res' + (x.it.agotado || !abiertoAhora(x.r) ? " res--off" : "") + '" data-ir-rest="' + esc(x.r.id) + '" data-ir-item="' + esc(x.it.id) + '">' +
           img +
-          '<span class="res__info"><span class="res__plato">' + resaltar(x.it.n, q) + "</span>" +
+          '<span class="res__info"><span class="res__plato">' + resaltar(nombrePlato(x.r.id, x.it), q) + "</span>" +
             '<span class="res__rest">' + esc(x.r.nombre) + (x.it.agotado ? " · Agotado" : !abiertoAhora(x.r) ? " · Cerrado" : "") + "</span></span>" +
           '<span class="res__precio">' + esc(precio) + "</span>" +
         "</button>";
     }).join("") +
       (res.total > res.lista.length ? '<p class="muted res__mas">Y ' + (res.total - res.lista.length) + " más. Escribe algo más específico para encontrarlo.</p>" : "");
+  }
+
+  // Sin resultados: se dice qué se buscó y se ofrecen categorías que sí tienen platos.
+  function pintarSinResultados() {
+    var q = termino.trim();
+    $("#sinResultadosTexto").textContent = q ? "No encontramos “" + q + "” en los locales de hoy." : "No hay locales en esta categoría.";
+    $("#sinResultadosIdeas").innerHTML = categorias().filter(function (k) { return k !== "todos" && k !== filtroCategoria; }).slice(0, 4)
+      .map(function (k) { return '<button type="button" class="chip" data-idea="' + esc(k) + '">' + esc(etiquetaFiltro(k)) + "</button>"; }).join("");
   }
 
   // ¿El cliente está buscando o filtrando? Entonces mostramos solo resultados.

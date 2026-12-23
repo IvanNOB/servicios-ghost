@@ -101,6 +101,20 @@
     "pizza-familiar-mixta-6.webp": "0% 25.4% 0% 25.4%", // Donatello: pizza familiar mixta
   };
 
+  /* ---------------- Licor y nombres sueltos ---------------------------- */
+  // ¿Este producto lleva licor? Se mira la sección, el nombre y la descripción.
+  function llevaLicor(seccion, it) {
+    var texto = [seccion, it && it.n, it && it.d].join(" ").replace(/sin (licor|alcohol)/gi, "");
+    return /\b(licor|ron|tequila|aguardiente|vodka|whisky|cerveza)\b/i.test(texto);
+  }
+  // "Pequeño" o "Triple" no dicen nada fuera de su sección: se muestra "Dorilocos: Pequeño".
+  // Solo cambia lo que se lee; el pedido se registra con el nombre de la carta.
+  function nombreClaro(seccion, nombre) {
+    var suelto = /^(pequeñ[oa]|median[oa]|grande|triple|doble|cl[aá]sic[oa]|sencill[oa]|entrada|plato fuerte)(\s+x\d+)?(?=\s*(\(|\+|$))/i;
+    var sec = String(seccion || "").replace(/\s*\(.*?\)/g, "").trim();
+    return sec && suelto.test(nombre) ? sec + ": " + nombre : nombre;
+  }
+
   /* ---------------- Especiales de la semana (portada) ------------------ */
   // Los locales que rotan en la portada: máximo 4. Aquí solo va el texto; el precio,
   // la foto y si está agotado salen siempre de la carta. Si el plato se agota, se oculta
@@ -117,6 +131,8 @@
 
   global.GhostNegocios = Object.freeze({
     ESPECIALES_SEMANA: ESPECIALES_SEMANA,
+    llevaLicor: llevaLicor,
+    nombreClaro: nombreClaro,
     ENCUADRES: ENCUADRES,
     SABORES_DBARRIO: SABORES_DBARRIO,
     GOMITAS_DBARRIO: GOMITAS_DBARRIO,

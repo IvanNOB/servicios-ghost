@@ -30,6 +30,8 @@
   function renderPromos() {
     var cont = document.getElementById("promos");
     if (!cont) return;
+    // La campana solo aparece si hay algo que contar.
+    document.querySelectorAll(".sg-alertas").forEach(function (b) { b.hidden = !listaPromos().length; });
     if (enModoFiltro()) { cont.hidden = true; return; }
     var lista = listaPromos();
     if (!lista.length) { cont.innerHTML = ""; cont.hidden = true; return; }
@@ -69,6 +71,9 @@
         return r && it && !it.agotado ? { rest: r, item: it, veces: p.veces } : null;
       })
       .filter(Boolean);
+    // Es una vitrina de comida: si alcanzan los que tienen foto, solo salen esos.
+    var conFoto = lista.filter(function (x) { return x.item.foto; });
+    if (conFoto.length >= 2) lista = conFoto;
     lista = enPares(limitarPorLocal(lista, MAX_POPULARES_POR_LOCAL, function (x) { return x.rest.id; }).slice(0, 4));
     sec.hidden = lista.length < 2;
     cont.innerHTML = sec.hidden ? "" : lista.map(function (x) { return tarjetaPlato(x.rest, x.item); }).join("");

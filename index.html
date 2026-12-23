@@ -83,17 +83,17 @@
     }
   </script>
   <link rel="stylesheet" href="css/carga.min.css?v=a6c45146df">
-  <link rel="stylesheet" href="css/style.min.css?v=2e53989cab">
-  <link rel="stylesheet" href="css/barra-dbarrio.min.css?v=3504d0a7f2">
+  <link rel="stylesheet" href="css/style.min.css?v=3d3b190add">
+  <link rel="stylesheet" href="css/barra-dbarrio.min.css?v=1802ee00bb">
   <link rel="stylesheet" href="css/distribucion.min.css?v=34358c3fdd">
   <link rel="stylesheet" href="css/estados.min.css?v=f18455c83b">
-  <link rel="stylesheet" href="css/portada.min.css?v=e3fe142a53">
-  <link rel="stylesheet" href="css/dorado.min.css?v=657e9ca5c4">
-  <link rel="stylesheet" href="css/locales.min.css?v=2278c6fb33">
+  <link rel="stylesheet" href="css/portada.min.css?v=7abea9c847">
+  <link rel="stylesheet" href="css/dorado.min.css?v=2d9069c471">
+  <link rel="stylesheet" href="css/locales.min.css?v=becf0d1157">
   <link rel="stylesheet" href="css/platos.min.css?v=7a071c4c6f">
   <link rel="stylesheet" href="css/especiales.min.css?v=470419515d">
   <link rel="stylesheet" href="css/escritorio.min.css?v=8d9711b7d4" media="screen and (min-width: 1024px)">
-  <link rel="stylesheet" href="css/pedido.min.css?v=63e7ace504">
+  <link rel="stylesheet" href="css/pedido.min.css?v=f3fc24cdd9">
   <link rel="stylesheet" href="css/checkout-atemporal.min.css?v=dfa06a815d">
   <link rel="stylesheet" href="css/ghost-chat.css">
   <script defer src="js/ghost-chat-integracion.js"></script>
@@ -219,6 +219,7 @@
           <h2 class="bloque__title" id="tituloRestaurantes">Establecimientos</h2><button type="button" class="sg-enlace" data-destino="locales">Ver todos</button>
           <span class="locales__resumen" id="resumenAbiertos" hidden></span>
         </div>
+        <p class="domicilio-inicio" id="domicilioInicio" hidden></p>
         <div class="directorio__seleccion" id="filtrosResumen" hidden>
           <span id="filtroActual"></span>
           <button type="button" class="btn-link" id="btnQuitarFiltros" data-quitar-categoria>Quitar filtro</button>
@@ -229,10 +230,11 @@
         </section>
         <h2 id="tituloCoincidencias" hidden></h2>
         <div class="grid" id="gridRestaurantes" aria-live="polite"></div>
-        <p class="empty" id="sinResultados" hidden>
-          No encontramos locales. Prueba con otra palabra o
-          <button type="button" class="btn-link" data-limpiar-filtros>mira todos los locales</button>.
-        </p>
+        <div class="empty" id="sinResultados" hidden>
+          <p id="sinResultadosTexto"></p>
+          <div class="sin-resultados__ideas" id="sinResultadosIdeas"></div>
+          <button type="button" class="btn-link" data-limpiar-filtros>Ver todos los locales</button>
+        </div>
       </section>
 
       <!-- ======================== LO MÁS PEDIDO ======================== -->
@@ -384,8 +386,8 @@
   <script defer src="js/store.min.js?v=7c4cd603e0"></script>
   <script defer src="js/visitas.min.js?v=909d59daaf"></script>
   <script defer src="js/mantenimiento.min.js?v=f00687713b"></script>
-  <script defer src="js/negocios.min.js?v=e99c74b9bb"></script>
+  <script defer src="js/negocios.min.js?v=d55e10f978"></script>
   <script defer src="js/logos-livianos.js?v=c671501d9d"></script>
-  <script defer src="js/app.min.js?v=6a93e9b41e" onerror="document.documentElement.dataset.arranque='error'"></script>
+  <script defer src="js/app.min.js?v=49f80e19d4" onerror="document.documentElement.dataset.arranque='error'"></script>
 </body>
 </html>
