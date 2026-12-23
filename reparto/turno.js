@@ -64,7 +64,7 @@ function tick(){
 function order(j){
   const offering=j.etapa==='oferta';
   const labels={oferta:'Nueva oferta',aceptado:'Recogida',recogido:'Pedido recogido',ruta:'En camino'};
-  const pickup=j.paradas.map((s,i)=>`<div class="${i<j.recogidas?'done':''}">${i<j.recogidas?'✓ ':''}${esc(s.nombre)}</div>
+  const pickup=j.paradas.map((s,i)=>`<div class="${i<j.recogidas?'done':''}">${i<j.recogidas?'Recogido · ':''}${esc(s.nombre)}</div>
     ${!offering&&i===j.recogidas?route(s.punto,'Ir al local'):''}`).join('');
   let html=`<div class="row">${esc(j.codigo)}<span id="code"></span></div><h1>${labels[j.etapa]}</h1>
     <article><small>Recoger en</small>${pickup}`;
