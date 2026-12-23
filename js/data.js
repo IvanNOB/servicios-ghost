@@ -1729,8 +1729,8 @@ const RESTAURANTES = [
       {
         sec: "Mangonada y fresada",
         items: [
-          { id: "dc-mf-mangonada", n: "Mangonada", d: "Granizado de mango con chamoy, tajín y fruta picada.", p: 15000 },
-          { id: "dc-mf-fresada", n: "Fresada", d: "Granizado de fresa con chamoy, tajín y fruta picada.", p: 15000, agotado: true },
+          { id: "dc-mf-mangonada", foto: "assets/doble-capricho/mangonada.webp", n: "Mangonada", d: "Granizado de mango con chamoy, tajín, gomas y fruta picada.", p: 15000 },
+          { id: "dc-mf-fresada", n: "Fresada", d: "Granizado de fresa con chamoy, tajín, gomas y fruta picada.", p: 15000, agotado: true },
         ],
       },
       {
@@ -1745,7 +1745,7 @@ const RESTAURANTES = [
         items: [
           { id: "dc-ot-agua-mini", foto: "assets/doble-capricho/agua-mini.webp", n: "Botella mini de agua", d: "", p: 2000 },
           { id: "dc-ot-cocacola-15", n: "Coca-Cola 1.5 L", d: "", p: 9000 },
-          { id: "dc-ot-cocacola-vaso", n: "Vaso de Coca-Cola", d: "", p: 3000 },
+          { id: "dc-ot-cocacola-vaso", foto: "assets/doble-capricho/vaso-coca-cola.webp", n: "Vaso de Coca-Cola", d: "", p: 3000 },
           { id: "dc-ot-soda-botella", foto: "assets/doble-capricho/soda-botella.webp", n: "Soda botella", d: "", p: 4000 },
         ],
       },
