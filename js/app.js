@@ -1123,7 +1123,7 @@
         '<div class="dish__info">' +
           msgHTML(it) +
           '<div class="dish__name">' + esc(it.n) + etiqueta + "</div>" +
-          (it.d ? '<div class="dish__desc">' + esc(it.d) + "</div>" : "") +
+          (it.d && norm(it.d).replace(/\.$/, "").trim() !== norm(it.n).trim() ? '<div class="dish__desc">' + esc(it.d) + "</div>" : "") +
         "</div>" +
         '<div class="dish__pie">' +
           '<div class="dish__price' + (it.p > 0 ? "" : " dish__price--confirmar") + '">' + esc((it.p > 0 && tieneOpciones(it) ? "desde " : "") + precioTxt(it.p)) + "</div>" +
