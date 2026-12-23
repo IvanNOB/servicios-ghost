@@ -1007,22 +1007,6 @@ button.logo-flotante img { border-radius: 50%; }
 .paso-card__title { font-family: var(--font-title); font-weight: 800; font-size: 1.1rem; margin-bottom: 6px; }
 .paso-card__text { color: var(--text-2-claro); font-size: 0.92rem; }
 
-/* ----------------------------- Llamado final ------------------------ */
-.cta {
-  background: var(--primary);
-  color: var(--text-oscuro);
-  border-radius: 28px;
-  padding: 40px;
-  text-align: center;
-  margin-top: 30px;
-}
-.cta__title { font-family: var(--font-title); font-weight: 800; font-size: clamp(24px, 5vw, 36px); }
-.cta__text { margin: 8px 0 22px; font-weight: 500; }
-.cta .btn { margin: 4px; }
-/* Sobre el fondo dorado, el botón fantasma dorado quedaba invisible. */
-.cta .btn--ghost { color: var(--text-oscuro); border-color: color-mix(in srgb, var(--text-oscuro) 45%, transparent); }
-.cta .btn--ghost:hover { background: color-mix(in srgb, var(--text-oscuro) 10%, transparent); }
-
 /* ------------------------------- Pie -------------------------------- */
 .footer {
   background: var(--bg);
@@ -1057,7 +1041,6 @@ a:focus-visible, button:focus-visible, input:focus-visible, .chip:focus-visible 
 }
 @media (max-width: 520px) {
   .main { padding: 16px 16px 90px; }
-  .cta { padding: 28px 20px; }
 }
 
 /* ------------------- Confirmación de pedido enviado ----------------- */
@@ -1239,6 +1222,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, .chip:focus-visible 
 
 .footer__link { color: var(--primary); font-weight: 700; font-size: 0.88rem; text-decoration: none; }
 .footer__link:hover { text-decoration: underline; }
+.footer__boton { min-height: 44px; padding: 0; border: 0; background: none; font-family: inherit; cursor: pointer; }
 
 /* Aviso flotante */
 .toast-app {
@@ -1653,15 +1637,10 @@ a:focus-visible, button:focus-visible, input:focus-visible, .chip:focus-visible 
 .card__foto { width: 100%; height: 100%; object-fit: cover; display: block; }
 .card__horario { color: var(--text-2); font-size: .76rem; line-height: 1.3; }
 
-.recomendados__aviso {
-  color: var(--text-2);
-  font-size: .9rem;
-  margin: 0 0 10px;
-}
 .cart-bar { border-radius: 14px; }
 
 /* Al recargar: mientras llegan los datos de la nube no se muestra la copia vieja */
-.esperando-nube #gridRestaurantes, .esperando-nube #promos, .esperando-nube #recomendado,
+.esperando-nube #gridRestaurantes, .esperando-nube #promos,
 .esperando-nube #populares, .esperando-nube #almuerzos,
 .esperando-nube #resumenAbiertos, .esperando-nube #chips { visibility: hidden; }
 .esperando-nube #restaurantes { position: relative; min-height: 180px; }

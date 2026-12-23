@@ -223,11 +223,14 @@ test("la portada no repite platos, ni logos, ni lleva flechas o emojis de rellen
     await conAjustes(t);
     await t.pagina.clock.setFixedTime(new Date("2026-12-09T18:30:00-05:00"));
     await t.pagina.goto(t.url);
-    await t.pagina.locator("#gridRecomendados [data-ir-item]").first().waitFor();
+    await t.pagina.locator("#gridAlmuerzos [data-ir-item]").first().waitFor();
     const ids = (sel) => t.pagina.locator(sel).evaluateAll((x) => x.map((b) => b.dataset.irRest + "/" + b.dataset.irItem));
     const menu = await ids("#gridAlmuerzos [data-ir-item]");
     assert.equal(menu.length, 2);
-    assert.deepEqual((await ids("#gridRecomendados [data-ir-item]")).filter((x) => menu.includes(x)), []);
+    assert.equal(new Set(menu).size, 2);
+    assert.equal(await t.pagina.getByRole("heading", { name: /Recomendados|Tienes hambre/ }).count(), 0);
+    assert.ok(await t.pagina.locator("#headerWa").isVisible(), "la salida a WhatsApp sigue arriba");
+    assert.ok(await t.pagina.getByRole("button", { name: "Instalar la app" }).isVisible(), "instalar la app pasó al pie");
     for (const local of await t.pagina.locator("#gridRestaurantes .card").all()) {
       assert.equal(await local.locator(".card__cover").count(), 1);
     }
@@ -306,10 +309,10 @@ test("en la portada todos los platos usan la misma tarjeta y la misma foto", asy
     await conAjustes(t);
     await t.pagina.clock.setFixedTime(new Date("2026-12-09T18:30:00-05:00"));
     await t.pagina.goto(t.url);
-    await t.pagina.locator("#gridRecomendados .tarjeta-plato").first().waitFor();
+    await t.pagina.locator("#gridAlmuerzos .tarjeta-plato").first().waitFor();
     const fotos = await t.pagina.locator("#vistaInicio .tarjeta-plato__foto").evaluateAll((x) => x.filter((n) => n.offsetWidth)
       .map((n) => n.offsetWidth + "x" + n.offsetHeight));
-    assert.ok(fotos.length >= 4 && fotos.length % 2 === 0, "de a dos: " + fotos.length);
+    assert.ok(fotos.length >= 2 && fotos.length % 2 === 0, "de a dos: " + fotos.length);
     assert.equal(new Set(fotos).size, 1, [...new Set(fotos)].join(", "));
   } finally { await t.cerrar(); }
 });

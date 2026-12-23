@@ -1,7 +1,7 @@
   function pintarTodo() {
     renderVitrina();
     renderEstados();
-    // actualizarVista pinta promos, recomendado, populares, chips y restaurantes
+    // actualizarVista pinta promos, populares, chips y restaurantes
     // (o solo los resultados si el cliente está buscando o filtrando).
     renderMenuDia();
     actualizarVista();
@@ -101,7 +101,6 @@
         if (!vistaActual && /^#r=/.test(location.hash)) revisarHash();
         renderPromos();
         renderPopulares();
-        renderRecomendados();
         renderEspeciales();
         if (!elSheet.hidden && !_mostrandoConfirmacion) repintarHojaConservando();
         nubeLista("aj");

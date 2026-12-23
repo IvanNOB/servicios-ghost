@@ -141,11 +141,11 @@
     });
   }
 
-  // Enlaces de WhatsApp del hero y el llamado final (si existen).
+  // Enlaces de WhatsApp del hero y del encabezado (si existen).
   function conectarEnlacesWa() {
     var url = "https://wa.me/" + WHATSAPP + "?text=" +
       encodeURIComponent("Hola " + NOMBRE_NEGOCIO + ", quiero hacer un pedido.");
-    ["heroWa", "ctaWa", "headerWa"].forEach(function (id) {
+    ["heroWa", "headerWa"].forEach(function (id) {
       var el = document.getElementById(id);
       if (el) el.setAttribute("href", url);
     });

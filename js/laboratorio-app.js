@@ -829,7 +829,6 @@
     if (filtrando) document.querySelectorAll("[data-portada]").forEach(function (el) { el.hidden = true; });
     $("#almuerzos").hidden = filtrando;
     if (!filtrando) { renderPromos(); renderPopulares(); }
-    renderRecomendados();
     renderEspeciales();
     renderResultadosPlatos();
     renderGrid();
@@ -2569,8 +2568,7 @@
     saveCart();
     var resumen=t.closest(".checkout-pack-line").querySelector("[data-checkout-pack-resumen]");
     if(resumen)resumen.textContent=pack?pack.n.replace(/^Empaque: /,"")+" · "+money(pack.precio*cart[key]):"Sin empaque adicional";
-    var form=document.getElementById("pedidoForm"), totales=document.getElementById("resumenTotales");
-    if(form&&totales)totales.innerHTML=resumenTotalesHTML(leerFormulario(form));
+    document.getElementById("pedidoForm")?.dispatchEvent(new Event("actualizar-tarifa"));
     document.querySelectorAll("[data-pack-line-total]").forEach(function(el){if(el.dataset.packLineTotal===key)el.textContent=it.p>0?money((it.p+(pack?.precio||0))*cart[key]):"—";});
     refreshCart(true);
   });
@@ -2604,7 +2602,6 @@
           '<div class="cart-line">' +
             (item.foto ? '<img class="sg-mini-pedido" alt="" src="' + esc(fotoMiniatura(item.foto)) + '">' : '') +
               '<div class="cart-line__info"><div class="cart-line__name">' + esc(item.n) + "</div>" +
-              (item.d ? '<p class="cart-line__desc">' + esc(item.d) + '</p>' : '') +
               '<div class="cart-line__price">'  + esc(item.p > 0 ? money(item.p) + " c/u" : precioTxt(0)) + "</div>" +
             "</div>" +
             '<div class="cart-line__right"><button type="button" class="cart-line__quitar" data-quitar-linea="' + esc(kNota) + '" aria-label="Quitar ' + esc(item.n) + '">×</button>' +
@@ -2612,7 +2609,7 @@
               '<span class="cart-line__sub" data-pack-line-total="'+esc(kNota)+'">' + esc(item.p > 0 ? money((item.p+(g.items[i].empaque?.precio||0)) * qty) : "—") + "</span>" +
             "</div>" +
             '<div data-editor-origen class="cart-nota"><details class="personalizar cart-nota" data-editor-key="' + esc(kNota) + '"' + (abierto ? ' open' : '') + '>' +
-              '<summary><strong data-editor-producto hidden>' + esc(item.n) + ' · </strong><span data-editor-resumen>' + esc(resumen) + '</span> <b data-editor-accion>' + (!atemporal && resumen ? "Editar" : "Personalizar") + '</b></summary>' +
+              '<summary><strong data-editor-producto hidden>' + esc(item.n) + ' · </strong><span data-editor-resumen>' + esc(resumen) + '</span> <b data-editor-accion>' + (atemporal ? "Personalizar" : resumen ? "Editar" : maxDed ? "Agregar nota o mensaje" : "Agregar nota") + '</b></summary>' +
               (atemporal
                 ? '<label class="cart-nota__campo"><span>Indicación para tu pedido (opcional)</span><input class="field__input" data-nota="' +
                   esc(kNota) + '" maxlength="' + ATEMPORAL_TEXTO_MAX + '" value="' + esc(nota) + '" placeholder="Ej: Sin cebolla, extra queso, etc."></label>' +
@@ -2724,17 +2721,18 @@
           (atemporal ? '' : '<div class="cart-note cart-note--transferencia" id="datosTransferencia" hidden></div>') +
         "</div>" +
         (atemporal ? '' : '<div class="field" data-nota-entrega>' +
-          '<label class="field__label" for="fNotas">Notas del pedido (opcional)</label>' +
-          '<input class="field__input" id="fNotas" form="pedidoForm" name="notas" type="text" maxlength="200" placeholder="Ej: escribir a quien recibe para confirmar la dirección" value="' + esc(vNotas) + '" />' +
+          '<label class="field__label" for="fNotas">Indicaciones para la entrega (opcional)</label>' +
+          '<input class="field__input" id="fNotas" form="pedidoForm" name="notas" type="text" maxlength="200" placeholder="Ej: casa azul, llamar al llegar" value="' + esc(vNotas) + '" />' +
         "</div>") +
         (groups.length === 1 && groups[0].rest.tiempo ? '<p class="pedido-tiempo">' + iconoInicio("reloj") + '<span>Tiempo estimado <b>' + esc(groups[0].rest.tiempo) + '</b></span></p>' : '') +
         (atemporal ? '<div class="cart-note cart-note--transferencia" id="datosTransferencia" hidden></div>' : '') +
         '<div id="resumenTotales">' + resumenTotalesHTML(datosPrevios, atemporal) + "</div>" +
         quienRespondeHTML(groups) +
-        '<div class="pedido-enviar"><p class="pedido-enviar__total" data-total-enviar aria-hidden="true"></p>' +
+        '<div class="pedido-enviar"><p class="pedido-enviar__total" data-total-enviar></p>' +
           '<p class="copy-msg copy-msg--falta" id="faltaInfo" role="status" aria-live="polite" hidden></p>' +
           '<button type="submit" class="btn-whatsapp" id="btnWhatsapp" disabled>Enviar pedido por WhatsApp</button></div>' +
-        '<div class="actions">' +
+        // Salida de emergencia: solo aparece si el pedido no se pudo enviar.
+        '<div class="actions" data-copia-pedido hidden>' +
           '<button type="button" class="btn-copy" data-copy>Copiar el pedido</button>' +
           '<p class="copy-msg" id="copyMsg" role="status" aria-live="polite"></p>' +
         "</div>" +
@@ -2802,6 +2800,7 @@
         el.hidden = !regalo;
       });
     }
+    function ofrecerCopia() { form.querySelector("[data-copia-pedido]").hidden = false; }
     function actualizarTotales() {
       if (fOtro && fBarrio) {
         var esOtro = fBarrio.value === BARRIO_OTRO;
@@ -2813,9 +2812,12 @@
       pintarPrecioGPS(form, datos);
       var cont = $("#resumenTotales");
       if (cont) cont.innerHTML = resumenTotalesHTML(datos, atemporal);
-      // El total acompaña siempre al botón de enviar.
-      var total = Array.from(cont?.querySelectorAll(".cart-total") || []).pop();
+      // El total va una sola vez, junto al botón de enviar. Arriba queda el detalle.
+      var filas = Array.from(cont?.querySelectorAll(".cart-total") || []), total = filas.pop();
       form.querySelector("[data-total-enviar]").innerHTML = total ? total.innerHTML : "";
+      if (total) total.hidden = true;
+      var titulo = cont?.querySelector("h3");
+      if (titulo) titulo.hidden = !filas.length;
     }
     form.addEventListener("input", function (e) {
       var t = e.target;
@@ -2855,7 +2857,7 @@
     form.addEventListener("submit", async function (e) {
       e.preventDefault();
       if (btnWa.disabled || enviandoPedido) return;
-      if (!window.GhostMaintenance?.canOrder()) { toast("Tienda no disponible para pedidos reales."); return; }
+      if (!window.GhostMaintenance?.canOrder()) { ofrecerCopia(); toast("Tienda no disponible para pedidos reales."); return; }
       var datos=leerFormulario(form), grupos=groupedCart();
       if (datos.ubicacion && form._tarifaMostrada !== datos.domicilio) {
         actualizarTotales();
@@ -2884,6 +2886,7 @@
         enviandoPedido=false;form.removeAttribute("aria-busy");btnWa.textContent=etiqueta;validar();
         var mensaje = err?.rechazado === true ? (err.message || "Revisa los datos del pedido.") :
           "No pudimos confirmar el registro. Tu carrito sigue guardado. Pulsa Enviar otra vez sin cambiar los datos; se usará el mismo código.";
+        ofrecerCopia();
         toast(mensaje + (codigo ? " Código: " + codigo + "." : ""), 9000);
         return;
       }
@@ -3622,12 +3625,6 @@
         return Number(abiertoAhora(b)) - Number(abiertoAhora(a)) ||
           Number(!!fotoDeHoy(b, tipo)) - Number(!!fotoDeHoy(a, tipo));
       }).slice(0, tipo === "rapida" ? 2 : 4);
-  }
-  // Platos que el cliente acaba de ver arriba, para que "Recomendados" no los repita.
-  // Se calcula una sola vez por pintada: hacerlo plato por plato congela el celular.
-  function platosDelMenu() {
-    var tipo = franjaActual();
-    return localesDelMenu(tipo).map(function (r) { return platoDestacado(r, tipo); });
   }
   function renderMenuDia() {
     var tipo = franjaActual();
@@ -4558,11 +4555,11 @@
     });
   }
 
-  // Enlaces de WhatsApp del hero y el llamado final (si existen).
+  // Enlaces de WhatsApp del hero y del encabezado (si existen).
   function conectarEnlacesWa() {
     var url = "https://wa.me/" + WHATSAPP + "?text=" +
       encodeURIComponent("Hola " + NOMBRE_NEGOCIO + ", quiero hacer un pedido.");
-    ["heroWa", "ctaWa", "headerWa"].forEach(function (id) {
+    ["heroWa", "headerWa"].forEach(function (id) {
       var el = document.getElementById(id);
       if (el) el.setAttribute("href", url);
     });
@@ -4614,56 +4611,6 @@
     if (lista.length < 2) return lista;
     var dia = Math.floor(Date.parse(hoyISO() + "T00:00:00Z") / 86400000) % lista.length;
     return lista.slice(dia).concat(lista.slice(0, dia));
-  }
-
-  // Respeta el orden de popularidad del panel y alterna locales en cada pasada.
-  function seleccionarRecomendados(locales, populares) {
-    var yaVistos = platosDelMenu();
-    var grupos = locales.map(function (r) {
-      var disponibles = productosDisponibles(r).filter(function (it) { return it.p > 0 && !yaVistos.includes(it); });
-      var pedidos = populares.filter(function (p) { return p.rest === r.id; })
-        .map(function (p) { return p.item; });
-      var items = disponibles.map(function (it, i) {
-        var ranking = pedidos.indexOf(it.id);
-        return { it: it, i: i, ranking: ranking === -1 ? Infinity : ranking };
-      }).sort(function (a, b) {
-        return a.ranking - b.ranking || Number(!!b.it.foto) - Number(!!a.it.foto) || a.i - b.i;
-      }).map(function (x) { return { r: r, it: x.it }; });
-      return items;
-    }).filter(function (items) { return items.length; });
-    // Es una vitrina de fotos: si hay platos con foto real, solo se usan esos.
-    var conFoto = grupos.map(function (items) {
-      return items.filter(function (x) { return x.it.foto; });
-    }).filter(function (items) { return items.length; });
-    if (conFoto.length) grupos = conFoto;
-    grupos = rotarPorDia(grupos);
-
-    var lista = [];
-    for (var turno = 0; turno < (grupos.length === 1 ? 3 : 2) && lista.length < 6; turno++) {
-      grupos.forEach(function (items) {
-        if (items[turno] && lista.length < 6) lista.push(items[turno]);
-      });
-    }
-    return lista;
-  }
-
-  var _recomendadosHTML = "";
-  function renderRecomendados() {
-    var sec = document.getElementById("recomendado");
-    var grid = document.getElementById("gridRecomendados");
-    var aviso = document.getElementById("recomendadosAviso");
-    if (enModoFiltro()) { sec.hidden = true; return; }
-
-    var abiertos = DATA.filter(abiertoAhora);
-    var populares = Array.isArray(AJUSTES.populares) ? AJUSTES.populares : [];
-    var lista = enPares(seleccionarRecomendados(abiertos.length ? abiertos : DATA, populares)).slice(0, 4);
-    sec.hidden = !lista.length;
-    aviso.hidden = !!abiertos.length;
-    var html = lista.map(function (x) { return tarjetaPlato(x.r, x.it); }).join("");
-    if (_recomendadosHTML !== html) {
-      grid.innerHTML = html;
-      _recomendadosHTML = html;
-    }
   }
 
   var estadosVisibles = [];
@@ -4838,7 +4785,7 @@
   function pintarTodo() {
     renderVitrina();
     renderEstados();
-    // actualizarVista pinta promos, recomendado, populares, chips y restaurantes
+    // actualizarVista pinta promos, populares, chips y restaurantes
     // (o solo los resultados si el cliente está buscando o filtrando).
     renderMenuDia();
     actualizarVista();
@@ -4938,7 +4885,6 @@
         if (!vistaActual && /^#r=/.test(location.hash)) revisarHash();
         renderPromos();
         renderPopulares();
-        renderRecomendados();
         renderEspeciales();
         if (!elSheet.hidden && !_mostrandoConfirmacion) repintarHojaConservando();
         nubeLista("aj");

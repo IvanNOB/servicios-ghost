@@ -23,6 +23,7 @@ body:has(#vistaCarta:not([hidden])) .header .sg-perfil { width:34px;height:34px;
 body .header .header__cart,body:has(#vistaInicio:not([hidden])) .header .header__cart { margin-left:auto;background:transparent;color:var(--dorado);padding-inline:7px;border:0;box-shadow:none; }
 .header__cart .header__importe,.header__cart .header__cart-text { display:none!important; }
 .main { max-width:1060px;padding-bottom:145px; }
+.main:has(> #vistaInicio:not([hidden])) { padding-bottom:24px; }
 #vistaInicio .inicio:has(#repetirBox[hidden]) { display:none; }
 #vistaInicio .directorio__buscar { margin:0 0 9px; }
 #vistaInicio .directorio__filtro { display:none; }
@@ -153,7 +154,6 @@ body .header .header__cart,body:has(#vistaInicio:not([hidden])) .header .header_
 #sheet .cart-group__name { color:#e7ddc5;padding:0 0 4px;font-size:.78rem; }
 #sheet .cart-line { position:relative;margin:0 0 6px;min-height:70px;border:1px solid var(--dorado-borde);border-radius:13px;background:var(--dorado-panel); }
 .cart-line .sg-mini-pedido { float:left;width:clamp(47px,19vw,104px);aspect-ratio:1;height:auto;margin:0 10px 3px 0;border-radius:10px;object-fit:cover;background:var(--foto-fondo); }
-.cart-line__desc { margin:3px 0;font-size:.73rem;color:#e4e3e2;line-height:1.2; }
 .cart-line .cart-line__name { line-height:1.1;overflow-wrap:anywhere; }
 .cart-line__right { align-items:end;gap:4px; }
 .cart-line__quitar { min-height:24px;min-width:25px; }
@@ -312,15 +312,14 @@ body:has(#vistaCarta:not([hidden])) #cartBar:not([hidden]) { display:flex; }
 }
 
 /* Todos los recomendados comparten una misma cuadrícula, con o sin foto. */
-#vistaInicio #recomendado .producto-ilustrado__logo {width:100%;height:100%;padding:0;object-fit:cover}
 
 /* Jerarquía móvil: los apartados no son una cuadrícula repetida e interminable. */
 @media(max-width:739px) {
-  #vistaInicio :is(#populares,#almuerzos,#recomendado) {
+  #vistaInicio :is(#populares,#almuerzos) {
     margin-block:20px 18px;padding-top:12px;border-top:1px solid #514632;
   }
-  #vistaInicio :is(#almuerzos,#recomendado) .bloque__head {margin-bottom:9px}
-  #vistaInicio :is(#populares,#almuerzos,#recomendado) .bloque__title {font-size:1.2rem;display:flex;align-items:center;gap:7px}
+  #vistaInicio #almuerzos .bloque__head {margin-bottom:9px}
+  #vistaInicio :is(#populares,#almuerzos) .bloque__title {font-size:1.2rem;display:flex;align-items:center;gap:7px}
 }
 
 #vistaCarta .at-pack{grid-column:1/-1;min-width:0;border:1px solid #a98439;border-radius:14px;padding:12px;margin:8px 0;background:#12110f}
@@ -421,10 +420,10 @@ html:not([data-ghost-maintenance]) #ghostLoading,html[data-ghost-maintenance="ch
   --dorado-panel:linear-gradient(154deg,#242323,#141414 60%,#101010);
   --dorado-borde:#605d57;
 }
-.locales-subtitulo,.carta-ayuda {margin:2px 0 8px;color:#dedcd7;font-size:.85rem}
+.carta-ayuda {margin:2px 0 8px;color:#dedcd7;font-size:.85rem}
 #vistaInicio #restaurantes .bloque__head {margin-bottom:0}
 #vistaInicio #restaurantes {border:0}
-#vistaInicio :is(#populares,#almuerzos,#recomendado) {margin-block:10px;padding-top:5px}
+#vistaInicio :is(#populares,#almuerzos) {margin-block:10px;padding-top:5px}
 #vistaInicio #estadosLista button {flex:0 0 clamp(64px,18.5vw,76px);min-width:0}
 #vistaInicio #estadosLista .estado-medio {width:clamp(42px,11.6vw,57px);height:auto;aspect-ratio:1}
 #vistaInicio #estadosLista {gap:clamp(6px,1.8vw,13px)}
@@ -478,7 +477,6 @@ html:not([data-ghost-maintenance]) #ghostLoading,html[data-ghost-maintenance="ch
 #sheet .cart-line__sub {min-width:0}
 #sheet .cart-line [data-editor-origen] {grid-area:editor;margin:0}
 #sheet .cart-line__name {font-size:.95rem;overflow-wrap:normal;word-break:normal}
-#sheet .cart-line__desc {line-height:1.25}
 #sheet .confirm__hero .confirm__title {font-size:clamp(1.6rem,6vw,2.2rem);line-height:1.06}
 .confirm-resumen #resumenTotales {box-shadow:none;border:0;border-radius:0;padding:0;background:none}
 .confirm-resumen #resumenTotales h3 {display:none}
@@ -530,6 +528,8 @@ html:not([data-ghost-maintenance]) #ghostLoading,html[data-ghost-maintenance="ch
 #productoDetalle .checkout-pack-options img,#sheet .checkout-pack-options img,.checkout-pack-icon {width:clamp(24px,8vw,43px);height:auto;aspect-ratio:1}
 #productoDetalle .at-chantilly-grid label span {line-height:1.22}
 body:has(#sheet:not([hidden])) .toast-app--producto {display:none}
+/* El aviso sale encima de la barra "Tu pedido", sin taparla. */
+.toast-app--producto {bottom:calc(130px + env(safe-area-inset-bottom,0px))}
 
 /* Escritorio: la misma tienda, con distribución adaptable al espacio disponible.
    Las reglas de celular y las interacciones de compra permanecen intactas. */

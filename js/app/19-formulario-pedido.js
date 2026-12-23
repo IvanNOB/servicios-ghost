@@ -57,6 +57,7 @@
         el.hidden = !regalo;
       });
     }
+    function ofrecerCopia() { form.querySelector("[data-copia-pedido]").hidden = false; }
     function actualizarTotales() {
       if (fOtro && fBarrio) {
         var esOtro = fBarrio.value === BARRIO_OTRO;
@@ -68,9 +69,12 @@
       pintarPrecioGPS(form, datos);
       var cont = $("#resumenTotales");
       if (cont) cont.innerHTML = resumenTotalesHTML(datos, atemporal);
-      // El total acompaña siempre al botón de enviar.
-      var total = Array.from(cont?.querySelectorAll(".cart-total") || []).pop();
+      // El total va una sola vez, junto al botón de enviar. Arriba queda el detalle.
+      var filas = Array.from(cont?.querySelectorAll(".cart-total") || []), total = filas.pop();
       form.querySelector("[data-total-enviar]").innerHTML = total ? total.innerHTML : "";
+      if (total) total.hidden = true;
+      var titulo = cont?.querySelector("h3");
+      if (titulo) titulo.hidden = !filas.length;
     }
     form.addEventListener("input", function (e) {
       var t = e.target;
@@ -110,7 +114,7 @@
     form.addEventListener("submit", async function (e) {
       e.preventDefault();
       if (btnWa.disabled || enviandoPedido) return;
-      if (!window.GhostMaintenance?.canOrder()) { toast("Tienda no disponible para pedidos reales."); return; }
+      if (!window.GhostMaintenance?.canOrder()) { ofrecerCopia(); toast("Tienda no disponible para pedidos reales."); return; }
       var datos=leerFormulario(form), grupos=groupedCart();
       if (datos.ubicacion && form._tarifaMostrada !== datos.domicilio) {
         actualizarTotales();
@@ -139,6 +143,7 @@
         enviandoPedido=false;form.removeAttribute("aria-busy");btnWa.textContent=etiqueta;validar();
         var mensaje = err?.rechazado === true ? (err.message || "Revisa los datos del pedido.") :
           "No pudimos confirmar el registro. Tu carrito sigue guardado. Pulsa Enviar otra vez sin cambiar los datos; se usará el mismo código.";
+        ofrecerCopia();
         toast(mensaje + (codigo ? " Código: " + codigo + "." : ""), 9000);
         return;
       }

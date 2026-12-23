@@ -43,14 +43,14 @@ test("la ubicación actualiza el costo y habilita el envío sin escribir otro da
     await p.locator(".ubi__precio").filter({hasText:"Centro"}).waitFor();
     assert.ok(await enviar.isEnabled());
     assert.match(await p.locator(".ubi__precio").innerText(),/3\.000/);
-    assert.match(await p.locator("#resumenTotales").innerText(),/20\.000/);
+    assert.match(await p.locator("[data-total-enviar]").innerText(),/20\.000/);
     assert.equal(await p.locator("#fBarrio").inputValue(),"");
     await p.clock.setFixedTime(new Date("2026-12-09T22:30:00-05:00"));
     await p.context().setGeolocation({latitude:1.336157,longitude:-74.845780,accuracy:8});
     await p.locator("[data-ubi-pedir]").click();
     await p.locator(".ubi__precio").filter({hasText:"Camilo Torres"}).waitFor();
     assert.match(await p.locator(".ubi__precio").innerText(),/4\.000/);
-    assert.match(await p.locator("#resumenTotales").innerText(),/21\.000/);
+    assert.match(await p.locator("[data-total-enviar]").innerText(),/21\.000/);
     await p.locator("[data-ubi-quitar]").click();
     assert.ok(await enviar.isDisabled());
     assert.equal(await p.locator(".ubi__precio").count(),0);

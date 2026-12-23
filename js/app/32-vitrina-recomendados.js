@@ -46,56 +46,6 @@
     return lista.slice(dia).concat(lista.slice(0, dia));
   }
 
-  // Respeta el orden de popularidad del panel y alterna locales en cada pasada.
-  function seleccionarRecomendados(locales, populares) {
-    var yaVistos = platosDelMenu();
-    var grupos = locales.map(function (r) {
-      var disponibles = productosDisponibles(r).filter(function (it) { return it.p > 0 && !yaVistos.includes(it); });
-      var pedidos = populares.filter(function (p) { return p.rest === r.id; })
-        .map(function (p) { return p.item; });
-      var items = disponibles.map(function (it, i) {
-        var ranking = pedidos.indexOf(it.id);
-        return { it: it, i: i, ranking: ranking === -1 ? Infinity : ranking };
-      }).sort(function (a, b) {
-        return a.ranking - b.ranking || Number(!!b.it.foto) - Number(!!a.it.foto) || a.i - b.i;
-      }).map(function (x) { return { r: r, it: x.it }; });
-      return items;
-    }).filter(function (items) { return items.length; });
-    // Es una vitrina de fotos: si hay platos con foto real, solo se usan esos.
-    var conFoto = grupos.map(function (items) {
-      return items.filter(function (x) { return x.it.foto; });
-    }).filter(function (items) { return items.length; });
-    if (conFoto.length) grupos = conFoto;
-    grupos = rotarPorDia(grupos);
-
-    var lista = [];
-    for (var turno = 0; turno < (grupos.length === 1 ? 3 : 2) && lista.length < 6; turno++) {
-      grupos.forEach(function (items) {
-        if (items[turno] && lista.length < 6) lista.push(items[turno]);
-      });
-    }
-    return lista;
-  }
-
-  var _recomendadosHTML = "";
-  function renderRecomendados() {
-    var sec = document.getElementById("recomendado");
-    var grid = document.getElementById("gridRecomendados");
-    var aviso = document.getElementById("recomendadosAviso");
-    if (enModoFiltro()) { sec.hidden = true; return; }
-
-    var abiertos = DATA.filter(abiertoAhora);
-    var populares = Array.isArray(AJUSTES.populares) ? AJUSTES.populares : [];
-    var lista = enPares(seleccionarRecomendados(abiertos.length ? abiertos : DATA, populares)).slice(0, 4);
-    sec.hidden = !lista.length;
-    aviso.hidden = !!abiertos.length;
-    var html = lista.map(function (x) { return tarjetaPlato(x.r, x.it); }).join("");
-    if (_recomendadosHTML !== html) {
-      grid.innerHTML = html;
-      _recomendadosHTML = html;
-    }
-  }
-
   var estadosVisibles = [];
   var estadoSeleccionado = 0, ghStoryTimer = null, ghStoryFocus = null, ghStoryPaused = false, ghStoryRemaining = 0, ghStoryStarted = 0;
   var visorEstado = $("#estadoVisor");

@@ -46,7 +46,7 @@ Agrega una prueba en `tests/` para cada comportamiento nuevo.
   Nunca la foto a un lado del texto. En la portada, todo plato se pinta con `tarjetaPlato`.
   Si una foto sale corrida, se encuadra en `ENCUADRES` de `js/negocios.js`.
 - Portada: Ivan prefiere el orden de antes (Estados, Especial de Atemporal, Categorías, Establecimientos en tarjetas de a dos, Lo más pedido,
-  menú del día, Recomendados). No la reordenes sin que él lo pida.
+  menú del día). No la reordenes sin que él lo pida.
   Los círculos de los locales van arriba, sin el título "Estados" (así lo pidió Ivan). El especial rota entre
   los locales de `ESPECIALES_SEMANA` (`js/negocios.js`) y solo muestra los que estén en la Vitrina.
 - "Tu pedido" es una sola pantalla (`renderSheet`, estilos en `css/pedido.css`): no la dividas en pasos. El total, lo que falta

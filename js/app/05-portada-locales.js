@@ -5,7 +5,6 @@
     if (filtrando) document.querySelectorAll("[data-portada]").forEach(function (el) { el.hidden = true; });
     $("#almuerzos").hidden = filtrando;
     if (!filtrando) { renderPromos(); renderPopulares(); }
-    renderRecomendados();
     renderEspeciales();
     renderResultadosPlatos();
     renderGrid();

@@ -63,11 +63,6 @@
   line-height: 1.15;
 }
 
-#sheet[data-atemporal] .cart-line__desc {
-  font-size: .79rem;
-  color: #dedbd7;
-}
-
 #sheet[data-atemporal] .cart-line__price,
 #sheet[data-atemporal] .cart-line__sub {
   color: var(--at-oro);

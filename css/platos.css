@@ -104,4 +104,6 @@
   content:"";width:8px;height:8px;flex:none;border:solid var(--dorado);border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg);
 }
 .plegable[open] > summary {margin-bottom:10px}
+/* Renglones parejos: evita que "am" quede solo abajo. */
+.tarjeta-plato__pie .tarjeta-plato__local {text-wrap:balance}
 .plegable[open] > summary::after {transform:translateY(2px) rotate(225deg)}

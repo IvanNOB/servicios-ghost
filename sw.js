@@ -6,23 +6,23 @@
    para que la app abra igual y se pueda mirar la carta.
    No toca nada de otros dominios (Supabase, WhatsApp, fuentes).
    ===================================================================== */
-var CACHE = "ghost-3ce4176f0d";
+var CACHE = "ghost-f558edb70f";
 var BASICOS = [
   "./",
   "index.html",
   "css/carga.min.css?v=a6c45146df",
   "css/fuentes.min.css?v=252e691cb1",
   "assets/fuentes/dmsans-latin.woff2",
-  "css/style.min.css?v=bb045362f1",
+  "css/style.min.css?v=2e53989cab",
   "css/barra-dbarrio.min.css?v=3504d0a7f2",
-  "css/distribucion.min.css?v=5b196b2566",
+  "css/distribucion.min.css?v=34358c3fdd",
   "css/estados.min.css?v=f18455c83b",
-  "css/portada.min.css?v=980dfdd932",
-  "css/dorado.min.css?v=7bb48e48d8",
-  "css/locales.min.css?v=cf62e1efc5",
-  "css/platos.min.css?v=dee5b2531e",
+  "css/portada.min.css?v=e3fe142a53",
+  "css/dorado.min.css?v=657e9ca5c4",
+  "css/locales.min.css?v=2278c6fb33",
+  "css/platos.min.css?v=7a071c4c6f",
   "css/especiales.min.css?v=470419515d",
-  "css/checkout-atemporal.min.css?v=dd41c1db56",
+  "css/checkout-atemporal.min.css?v=dfa06a815d",
   "assets/inicio/ghost.webp",
   "assets/inicio/confirmacion-ghost.webp",
   "assets/inicio/entrega-domicilio.webp",
@@ -38,7 +38,7 @@ var BASICOS = [
   "js/mantenimiento.min.js?v=f00687713b",
   "js/negocios.min.js?v=e99c74b9bb",
   "js/logos-livianos.js?v=c671501d9d",
-  "js/app.min.js?v=5afddf896b",
+  "js/app.min.js?v=6a93e9b41e",
   "js/barra-dbarrio.js?v=077469de3d",
   "js/hielo-dbarrio.js?v=756e557e2b",
   "assets/icon-192.png",

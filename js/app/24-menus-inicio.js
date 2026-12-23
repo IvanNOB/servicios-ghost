@@ -115,12 +115,6 @@
           Number(!!fotoDeHoy(b, tipo)) - Number(!!fotoDeHoy(a, tipo));
       }).slice(0, tipo === "rapida" ? 2 : 4);
   }
-  // Platos que el cliente acaba de ver arriba, para que "Recomendados" no los repita.
-  // Se calcula una sola vez por pintada: hacerlo plato por plato congela el celular.
-  function platosDelMenu() {
-    var tipo = franjaActual();
-    return localesDelMenu(tipo).map(function (r) { return platoDestacado(r, tipo); });
-  }
   function renderMenuDia() {
     var tipo = franjaActual();
     var meta = franjas[tipo];

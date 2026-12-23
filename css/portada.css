@@ -30,7 +30,6 @@ body:has(#vistaCarta:not([hidden])) .sg-menu,html[data-arranque="carta"] .sg-men
 #vistaInicio .directorio__filtro {border-radius:50%;width:46px;height:46px;padding:0;font-size:0;gap:0}
 #vistaInicio .bloque__head {align-items:center;justify-content:space-between;gap:10px}
 #vistaInicio .bloque__title {display:flex;align-items:center;gap:.45em;letter-spacing:-.045em;font-size:clamp(1.35rem,3.4vw,2rem)}
-#tituloRecomendados .sg-icon {fill:var(--sg-oro)}
 .sg-tabs {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(4px,1.2vw,12px)}
 .sg-tabs button {display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;line-height:1.12;border:1px solid #504b3e;border-radius:14px;background:linear-gradient(150deg,#1b1915,#0c0c0c);min-height:68px;padding:7px 3px;font-weight:700;font-size:clamp(.78rem,2vw,.98rem)}
 .sg-tabs .sg-icon {width:25px;height:25px}
@@ -64,7 +63,7 @@ body:has(#vistaCarta:not([hidden])) .sg-menu,html[data-arranque="carta"] .sg-men
 .sg-fila small {color:#e0d4bb;font-weight:600;line-height:1.25}
 .sg-precio {display:inline-block;padding:3px 9px;background:var(--sg-oro);border-radius:8px;color:#231800;font-weight:800;font-variant-numeric:tabular-nums}
 .sg-sin-menu {grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:12px;background:#151411;border:1px solid #39352a;border-radius:14px;padding:10px 16px;color:#e2dccf}
-#vistaInicio #recomendado,#vistaInicio #restaurantes {border-top:0}
+#vistaInicio #restaurantes {border-top:0}
 #vistaInicio #tituloRestaurantes {font-size:clamp(1.35rem,3.4vw,2rem)}
 #vistaInicio.inicio--filtrado :is(.sg-ciudad,.sg-tabs) {display:none}
 #fabBtn,.fab__pista {display:none!important}
@@ -182,7 +181,7 @@ body:has(#explorador[open]) {overflow:hidden}
 
 .sg-tab-actual {display:inline-grid;place-items:center;padding:9px 13px;border-radius:12px;color:#211600;background:var(--sg-oro);font-weight:700}
 #cartaNav {scroll-margin-top:calc(var(--alto-header,64px) + 8px)}
-.esperando-nube #vistaInicio :is(#almuerzos,#recomendado,#populares,#promos) {display:none}
+.esperando-nube #vistaInicio :is(#almuerzos,#populares,#promos) {display:none}
 
 .sg-negocio {display:grid;gap:8px;margin:18px 0 0}
 .sg-negocio p {margin:0}

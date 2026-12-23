@@ -50,16 +50,16 @@
 
   
   <link rel="stylesheet" href="css/carga.css?v=15281491e2">
-  <link rel="stylesheet" href="css/style.css?v=314bb8e53d">
+  <link rel="stylesheet" href="css/style.css?v=8b3f0f6a1b">
   <link rel="stylesheet" href="css/barra-dbarrio.css?v=b2f9ae1db5">
-  <link rel="stylesheet" href="css/distribucion.css?v=7513f48307">
+  <link rel="stylesheet" href="css/distribucion.css?v=7dd9c26218">
   <link rel="stylesheet" href="css/estados.css?v=c906fc7030">
-  <link rel="stylesheet" href="css/portada.css?v=4461f7effc">
-  <link rel="stylesheet" href="css/dorado.css?v=38aed17b16">
-  <link rel="stylesheet" href="css/locales.css?v=2f2377a588">
-  <link rel="stylesheet" href="css/platos.css?v=92dad7717f">
+  <link rel="stylesheet" href="css/portada.css?v=10e617e25d">
+  <link rel="stylesheet" href="css/dorado.css?v=f7c7edfaa4">
+  <link rel="stylesheet" href="css/locales.css?v=29ab189c5c">
+  <link rel="stylesheet" href="css/platos.css?v=19697d2a1a">
   <link rel="stylesheet" href="css/escritorio.css?v=d76329941b" media="screen and (min-width: 1024px)">
-  <link rel="stylesheet" href="css/checkout-atemporal.css?v=b21d92f127">
+  <link rel="stylesheet" href="css/checkout-atemporal.css?v=52a4e02d9b">
 <link rel="stylesheet" href="css/laboratorio-vista.css?v=c75ea056ab">
 </head>
 <body>
@@ -175,7 +175,7 @@
       <section id="especialAtemporal" aria-label="Especiales de la semana" hidden data-portada></section>
 
       <section id="categoriasInicio" aria-labelledby="tituloCategorias">
-        <div class="sg-seccion"><div><h2 id="tituloCategorias">Categorías</h2><p>Explora por tipo de comida</p></div></div>
+        <div class="sg-seccion"><div><h2 id="tituloCategorias">Categorías</h2></div></div>
         <nav class="chips" id="chips" aria-label="Filtrar por categoría"></nav>
       </section>
       <section id="restaurantes" class="bloque bloque--compacto" aria-labelledby="tituloRestaurantes">
@@ -183,7 +183,6 @@
           <h2 class="bloque__title" id="tituloRestaurantes">Establecimientos</h2><button type="button" class="sg-enlace" data-destino="locales">Ver todos</button>
           <span class="locales__resumen" id="resumenAbiertos" hidden></span>
         </div>
-        <p class="locales-subtitulo">Restaurantes disponibles en Servicios Ghost</p>
         <div class="directorio__seleccion" id="filtrosResumen" hidden>
           <span id="filtroActual"></span>
           <button type="button" class="btn-link" id="btnQuitarFiltros" data-quitar-categoria>Quitar filtro</button>
@@ -211,14 +210,6 @@
         <div class="bloque__head"><h2 id="tituloDia" class="bloque__title"></h2><button class="sg-enlace" data-destino="todosDia">Ver todos</button></div>
         <div id="gridAlmuerzos" class="platos-grid" aria-live="polite"></div>
       </section>
-      <section id="recomendado" class="bloque bloque--compacto" aria-labelledby="tituloRecomendados" hidden data-portada>
-        <div class="bloque__head">
-          <h2 class="bloque__title" id="tituloRecomendados">Recomendados</h2>
-        </div>
-        <p class="recomendados__aviso" id="recomendadosAviso" hidden>Por ahora los locales están cerrados. Puedes mirar sus cartas y consultar cuándo abren.</p>
-        <div class="platos-grid" id="gridRecomendados"></div>
-      </section>
-
       <div class="promos" id="promos" aria-label="Promociones" data-portada></div>
 
       <!-- ===================== CÓMO FUNCIONA ===================== -->
@@ -248,14 +239,6 @@
           </article>
         </div>
       </details>
-
-      <!-- ===================== LLAMADO FINAL ===================== -->
-      <section class="cta">
-        <h2 class="cta__title">¿Tienes hambre?</h2>
-        <p class="cta__text">Escríbenos y te llevamos tu pedido.</p>
-        <a class="btn btn--dark" id="ctaWa" href="#" target="_blank" rel="noopener">Pedir por WhatsApp</a>
-        <button type="button" class="btn btn--ghost" id="btnInstalar" hidden>Instalar la app</button>
-      </section>
     </section>
 
     <!-- Vista: carta de un restaurante -->
@@ -349,6 +332,7 @@
         <a class="footer__link" href="#" data-track-open="">Seguir mi pedido</a>
         <a class="footer__link" href="restaurantes/">Restaurantes</a>
         <a class="footer__link" href="negocios/">Para negocios</a>
+        <button type="button" class="footer__link footer__boton" id="btnInstalar" hidden>Instalar la app</button>
       </nav>
     </div>
   </footer>
@@ -360,6 +344,6 @@
 <script defer src="js/laboratorio-vista.js?v=d9ae1df67a"></script>
 <script defer src="js/negocios.js?v=9d4e6f88af"></script>
 <script defer src="js/logos-livianos.js?v=c671501d9d"></script>
-<script defer src="js/laboratorio-app.js?v=b91c29b177"></script>
+<script defer src="js/laboratorio-app.js?v=a7181fbfeb"></script>
 </body>
 </html>
