@@ -11,6 +11,7 @@ article,#controls,#notice{padding:17px;border-radius:18px;border:1px solid #3336
 #controls p,footer{font-size:.9rem}footer{color:#abb0bb;text-align:center;margin:20px 0 env(safe-area-inset-bottom)}
 button,a{width:100%;display:flex;justify-content:center;align-items:center;min-height:50px;padding:10px;border:0;border-radius:13px;margin:12px 0;font:inherit;font-weight:750;cursor:pointer;color:#1c150b;background:linear-gradient(120deg,#ffde86,#f5b637);text-align:center;text-decoration:none}
 button:disabled{opacity:.56;cursor:wait}
+#enlace{width:100%;min-height:50px;box-sizing:border-box;padding:0 14px;border-radius:13px;border:1px solid #39404b;background:#15181d;color:#f5f6f8;font:inherit;margin:8px 0 0}
 .secondary,a{background:#242831;border:1px solid #39404b;color:#f5f6f8;font-size:.95rem}
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:9px}.pair button{margin:0}
 .row{display:flex;justify-content:space-between;gap:9px;color:#94efd0;font-weight:700}
