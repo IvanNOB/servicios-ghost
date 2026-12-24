@@ -29,8 +29,8 @@ test('Aviso privado, sonido del sistema, duplicados, caducidad y apertura de la 
 });
 
 test('Reparto a 360 px, permiso voluntario, alta, reapertura y fin de turno con API simulada',async t=>{
- const server=await iniciarServidor();t.after(()=>server.cerrar());
- const browser=await chromium.launch();t.after(()=>browser.close());
+ const server=await iniciarServidor(),browser=await chromium.launch();
+ t.after(async()=>{await browser.close();await server.cerrar()});
  const context=await browser.newContext({viewport:{width:360,height:760},permissions:['geolocation'],geolocation:{latitude:1.3355,longitude:-74.8445,accuracy:20}});
  let device='',consent=false,subscribed=false;
  const state={nombre:'Moto local',turno:false,avisos:false,pedido:null,ahora:new Date().toISOString(),vence:new Date(Date.now()+600000).toISOString()};
@@ -89,8 +89,8 @@ test('Reparto a 360 px, permiso voluntario, alta, reapertura y fin de turno con 
 });
 
 test('Sin permiso de ubicación no se entra en turno',async t=>{
- const server=await iniciarServidor();t.after(()=>server.cerrar());
- const browser=await chromium.launch();t.after(()=>browser.close());
+ const server=await iniciarServidor(),browser=await chromium.launch();
+ t.after(async()=>{await browser.close();await server.cerrar()});
  const context=await browser.newContext({viewport:{width:360,height:760}});
  const state={nombre:'Moto local',turno:false,avisos:false,pedido:null,ahora:new Date().toISOString(),vence:new Date(Date.now()+600000).toISOString()};
  const observed=[];

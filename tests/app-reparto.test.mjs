@@ -27,8 +27,8 @@ function capacitorFalso(fallaPermiso) {
 }
 
 async function abrir(t, fallaPermiso = false) {
-  const server = await iniciarServidor(); t.after(() => server.cerrar());
-  const browser = await chromium.launch(); t.after(() => browser.close());
+  const server = await iniciarServidor(), browser = await chromium.launch();
+  t.after(async () => { await browser.close(); await server.cerrar(); });
   const context = await browser.newContext({ viewport: { width: 360, height: 760 } });
   const state = { nombre: "Moto local", turno: false, avisos: false, pedido: null, ahora: new Date().toISOString(), vence: new Date(Date.now() + 6e5).toISOString() };
   const ops = [];
@@ -85,8 +85,8 @@ test("La app Android abre la página de reparto con permisos de segundo plano", 
 });
 
 test("En la app el repartidor pega el enlace de invitación", async (t) => {
-  const server = await iniciarServidor(); t.after(() => server.cerrar());
-  const browser = await chromium.launch(); t.after(() => browser.close());
+  const server = await iniciarServidor(), browser = await chromium.launch();
+  t.after(async () => { await browser.close(); await server.cerrar(); });
   const context = await browser.newContext({ viewport: { width: 360, height: 760 } });
   await context.addInitScript(capacitorFalso, false);
   const ops = [];
