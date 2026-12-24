@@ -1310,6 +1310,11 @@ a:focus-visible, button:focus-visible, input:focus-visible, .chip:focus-visible 
   border: 1px solid color-mix(in srgb, var(--primary) 50%, transparent);
   border-radius: 14px; padding: 12px 16px; margin: 0 0 18px; font-size: 1rem;
 }
+/* Nota fija del negocio en su carta (js/negocios.js, NOTAS_CARTA) */
+.nota-carta {
+  border: 1px solid var(--border-fuerte); border-radius: 14px;
+  padding: 12px 16px; margin: 0 0 18px; font-size: .95rem; font-weight: 600;
+}
 
 /* =====================================================================
    Inicio rápido: encabezado compacto, buscador fijo, categorías y lista

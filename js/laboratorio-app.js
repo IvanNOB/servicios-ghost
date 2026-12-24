@@ -1048,6 +1048,7 @@
         "</div>" +
       "</div>" +
       (promoVigente(r) ? '<div class="promo-carta"><strong>' + esc(r.promo.texto) + "</strong>" + (r.promo.hasta ? ' <span class="muted">· hasta el ' + esc(r.promo.hasta.slice(8, 10) + "/" + r.promo.hasta.slice(5, 7)) + "</span>" : "") + "</div>" : "") +
+      (window.GhostNegocios.NOTAS_CARTA[r.id] ? '<p class="nota-carta">' + esc(window.GhostNegocios.NOTAS_CARTA[r.id]) + "</p>" : "") +
       (r.id === "granizados-dbarrio" ? '<figure class="gd-anuncio"><button type="button" data-foto-ver="assets/granizados-dbarrio/afiche-960.webp" data-foto-titulo="Afiche de Granizados D’Barrio" aria-label="Ver el afiche completo de Granizados D’Barrio"><img src="assets/granizados-dbarrio/afiche-960.webp" srcset="assets/granizados-dbarrio/afiche-900.webp 900w, assets/granizados-dbarrio/afiche-960.webp 960w" sizes="(max-width: 1240px) 100vw, 960px" width="960" height="1051" alt="Granizados D’Barrio" loading="eager" decoding="async"></button></figure>' : "") +
       (r.id === "granizados-dbarrio" ? "" : especialAtemporalCarta(r)) +
       (r.id === "granizados-dbarrio" ? "" : almuerzoBloque) + (secciones ? filtrosCarta : "") +
