@@ -129,7 +129,15 @@
     { rest: "lucarnes", item: "lu-papa-loca", titulo: "Papa Loca", texto: "Carne, pollo, chorizo, tocineta y guacamole" },
   ];
 
+  /* ---------------- Notas fijas en la carta de un negocio -------------- */
+  // Se muestran arriba de la carta, debajo del encabezado del negocio.
+  const NOTAS_CARTA = {
+    "doble-capricho": "Para llevar, cada producto sube $1.000.",
+    "que-chingon": "Para llevar, cada producto sube $1.000.",
+  };
+
   global.GhostNegocios = Object.freeze({
+    NOTAS_CARTA: NOTAS_CARTA,
     ESPECIALES_SEMANA: ESPECIALES_SEMANA,
     llevaLicor: llevaLicor,
     nombreClaro: nombreClaro,

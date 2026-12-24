@@ -68,3 +68,8 @@ test("Empaques: se quitan de la carta de Atemporal y de los negocios que los ocu
   const normal = conEmpaques("otro");
   assert.equal(N.cartaCliente(normal), normal, "con empaques activos no se toca");
 });
+
+test("Doble Capricho y Bien Chingón muestran la nota de para llevar", () => {
+  for (const id of ["doble-capricho", "que-chingon"]) assert.equal(N.NOTAS_CARTA[id], "Para llevar, cada producto sube $1.000.");
+  assert.equal(N.NOTAS_CARTA["chino-el-fenix"], undefined);
+});
