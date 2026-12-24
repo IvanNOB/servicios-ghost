@@ -4,14 +4,17 @@
 if(window.top!==window.self){document.body.replaceChildren();return}
 const el=id=>document.getElementById(id);
 const sessionKey='sg.turno.v1';
-const invite=new URLSearchParams(location.hash.slice(1)).get('alta');
+// En la app Android el acceso se guarda en el celular para que no se pierda si Android cierra la app.
+const nativo=!!window.RepartoNativo?.activo;
+const guardado=()=>nativo?localStorage:sessionStorage;
+let invite=new URLSearchParams(location.hash.slice(1)).get('alta');
 if(location.hash)history.replaceState(null,'',location.pathname);
 const valid=v=>typeof v==='string'&&/^[a-f0-9]{64}$/.test(v);
 const esc=v=>String(v??'').replace(/[<>&"']/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&#39;'}[c]));
 const cash=v=>Number.isFinite(v)?'$'+v.toLocaleString('es-CO'):'Por confirmar';
 const btn=(k,title,secondary=false)=>`<button data-op="${k}" class="${secondary?'secondary':''}">${title}</button>`;
 const random=()=>Array.from(crypto.getRandomValues(new Uint8Array(32)),b=>b.toString(16).padStart(2,'0')).join('');
-const readKey=()=>{try{return sessionStorage.getItem(sessionKey)}catch{return null}};
+const readKey=()=>{try{return guardado().getItem(sessionKey)}catch{return null}};
 let key=readKey()||AvisosTurno.restore(),session=null,busy=false,epoch=0,timer=null,watch=null,lastFix=0,audio=null,lastAlert='',clock=0;
 let linking=valid(invite),gpsSerial=0,signature='',retry=false,gpsFallo=false,lock=null;
 // En turno la pantalla queda encendida para que la ubicación siga llegando a la central.
@@ -21,7 +24,8 @@ async function despierto(on){
     if(!on&&lock){const l=lock;lock=null;await l.release()}
   }catch{}
 }
-const permisoGps=()=>new Promise((ok,no)=>{
+// En la app Android el permiso lo pide el servicio de ubicación al empezar el turno.
+const permisoGps=()=>nativo?Promise.resolve():new Promise((ok,no)=>{
   if(!navigator.geolocation)return no(Error('Este celular no comparte ubicación.'));
   navigator.geolocation.getCurrentPosition(ok,()=>no(Error('Para entrar en turno activa la ubicación del celular y permite que la página la use.')),{enableHighAccuracy:true,timeout:20000,maximumAge:30000});
 });
@@ -33,7 +37,7 @@ function wipe(){
   AvisosTurno.clear(key,true);
   key=null;session=null;signature='';epoch++;
   stopGps(false);
-  try{sessionStorage.removeItem(sessionKey)}catch{}
+  try{guardado().removeItem(sessionKey)}catch{}
   el('view').replaceChildren();
   el('controls').hidden=true;
   el('connection').textContent='Reparto';
@@ -100,7 +104,8 @@ function paint(){
     return;
   }
   if(!session){
-    v.innerHTML='<h1>Mi reparto</h1><p>Abre el enlace privado que te entrega la central de Servicios Ghost. Cada invitación funciona una sola vez.</p>'+(valid(key)?btn('reintentar','Abrir bandeja'):'');
+    v.innerHTML='<h1>Mi reparto</h1><p>Abre el enlace privado que te entrega la central de Servicios Ghost. Cada invitación funciona una sola vez.</p>'+(valid(key)?btn('reintentar','Abrir bandeja'):'')+
+      (nativo?'<p>En la app: copia el enlace que te mandó la central y pégalo aquí.</p><input id="enlace" type="url" inputmode="url" autocomplete="off" aria-label="Enlace de invitación" placeholder="Pega el enlace de invitación">'+btn('pegar','Usar enlace'):'');
     return;
   }
   const j=session.pedido;
@@ -116,7 +121,10 @@ function paint(){
   v.innerHTML=`<p class="tag">${esc(session.nombre)} · Acceso hasta las ${esc(left)}</p>`+
     (!session.turno?'<h1>Mi turno</h1><p>Al entrar, activa los avisos si quieres recibir ofertas con la pantalla bloqueada. Tu ubicación se comparte con la central mientras estés en turno.</p>'+btn('entrar','Entrar en turno'):
       j?order(j):'<h1>Disponible</h1><p>Esperando la próxima oferta de la central.</p>');
-  if(j?.etapa==='oferta'&&lastAlert!==j.id){alerts.alert(j.id);lastAlert=j.id}
+  if(j?.etapa==='oferta'&&lastAlert!==j.id){
+    alerts.alert(j.id);lastAlert=j.id;
+    if(nativo&&document.hidden)RepartoNativo.avisar('Nueva oferta','Abre Ghost Reparto para aceptarla antes de que venza.');
+  }
   tick();
 }
 function failure(err){
@@ -129,7 +137,7 @@ function failure(err){
   say(err.denied||err.message&&/^(El |Sesión|Termina|La |Invitación|Acceso|Dispositivo|Abre |GPS |Para entrar|Este celular)/.test(err.message)?err.message:'No se confirmó la operación. Revisa tu conexión y actualiza la bandeja.');
 }
 async function refresh(){
-  if(busy||linking||!valid(key)||document.hidden)return;
+  if(busy||linking||!valid(key)||(document.hidden&&!nativo))return;
   const current=++epoch;
   try{
     const state=await rpc('bandeja');
@@ -141,7 +149,8 @@ async function refresh(){
 }
 function stopGps(notify=true){
   gpsSerial++;
-  if(watch!==null)navigator.geolocation.clearWatch(watch);
+  if(watch==='app')RepartoNativo.detener();
+  else if(watch!==null)navigator.geolocation.clearWatch(watch);
   watch=null;lastFix=0;
   el('gps').hidden=true;
   el('gpsText').textContent='Tu ubicación se comparte con la central solo mientras estás en turno.';
@@ -149,39 +158,64 @@ function stopGps(notify=true){
   if(notify&&valid(key))rpc('sin_gps').catch(()=>{});
 }
 // Mientras está en turno, la ubicación se comparte sin parar; no hay botón para detenerla.
+async function enviarPunto(seq,p){
+  if(seq!==gpsSerial||Date.now()-lastFix<10000)return;
+  lastFix=Date.now();
+  try{
+    await rpc('gps',p);
+    if(seq===gpsSerial)el('gpsText').textContent='Posición compartida con la central · ±'+Math.round(p.precision)+' m';
+  }catch{if(seq===gpsSerial)el('gpsText').textContent='No se confirmó la posición. Revisa cobertura y precisión.'}
+  // Con el celular bloqueado la bandeja se revisa junto con la ubicación, para avisar ofertas.
+  if(nativo&&document.hidden)refresh();
+}
+function sinUbicacion(texto){
+  gpsFallo=true;
+  el('gps').hidden=false;el('gps').textContent=nativo?'Abrir ajustes de ubicación':'Activar ubicación';
+  el('gpsText').textContent='La central no está recibiendo tu ubicación.';
+  say(texto);
+}
 function startGps(){
   if(watch!==null||!session?.turno)return;
-  if(!navigator.geolocation){gpsFallo=true;say('Este celular no comparte ubicación.');return}
+  if(!nativo&&!navigator.geolocation){gpsFallo=true;say('Este celular no comparte ubicación.');return}
   const seq=++gpsSerial;gpsFallo=false;
   el('gps').hidden=true;el('gpsText').textContent='Buscando señal…';
   despierto(true);
-  watch=navigator.geolocation.watchPosition(async pos=>{
-    if(seq!==gpsSerial||Date.now()-lastFix<10000)return;
-    lastFix=Date.now();
-    try{
-      await rpc('gps',{lat:pos.coords.latitude,lng:pos.coords.longitude,precision:pos.coords.accuracy});
-      if(seq===gpsSerial)el('gpsText').textContent='Posición compartida con la central · ±'+Math.round(pos.coords.accuracy)+' m';
-    }catch{if(seq===gpsSerial)el('gpsText').textContent='No se confirmó la posición. Revisa cobertura y precisión.'}
-  },err=>{
+  if(nativo){
+    watch='app';
+    RepartoNativo.iniciar(p=>enviarPunto(seq,p),motivo=>{
+      if(seq!==gpsSerial)return;
+      RepartoNativo.detener();watch=null;
+      sinUbicacion(motivo==='permiso'?'En Ajustes, pon la ubicación de Ghost Reparto en "Permitir todo el tiempo".':'Activa la ubicación del celular. La central necesita verte mientras estás en turno.');
+    }).catch(()=>{if(seq===gpsSerial){watch=null;sinUbicacion('No se pudo iniciar la ubicación. Abre los ajustes de la app.')}});
+    return;
+  }
+  watch=navigator.geolocation.watchPosition(pos=>enviarPunto(seq,{lat:pos.coords.latitude,lng:pos.coords.longitude,precision:pos.coords.accuracy}),err=>{
     if(seq!==gpsSerial||err.code===err.TIMEOUT)return;
-    navigator.geolocation.clearWatch(watch);watch=null;gpsFallo=true;
-    el('gps').hidden=false;el('gps').textContent='Activar ubicación';
-    el('gpsText').textContent='La central no está recibiendo tu ubicación.';
-    say('Activa la ubicación del celular. La central necesita verte mientras estás en turno.');
+    navigator.geolocation.clearWatch(watch);watch=null;
+    sinUbicacion('Activa la ubicación del celular. La central necesita verte mientras estás en turno.');
   },{enableHighAccuracy:true,maximumAge:8000,timeout:24000});
 }
-el('gps').onclick=startGps;
+el('gps').onclick=()=>{if(nativo&&gpsFallo){RepartoNativo.ajustes();gpsFallo=false;return}startGps()};
+if(nativo){
+  el('bateria').hidden=false;el('bateria').onclick=()=>RepartoNativo.ajustes();
+  el('gpsAyuda').textContent='La app sigue mandando tu ubicación aunque bloquees el celular. Si el celular cierra la app, toca Ajustes de batería y ubicación: pon la ubicación en "Permitir todo el tiempo" y la batería sin restricciones. No uses el celular mientras manejas.';
+}
 async function run(op){
   if(busy)return;
   const j=session?.pedido;
   if(op==='entrega'&&!confirm('¿Ya entregaste el pedido '+j.codigo+' a quien lo recibe?'))return;
   if(op==='reintentar'){await refresh();return}
+  if(op==='pegar'){
+    const alta=/[#&]alta=([a-f0-9]{64})\b/.exec(el('enlace')?.value||'')?.[1];
+    if(!alta){say('Ese no es un enlace de invitación. Pídele uno nuevo a la central.');return}
+    invite=alta;linking=true;say();paint();return;
+  }
   busy=true;epoch++;say();
   document.querySelectorAll('button[data-op]').forEach(b=>b.disabled=true);
   try{
     if(op==='vincular'){
       const device=random();
-      sessionStorage.setItem(sessionKey,device);
+      guardado().setItem(sessionKey,device);
       await rpc(op,{device},invite);
       linking=false;key=device;
     }else{

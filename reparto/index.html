@@ -10,10 +10,11 @@
 <title>Mi reparto · Servicios Ghost</title>
 <link rel="manifest" href="./reparto.webmanifest">
 <link rel="apple-touch-icon" href="../assets/icon-180.png">
-<link rel="stylesheet" href="./turno.css?v=2">
+<link rel="stylesheet" href="./turno.css?v=3">
 <script defer src="../js/supabase-config.js"></script>
 <script defer src="./avisos.js?v=2"></script>
-<script defer src="./turno.js?v=2"></script>
+<script defer src="./app-nativa.js?v=1"></script>
+<script defer src="./turno.js?v=3"></script>
 </head>
 <body>
 <header><img src="../assets/inicio/ghost.webp" width="48" height="38" alt=""><div>Servicios <b>Ghost</b><small>Cartagena del Chairá</small></div><span id="connection">Reparto</span></header>
@@ -29,7 +30,8 @@
     <h2>Ubicación del turno</h2>
     <p id="gpsText">Tu ubicación se comparte con la central solo mientras estás en turno.</p>
     <button id="gps" class="secondary" hidden>Activar ubicación</button>
-    <p>Deja esta página abierta durante el turno: la pantalla queda encendida para que la central te vea. Si cambias de app o bloqueas el celular, la central ve tu último punto con su hora. No uses el celular mientras manejas.</p>
+    <button id="bateria" class="secondary" hidden>Ajustes de batería y ubicación</button>
+    <p id="gpsAyuda">Deja esta página abierta durante el turno: la pantalla queda encendida para que la central te vea. Si cambias de app o bloqueas el celular, la central ve tu último punto con su hora. No uses el celular mientras manejas.</p>
     <div class="pair"><button id="sync" class="secondary">Actualizar</button><button id="out" class="secondary">Salir del turno</button></div>
   </section>
   <footer>Servicios Ghost · Acceso de repartidores</footer>

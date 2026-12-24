@@ -1,0 +1,22 @@
+{
+  "appId": "es.servicioghost.reparto",
+  "appName": "Ghost Reparto",
+  "webDir": "www",
+  "server": {
+    "url": "https://servicioghost.es/reparto/",
+    "androidScheme": "https",
+    "cleartext": false,
+    "allowNavigation": [
+      "servicioghost.es"
+    ]
+  },
+  "android": {
+    "allowMixedContent": false,
+    "webContentsDebuggingEnabled": false
+  },
+  "plugins": {
+    "LocalNotifications": {
+      "iconColor": "#d4af37"
+    }
+  }
+}
