@@ -132,7 +132,7 @@
   /* ---------------- Notas fijas en la carta de un negocio -------------- */
   // Se muestran arriba de la carta, debajo del encabezado del negocio.
   const NOTAS_CARTA = {
-    "doble-capricho": "Para llevar, cada producto sube $1.000.",
+    // Doble Capricho no lleva nota: sus precios ya incluyen el empaque.
     "que-chingon": "Para llevar, cada producto sube $1.000.",
   };
 

@@ -317,11 +317,11 @@ test("en la portada todos los platos usan la misma tarjeta y la misma foto", asy
   } finally { await t.cerrar(); }
 });
 
-test("Doble Capricho y Bien Chingón avisan que para llevar cada producto sube $1.000", async () => {
+test("Bien Chingón avisa que para llevar cada producto sube $1.000", async () => {
   const t = await abrirTienda();
   try {
     await t.pagina.setViewportSize({ width: 360, height: 780 });
-    for (const id of ["doble-capricho", "que-chingon"]) {
+    for (const id of ["que-chingon"]) {
       await t.pagina.goto(t.url + "#r=" + id);
       await t.pagina.locator("#vistaCarta .nota-carta", { hasText: "Para llevar, cada producto sube $1.000." }).waitFor();
       assert.ok(await t.pagina.evaluate(() => document.documentElement.scrollWidth <= 360));
