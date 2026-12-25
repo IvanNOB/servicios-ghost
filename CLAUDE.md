@@ -77,6 +77,7 @@ Agrega una prueba en `tests/` para cada comportamiento nuevo.
   `css/aliado-admin.css` (menú y "Mi negocio"). No van dentro de `admin.html`.
 - El aliado en el celular tiene abajo Pedidos, Mensajes, Mi negocio y Menú del día; lo demás se abre desde los cuadros de "Mi negocio".
   Si agregas una sección nueva para aliados, agrega también su cuadro en `js/admin/12-tablero-aliado.js`.
+  El horario y las fotos que faltan se guardan desde ahí (`js/admin/13-horario-y-fotos-aliado.js`), sin abrir el editor de la carta.
 
 ## Central de despacho (`central/`)
 - `central/index.html` + `central/central.js`: entrada con la misma sesión del panel. Solo un administrador recibe la llave

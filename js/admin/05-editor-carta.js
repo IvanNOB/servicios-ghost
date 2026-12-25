@@ -90,9 +90,8 @@
     ["lun", "Lunes"], ["mar", "Martes"], ["mie", "Miércoles"], ["jue", "Jueves"],
     ["vie", "Viernes"], ["sab", "Sábado"], ["dom", "Domingo"],
   ];
-  function horarioEditorHTML(r) {
-    var h = r.horario || {};
-    var filas = DIAS_H.map(function (d) {
+  function filasHorarioHTML(h) {
+    return DIAS_H.map(function (d) {
       var x = h[d[0]];
       return '<div class="hor-fila" data-hor="' + d[0] + '">' +
           '<label class="agotado-check hor-dia"><input type="checkbox" data-hor-abre-dia="' + d[0] + '"' + (x ? " checked" : "") + " /> " + d[1] + "</label>" +
@@ -101,6 +100,9 @@
           '<input class="field__input hor-hora" type="time" data-hor-cierra="' + d[0] + '" value="' + esc(x ? x.cierra : "22:00") + '"' + (x ? "" : " disabled") + ' aria-label="Cierra ' + d[1] + '" />' +
         "</div>";
     }).join("");
+  }
+  function horarioEditorHTML(r) {
+    var filas = filasHorarioHTML(r.horario || {});
     var activo = !!r.horario;
     return '<details class="editor-section hor"' + (activo ? " open" : "") + ">" +
         '<summary class="editor-section__title">Horario de atención ' +
@@ -114,12 +116,13 @@
         "</div>" +
       "</details>";
   }
-  function leerHorario() {
+  function leerHorario(caja) {
+    caja = caja || elEditorBody;
     var out = {}, alguno = false;
     DIAS_H.forEach(function (d) {
-      var on = elEditorBody.querySelector('[data-hor-abre-dia="' + d[0] + '"]');
-      var a = elEditorBody.querySelector('[data-hor-abre="' + d[0] + '"]');
-      var c = elEditorBody.querySelector('[data-hor-cierra="' + d[0] + '"]');
+      var on = caja.querySelector('[data-hor-abre-dia="' + d[0] + '"]');
+      var a = caja.querySelector('[data-hor-abre="' + d[0] + '"]');
+      var c = caja.querySelector('[data-hor-cierra="' + d[0] + '"]');
       if (on && on.checked && a && c && a.value && c.value) { out[d[0]] = { abre: a.value, cierra: c.value }; alguno = true; }
       else out[d[0]] = null;
     });

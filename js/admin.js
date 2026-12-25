@@ -279,38 +279,32 @@
   function pintarLista() {
     if (esAliado()) {
       var r = restaurantes[0];
-      elListaRest.innerHTML = r ? (r.id === "atemporal" ? tableroAtemporalHTML(r) : tableroAliadoHTML(r) + bienvenidaAliadoHTML(r)) : '<p class="muted">Aún no tienes un establecimiento asignado.</p>';
+      elListaRest.innerHTML = r ? (r.id === "atemporal" ? tableroAtemporalHTML(r) : tableroAliadoHTML(r)) : '<p class="muted">Aún no tienes un establecimiento asignado.</p>';
     } else if (perfil) directorio.pintar();
   }
 
   // Lista de pasos para el negocio aliado cuando entra al panel.
   function bienvenidaAliadoHTML(r) {
-    var tieneHorario = r.horario && Object.keys(r.horario).some(function (k) { return r.horario[k]; });
+    var id = 'data-editar="' + esc(r.id) + '"', sinPrecio = contarSinPrecio(r);
     var pasos = [
-      [!!r.logo, "Sube tu foto de perfil (logo o foto del local)"],
-      [contarPlatos(r) > 0 && !contarSinPrecio(r), "Revisa tu carta: nombres, descripciones y precios" + (contarSinPrecio(r) ? " (" + contarSinPrecio(r) + " sin precio)" : "")],
-      [contarConFoto(r) > 0, "Agrega fotos a tus productos más vendidos (" + contarConFoto(r) + " de " + contarPlatos(r) + ")"],
-      [!!tieneHorario, "Pon tu horario de atención"],
-      [r.visible !== false, "Publica tu negocio en la tienda"],
+      [!!r.logo, "Sube tu logo o la foto del local", id],
+      [contarPlatos(r) > 0 && !sinPrecio, "Revisa tus precios" + (sinPrecio ? " (" + sinPrecio + " sin precio)" : ""), 'data-ali-disp="' + esc(r.id) + '"'],
+      [contarConFoto(r) > 0, "Sube fotos de tus productos", 'data-ali-fotos="' + esc(r.id) + '"'],
+      [tieneHorario(r), "Pon tu horario de atención", 'data-ali-horario="' + esc(r.id) + '"'],
+      [r.visible !== false, "Publica tu negocio en la tienda", id],
     ];
     var hechos = pasos.filter(function (p) { return p[0]; }).length;
-    if (hechos === pasos.length) {
-      return '<p class="bienvenida__ok" style="grid-column:1/-1">¡Todo listo! ' + esc(r.nombre) + ' está publicado. Usa las herramientas de arriba en tu día a día.</p>';
-    }
-    return '<details class="bienvenida" style="grid-column:1/-1"' + (hechos >= 3 ? "" : " open") + ">" +
+    if (hechos === pasos.length) return "";
+    return '<details class="bienvenida" open>' +
         '<summary class="bienvenida__head">' +
-          '<strong>Primeros pasos</strong>' +
+          "<strong>Primeros pasos</strong>" +
           '<span class="muted">' + hechos + " de " + pasos.length + " listos</span>" +
           '<div class="progreso" aria-label="Avance"><span style="width:' + Math.round(hechos / pasos.length * 100) + '%"></span></div>' +
         "</summary>" +
-        '<p class="muted" style="margin:2px 0 0;font-size:.85rem">Completa estos pasos para vender mejor. Los cambios se ven en la tienda al pulsar <strong>Guardar cambios</strong>.</p>' +
         '<ol class="bienvenida__pasos">' + pasos.map(function (p) {
-          return '<li class="' + (p[0] ? "hecho" : "") + '">' + (p[0] ? "✓ " : "") + esc(p[1]) + "</li>";
+          return p[0] ? '<li class="hecho"><span>' + esc(p[1]) + "</span><small>Listo</small></li>"
+            : "<li><span>" + esc(p[1]) + '</span><button type="button" class="btn-copy btn-sm" ' + p[2] + ">Hacer</button></li>";
         }).join("") + "</ol>" +
-        '<div class="inline-actions">' +
-          '<button type="button" class="btn-primary" data-editar="' + esc(r.id) + '">Editar mi carta</button>' +
-          '<a class="btn-copy" href="' + esc(urlVistaPrevia(r.id)) + '" target="_blank" rel="noopener">Ver cómo se ve</a>' +
-        "</div>" +
         '<details class="bienvenida__ayuda"><summary>¿Productos con tamaños o con/sin chantilly?</summary>' +
           "<ol>" +
             "<li>Deja <strong>un solo producto</strong> (ej. “Frappé de caramelo”) con el precio <strong>más bajo</strong>.</li>" +
@@ -692,9 +686,8 @@
     ["lun", "Lunes"], ["mar", "Martes"], ["mie", "Miércoles"], ["jue", "Jueves"],
     ["vie", "Viernes"], ["sab", "Sábado"], ["dom", "Domingo"],
   ];
-  function horarioEditorHTML(r) {
-    var h = r.horario || {};
-    var filas = DIAS_H.map(function (d) {
+  function filasHorarioHTML(h) {
+    return DIAS_H.map(function (d) {
       var x = h[d[0]];
       return '<div class="hor-fila" data-hor="' + d[0] + '">' +
           '<label class="agotado-check hor-dia"><input type="checkbox" data-hor-abre-dia="' + d[0] + '"' + (x ? " checked" : "") + " /> " + d[1] + "</label>" +
@@ -703,6 +696,9 @@
           '<input class="field__input hor-hora" type="time" data-hor-cierra="' + d[0] + '" value="' + esc(x ? x.cierra : "22:00") + '"' + (x ? "" : " disabled") + ' aria-label="Cierra ' + d[1] + '" />' +
         "</div>";
     }).join("");
+  }
+  function horarioEditorHTML(r) {
+    var filas = filasHorarioHTML(r.horario || {});
     var activo = !!r.horario;
     return '<details class="editor-section hor"' + (activo ? " open" : "") + ">" +
         '<summary class="editor-section__title">Horario de atención ' +
@@ -716,12 +712,13 @@
         "</div>" +
       "</details>";
   }
-  function leerHorario() {
+  function leerHorario(caja) {
+    caja = caja || elEditorBody;
     var out = {}, alguno = false;
     DIAS_H.forEach(function (d) {
-      var on = elEditorBody.querySelector('[data-hor-abre-dia="' + d[0] + '"]');
-      var a = elEditorBody.querySelector('[data-hor-abre="' + d[0] + '"]');
-      var c = elEditorBody.querySelector('[data-hor-cierra="' + d[0] + '"]');
+      var on = caja.querySelector('[data-hor-abre-dia="' + d[0] + '"]');
+      var a = caja.querySelector('[data-hor-abre="' + d[0] + '"]');
+      var c = caja.querySelector('[data-hor-cierra="' + d[0] + '"]');
       if (on && on.checked && a && c && a.value && c.value) { out[d[0]] = { abre: a.value, cierra: c.value }; alguno = true; }
       else out[d[0]] = null;
     });
@@ -1905,7 +1902,7 @@
   }
 
   function tile(ico, titulo, detalle, attr, valor, destacado) {
-    return '<button type="button" class="tile' + (destacado ? " tile--on" : "") + '" ' + attr + '="' + esc(valor) + '">' +
+    return '<button type="button" class="tile' + (destacado === "falta" ? " tile--falta" : destacado ? " tile--on" : "") + '" ' + attr + '="' + esc(valor) + '">' +
       '<span class="tile__ico">' + gaIcon(ico) + "</span>" +
       "<strong>" + esc(titulo) + "</strong><small>" + esc(detalle) + "</small></button>";
   }
@@ -1934,9 +1931,7 @@
     var logo = r.logo
       ? LogoGhost.recuadro(r, "negocio-head__logo", { mosaico: true })
       : '<div class="negocio-head__logo negocio-head__logo--vacio" style="background:' + esc(r.color || "#3b82f6") + '">' + esc(iniciales(r.nombre)) + "</div>";
-    var portada = r.logo
-      ? LogoGhost.recuadro(r, "portada-caja__img", { sinLazy: true })
-      : '<div class="portada-caja__img portada-caja__img--vacia">Aún no tienes foto de portada</div>';
+    var sinFoto = platosSinFoto(r).length, conHorario = tieneHorario(r);
     return '<section class="tablero" style="grid-column:1/-1">' +
         // 1) Quién es el negocio y las acciones principales.
         '<header class="negocio-head">' + logo +
@@ -1958,31 +1953,33 @@
           '<button type="button" class="' + (abierto ? "btn-danger" : "btn-primary") + '" data-ali-abrir="' + esc(r.id) + '">' +
             (abierto ? "Cerrar ahora" : "Abrir ahora") + "</button>" +
         "</div>" +
-        // 3) Portada plegada: no quita espacio en el día a día.
-        '<details class="portada-caja"' + (r.logo ? "" : " open") + ">" +
-          '<summary>Tu portada <span class="muted">· así la ven tus clientes</span></summary>' +
-          '<div class="portada-caja__body">' + portada +
-            '<button type="button" class="btn-copy btn-sm" data-editar="' + esc(r.id) + '">' + (r.logo ? "Cambiar o acomodar" : "Subir foto") + "</button>" +
-          "</div>" +
-        "</details>" +
-        // 4) Herramientas, agrupadas por para qué sirven.
+        // 3) Lo que falta para vender; desaparece cuando está completo.
+        bienvenidaAliadoHTML(r) +
+        // 4) Herramientas: primero lo de todos los días.
         '<div class="tablero__grupo">' +
-          '<h4 class="tablero__rotulo">Pedidos y clientes</h4>' +
+          '<h4 class="tablero__rotulo">Todos los días</h4>' +
           '<div class="tablero__grid">' +
+            tile("bolt", "Agotados y precios", agotados ? agotados + " agotado(s) ahora" : "Apaga lo que se acabó y cambia precios", "data-ali-disp", r.id, agotados > 0) +
+            tile("calendar", "Mi horario", conHorario ? horarioHoyTexto(r) : "Te falta ponerlo. Toca aquí", "data-ali-horario", r.id, !conHorario && "falta") +
             tile("cart", "Pedidos", "Mira y avanza los pedidos que llegan", "data-tab-ir", "pedidos") +
-            tileWa(r) +
-            tile("share", "Compartir mi carta", "Enlace y código QR para redes y mesas", "data-ali-compartir", r.id) +
-            tile("chart", "Mis ventas", "Pedidos, ventas y lo que más se vende", "data-ali-ventas", r.id) +
+            tile("image", "Fotos de productos", sinFoto ? (sinFoto === 1 ? "Falta la foto de 1 producto" : "Faltan fotos de " + sinFoto + " productos") : "Todos tienen foto", "data-ali-fotos", r.id, sinFoto > 0) +
           "</div>" +
         "</div>" +
         '<div class="tablero__grupo">' +
-          '<h4 class="tablero__rotulo">Tu carta</h4>' +
+          '<h4 class="tablero__rotulo">Para vender más</h4>' +
           '<div class="tablero__grid">' +
-            tile("bolt", "Disponibilidad rápida", agotados ? agotados + " agotado(s) · toca para cambiar" : "Marca agotados y ajusta precios en segundos", "data-ali-disp", r.id, agotados > 0) +
+            tileWa(r) +
+            tile("share", "Compartir mi carta", "Enlace y código QR para redes y mesas", "data-ali-compartir", r.id) +
+            tile("chart", "Mis ventas", "Pedidos, ventas y lo que más se vende", "data-ali-ventas", r.id) +
             tarjetaEstado(r) +
             tile("megaphone", "Mi promoción", promoVigente(r) ? "“" + r.promo.texto + "”" + (r.promo.hasta ? " · hasta " + fechaBonita(r.promo.hasta) : "") : "Destaca una oferta en tu tarjeta", "data-ali-promo", r.id, promoVigente(r)) +
             tile("cloche", "Menú del día", hoyMenu ? hoyMenu + ": publicado hoy" : "Publica tu desayuno o almuerzo de hoy", "data-tab-ir", "almuerzos", !!hoyMenu) +
-            tile("edit", "Editar mi carta", platos + " productos · fotos, precios y horario", "data-editar", r.id) +
+          "</div>" +
+        "</div>" +
+        '<div class="tablero__grupo">' +
+          '<h4 class="tablero__rotulo">Tu negocio</h4>' +
+          '<div class="tablero__grid">' +
+            tile("store", "Foto de portada", r.logo ? "Cámbiala o acomódala" : "Aún no tienes: súbela aquí", "data-editar", r.id, !r.logo) +
             tile("box", "Empaques", "Empaques que elige el cliente y su costo", "data-tab-ir", "empaques") +
           "</div>" +
         "</div>" +
@@ -2169,6 +2166,128 @@
     if(quitar){var id=boton.dataset.estadoQuitar,local=restPorId(id);if(!local||(esAliado()&&perfil.restaurante_id!==id))return;
       try{local.promo=await window.Store.actualizarPromoParcial(id,p=>({estados:(p?.estados|| (p?.estado?[p.estado]:[])).filter(x=>x.id!==boton.dataset.estadoId)}));abrirEstado(id);}catch(e){toast(mensajeErrorGuardar(e),true);}}
   }
+
+  /* ---- Horario del negocio: hoja propia, sin entrar a la carta ---- */
+  function tieneHorario(r) {
+    return !!r.horario && Object.keys(r.horario).some(function (k) { return r.horario[k]; });
+  }
+  function abrirHorario(id) {
+    var r = restPorId(id);
+    if (!r) return;
+    abrirAli("Mi horario · " + r.nombre,
+      '<p class="muted hoja-nota">La tienda abre y cierra sola con este horario. Hora de Colombia.</p>' +
+      '<fieldset class="hor-todos"><legend>¿Abres a la misma hora todos los días?</legend>' +
+        '<label>Abre <input class="field__input" type="time" id="horTodosAbre" /></label>' +
+        '<label>Cierra <input class="field__input" type="time" id="horTodosCierra" /></label>' +
+        '<button type="button" class="btn-copy" data-hor-todos>Poner en los 7 días</button>' +
+      "</fieldset>" +
+      '<p class="hoja-rotulo">O cambia solo los días que necesites</p>' +
+      '<div class="hor">' + filasHorarioHTML(r.horario || {}) + "</div>" +
+      '<p class="muted hoja-nota">Si cierras después de medianoche, pon la hora normal: de 6:00 p. m. a 2:00 a. m.</p>' +
+      '<div class="actions"><button type="button" class="btn-primary" data-hor-guardar="' + esc(id) + '">Guardar horario</button></div>');
+  }
+  function ponerTodosLosDias() {
+    var abre = $("#horTodosAbre").value, cierra = $("#horTodosCierra").value;
+    if (!abre || !cierra) { toast("Pon la hora en que abres y la hora en que cierras", true); return; }
+    DIAS_H.forEach(function (d) {
+      var fila = elAliBody.querySelector('[data-hor="' + d[0] + '"]');
+      fila.querySelector("[data-hor-abre-dia]").checked = true;
+      [["[data-hor-abre]", abre], ["[data-hor-cierra]", cierra]].forEach(function (x) {
+        var campo = fila.querySelector(x[0]);
+        campo.disabled = false; campo.value = x[1];
+      });
+    });
+    toast("Listo en los 7 días. Revisa y pulsa Guardar horario");
+  }
+  async function guardarHorario(id, boton) {
+    var r = restPorId(id), horario = leerHorario(elAliBody);
+    if (!r) return;
+    if (!horario) { toast("Marca al menos un día y pon sus horas", true); return; }
+    var malo = DIAS_H.find(function (d) {
+      var fila = elAliBody.querySelector('[data-hor="' + d[0] + '"]'), x = horario[d[0]];
+      return fila.querySelector("[data-hor-abre-dia]").checked && (!x || x.abre === x.cierra);
+    });
+    if (malo) { toast("Revisa las horas del " + malo[1].toLowerCase(), true); return; }
+    var copia = JSON.parse(JSON.stringify(r));
+    copia.horario = horario;
+    boton.disabled = true;
+    boton.textContent = "Guardando…";
+    try {
+      await window.Store.guardar(copia, { soloActualizar: esAliado() });
+      reemplazarEnMemoria(copia);
+      toast("Horario guardado. Ya se ve en la tienda");
+      cerrarAli();
+    } catch (ex) {
+      toast(mensajeErrorGuardar(ex), true);
+      boton.disabled = false;
+      boton.textContent = "Guardar horario";
+    }
+  }
+
+  /* ---- Productos sin foto: se sube y queda guardada ---- */
+  function platosSinFoto(r) {
+    return (r.carta || []).flatMap(function (s) {
+      return (s.items || []).filter(function (it) { return !it.foto && !it.oculto; }).map(function (it) { return { sec: s.sec, it: it }; });
+    });
+  }
+  function abrirSinFoto(id) {
+    var r = restPorId(id);
+    if (!r) return;
+    var lista = platosSinFoto(r);
+    abrirAli("Fotos de tus productos · " + r.nombre,
+      '<p class="muted hoja-nota">' + (lista.length
+        ? "Estos productos no tienen foto. Toca Subir foto y elígela: queda guardada y se ve en la tienda."
+        : "Todos tus productos tienen foto. Para cambiar una, entra a Editar mi carta.") + "</p>" +
+      '<div class="sin-foto">' + lista.map(function (x) {
+        return '<div class="sin-foto__fila" data-sin-foto="' + esc(x.it.id) + '">' +
+          '<span class="sin-foto__nombre"><strong>' + esc(x.it.n) + "</strong><small>" + esc(x.sec) + "</small></span>" +
+          '<label class="btn-copy"><span>Subir foto</span><input type="file" accept="image/*" data-foto-rapida="' + esc(x.it.id) + '" data-rest="' + esc(id) +
+          '" aria-label="Subir foto de ' + esc(x.it.n) + '" /></label></div>';
+      }).join("") + "</div>");
+  }
+  // Una foto a la vez: dos guardados juntos chocarían entre sí.
+  var colaFotos = Promise.resolve();
+  function subirFotoRapida(entrada) {
+    var platoId = entrada.dataset.fotoRapida, restId = entrada.dataset.rest, archivo = entrada.files[0];
+    var fila = entrada.closest("[data-sin-foto]"), texto = fila.querySelector("label span");
+    entrada.disabled = true;
+    texto.textContent = "Subiendo…";
+    colaFotos = colaFotos.then(async function () {
+      try {
+        var url = await subirFotoComprimida(archivo, "platos", 800);
+        var copia = JSON.parse(JSON.stringify(restPorId(restId)));
+        var plato = copia.carta.flatMap(function (s) { return s.items || []; }).find(function (it) { return it.id === platoId; });
+        if (!plato) throw new Error("Ese producto ya no está en tu carta.");
+        plato.foto = url;
+        await window.Store.guardar(copia, { soloActualizar: esAliado() });
+        reemplazarEnMemoria(copia);
+        fila.classList.add("sin-foto__fila--ok");
+        fila.querySelector("label").outerHTML = '<img src="' + esc(url) + '" alt="Foto de ' + esc(plato.n) + '" />';
+        toast("Foto de " + plato.n + " guardada");
+      } catch (ex) {
+        toast("No se pudo guardar la foto: " + mensajeErrorGuardar(ex), true);
+        entrada.disabled = false;
+        entrada.value = "";
+        texto.textContent = "Subir foto";
+      }
+    });
+  }
+
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest("[data-ali-horario],[data-ali-fotos],[data-hor-todos],[data-hor-guardar]");
+    if (!b) return;
+    if (b.dataset.aliHorario) abrirHorario(b.dataset.aliHorario);
+    else if (b.dataset.aliFotos) abrirSinFoto(b.dataset.aliFotos);
+    else if (b.dataset.horGuardar) guardarHorario(b.dataset.horGuardar, b);
+    else ponerTodosLosDias();
+  });
+  document.addEventListener("change", function (e) {
+    var t = e.target;
+    if (!t.closest || !t.closest("#aliBody")) return;
+    if (t.matches("[data-hor-abre-dia]"))
+      t.closest("[data-hor]").querySelectorAll("[type=time]").forEach(function (x) { x.disabled = !t.checked; });
+    else if (t.matches("[data-foto-rapida]") && t.files[0]) subirFotoRapida(t);
+  });
 
   /* ---- Mis ventas ---- */
   function abrirVentasAliado(id) {
