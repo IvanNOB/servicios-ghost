@@ -13,7 +13,12 @@
     function validar(mostrar) {
       var datos = leerFormulario(form);
       var faltan = faltantesEntrega(datos);
-      btnWa.disabled = enviandoPedido || faltan.length > 0 || _ubiEstado === "buscando";
+      // El botón nunca queda apagado por datos que faltan: si falta algo, dice
+      // "Completar mis datos" y lleva al primer campo vacío (ver guiarAFaltante).
+      btnWa.disabled = enviandoPedido || _ubiEstado === "buscando";
+      btnWa.toggleAttribute("data-falta", faltan.length > 0);
+      if (!enviandoPedido) btnWa.textContent = faltan.length ? "Completar mis datos" : "Enviar pedido por WhatsApp";
+      marcarFaltantes(datos);
       // Pista junto a cada teléfono (solo celulares colombianos).
       form.querySelectorAll("[data-tel-hint]").forEach(function (h) {
         var campo = form.querySelector('[name="' + h.getAttribute("data-tel-hint") + '"]');
@@ -28,9 +33,59 @@
       if (av) {
         // Siempre dice qué falta: un botón apagado sin explicación hace que la gente se vaya.
         av.hidden = !faltan.length;
-        av.textContent = faltan.length ? "Para enviar falta " + faltan.join(", ") + "." : "";
+        av.textContent = faltan.length ? "Para enviar falta " + listaFaltantes(faltan) + "." : "";
         av.classList.toggle("copy-msg--falta", !!mostrar);
       }
+    }
+    // Campos vacíos en el orden en que se ven en la pantalla.
+    function camposFaltantes(datos) {
+      var c = [];
+      function si(cond, sel) { var el = cond && form.querySelector(sel); if (el && c.indexOf(el) < 0) c.push(el); }
+      var sinLugar = datos.modo !== "regalo" && !datos.recoger && !datos.barrio && !datos.direccion && !datos.ubicacion;
+      si(sinLugar && !atemporal, "#fBarrio");
+      si(sinLugar && (atemporal || !form.querySelector("#fBarrio")), "#fDireccion");
+      si(!datos.nombre, "#fNombre");
+      si(!telCol(datos.telefono), "#fTelefono");
+      if (datos.modo === "regalo") {
+        var d = datos.destinatario || {};
+        si(!d.nombre, "#fRNombre");
+        si(!telCol(d.telefono), "#fRTelefono");
+      }
+      si(pedidoConLicor() && !datos.mayor, 'input[name="mayor"]');
+      return c;
+    }
+    // Resalta lo que falta, pero solo después de que la persona tocó el botón.
+    function marcarFaltantes(datos) {
+      form.querySelectorAll(".field--falta").forEach(function (el) { el.classList.remove("field--falta"); });
+      if (!form._guiado) return;
+      camposFaltantes(datos).forEach(function (el) {
+        (el.closest(".field, .pedido-regalo") || el).classList.add("field--falta");
+      });
+    }
+    // Lleva a la persona al primer dato que falta y deja el teclado listo.
+    function guiarAFaltante() {
+      form._guiado = true;
+      validar(true);
+      var primero = camposFaltantes(leerFormulario(form))[0];
+      if (!primero) return;
+      var plegado = primero.closest("details");
+      if (plegado) plegado.open = true;
+      primero.scrollIntoView({ block: "center", behavior: "smooth" });
+      try { primero.focus({ preventScroll: true }); } catch (e) { primero.focus(); }
+    }
+    // "tu nombre, tu WhatsApp y tu barrio": más fácil de leer que solo comas.
+    function listaFaltantes(f) {
+      return f.length < 2 ? f.join("") : f.slice(0, -1).join(", ") + " y " + f[f.length - 1];
+    }
+    // Lo escrito se guarda en el celular: si la persona sale y vuelve, sigue ahí.
+    function guardarBorrador() {
+      var d = leerFormulario(form), previo = leerLS(LS_CLIENTE, {});
+      var otro = d.recoger || d.modo === "regalo";
+      escribirLS(LS_CLIENTE, Object.assign({}, previo, {
+        nombre: d.nombre, telefono: d.telefono, pago: d.pago,
+        direccion: otro ? previo.direccion || "" : d.direccion,
+        barrio: otro ? previo.barrio || "" : d.barrio,
+      }));
     }
     function aplicarModo() {
       modoEntrega = form.elements.modo.value === "regalo" ? "regalo" : "personal";
@@ -90,6 +145,7 @@
       }
       validar(true);
       actualizarTotales();
+      guardarBorrador();
     });
     form.addEventListener("actualizar-tarifa", function () {
       actualizarTotales();
@@ -105,6 +161,8 @@
       }
       if (e.target && (["pago","entrega","barrio"].includes(e.target.name) || e.target.matches("[data-es-regalo]"))) pintarTransferencia();
       actualizarTotales();
+      validar(true);
+      guardarBorrador();
     });
     aplicarModo();
     actualizarTotales();
@@ -114,6 +172,7 @@
     form.addEventListener("submit", async function (e) {
       e.preventDefault();
       if (btnWa.disabled || enviandoPedido) return;
+      if (faltantesEntrega(leerFormulario(form)).length) { guiarAFaltante(); return; }
       if (!window.GhostMaintenance?.canOrder()) { ofrecerCopia(); toast("Tienda no disponible para pedidos reales."); return; }
       var datos=leerFormulario(form), grupos=groupedCart();
       if (datos.ubicacion && form._tarifaMostrada !== datos.domicilio) {
@@ -122,7 +181,7 @@
         toast("Cambió la tarifa de domicilio. Revisa el total antes de enviar.");
         return;
       }
-      if(faltantesEntrega(datos).length){validar(true);return;}
+      if(faltantesEntrega(datos).length){guiarAFaltante();return;}
       if(!grupos.length||grupos.some(g=>!abiertoAhora(g.rest)||g.items.some(x=>x.item.agotado))){toast("Revisa la disponibilidad de los productos.");return;}
       var etiqueta=btnWa.textContent, codigo, destinos, payload, intento;
       enviandoPedido=true;btnWa.disabled=true;btnWa.textContent="Guardando pedido…";form.setAttribute("aria-busy","true");

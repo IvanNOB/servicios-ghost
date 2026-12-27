@@ -90,9 +90,9 @@ test("licor: avisa, pide confirmar la edad y el pedido sin licor no la pide", as
     await p.fill("input[name=nombre]", "Cliente de prueba");
     await p.fill("input[name=telefono]", "3001234567");
     assert.match(await p.locator("#faltaInfo").innerText(), /mayor de 18/);
-    assert.ok(await p.locator("#btnWhatsapp").isDisabled());
+    assert.notEqual(await p.locator("#btnWhatsapp").getAttribute("data-falta"), null);
     await p.locator("input[name=mayor]").check();
-    assert.ok(await p.locator("#btnWhatsapp").isEnabled());
+    assert.equal(await p.locator("#btnWhatsapp").getAttribute("data-falta"), null);
   } finally { await t.cerrar(); }
 });
 

@@ -38,10 +38,10 @@ test("la ubicación actualiza el costo y habilita el envío sin escribir otro da
     await p.locator("#fNombre").fill("Cliente de prueba");
     await p.locator("#fTelefono").fill("3001234567");
     const enviar=p.locator("#btnWhatsapp");
-    assert.ok(await enviar.isDisabled());
+    assert.notEqual(await enviar.getAttribute("data-falta"),null);
     await p.locator("[data-ubi-pedir]").click();
     await p.locator(".ubi__precio").filter({hasText:"Centro"}).waitFor();
-    assert.ok(await enviar.isEnabled());
+    assert.equal(await enviar.getAttribute("data-falta"),null);
     assert.match(await p.locator(".ubi__precio").innerText(),/3\.000/);
     assert.match(await p.locator("[data-total-enviar]").innerText(),/20\.000/);
     assert.equal(await p.locator("#fBarrio").inputValue(),"");
@@ -52,7 +52,7 @@ test("la ubicación actualiza el costo y habilita el envío sin escribir otro da
     assert.match(await p.locator(".ubi__precio").innerText(),/4\.000/);
     assert.match(await p.locator("[data-total-enviar]").innerText(),/21\.000/);
     await p.locator("[data-ubi-quitar]").click();
-    assert.ok(await enviar.isDisabled());
+    assert.notEqual(await enviar.getAttribute("data-falta"),null);
     assert.equal(await p.locator(".ubi__precio").count(),0);
     assert.deepEqual(t.registro.errores,[]);
     assert.equal(t.registro.whatsapp.length,0);

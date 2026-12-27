@@ -28,3 +28,6 @@
 #sheet #faltaInfo {margin:0;min-height:0;color:var(--dorado-claro)}
 #sheet #resumenTotales {margin:0}
 @media (max-width:330px) {.pedido-comprador {grid-template-columns:minmax(0,1fr)}}
+/* Al tocar "Completar mis datos" se marca lo que falta, y se quita al llenarlo. */
+#sheet .field--falta .field__input {border-color:var(--dorado-claro);box-shadow:0 0 0 2px rgba(246,205,96,.35)}
+#sheet .field--falta .field__label,#sheet .pedido-regalo.field--falta {color:var(--dorado-claro)}
