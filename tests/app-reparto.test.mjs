@@ -40,7 +40,17 @@ async function abrir(t, fallaPermiso = false) {
     const { op, d } = req.postDataJSON(); ops.push({ op, d });
     if (op === "entrar") state.turno = true;
     if (op === "salir") state.turno = false;
-    return route.fulfill({ json: op === "config" ? { publicKey: "B" + "A".repeat(86) } : op === "gps" ? { ok: true } : state });
+    if (op === "abrir" || op === "lote") {
+      assert.equal(url.pathname, "/rest/v1/rpc/sg_gps_turno");
+      assert.equal(state.turno, true);
+      const turno = "4b5d57a2-47ac-4fbc-b84b-d45f77e34560";
+      const ms = Date.now();
+      if (op === "abrir") return route.fulfill({ json: { turno, ms, inicio: ms-10000, vence: ms+600000 } });
+      assert.equal(d.turno, turno);
+      assert.ok(d.puntos.length > 0 && d.puntos.length <= 90);
+      return route.fulfill({ json: { ok: true, turno, recibidos: d.puntos.length, ultimo: d.puntos.at(-1)[0] } });
+    }
+    return route.fulfill({ json: op === "config" ? { publicKey: "B" + "A".repeat(86) } : state });
   });
   const p = await context.newPage(); p.setDefaultTimeout(6000);
   const errores = []; p.on("pageerror", (e) => errores.push(e.message));
@@ -52,9 +62,13 @@ async function abrir(t, fallaPermiso = false) {
 
 test("En la app la ubicación sale del servicio nativo y el acceso queda guardado", async (t) => {
   const { p, ops, errores } = await abrir(t);
-  await p.getByText(/Posición compartida con la central/).waitFor();
-  const gps = ops.find((o) => o.op === "gps");
-  assert.deepEqual(gps.d, { lat: 1.3355, lng: -74.8445, precision: 12 });
+  await p.getByText(/Posición confirmada/).waitFor();
+  const gps = ops.find((o) => o.op === "lote");
+  assert.ok(ops.some((o) => o.op === "abrir"));
+  assert.ok(!ops.some((o) => o.op === "gps"), "sin duplicar el envío al canal anterior");
+  assert.equal(gps.d.puntos.length, 1);
+  assert.ok(Number.isSafeInteger(gps.d.puntos[0][0]));
+  assert.deepEqual(gps.d.puntos[0].slice(1), [1.3355, -74.8445, 12]);
   const n = await p.evaluate(() => window.__nativo);
   assert.equal(n.vigilando, 1);
   assert.match(n.opciones.backgroundMessage, /mientras estás en turno/);
