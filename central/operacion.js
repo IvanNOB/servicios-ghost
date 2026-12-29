@@ -191,10 +191,10 @@ function animate(){
  raf=requestAnimationFrame(step)
 }
 function position(name){
- const names=panel?.equipo.filter(r=>r.nombre===name)||[];
- if(names.length!==1)return null;
+ const names=panel?.equipo.filter(r=>r.id===name||r.nombre===name)||[];
+ if(names.length!==1)return lastGPS?{ended:true}:null;
  const u=names[0],pt=at(byRider.get(u.id),performance.now());
- if(!pt)return null;
+ if(!pt)return lastGPS?{ended:true}:null;
  return {lat:pt[1],lng:pt[2],old:!connected||now()-pt[0]>25000||Date.now()-lastGPS>14000};
 }
 function statusGPS(good){
@@ -268,10 +268,26 @@ function prepareMap(html){
  const pins='model.pins.push({p,key,el});',xy='const [x,y]=screen(pin.p);';
  if(html.split(pins).length!==2||html.split(xy).length!==2)return html;
  patched=true;
- return html.replace(pins,"model.pins.push({p,key,el,alias:key==='rider'?model.driver?.name:key==='alt'?String(name).replace(/ · Última señal$/,''):null});")
-   .replace(xy,"const actual=pin.alias&&window.ghostMotion.position(pin.alias);"+
+ // El servidor solo entrega punto durante un turno autorizado. A los 75 s sin
+ // conexión se bloquean las ofertas, pero el último GPS aún sirve como referencia.
+ return html.replace('const pos=a.turno&&a.vinculado&&valido(a.punto)?a.punto:null;',
+                     'const pos=a.vinculado&&valido(a.punto)&&Number.isFinite(Date.parse(a.punto.hora))?a.punto:null;')
+   .replace('const vivo=!!pos&&edad>=0&&edad<=90000;', 'const vivo=!!pos&&!!a.turno&&edad>=0&&edad<25000;')
+   .replace('id:num(a.id),name:a.nombre,lat:pos','id:num(a.id),ghostId:a.id,name:a.nombre,lat:pos')
+   .replace("d.on||d.status==='busy'?senal(d)","d.on||d.lastSeen||d.status==='busy'?senal(d)")
+   .replace('const min=Math.max(1,Math.round((state.now-d.lastSeen)/60000));',
+            "if(state.now-d.lastSeen<60000)return 'Última señal hace '+Math.max(0,Math.floor((state.now-d.lastSeen)/1000))+' s';$&")
+   .replace('function addPin(p,key,name,label,sign,driverId)', 'function addPin(p,key,name,label,sign,driverId,ghostId)')
+   .replace("addPin(p,'alt',d.name,d.name,icon('ride'),d.id);","addPin(p,'alt',d.name,d.name,icon('ride'),d.id,d.location?.ghostId);")
+   .replace("if(data.chosen)addPin(data.chosen,'rider'",
+            "if(!data.chosen&&data.driver?.lastSeen&&toPoint(data.driver))addPin(toPoint(data.driver),'rider',data.driver.name,data.driver.name+' · Última señal',icon('ride'));$&")
+   .replace(pins,"model.pins.push({p,key,el,id:key==='rider'?model.driver?.ghostId:ghostId,label});")
+   .replace(xy,"const actual=pin.id&&window.ghostMotion.position(pin.id);"+
+      "if(actual?.ended){pin.el.hidden=true;continue}"+
       "const [x,y]=screen(actual?fromGeo([actual.lng,actual.lat]):pin.p);"+
-      "if(pin.alias){pin.el.style.opacity=actual?.old?'.64':'1';pin.el.title=actual?.old?'Última ubicación conocida':'';}")
+      "if(pin.id&&actual){const last=actual.old,cap=pin.el.querySelector('span');"+
+      "const base=String(pin.label).replace(/ · Última señal$/,'');const text=last?base.replace(/ · Llegó$/,'')+' · Última señal':base;"+
+      "if(cap&&cap.textContent!==text)cap.textContent=text;pin.el.style.opacity=last?'.64':'1';pin.el.title=last?'Última ubicación conocida':'';}")
    .replace('for(const pin of model.pins) {',"window.ghostMotion.drawTrail(g,(lat,lng)=>screen(fromGeo([lng,lat])));for(const pin of model.pins) {")
    .replace('window.syncOps=()=>{refreshPlan();heatList();refreshDraft()};',"window.ghostMotion.bind(()=>queue());$&");
 }
