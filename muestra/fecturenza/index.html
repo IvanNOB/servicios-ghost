@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="es" data-ghost-maintenance="off"><head><meta charset="utf-8"><title>Muestra: Fecturenza en Servicios Ghost</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="Muestra de la carta de Fecturenza en Servicios Ghost. Los pedidos de aquí no se envían.">
+<meta property="og:title" content="Muestra: Fecturenza en Servicios Ghost">
+<meta property="og:description" content="Así se vería su carta en servicioghost.es. Es una demostración.">
+<meta property="og:image" content="https://servicioghost.es/muestra/fecturenza/img/logo.webp">
+<link rel="icon" href="/assets/icon-192.png">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="css/tienda.css">
+<style>
+:root{color-scheme:dark}
+.sim-antes{color:var(--text-2);font-size:.78em;font-weight:500;white-space:nowrap}
+.toast-app{pointer-events:none}
+.sim-aviso{margin-block:12px}
+.sim-logo{object-fit:contain}
+.sim-nota{margin:0;text-align:center;color:var(--text-2);font-size:.8rem}
+.sim-fin{display:grid;gap:14px;padding:6px 0 20px}.sim-fin h3{margin:0;font-size:1.25rem;color:var(--dorado)}.sim-fin p{margin:0;line-height:1.45}
+.sim-chat{padding:16px 12px;border-radius:14px;background:#0b141a;border:1px solid var(--dorado-borde)}
+.sim-burbuja{max-width:420px;padding:10px 12px;border-radius:0 10px 10px 10px;background:#202c33;color:#e9edef;font-size:.92rem;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
+.sim-fin .btn-primary-sm{min-height:48px}
+</style></head><body>
+<svg class="sg-sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="sg-repetir" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5M21 12a9 9 0 0 1-15 6.7L3 16M3 21v-5h5"/></symbol>
+    <symbol id="sg-chat" viewBox="0 0 24 24"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></symbol>
+    <symbol id="sg-compartir" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></symbol>
+    <symbol id="sg-instalar" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 7v7m-3-3 3 3 3-3"/></symbol>
+    <symbol id="sg-ayuda" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/></symbol>
+    <symbol id="sg-subir" viewBox="0 0 24 24"><path d="m18 15-6-6-6 6"/></symbol>
+    <symbol id="sg-inicio" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7M5 9v12h5v-7h4v7h5V9"/></symbol>
+    <symbol id="sg-restaurantes" viewBox="0 0 24 24"><path d="M5 3v5a3 3 0 0 0 6 0V3M8 3v18M18 21v-8h-3c0-6 1.5-9 4-10v18"/></symbol>
+    <symbol id="sg-menus" viewBox="0 0 24 24"><path d="M3 17h18M2 20h20M4 14a8 8 0 0 1 16 0M12 4v2m-1-2h2"/></symbol>
+    <symbol id="sg-ofertas" viewBox="0 0 24 24"><path d="m3 12 10-9h7l1 7-10 11-8-8z"/><circle cx="17" cy="7" r="1"/></symbol>
+    <symbol id="sg-promos" viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v9h14v-9M12 8v13m0-13C4 9 5 2 8 3c2 .2 4 5 4 5s2-5 4-5c4-1 4 6-4 5Z"/></symbol>
+    <symbol id="sg-buscar" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></symbol>
+    <symbol id="sg-pedido" viewBox="0 0 24 24"><path d="M2 3h3l3 12h11l3-9H6"/><circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></symbol>
+    <symbol id="sg-favoritos" viewBox="0 0 24 24"><path d="M20.5 5.5a5 5 0 0 0-8.5 2 5 5 0 0 0-8.5-2C0 10 6 15 12 20c6-5 12-10 8.5-14.5Z"/></symbol>
+    <symbol id="sg-cuenta" viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M3 21v-2c0-7 18-7 18 0v2z"/></symbol>
+    <symbol id="sg-reloj" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></symbol>
+    <symbol id="sg-desayuno" viewBox="0 0 24 24"><path d="M3 7h13v6a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6zm13 1h2a3 3 0 0 1 0 6h-2M2 21h17"/></symbol>
+    <symbol id="sg-rapida" viewBox="0 0 24 24"><path d="M3 10a9 7 0 0 1 18 0ZM2 14l4-1 4 2 4-2 4 2 4-1M3 18h18l-2 3H5Z"/></symbol>
+    <symbol id="sg-mas" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="sg-menu" viewBox="0 0 24 24"><path d="M3 5h18M3 12h18M3 19h18"/></symbol>
+    <symbol id="sg-estrella" viewBox="0 0 24 24"><path d="m12 2 3 6.4 7 1-5 5 1.3 7-6.3-3.4-6.3 3.4L7 14.4l-5-5 7-1z"/></symbol>
+    <symbol id="sg-categorias" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+    <symbol id="sg-bolsa" viewBox="0 0 24 24"><rect x="4" y="7" width="16" height="14" rx="2"/><path d="M8 10V6a4 4 0 0 1 8 0v4"/></symbol>
+    <symbol id="sg-campana" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 8-3 8-3 10h18c0-2-3-2-3-10M10 21h4"/></symbol>
+    <symbol id="sg-envio" viewBox="0 0 24 24"><path d="M5 5h11v12H5M16 9h4l3 5v3h-3M2 8h7M1 12h7"/><circle cx="7" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></symbol>
+    <symbol id="sg-local" viewBox="0 0 24 24"><path d="M3 10l2-6h14l2 6M3 10h18v3H3zm2 3v8h14v-8M10 21v-5h4v5"/></symbol>
+    <symbol id="sg-atras" viewBox="0 0 24 24"><path d="m14 5-7 7 7 7"/></symbol>
+  </svg>
+<header class="header" role="banner">
+  <div class="header__inner">
+    <button type="button" class="carta-volver" data-ir="inicio" aria-label="Volver a restaurantes"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m11 5-7 7 7 7M4 12h16"/></svg></button>
+    <a class="logo" href="#inicio" data-ir="inicio" aria-label="Servicios Ghost, inicio">
+      <span class="logo__mark" aria-hidden="true"><img src="assets/inicio/ghost.webp" width="51" height="40" alt=""></span>
+      <span class="logo__text"><span class="logo__name"><span>Servicios</span> <b>Ghost</b></span><span class="logo__tag">Cartagena del Chairá</span></span>
+    </a>
+    <nav class="header__nav" aria-label="Navegación"><a href="#inicio" data-ir="locales">Restaurantes</a></nav>
+    <button type="button" class="header__cart" data-ir="pedido" id="cartBtnTop" aria-label="Ver mi pedido"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg><span class="header__cart-text">Mi pedido</span><span class="header__importe" id="importeTop">$ 0</span><span id="cartaCount" class="carta-count" aria-hidden="true" hidden></span></button>
+    <button type="button" class="sg-menu sg-perfil" data-ir="cuenta" aria-label="Mi cuenta"><svg class="sg-icon" aria-hidden="true"><use href="#sg-cuenta"/></svg></button>
+  </div>
+</header>
+<main class="main" id="main">
+  <section id="vistaInicio" class="vista" hidden>
+    <section id="estadosLocales" aria-label="Locales"><div id="estadosLista"></div></section>
+    <section id="categoriasInicio" aria-labelledby="tituloCategorias">
+      <div class="sg-seccion"><div><h2 id="tituloCategorias">Categorías</h2></div></div>
+      <nav class="chips" id="chips" aria-label="Filtrar por categoría"></nav>
+    </section>
+    <section id="restaurantes" class="bloque bloque--compacto" aria-labelledby="tituloRestaurantes">
+      <div class="bloque__head directorio__head"><h2 class="bloque__title" id="tituloRestaurantes">Establecimientos</h2></div>
+      <p class="domicilio-inicio"><svg class="sg-icon" aria-hidden="true"><use href="#sg-envio"/></svg><span>Domicilio desde $&nbsp;3.000</span></p>
+      <div class="grid" id="gridRestaurantes"></div>
+    </section>
+  </section>
+  <dialog id="productoDetalle" aria-labelledby="productoDetalleTitulo"></dialog>
+  <section id="vistaCarta" class="vista"></section>
+</main>
+<nav class="sg-dock" aria-label="Navegación principal">
+  <button type="button" data-ir="inicio"><svg class="sg-icon" aria-hidden="true"><use href="#sg-inicio"/></svg><span>Inicio</span></button>
+  <button type="button" data-ir="locales" aria-label="Establecimientos"><svg class="sg-icon" aria-hidden="true"><use href="#sg-restaurantes"/></svg><span class="sg-label-largo">Establecimientos</span><span class="sg-label-corto" aria-hidden="true">Locales</span></button>
+  <button type="button" data-ir="categorias"><svg class="sg-icon" aria-hidden="true"><use href="#sg-categorias"/></svg><span>Categorías</span></button>
+  <button type="button" data-ir="pedido" id="dockPedido"><svg class="sg-icon" aria-hidden="true"><use href="#sg-bolsa"/></svg><span>Pedidos</span></button>
+  <button type="button" data-ir="cuenta"><svg class="sg-icon" aria-hidden="true"><use href="#sg-cuenta"/></svg><span>Mi cuenta</span></button>
+</nav>
+<button type="button" class="cart-bar" id="cartBar" data-ir="pedido" hidden>
+  <span class="cart-bar__left"><span class="cart-bar__badge" id="cartBarCount">0</span><span class="pedido-bar-nombre"><strong>Tu pedido</strong><span class="cart-bar__prod" id="cartBarProductos"></span></span></span>
+  <span class="cart-bar__total" id="cartBarTotal"></span><span class="pedido-bar-cta">Ver pedido</span>
+</button>
+<div class="sheet" id="sheet" hidden>
+  <div class="sheet__backdrop" data-cerrar-hoja></div>
+  <div class="sheet__panel" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div class="pedido-marca"><img src="assets/inicio/ghost.webp" alt="" width="41" height="35"><span>Servicios <b>Ghost</b></span></div>
+    <div class="sheet__head"><h2 class="sheet__title" id="sheetTitle" tabindex="-1">Tu pedido</h2>
+      <button type="button" class="icon-btn" data-cerrar-hoja aria-label="Volver"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m11 5-7 7 7 7M4 12h16"/></svg></button></div>
+    <div class="sheet__body" id="sheetBody"></div>
+  </div>
+</div>
+<div class="toast-app toast-app--producto" id="toast" role="status" aria-live="polite"></div>
+<script src="datos.js"></script>
+<script src="app.js"></script>
+</body></html>
