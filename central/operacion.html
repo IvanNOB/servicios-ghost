@@ -6,9 +6,9 @@
 <meta name="theme-color" content="#101214"><title>Pedidos y despacho · Servicios Ghost</title>
 <link rel="icon" href="../assets/inicio/ghost.webp">
 <link rel="stylesheet" href="operacion.css?v=121">
-<script defer src="../js/vendor/supabase-js.js?v=ee3be8de19"></script>
-<script defer src="../js/supabase-config.js"></script>
-<script defer src="operacion.js?v=121b"></script>
+
+
+
 </head>
 <body>
 <div id="entrada">
@@ -59,4 +59,47 @@
  <section id="resumen" hidden></section><p id="aviso" role="status"></p>
  <div class="fila"><button type="button" id="editar" hidden>Editar</button><button id="guardar" class="primary">Revisar pedido</button></div>
  </form>
-</dialog></body></html>
+</dialog><script>
+(() => {
+  // El acceso de contingencia conserva las funciones de tienda si la flota está desconectada.
+  const target = 'https://mapa.servicioghost.es/#tienda';
+  const probe = new Image();
+  let finished = false;
+  const timer = setTimeout(fallback, 4500);
+  async function fallback() {
+    if (finished) return;
+    finished = true;
+    clearTimeout(timer);
+    const bar = document.createElement('div');
+    bar.style.cssText = 'background:#292312;color:#ffe18b;text-align:center;padding:10px';
+    bar.textContent = 'Centro de operaciones sin respuesta. Acceso de respaldo para la tienda. ';
+    const link = document.createElement('a');
+    link.href = target;
+    link.textContent = 'Reintentar';
+    link.style.color = 'inherit';
+    bar.append(link);
+    document.body.prepend(bar);
+    for (const src of ["../js/vendor/supabase-js.js?v=ee3be8de19","../js/supabase-config.js","operacion.js?v=121b"]) {
+      const ok = await new Promise(resolve => {
+        const script = document.createElement('script');
+        script.onload = () => resolve(true);
+        script.onerror = () => resolve(false);
+        script.src = src;
+        document.body.append(script);
+      });
+      if (!ok) { bar.prepend('Error de conexión. '); break; }
+    }
+  }
+  probe.onerror = fallback;
+  probe.onload = () => {
+    if (finished) return;
+    finished = true;
+    clearTimeout(timer);
+    location.replace(target);
+  };
+  probe.referrerPolicy = 'no-referrer';
+  probe.src = 'https://mapa.servicioghost.es/central/disponible3012.webp?t=' + Date.now();
+})();
+</script>
+<noscript><a href="https://mapa.servicioghost.es/#tienda">Centro de operaciones</a></noscript>
+</body></html>
