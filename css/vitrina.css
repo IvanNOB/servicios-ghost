@@ -58,7 +58,6 @@
   #vistaInicio .especial--portada .especial__local img {width:30px;height:30px;border-radius:50%;object-fit:cover;background:#fff}
   #vistaInicio .especial--portada .especial__titulo {max-width:66%;margin:14px 0 8px;font:400 clamp(2.7rem,13.5vw,3.9rem)/.92 anton,br,sans-serif;letter-spacing:0;text-transform:uppercase;color:#fff;overflow-wrap:normal;word-break:normal;hyphens:none}
   #vistaInicio .especial--portada .especial__texto {display:block;max-width:60%;margin:0 0 16px;color:#e4e4e4;font-size:.92rem}
-  #vistaInicio .especial--portada .especial__precio {display:none}
   #vistaInicio .especial--portada .especial__boton {min-height:52px;padding:0 22px;border:0;border-radius:12px;font-size:1.1rem;font-weight:800}
   /* Rayitas de 3 px que se tocan en una zona de 44 px. */
   #vistaInicio #especialAtemporal .especiales__puntos {position:relative;z-index:2;justify-content:flex-end;gap:0;margin:-50px 12px 6px 0}

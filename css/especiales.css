@@ -54,5 +54,6 @@
   .especial--portada .especial__titulo { font-size:clamp(1.6rem,8.4vw,2.2rem);line-height:1;color:#fff; }
   .especial--portada .especial__texto { color:#e2e2de;font-size:.88rem; }
   .especial--portada .especial__boton { min-height:46px;padding:6px 20px; }
-  .especial--portada .especial__precio { border-color:var(--dorado);background:rgba(14,14,16,.82); }
 }
+/* En la portada el precio ya va en el botón: no se repite encima de la foto. */
+.especial--portada .especial__precio { display:none; }
