@@ -13,6 +13,9 @@ test("la carta con fotos abre con una portada; sin fotos queda el encabezado de 
     const plato = t.pagina.locator("#vistaCarta .dish--foto").first();
     const tarjeta = await plato.boundingBox();
     const pie = await plato.locator(".dish__action").boundingBox();
+    const info = await plato.locator(".dish__info").boundingBox();
+    const precio = await plato.locator(".dish__price").boundingBox();
+    assert.ok(precio.y >= info.y + info.height - 1, "el precio va debajo del nombre y la descripción, sin montarse");
     assert.ok(pie.y + pie.height <= tarjeta.y + tarjeta.height + 1, "el botón o el aviso de cerrado queda dentro de la tarjeta");
     if (await plato.locator(".add-btn").count()) {
       const boton = await plato.locator(".add-btn").boundingBox();

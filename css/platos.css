@@ -36,11 +36,12 @@
   content:"";grid-area:1/1;background:linear-gradient(180deg,rgba(0,0,0,0) 32%,rgba(0,0,0,.9) 100%);pointer-events:none;
 }
 .dish__sobre,.tarjeta-plato__sobre {grid-area:1/1;align-self:end;z-index:1;display:grid;min-width:0}
-.dish__sobre > * {grid-area:auto}
+/* Dentro de la sombra, nombre y precio van uno debajo del otro (no en las áreas de la tarjeta). */
+.dish__sobre > .dish__info,.dish__sobre > .dish__pie {grid-area:auto}
 .dish__sobre .dish__info {padding:0 12px}
-.dish__sobre .dish__pie {grid-template-columns:minmax(0,1fr) auto;align-items:center;padding:8px 10px 10px 12px}
+.dish__sobre .dish__pie {grid-template-columns:minmax(0,1fr) auto;align-items:center;padding:4px 8px 8px 12px}
 .dish--foto:not([data-rest="atemporal"]) .dish__name {display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:#fff}
-.dish--foto:not([data-rest="atemporal"]) .dish__desc {display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:#e2e2de}
+.dish--foto:not([data-rest="atemporal"]) .dish__desc {display:-webkit-box;-webkit-line-clamp:1;margin-top:2px;-webkit-box-orient:vertical;overflow:hidden;color:#e2e2de}
 .dish--foto:not([data-rest="atemporal"]) .dish__action .muted {color:#e2e2de}
 .dish--foto:not([data-rest="atemporal"]) .dish__action .add-btn {
   position:relative;width:44px;height:44px;min-height:44px;padding:0;border:0;border-radius:50%;
