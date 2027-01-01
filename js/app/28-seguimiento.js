@@ -120,11 +120,7 @@
     var pasos = pasosPedidoHTML(p.estado);
     var entregado = p.estado === "entregado";
     var calificar = entregado ? '<div class="sg-entregado"><img class="sg-mascota" src="assets/inicio/entregado.webp" alt="">' +
-      '<h3>¡Pedido entregado!</h3><p>¿Cómo estuvo el servicio?</p><div class="sg-estrellas" aria-label="Calificar servicio por WhatsApp">' +
-      [1,2,3,4,5].map(function (n) {
-        var msg = "Mi calificación para el pedido " + p.codigo + " es " + n + " de 5 estrellas.";
-        return '<a href="https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent(msg) + '" target="_blank" rel="noopener" aria-label="Calificar con ' + n + ' de 5 por WhatsApp">★</a>';
-      }).join("") + '</div><small>Envía tu calificación por WhatsApp.</small></div>' : "";
+      '<h3>¡Pedido entregado!</h3><div class="sg-calificar" data-codigo="' + esc(p.codigo) + '">' + calificarHTML(p.codigo) + "</div></div>" : "";
     return '<div class="track-card">' + calificar +
         '<div class="track-card__head"><span class="track-card__codigo">' + esc(p.codigo) + "</span>" +
           '<span class="estado-pill estado-pill--' + esc(p.estado) + '">' +

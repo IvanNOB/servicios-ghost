@@ -69,7 +69,7 @@
           (portada && r.cat ? '<span class="sg-ceja">' + esc(r.cat) + "</span>" : "") +
           '<h1 class="rest-head__name">' + (portada ? letraDoble(r.nombre) : esc(r.nombre)) + "</h1>" + botonFavorito(r) +
           (!portada && (r.cat || r.desc) ? '<p class="rest-head__desc">' + esc(r.cat || r.desc) + "</p>" : "") +
-          '<div class="rest-head__meta">' + (r.tiempo && !/confirmar/i.test(r.tiempo) ? "<span>" + esc(r.tiempo) + "</span>" : "") +
+          '<div class="rest-head__meta">' + calificacionHTML(r, "rest-head__calif") + (r.tiempo && !/confirmar/i.test(r.tiempo) ? "<span>" + esc(r.tiempo) + "</span>" : "") +
             (domicilioVisible() ? '<span class="rest-head__domicilio">' + esc(domicilioVisible()) + "</span>" : "") +
             estadoHTML(r) +
             (r.visible === false ? "" : '<button type="button" class="btn-link" data-compartir="' + esc(r.id) + '">Compartir</button>') +

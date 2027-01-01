@@ -102,7 +102,7 @@
         '<button type="button" class="card' + (estado.abierto ? "" : " card--cerrado") + (fotoLocal ? " card--foto" : "") + '" data-rest="' + esc(r.id) +
         '" title="' + esc(r.nombre + " · " + r.cat + " · " + r.tiempo) + '"' +
         ' aria-label="Ver la carta de ' + esc(r.nombre + ". " + estado.texto + (estado.detalle ? ". " + estado.detalle : "")) + '">' +
-          cover +
+          cover + calificacionHTML(r, "card__calif") +
           '<div class="card__body">' +
             '<div class="card__name">' + esc(r.nombre) + "</div>" +
             '<div class="card__info">' + [r.tiempo && !/confirmar/i.test(r.tiempo) && '<span class="card__tiempo">' + iconoInicio("reloj") + esc(r.tiempo) + "</span>", r.cat && esc(r.cat)].filter(Boolean).join(" · ") + "</div>" +

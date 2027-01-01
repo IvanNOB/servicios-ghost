@@ -774,7 +774,11 @@
       var r = DATA.find(function (local) { return local.id === e.rest && local.visible !== false; });
       var it = r && productosDisponibles(r).find(function (x) { return x.id === e.item && x.p > 0 && x.foto; });
       return it ? Object.assign({r: r, it: it, foto: it.foto}, e) : null;
-    }).filter(Boolean).sort(function (a, b) { return Number(abiertoAhora(b.r)) - Number(abiertoAhora(a.r)); });
+    }).filter(Boolean).sort(function (a, b) {
+      // Primero los que llenan el banner con su foto (vitrina), luego los abiertos.
+      var fa = a.foto && !a.fondoClaro && !a.completa ? 1 : 0, fb = b.foto && !b.fondoClaro && !b.completa ? 1 : 0;
+      return fb - fa || Number(abiertoAhora(b.r)) - Number(abiertoAhora(a.r));
+    });
   }
 
   function especialHTML(e, i) {
@@ -968,7 +972,7 @@
         '<button type="button" class="card' + (estado.abierto ? "" : " card--cerrado") + (fotoLocal ? " card--foto" : "") + '" data-rest="' + esc(r.id) +
         '" title="' + esc(r.nombre + " · " + r.cat + " · " + r.tiempo) + '"' +
         ' aria-label="Ver la carta de ' + esc(r.nombre + ". " + estado.texto + (estado.detalle ? ". " + estado.detalle : "")) + '">' +
-          cover +
+          cover + calificacionHTML(r, "card__calif") +
           '<div class="card__body">' +
             '<div class="card__name">' + esc(r.nombre) + "</div>" +
             '<div class="card__info">' + [r.tiempo && !/confirmar/i.test(r.tiempo) && '<span class="card__tiempo">' + iconoInicio("reloj") + esc(r.tiempo) + "</span>", r.cat && esc(r.cat)].filter(Boolean).join(" · ") + "</div>" +
@@ -1053,7 +1057,7 @@
           (portada && r.cat ? '<span class="sg-ceja">' + esc(r.cat) + "</span>" : "") +
           '<h1 class="rest-head__name">' + (portada ? letraDoble(r.nombre) : esc(r.nombre)) + "</h1>" + botonFavorito(r) +
           (!portada && (r.cat || r.desc) ? '<p class="rest-head__desc">' + esc(r.cat || r.desc) + "</p>" : "") +
-          '<div class="rest-head__meta">' + (r.tiempo && !/confirmar/i.test(r.tiempo) ? "<span>" + esc(r.tiempo) + "</span>" : "") +
+          '<div class="rest-head__meta">' + calificacionHTML(r, "rest-head__calif") + (r.tiempo && !/confirmar/i.test(r.tiempo) ? "<span>" + esc(r.tiempo) + "</span>" : "") +
             (domicilioVisible() ? '<span class="rest-head__domicilio">' + esc(domicilioVisible()) + "</span>" : "") +
             estadoHTML(r) +
             (r.visible === false ? "" : '<button type="button" class="btn-link" data-compartir="' + esc(r.id) + '">Compartir</button>') +
@@ -4126,6 +4130,70 @@
     openSheet();
   }
 
+  /* ---------------------- Calificaciones de los locales ------------------- */
+  // Reales: el cliente califica su pedido entregado desde el seguimiento
+  // (supabase/migraciones/020_calificaciones.sql). La tienda muestra el promedio
+  // de un local solo cuando ya tiene 5 calificaciones o más. Se guarda en el
+  // celular para pintarlo al abrir, y se actualiza por detrás.
+  var LS_CALIF = "ghost_calificaciones_v1", LS_CALIFICADOS = "ghost_calificados_v1";
+  var CALIFICACIONES = leerLS(LS_CALIF, {}) || {};
+
+  function promedioTexto(c) { return c.promedio.toFixed(1).replace(".", ","); }
+  function calificacionHTML(r, clase) {
+    var c = CALIFICACIONES[r.id];
+    if (!c || !(c.total >= 5) || !isFinite(c.promedio)) return "";
+    return '<span class="sg-calif ' + (clase || "") + '" role="img" aria-label="' + esc("Calificación " + promedioTexto(c) + " de 5, de " + c.total + " clientes") + '">' +
+      iconoInicio("estrella") + esc(promedioTexto(c)) + "</span>";
+  }
+  function cargarCalificaciones() {
+    if (!window.Store || typeof window.Store.promediosCalificaciones !== "function") return;
+    window.Store.promediosCalificaciones().then(function (m) {
+      if (!m || JSON.stringify(m) === JSON.stringify(CALIFICACIONES)) return;
+      CALIFICACIONES = m;
+      escribirLS(LS_CALIF, m);
+      if (!elVistaInicio.hidden) renderGrid();
+      else if (vistaActual && findRest(vistaActual)) { var y = window.scrollY; abrirCarta(vistaActual); window.scrollTo(0, y); }
+    }).catch(function () {});
+  }
+
+  // En el seguimiento de un pedido entregado: 5 estrellas que guardan la calificación.
+  function yaCalificado(codigo) { return (leerLS(LS_CALIFICADOS, []) || []).includes(codigo); }
+  function calificarHTML(codigo) {
+    if (yaCalificado(codigo)) return '<p class="sg-calificado">Gracias por calificar tu pedido.</p>';
+    if (!/^GH-[A-Z0-9]{10}$/.test(codigo)) {
+      return '<p>¿Cómo estuvo el servicio?</p><div class="sg-estrellas">' + [1, 2, 3, 4, 5].map(function (n) {
+        var msg = "Mi calificación para el pedido " + codigo + " es " + n + " de 5 estrellas.";
+        return '<a href="https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent(msg) + '" target="_blank" rel="noopener" aria-label="Calificar con ' + n + ' de 5 por WhatsApp">' + iconoInicio("estrella") + "</a>";
+      }).join("") + "</div><small>Envía tu calificación por WhatsApp.</small>";
+    }
+    return '<p>¿Cómo estuvo tu pedido?</p><div class="sg-estrellas" role="group" aria-label="Calificar el pedido">' + [1, 2, 3, 4, 5].map(function (n) {
+      return '<button type="button" data-calificar="' + n + '" aria-label="Calificar con ' + n + ' de 5">' + iconoInicio("estrella") + "</button>";
+    }).join("") + "</div><small>Tu calificación se suma al promedio del local.</small>";
+  }
+  function marcarCalificado(codigo) {
+    var lista = (leerLS(LS_CALIFICADOS, []) || []).filter(function (c) { return c !== codigo; });
+    escribirLS(LS_CALIFICADOS, [codigo].concat(lista).slice(0, 30));
+  }
+  async function enviarCalificacion(boton) {
+    var caja = boton.closest(".sg-calificar");
+    var codigo = caja && caja.dataset.codigo;
+    if (!codigo) return;
+    var n = Number(boton.dataset.calificar);
+    caja.querySelectorAll("[data-calificar]").forEach(function (b, i) { b.disabled = true; b.classList.toggle("sg-estrella--on", i < n); });
+    try {
+      await window.Store.calificarPedido(codigo, n);
+      marcarCalificado(codigo);
+      caja.innerHTML = '<p class="sg-calificado">Gracias. Tu calificación ayuda a otros clientes a elegir.</p>';
+    } catch (e) {
+      if (/ya fue calificado/i.test(e.message)) { marcarCalificado(codigo); caja.innerHTML = '<p class="sg-calificado">Este pedido ya fue calificado. Gracias.</p>'; return; }
+      caja.querySelectorAll("[data-calificar]").forEach(function (b) { b.disabled = false; b.classList.remove("sg-estrella--on"); });
+      toast(e.message || "No se pudo guardar la calificación. Intenta de nuevo.");
+    }
+  }
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest("[data-calificar]");
+    if (b && !b.disabled) enviarCalificacion(b);
+  });
   /* ---------------------- Seguimiento del pedido ------------------- */
   var elTrack = document.getElementById("trackSheet");
   var elTrackBody = document.getElementById("trackBody");
@@ -4248,11 +4316,7 @@
     var pasos = pasosPedidoHTML(p.estado);
     var entregado = p.estado === "entregado";
     var calificar = entregado ? '<div class="sg-entregado"><img class="sg-mascota" src="assets/inicio/entregado.webp" alt="">' +
-      '<h3>¡Pedido entregado!</h3><p>¿Cómo estuvo el servicio?</p><div class="sg-estrellas" aria-label="Calificar servicio por WhatsApp">' +
-      [1,2,3,4,5].map(function (n) {
-        var msg = "Mi calificación para el pedido " + p.codigo + " es " + n + " de 5 estrellas.";
-        return '<a href="https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent(msg) + '" target="_blank" rel="noopener" aria-label="Calificar con ' + n + ' de 5 por WhatsApp">★</a>';
-      }).join("") + '</div><small>Envía tu calificación por WhatsApp.</small></div>' : "";
+      '<h3>¡Pedido entregado!</h3><div class="sg-calificar" data-codigo="' + esc(p.codigo) + '">' + calificarHTML(p.codigo) + "</div></div>" : "";
     return '<div class="track-card">' + calificar +
         '<div class="track-card__head"><span class="track-card__codigo">' + esc(p.codigo) + "</span>" +
           '<span class="estado-pill estado-pill--' + esc(p.estado) + '">' +
@@ -5002,6 +5066,7 @@
   }
   var _firmaCarta = "";
 
+  cargarCalificaciones();
   // Luego traemos los datos de la nube (restaurantes + ajustes) y repintamos.
   if (window.Store && typeof window.Store.listar === "function") {
     window.Store.listar({ completarCartaPublica: true })

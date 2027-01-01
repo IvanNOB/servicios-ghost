@@ -57,6 +57,7 @@
   }
   var _firmaCarta = "";
 
+  cargarCalificaciones();
   // Luego traemos los datos de la nube (restaurantes + ajustes) y repintamos.
   if (window.Store && typeof window.Store.listar === "function") {
     window.Store.listar({ completarCartaPublica: true })

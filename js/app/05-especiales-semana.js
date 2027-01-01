@@ -43,7 +43,11 @@
       var r = DATA.find(function (local) { return local.id === e.rest && local.visible !== false; });
       var it = r && productosDisponibles(r).find(function (x) { return x.id === e.item && x.p > 0 && x.foto; });
       return it ? Object.assign({r: r, it: it, foto: it.foto}, e) : null;
-    }).filter(Boolean).sort(function (a, b) { return Number(abiertoAhora(b.r)) - Number(abiertoAhora(a.r)); });
+    }).filter(Boolean).sort(function (a, b) {
+      // Primero los que llenan el banner con su foto (vitrina), luego los abiertos.
+      var fa = a.foto && !a.fondoClaro && !a.completa ? 1 : 0, fb = b.foto && !b.fondoClaro && !b.completa ? 1 : 0;
+      return fb - fa || Number(abiertoAhora(b.r)) - Number(abiertoAhora(a.r));
+    });
   }
 
   function especialHTML(e, i) {

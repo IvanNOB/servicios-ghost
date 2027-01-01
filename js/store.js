@@ -731,6 +731,26 @@
     return d || null;
   }
 
+  /* -------------------------- Calificaciones ----------------------- */
+  // El cliente califica su pedido entregado; la tienda ve el promedio de cada
+  // local solo cuando ya tiene 5 calificaciones o más (supabase/migraciones/020).
+  async function calificarPedido(codigo, estrellas) {
+    var sb = client();
+    if (!sb) throw new Error("Sin conexión con la tienda.");
+    var res = await sb.rpc("calificar_pedido", { p_codigo: String(codigo || "").trim().toUpperCase(), p_estrellas: Number(estrellas) });
+    if (res.error) throw new Error(res.error.message || "No se pudo guardar la calificación.");
+    return res.data;
+  }
+  async function promediosCalificaciones() {
+    var sb = client();
+    if (!sb) return {};
+    var res = await sb.rpc("promedios_calificaciones");
+    if (res.error || !Array.isArray(res.data)) return {};
+    var mapa = {};
+    res.data.forEach(function (f) { mapa[f.restaurante_id] = { promedio: Number(f.promedio), total: f.total }; });
+    return mapa;
+  }
+
   /* ------------------------------ Fotos ---------------------------- */
 
   // Verifica tamaño, MIME y cabecera antes de enviar al almacenamiento.
@@ -908,6 +928,8 @@
     reenviarPedidoMap: reenviarPedidoMap,
     estadoEnviosMap: estadoEnviosMap,
     estadoPedido: estadoPedido,
+    calificarPedido: calificarPedido,
+    promediosCalificaciones: promediosCalificaciones,
     actualizarPromoParcial: actualizarPromoParcial,
     estadosActivos: estadosActivos,
     subirFoto: subirFoto,
