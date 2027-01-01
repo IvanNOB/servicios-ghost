@@ -68,6 +68,8 @@
       validar(true);
       var primero = camposFaltantes(leerFormulario(form))[0];
       if (!primero) return;
+      var paso = primero.closest("[data-paso-de]");
+      if (paso && typeof irAPasoPedido === "function") irAPasoPedido(paso.dataset.pasoDe);
       var plegado = primero.closest("details");
       if (plegado) plegado.open = true;
       primero.scrollIntoView({ block: "center", behavior: "smooth" });

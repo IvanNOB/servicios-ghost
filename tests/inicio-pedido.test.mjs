@@ -3,7 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import vm from "node:vm";
-import { abrirTienda, agregarPlato, registrarOk } from "./ayuda.mjs";
+import { abrirTienda, agregarPlato, registrarOk, irAPaso } from "./ayuda.mjs";
 
 const horarios = [{ desde: "08:00", hasta: "22:00", p: 3000 }];
 
@@ -12,7 +12,7 @@ async function conAjustes(t, populares = []) {
   await t.pagina.route(/\/rest\/v1\/ajustes/, (r) => r.fulfill({ json: /clave=eq/.test(r.request().url()) ? [] : ajustes }));
 }
 
-test("el pedido se llena en una sola pantalla, con el total y el botón siempre a la vista", async () => {
+test("el pedido va en 3 pasos (Carrito, Entrega, Resumen) y el botón lleva al dato que falta", async () => {
   const t = await abrirTienda({ supabase: { ghost_registrar_pedido: registrarOk } }), p = t.pagina;
   try {
     await p.setViewportSize({ width: 360, height: 780 });
@@ -21,26 +21,37 @@ test("el pedido se llena en una sola pantalla, con el total y el botón siempre 
     await agregarPlato(p, "Arroz chino");
     await p.locator("#cartBar").click();
     const enviar = p.locator("#btnWhatsapp");
-    // Con datos por llenar el botón no se apaga: dice qué hacer y lleva al primer campo.
+    // Paso 1: el carrito con su total y Continuar.
+    assert.equal(await p.locator("#sheetBody").getAttribute("data-paso"), "1");
+    assert.ok(await p.locator("[data-bolsa]").isVisible());
+    assert.ok(!await p.locator("#fNombre").isVisible());
+    await p.locator("[data-bolsa] .pedido-seguir").click();
+    // Paso 2: entrega y datos.
+    assert.ok(await p.locator("#fNombre").isVisible());
+    await p.locator('[data-paso-de="2"] .pedido-seguir').click();
+    // Paso 3: con datos por llenar el botón no se apaga: dice qué hacer y lleva al primer campo.
     assert.ok(await enviar.isVisible() && await enviar.isEnabled());
     assert.equal((await enviar.innerText()).trim(), "Completar mis datos");
     assert.notEqual(await enviar.getAttribute("data-falta"), null);
     assert.match(await p.locator("[data-total-enviar]").innerText(), /20\.000/);
     assert.match(await p.locator("#faltaInfo").innerText(), /falta tu nombre, tu WhatsApp y tu barrio/);
+    const abajo = await enviar.evaluate((b) => b.getBoundingClientRect().bottom <= document.querySelector("#sheetBody").getBoundingClientRect().bottom);
+    assert.ok(abajo, "el botón de enviar se ve sin bajar");
     await enviar.click();
+    assert.equal(await p.locator("#sheetBody").getAttribute("data-paso"), "2", "vuelve al paso de los datos");
     assert.equal(await p.evaluate(() => document.activeElement?.id), "fBarrio", "lleva al primer dato que falta");
     assert.equal(await p.locator("#pedidoForm .field--falta").count(), 3, "marca barrio, nombre y WhatsApp");
     assert.equal(t.registro.rpc.filter((r) => r.nombre === "ghost_registrar_pedido").length, 0);
-    const abajo = await enviar.evaluate((b) => b.getBoundingClientRect().bottom <= document.querySelector("#sheetBody").getBoundingClientRect().bottom);
-    assert.ok(abajo, "el botón de enviar se ve sin bajar");
     await p.fill("#fBarrio", "Centro");
     await p.fill("#fNombre", "Cliente de prueba");
     await p.fill("#fTelefono", "3001234567");
     assert.equal(await enviar.getAttribute("data-falta"), null);
-    assert.equal((await enviar.innerText()).trim(), "Enviar pedido por WhatsApp");
+    assert.equal((await enviar.textContent()).trim(), "Enviar pedido por WhatsApp");
     assert.equal(await p.locator("#pedidoForm .field--falta").count(), 0, "lo marcado se quita al llenarlo");
     // Cambiar la cantidad vuelve a pintar el pedido: lo escrito no se pierde.
+    await irAPaso(p, 1);
     await p.locator("#sheet .stepper__btn").last().click();
+    await irAPaso(p, 2);
     assert.equal(await p.locator("#fNombre").inputValue(), "Cliente de prueba");
     assert.equal(await p.locator("#fBarrio").inputValue(), "Centro");
     await p.locator("[data-es-regalo]").check();
@@ -49,6 +60,7 @@ test("el pedido se llena en una sola pantalla, con el total y el botón siempre 
     await p.locator("[data-es-regalo]").uncheck();
     await p.locator(".pay__option", { hasText: "Para recoger" }).click();
     assert.ok(!await p.locator("#fBarrio").isVisible());
+    await irAPaso(p, 3);
     assert.match(await p.locator("[data-total-enviar]").innerText(), /34\.000/);
     await enviar.click();
     await p.waitForURL(/wa\.me/);
@@ -119,11 +131,13 @@ test("si la persona sale de la página, el pedido y lo que escribió siguen ahí
     await agregarPlato(p, "Arroz chino");
     assert.match(await p.locator("#cartBar").innerText(), /Terminar pedido/);
     await p.locator("#cartBar").click();
+    await irAPaso(p, 2);
     await p.fill("#fNombre", "Cliente de prueba");
     await p.fill("#fTelefono", "3001234567");
     await p.reload();
     await p.locator("#cartBar").click();
     assert.equal(await p.locator("#sheet .cart-line").count(), 1);
+    await irAPaso(p, 3);
     assert.equal(await p.locator("#fNombre").inputValue(), "Cliente de prueba");
     assert.equal(await p.locator("#fTelefono").inputValue(), "3001234567");
     assert.match(await p.locator("#faltaInfo").innerText(), /falta tu barrio/);

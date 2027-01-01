@@ -31,3 +31,17 @@
 /* Al tocar "Completar mis datos" se marca lo que falta, y se quita al llenarlo. */
 #sheet .field--falta .field__input {border-color:var(--dorado-claro);box-shadow:0 0 0 2px rgba(246,205,96,.35)}
 #sheet .field--falta .field__label,#sheet .pedido-regalo.field--falta {color:var(--dorado-claro)}
+
+/* Pasos de "Tu pedido" (js/app/18-pasos-del-pedido.js): Carrito, Entrega y Resumen.
+   Los tres están en la hoja; solo se ve el paso actual. */
+#sheetBody[data-paso="1"] [data-paso-de]:not([data-paso-de="1"]),
+#sheetBody[data-paso="2"] [data-paso-de]:not([data-paso-de="2"]),
+#sheetBody[data-paso="3"] [data-paso-de]:not([data-paso-de="3"]) {display:none}
+.pedido-pasos {position:sticky;top:0;z-index:3;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 14px;padding:4px 0 0;background:var(--bg)}
+.pedido-pasos button {min-height:46px;border:0;border-bottom:2px solid rgba(255,255,255,.14);background:none;color:var(--text-2);font:600 .92rem/1 inherit}
+.pedido-pasos button b {margin-right:5px;font-weight:800}
+.pedido-pasos [aria-current="step"] {border-bottom-color:var(--dorado);color:var(--dorado)}
+.pedido-paso-total {display:flex;justify-content:space-between;margin:16px 0 14px;padding-top:14px;border-top:1px solid var(--border);font-size:1.02rem}
+.pedido-paso-total b {font-size:1.2rem}
+.pedido-seguir {display:block;width:100%;min-height:56px;margin:12px 0 10px;border:0;border-radius:14px;background:var(--dorado-fondo, var(--dorado));color:#1b1305;font-size:1.08rem;font-weight:800;cursor:pointer}
+.pedido-otros {display:block;width:100%;min-height:54px;margin:0 0 8px;border:1px solid var(--border);border-radius:14px;background:var(--surface-2, #1c1c1e);color:var(--text);font-size:1rem;font-weight:700;cursor:pointer}

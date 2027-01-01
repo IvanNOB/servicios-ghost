@@ -81,14 +81,21 @@
     var ubicacionAbierta = atemporal && formPrevio?.querySelector(".atemporal-ubicacion")?.open;
 
     $("#sheetTitle").textContent = "Tu pedido";
-    elSheetBody.innerHTML =
-      '<section data-bolsa><div class="pedido-arriba"><button type="button" class="btn-link cart-vaciar" data-vaciar-pedido>Vaciar pedido</button>' +
+    // Tres pasos, como la vitrina: 1 Carrito, 2 Entrega, 3 Resumen y enviar.
+    // Todo vive en la misma hoja; solo se muestra el paso actual (pedidoPasos).
+    elSheetBody.dataset.paso = pasoPedido;
+    elSheetBody.innerHTML = pestanasPedidoHTML() +
+      '<section data-bolsa data-paso-de="1"><div class="pedido-arriba"><button type="button" class="btn-link cart-vaciar" data-vaciar-pedido>Vaciar pedido</button>' +
       '<div class="pedido-cantidad">' + iconoInicio("pedido") + totalProductos() + (totalProductos() === 1 ? " producto" : " productos") + '</div></div>' + gruposHTML +
       avisosCerrados(groups) + empaquesCheckoutHTML(groups) +
       (hayPorConfirmar()
         ? '<p class="cart-note">Algunos productos tienen precio a confirmar: te lo decimos por WhatsApp.</p>' : "") +
+      '<div class="pedido-paso-total"><span>Productos</span><b>' + esc(money(totalPesos())) + '</b></div>' +
+      '<button type="button" class="pedido-seguir" data-paso-ir="2">Continuar</button>' +
+      '<button type="button" class="pedido-otros" data-destino="restaurantes">Ver otros locales</button>' +
       '</section>' +
       '<form class="form" id="pedidoForm" novalidate' + (atemporal ? ' data-atemporal' : '') + '>' +
+        '<div class="pedido-paso" data-paso-de="2">' +
         opcionesEntrega +
         '<h3 class="form__heading" data-modo-titulo>' + (modoEntrega === "regalo" ? "Tus datos (quien compra)" : "Datos de entrega") + "</h3>" +
         // Consumo personal: entrega al mismo cliente
@@ -152,6 +159,8 @@
         "</div>") +
         (groups.length === 1 && groups[0].rest.tiempo && !/confirmar/i.test(groups[0].rest.tiempo) ? '<p class="pedido-tiempo">' + iconoInicio("reloj") + '<span>Tiempo estimado <b>' + esc(groups[0].rest.tiempo) + '</b></span></p>' : '') +
         (atemporal ? '<div class="cart-note cart-note--transferencia" id="datosTransferencia" hidden></div>' : '') +
+        '<button type="button" class="pedido-seguir" data-paso-ir="3">Continuar</button>' +
+        '</div><div class="pedido-paso" data-paso-de="3">' +
         '<div id="resumenTotales">' + resumenTotalesHTML(datosPrevios, atemporal) + "</div>" +
         (pedidoConLicor() ? '<div class="pedido-licor">' + AVISO_LICOR + '<label class="pedido-regalo"><input type="checkbox" name="mayor" value="si"' + (previo?.mayor ? " checked" : "") + '> Confirmo que soy mayor de 18 años</label></div>' : "") +
         quienRespondeHTML(groups) +
@@ -164,7 +173,7 @@
           '<button type="button" class="btn-copy" data-copy>Copiar el pedido</button>' +
           '<p class="copy-msg" id="copyMsg" role="status" aria-live="polite"></p>' +
         "</div>" +
-      "</form>";
+      "</div></form>";
 
     enlazarFormulario();
   }

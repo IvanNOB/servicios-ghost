@@ -47,14 +47,17 @@ Agrega una prueba en `tests/` para cada comportamiento nuevo.
   Atemporal sigue con foto cuadrada arriba y texto debajo. Los platos sin foto, en su tarjeta dorada con borde.
   Nunca la foto a un lado del texto. En la portada, todo plato se pinta con `tarjetaPlato`.
   Si una foto sale corrida, se encuadra en `ENCUADRES` de `js/negocios.js`.
-- Portada en celular (vitrina de enero 2027, como la imagen de Ivan; estilos en `css/vitrina.css`): cabecera con logo,
-  ciudad, favoritos y Mi cuenta; especial grande; buscador con filtros; categorías como pestañas; "Destacados" con foto
-  en fila deslizable; Lo más pedido; menú del día; "Novedades" (los círculos de los locales) al final.
-  Abajo 4 botones: Inicio, Locales, Pedidos (seguimiento) y Carrito. No la reordenes sin que él lo pida.
+- Portada en celular (vitrina 2 de enero 2027, como la imagen y el archivo de Ivan; estilos en `css/vitrina.css`):
+  cabecera con logo, ciudad, avisos, favoritos y Mi cuenta; especial a lo ancho con el precio como botón; buscador
+  con filtros; categorías con ícono; "Estados"; "Promociones" (fila con foto); "Establecimientos" (fila, foto arriba
+  y texto debajo); Lo más pedido; menú del día; cómo funciona y la fila de WhatsApp de Servicios Ghost al final.
+  Abajo 5 botones: Inicio, Locales, Chat (locales con Ghost Chat y WhatsApp), Pedidos (seguimiento) y Carrito.
+  No la reordenes sin que él lo pida.
   El especial rota entre
   los locales de `ESPECIALES_SEMANA` (`js/negocios.js`) y solo muestra los que estén en la Vitrina.
-- "Tu pedido" es una sola pantalla (`renderSheet`, estilos en `css/pedido.css`): no la dividas en pasos. El total, lo que falta
-  y el botón de enviar quedan siempre a la vista.
+- "Tu pedido" va en 3 pasos dentro de la misma hoja (`renderSheet` y `js/app/18-pasos-del-pedido.js`, estilos en
+  `css/pedido.css`): 1 Carrito, 2 Entrega (entrega, datos y pago), 3 Resumen (totales y enviar). El formulario es uno
+  solo: lo escrito no se pierde al moverse, y si falta un dato el botón de enviar lleva al paso y al campo que falta.
 - Sin adornos de relleno: nada de emojis ni flechas en botones y títulos, ni el mismo ícono repetido.
   Plato sin foto = solo texto. El mensaje de WhatsApp sí conserva sus emojis.
 - Velocidad: la tienda abre con la copia guardada en el celular y se actualiza por detrás

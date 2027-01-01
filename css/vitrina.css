@@ -1,19 +1,19 @@
 /* =====================================================================
-   Vitrina (enero 2027): la tienda en celular como la imagen que mandó Ivan.
-   Cabecera con logo, ciudad, favoritos y cuenta; especial grande arriba;
-   buscador con filtros; categorías como pestañas; "Destacados" con foto
-   en fila deslizable; "Novedades" al final y barra de abajo con 4 botones
-   (Inicio, Locales, Pedidos, Carrito). Carga después de los demás estilos
-   de la tienda y solo cambia el celular y la tableta.
+   Vitrina 2 (enero 2027): la tienda en celular como "Servicios Ghost Vitrina"
+   que mandó Ivan. Cabecera con logo, ciudad, avisos, favoritos y cuenta;
+   especial a todo el ancho con título grande (Anton) y el precio en el botón;
+   buscador "¿Qué se te antoja?"; categorías con ícono; Estados; Promociones;
+   Establecimientos y Lo más pedido con foto arriba y texto debajo; barra de
+   abajo con Inicio, Locales, Chat, Pedidos y Carrito. Carga después de los
+   demás estilos de la tienda y solo cambia el celular y la tableta.
    ===================================================================== */
+@font-face {font-family:anton;src:url(../assets/fuentes/anton-latin.woff2) format("woff2");font-weight:400;font-display:swap}
+.sg-logo-mini {width:22px;height:22px;border-radius:50%;object-fit:cover;background:#fff;flex:none}
 
 /* Cejas y títulos con la segunda parte en cursiva dorada (letraDoble). */
 .sg-ceja {display:block;color:var(--dorado);font-size:.7rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;overflow-wrap:anywhere}
 .sg-ceja::before {content:"";display:inline-block;width:21px;height:1px;margin-right:8px;vertical-align:middle;background:currentColor}
 :is(.especial__titulo,.rest-head__name) i {font:italic 500 1.04em/1 Georgia,"Times New Roman",serif;color:var(--dorado)}
-.especial--portada .especial__local {display:none}
-.especial--portada .especial__etiqueta.sg-ceja {max-width:66%;letter-spacing:.07em;width:auto;height:auto;padding:0;border:0;background:none;white-space:normal;line-height:1.35}
-.especial--portada .especial__titulo i,.carta-rest-head--portada .rest-head__name i {display:block}
 
 /* Calificación real de un local (5 o más): estrella dorada y promedio */
 .sg-calif {display:inline-flex;align-items:center;gap:4px;font-weight:800;color:#fff}
@@ -30,106 +30,157 @@
 .search__filtros {display:none}
 
 @media (max-width:1023px) {
-  /* ---------- Cabecera ---------- */
-  body .header :is(.header__cart,.sg-alertas) {display:none!important}
-  body:has(#vistaInicio:not([hidden])) .header .header-wa {width:44px;height:44px;margin-left:auto;background:#212123;color:#25d366}
-  body:has(#vistaInicio:not([hidden])) .header .sg-favs {margin-left:0}
+  /* ---------- Cabecera: logo, ciudad, avisos, favoritos y cuenta ---------- */
+  body .header :is(.header__cart,.header-wa) {display:none!important}
   .header .logo__name {display:flex;gap:.28em;white-space:nowrap;font-size:1.12rem;line-height:1.1;letter-spacing:-.02em}
   .header .logo__name b {font-size:1em}
   .header .logo__mark img {width:44px;height:auto}
   .header .logo__name > span {color:#fff}
-  body .header .sg-favs,body .header .sg-perfil {display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:50%;background:#212123;color:#fff}
-  body .header .sg-favs {margin-left:auto}
-  body .header .sg-favs .sg-icon,body .header .sg-perfil .sg-icon {width:21px;height:21px}
-  body:has(#vistaCarta:not([hidden])) .header .sg-favs {display:none}
-  body:has(#vistaCarta:not([hidden])) .header .sg-perfil {margin-left:auto}
   .header .logo__tag {display:inline-flex;align-items:center;gap:3px;margin-top:2px;color:#bbbcc1;font-size:.72rem;font-weight:500;letter-spacing:0;text-transform:none}
   .header .logo__tag .sg-icon {width:13px;height:13px;color:var(--dorado)}
+  body .header :is(.sg-alertas,.sg-favs,.sg-perfil) {display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:50%;background:none;color:#fff;box-shadow:none}
+  body .header .sg-alertas[hidden] {display:none!important}
+  body .header :is(.sg-alertas,.sg-favs,.sg-perfil) .sg-icon {width:23px;height:23px}
+  body .header .sg-alertas {order:1;margin-left:auto}
+  body .header .sg-favs {order:2;margin-left:auto}
+  body .header .sg-perfil {order:3}
+  body .header:has(.sg-alertas:not([hidden])) .sg-favs {margin-left:0}
+  body:has(#vistaCarta:not([hidden])) .header .sg-favs {display:none}
+  body:has(#vistaCarta:not([hidden])) .header .sg-perfil {margin-left:auto}
+
+  /* ---------- Especial a todo el ancho ---------- */
+  #vistaInicio #especialAtemporal {margin:0 calc(50% - 50vw) 4px;width:100vw}
+  #vistaInicio #especialAtemporal .especiales__pista {gap:0;padding:0}
+  #vistaInicio .especial--portada {min-height:330px;padding:18px 18px 26px;border:0;border-radius:0;background:#101011}
+  #vistaInicio .especial--portada .especial__panel {inset:0;width:100%;border:0;border-radius:0}
+  #vistaInicio .especial--portada .especial__panel::after {content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(14,14,15,.92) 0%,rgba(14,14,15,.6) 45%,rgba(14,14,15,.05) 80%),linear-gradient(0deg,#101011 0%,rgba(16,16,17,0) 30%)}
+  #vistaInicio .especial--portada .especial__local {display:inline-flex;align-items:center;gap:9px;color:#fff;font-size:.95rem;font-weight:700;max-width:62%}
+  #vistaInicio .especial--portada .especial__local img {width:30px;height:30px;border-radius:50%;object-fit:cover;background:#fff}
+  #vistaInicio .especial--portada .especial__titulo {max-width:66%;margin:14px 0 8px;font:400 clamp(2.7rem,13.5vw,3.9rem)/.92 anton,br,sans-serif;letter-spacing:0;text-transform:uppercase;color:#fff;overflow-wrap:normal;word-break:normal;hyphens:none}
+  #vistaInicio .especial--portada .especial__texto {display:block;max-width:60%;margin:0 0 16px;color:#e4e4e4;font-size:.92rem}
+  #vistaInicio .especial--portada .especial__precio {display:none}
+  #vistaInicio .especial--portada .especial__boton {min-height:52px;padding:0 22px;border:0;border-radius:12px;font-size:1.1rem;font-weight:800}
+  /* Rayitas de 3 px que se tocan en una zona de 44 px. */
+  #vistaInicio #especialAtemporal .especiales__puntos {position:relative;z-index:2;justify-content:flex-end;gap:0;margin:-50px 12px 6px 0}
+  #vistaInicio #especialAtemporal .especiales__puntos button {width:32px;height:44px;min-height:44px;border-radius:0;background:linear-gradient(rgba(255,255,255,.4),rgba(255,255,255,.4)) center/24px 3px no-repeat}
+  #vistaInicio #especialAtemporal .especiales__puntos [aria-current="true"],#vistaInicio #especialAtemporal .especiales__puntos [aria-pressed="true"] {background-image:linear-gradient(var(--dorado),var(--dorado))}
 
   /* ---------- Buscador ---------- */
   #vistaInicio .directorio__buscar .search__box {display:flex;align-items:center;position:relative}
-  #vistaInicio .directorio__buscar .search__input {height:50px;border-radius:14px;background:#1e1e20;border:1px solid #343436;padding-right:58px}
-  #vistaInicio .directorio__buscar .search__limpiar {right:52px}
+  #vistaInicio .directorio__buscar .search__input {height:54px;border-radius:14px;background:#1c1c1e;border:1px solid #343436;padding-right:62px;font-size:1rem}
+  #vistaInicio .directorio__buscar .search__limpiar {right:56px}
   #vistaInicio .search__filtros {
     display:grid;place-items:center;position:absolute;right:3px;top:50%;transform:translateY(-50%);
-    width:48px;height:44px;border:0;border-left:1px solid #3a3a3d;background:none;color:#e8e8e8;
+    width:52px;height:44px;border:0;border-left:1px solid #3a3a3d;background:none;color:#e8e8e8;
   }
-  #vistaInicio .search__filtros .sg-icon {width:21px;height:21px}
+  #vistaInicio .search__filtros .sg-icon {width:22px;height:22px}
 
-  /* ---------- Categorías como pestañas subrayadas ---------- */
+  /* ---------- Categorías con ícono y línea dorada ---------- */
   #categoriasInicio .sg-seccion {display:none}
-  #vistaInicio #chips {gap:22px;border-bottom:1px solid rgba(255,255,255,.11);margin:2px 0 6px;padding:0}
+  #vistaInicio #chips {gap:6px;border-bottom:1px solid rgba(255,255,255,.11);margin:4px 0 8px;padding:0}
   #vistaInicio #chips .chip {
-    min-height:46px;padding:0 1px;border:0;border-bottom:2px solid transparent;border-radius:0;
-    background:none;box-shadow:none;color:#bbb;font-size:.9rem;font-weight:600;
+    display:grid;justify-items:center;align-content:center;gap:5px;min-width:64px;min-height:72px;padding:6px 4px 9px;
+    border:0;border-bottom:2px solid transparent;border-radius:0;background:none;box-shadow:none;color:#c9c9cc;font-size:.82rem;font-weight:600;
   }
+  #vistaInicio #chips .chip__ico {width:27px;height:27px}
+  #vistaInicio #chips .chip__n {display:none}
   #vistaInicio #chips .chip[aria-pressed="true"] {background:none;color:var(--dorado);border-bottom-color:var(--dorado)}
 
   /* ---------- Títulos de sección ---------- */
-  #vistaInicio .bloque__head {align-items:center;margin-bottom:12px}
-  #vistaInicio .bloque__title {font-size:1.3rem;letter-spacing:-.03em}
-  #vistaInicio .bloque__head .sg-enlace {min-height:44px;color:var(--dorado);font-size:.85rem;font-weight:600;border:0;background:none}
+  #vistaInicio .bloque__head {align-items:center;margin-bottom:10px}
+  #vistaInicio .bloque__title {font-size:1.35rem;letter-spacing:-.03em}
+  #vistaInicio .bloque__head .sg-enlace {min-height:44px;color:var(--dorado);font-size:.88rem;font-weight:600;border:0;background:none}
+  #vistaInicio .bloque__head .sg-enlace::after {content:"";display:inline-block;width:6px;height:6px;margin-left:7px;border:solid currentColor;border-width:1.6px 1.6px 0 0;transform:rotate(45deg) translateY(-1px)}
 
-  /* ---------- Destacados: tarjetas con foto en fila deslizable ---------- */
+  /* ---------- Estados ---------- */
+  #vistaInicio #estadosLocales {margin-top:6px;padding:0;border:0;background:none}
+  #vistaInicio #estadosLocales .bloque__head {margin:8px 0 6px}
+
+  /* ---------- Promociones: fila deslizable ---------- */
+  #promosInicio .promos {display:grid;grid-auto-flow:column;grid-auto-columns:80%;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:0 0 4px}
+  #promosInicio .promos::-webkit-scrollbar {display:none}
+  #promosInicio .promo {position:relative;isolation:isolate;display:flex;min-height:158px;margin:0;padding:16px 16px 14px;border:1px solid #2c2c2d;border-radius:18px;background:#1b1b1d;scroll-snap-align:start;text-align:left;overflow:hidden}
+  #promosInicio .promo__foto {position:absolute;inset:0 0 0 42%;z-index:-2;width:58%;height:100%;object-fit:cover}
+  #promosInicio .promo--foto::before {content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#1b1b1d 38%,rgba(27,27,29,.55) 62%,rgba(27,27,29,0) 100%)}
+  #promosInicio .promo__text {display:grid;align-content:start;gap:6px;max-width:66%}
+  #promosInicio .promo__local {display:inline-flex;align-items:center;gap:8px;color:#fff;font-size:.86rem;font-weight:700}
+  #promosInicio .promo__title {font:400 1.65rem/.98 anton,br,sans-serif;text-transform:uppercase;color:#fff}
+  #promosInicio .promo__sub {color:#cfcfd2;font-size:.82rem;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  #promosInicio .promo__cta {color:var(--dorado);font-size:.9rem;font-weight:800}
+
+  /* ---------- Establecimientos: foto arriba y texto debajo, en fila ---------- */
   #vistaInicio:not(.inicio--filtrado) #gridRestaurantes {
-    display:grid;grid-auto-flow:column;grid-template-columns:none;grid-auto-columns:72%;gap:12px;
+    display:grid;grid-auto-flow:column;grid-template-columns:none;grid-auto-columns:46%;gap:12px;
     overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:0 0 4px;
   }
   #vistaInicio:not(.inicio--filtrado) #gridRestaurantes::-webkit-scrollbar {display:none}
-  #vistaInicio:not(.inicio--filtrado) #gridRestaurantes .card {scroll-snap-align:start}
-  #vistaInicio:not(.inicio--filtrado) #gridRestaurantes .card {
-    position:relative;isolation:isolate;min-height:172px;justify-content:flex-end;
-    border:1px solid #2c2c2d;border-radius:20px;background:#1c1c1e;scroll-snap-align:start;
-  }
-  #vistaInicio:not(.inicio--filtrado) #gridRestaurantes .card__cover {position:absolute;inset:0;z-index:-2;width:100%;height:100%;aspect-ratio:auto;border:0;background:#141416}
+  #vistaInicio:not(.inicio--filtrado) #gridRestaurantes .card {position:relative;border:0;border-radius:0;background:none;box-shadow:none;scroll-snap-align:start}
+  #vistaInicio:not(.inicio--filtrado) #gridRestaurantes .card__cover {aspect-ratio:1.2;height:auto;border:0;border-radius:16px;overflow:hidden;background:#1c1c1e}
   #vistaInicio:not(.inicio--filtrado) #gridRestaurantes .card__cover img {width:100%;height:100%;object-fit:cover}
-  /* Sin foto de plato: el logo centrado arriba, sin estirarlo. */
-  #vistaInicio:not(.inicio--filtrado) #gridRestaurantes .card:not(.card--foto) .card__cover img {object-fit:contain;padding:16px 30% 62px}
-  #vistaInicio:not(.inicio--filtrado) #gridRestaurantes .card:not(.card--foto) .card__cover {display:grid;place-items:start center;padding-top:26px}
-  #vistaInicio:not(.inicio--filtrado) #gridRestaurantes .card::before {content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:linear-gradient(180deg,rgba(12,12,12,0) 30%,rgba(12,12,12,.92) 100%)}
-  #vistaInicio:not(.inicio--filtrado) #gridRestaurantes .card__body {flex:0;gap:4px;padding:12px 14px 13px}
-  #vistaInicio:not(.inicio--filtrado) #gridRestaurantes .card__name {font-size:1.12rem;color:#fff;text-shadow:0 1px 6px #000}
-  #vistaInicio:not(.inicio--filtrado) #gridRestaurantes .card__info {color:#e6e6e6}
+  #vistaInicio:not(.inicio--filtrado) #gridRestaurantes .card__body {gap:3px;padding:9px 2px 2px}
+  #vistaInicio:not(.inicio--filtrado) #gridRestaurantes .card__name {font-size:1rem;color:#fff}
+  #vistaInicio:not(.inicio--filtrado) #gridRestaurantes .card__info {color:#c9c9cc;font-size:.8rem}
   #vistaInicio:not(.inicio--filtrado) #gridRestaurantes :is(.card__horario,.card__promo) {display:none}
-  #vistaInicio:not(.inicio--filtrado) #gridRestaurantes .card__meta {position:absolute;top:10px;right:10px;margin:0;padding:3px 8px;border-radius:9px;background:rgba(17,17,17,.9)}
+  #vistaInicio:not(.inicio--filtrado) #gridRestaurantes .card__meta {position:absolute;top:8px;right:8px;margin:0;padding:3px 8px;border-radius:9px;background:rgba(17,17,17,.9);font-size:.72rem}
   #gridRestaurantes .card__tiempo {display:inline-flex;align-items:center;gap:4px}
-  #gridRestaurantes .card__tiempo .sg-icon {width:14px;height:14px;color:var(--dorado)}
+  #gridRestaurantes .card__tiempo .sg-icon {width:14px;height:14px;color:#c9c9cc}
 
-  /* ---------- Novedades al final ---------- */
-  #estadosLocales .bloque__head {margin:20px 0 10px}
-
-  /* ---------- Barra de abajo: 4 botones ---------- */
-  body > .sg-dock {display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:9px 8px calc(9px + env(safe-area-inset-bottom));background:rgba(25,25,27,.99);border-top:1px solid #373739}
-  body > .sg-dock button {display:grid;justify-items:center;align-content:center;gap:4px;min-height:52px;border-radius:16px;color:#bbbcc1;font-size:.74rem}
-  body > .sg-dock [aria-current="page"] {
-    grid-auto-flow:column;justify-content:center;align-items:center;gap:7px;background:#2a2418;border:1px solid #5a4a22;color:var(--dorado);font-weight:700;
+  /* ---------- Lo más pedido: foto arriba, local, nombre, precio y agregar ---------- */
+  #gridPopulares .tarjeta-plato--llena {display:flex;flex-direction:column;min-height:0;aspect-ratio:auto;border:0;border-radius:0;background:none;box-shadow:none;text-align:left}
+  #gridPopulares .tarjeta-plato--llena .tarjeta-plato__foto {position:static;width:100%;height:auto;aspect-ratio:1.38;border-radius:14px;object-fit:cover;background:#fff}
+  #gridPopulares .tarjeta-plato--llena::before,#gridPopulares .tarjeta-plato--llena::after {content:none}
+  #gridPopulares .tarjeta-plato__sobre {position:static;display:grid;gap:4px;padding:9px 2px 0;background:none}
+  #gridPopulares .tarjeta-plato__info {display:flex;flex-direction:column}
+  #gridPopulares .tarjeta-plato__info strong {order:2;color:#fff;font-size:1rem}
+  #gridPopulares .tarjeta-plato__info .tarjeta-plato__local {order:1;color:#b9b9bd;font-size:.78rem}
+  #gridPopulares .tarjeta-plato__pie {display:flex;align-items:center;justify-content:space-between;min-height:44px}
+  #gridPopulares .tarjeta-plato__pie b {color:#fff;font-size:1.02rem}
+  #gridPopulares .tarjeta-plato__pie:not(:has(.tarjeta-plato__local))::after {
+    content:"+";display:grid;place-items:center;width:34px;height:34px;border:1.5px solid var(--dorado);border-radius:50%;
+    color:var(--dorado);font-size:1.35rem;font-weight:500;line-height:1;
   }
-  body > .sg-dock [aria-current="page"]::before {content:none}
+
+  /* ---------- Ayuda y WhatsApp al final ---------- */
+  #vistaInicio .ayuda-wa {display:flex;align-items:center;gap:12px;min-height:54px;padding:0 2px;border-bottom:1px solid rgba(255,255,255,.1);color:#f2f2f2;font-weight:500}
+  #vistaInicio .ayuda-wa .sg-icon {width:21px;height:21px;color:var(--dorado)}
+
+  /* ---------- Barra de abajo: 5 botones, el activo en dorado con línea arriba ---------- */
+  body > .sg-dock {display:grid;grid-template-columns:repeat(5,1fr);gap:2px;padding:6px 6px calc(7px + env(safe-area-inset-bottom));background:rgba(22,22,24,.99);border-top:1px solid #333336}
+  body > .sg-dock button {position:relative;display:grid;justify-items:center;align-content:center;gap:4px;min-height:56px;border:0;border-radius:0;background:none;color:#bbbcc1;font-size:.74rem}
+  body > .sg-dock button .sg-icon {width:25px;height:25px}
+  body > .sg-dock [aria-current="page"] {color:var(--dorado);font-weight:700;background:none}
+  body > .sg-dock [aria-current="page"]::before {content:"";position:absolute;top:-6px;left:26%;right:26%;height:3px;border-radius:0 0 3px 3px;background:var(--dorado)}
   body > .sg-dock [data-destino="pedido"] .sg-icon {box-sizing:border-box;margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;color:inherit}
   body > .sg-dock [data-cantidad]:not([data-cantidad=""])::after {top:2px;left:calc(50% + 6px)}
 
-  /* ---------- Especial de arriba: como la demo (título grande, botón pequeño) ---------- */
-  .especial--portada {min-height:262px;border-color:rgba(255,255,255,.11);border-radius:20px}
-  .especial--portada :is(.especial__texto,.especial__precio) {display:none}
-  .especial--portada .especial__titulo {font-size:clamp(1.85rem,8.6vw,2.3rem);letter-spacing:-.04em;margin:10px 0 14px}
-  .especial--portada .especial__boton {min-height:44px;padding:0 18px;font-size:.88rem}
-
-  /* ---------- Carta: la foto del local llena la parte de arriba, sin cabecera ---------- */
+  /* ---------- Carta: la foto arriba, logo y nombre, y la conversación con el local ---------- */
   body:not(.modo-panel):has(#vistaCarta .carta-rest-head--portada) .header {display:none}
   body:not(.modo-panel) #vistaCarta .carta-rest-head--portada {
-    margin:calc(-1 * var(--carta-arriba, 12px)) calc(50% - 50vw) 14px;width:100vw;min-height:360px;
-    padding:92px 16px 18px;border:0;border-radius:0;
+    margin:calc(-1 * var(--carta-arriba, 12px)) calc(50% - 50vw) 0;width:100vw;min-height:300px;
+    padding:150px 18px 16px;border:0;border-radius:0;
   }
   body:not(.modo-panel) #vistaCarta .carta-rest-head--portada::before {
-    background:linear-gradient(180deg,rgba(16,16,17,.25) 0%,rgba(16,16,17,.55) 45%,#101011 100%);
+    background:linear-gradient(180deg,rgba(16,16,17,.2) 0%,rgba(16,16,17,.55) 45%,#101011 88%);
   }
   #vistaCarta .carta-foto-volver {
-    position:absolute;top:14px;left:14px;z-index:2;display:grid;place-items:center;width:44px;height:44px;
-    border:1px solid rgba(255,255,255,.2);border-radius:50%;background:rgba(16,16,16,.62);color:#fff;backdrop-filter:blur(6px);
+    position:absolute;top:14px;left:14px;z-index:2;display:grid;place-items:center;width:46px;height:46px;
+    border:0;border-radius:50%;background:rgba(16,16,16,.7);color:#fff;backdrop-filter:blur(6px);
   }
   #vistaCarta .carta-foto-volver .sg-icon {width:21px;height:21px}
-  #vistaCarta .carta-rest-head--portada .carta-rest-logo {display:none}
-  #vistaCarta .carta-rest-head--portada .sg-favorito {position:absolute;top:14px;right:14px;border-radius:50%;background:rgba(16,16,16,.62)}
-  #vistaCarta .carta-rest-head--portada .rest-head__name {font-size:clamp(2rem,9.4vw,2.6rem);letter-spacing:-.04em}
+  #vistaCarta .carta-rest-head--portada .sg-favorito {position:absolute;top:14px;right:14px;width:46px;height:46px;border:0;border-radius:50%;background:rgba(16,16,16,.7)}
+  #vistaCarta .carta-rest-head--portada .rest-head__name {font-size:clamp(1.85rem,8.6vw,2.3rem);letter-spacing:-.04em}
+  body:not(.modo-panel) #vistaCarta .carta-rest-head--portada:has(.carta-rest-logo) {display:grid;grid-template-columns:66px minmax(0,1fr);column-gap:12px;align-items:center}
+  #vistaCarta .carta-rest-head--portada .carta-rest-logo {display:block;position:relative;z-index:1;width:66px;height:66px;border:2px solid #fff;border-radius:50%;object-fit:cover;background:#fff}
+  #vistaCarta .carta-rest-head--portada .rest-head__desc {margin:2px 0 0;color:#d6d6d9;font-size:.92rem}
+  #vistaCarta .carta-rest-head--portada:has(.carta-rest-logo) .rest-head__meta {margin:12px 0 0 -78px;width:calc(100% + 78px)}
+  #vistaCarta .rest-head__tiempo {display:inline-flex;align-items:center;gap:5px}
+  #vistaCarta .rest-head__tiempo .sg-icon {width:16px;height:16px}
+  #vistaCarta .gc-carta-launch {
+    display:flex;align-items:center;gap:10px;width:100%;min-height:56px;margin:0 0 6px;padding:0 4px;border:0;
+    border-block:1px solid rgba(255,255,255,.1);border-radius:0;background:none;color:var(--dorado);font-weight:700;font-size:1rem;
+  }
+  #vistaCarta .gc-carta-launch::after {content:"";margin-left:auto;width:7px;height:7px;border:solid currentColor;border-width:1.8px 1.8px 0 0;transform:rotate(45deg)}
+  #vistaCarta .carta-chips {gap:22px;border-bottom:1px solid rgba(255,255,255,.11);padding:0}
+  #vistaCarta .carta-chips :is(button,.chip) {min-height:46px;padding:0 1px;border:0;border-bottom:2px solid transparent;border-radius:0;background:none;box-shadow:none;color:#c9c9cc;font-weight:600}
+  #vistaCarta .carta-chips [aria-pressed="true"] {background:none;color:var(--dorado);border-bottom-color:var(--dorado)}
 }
-

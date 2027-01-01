@@ -3,7 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import vm from "node:vm";
-import { abrirTienda, registrarOk, cerrarComunicado } from "./ayuda.mjs";
+import { abrirTienda, registrarOk, cerrarComunicado, irAPaso } from "./ayuda.mjs";
 
 const NUMERO_ATEMPORAL = "573232277727";
 const NUMERO_GHOST = "573214286626";
@@ -42,6 +42,7 @@ test("Atemporal: un regalo va a su WhatsApp con mensaje, indicación sin duplica
     await p.goto(t.url + "#r=atemporal");
     await cerrarComunicado(p);
     await agregarPrimero(p, "Sin hielo");
+    await irAPaso(p, 2);
     await p.locator("[data-es-regalo]").check();
     await p.fill("input[name=nombre]", "Cliente de prueba");
     await p.fill("input[name=telefono]", "3001234567");
@@ -51,6 +52,7 @@ test("Atemporal: un regalo va a su WhatsApp con mensaje, indicación sin duplica
     assert.equal(await mensaje.getAttribute("maxlength"), "60", "el mensaje en vaso o tarjeta admite máximo 60 caracteres");
     await mensaje.fill("Feliz cumpleaños");
     await p.locator("label.pay__option", { hasText: "Para recoger" }).first().click();
+    await irAPaso(p, 3);
     await p.getByRole("button", { name: /Enviar pedido por WhatsApp/ }).click();
     await esperar(() => t.registro.whatsapp.length === 1, "no se abrió WhatsApp");
 
@@ -82,9 +84,11 @@ test("pedido mixto: Atemporal y otro local se envían por separado, Atemporal pr
     await p.getByRole("button", { name: /Agregar/ }).first().click();
     await p.getByRole("button", { name: /Agregar al pedido/ }).click();
     await p.locator("#cartBar").click();
+    await irAPaso(p, 2);
     await p.locator(".pay__option", { hasText: "Para recoger" }).click();
     await p.fill("input[name=nombre]", "Cliente de prueba");
     await p.fill("input[name=telefono]", "3001234567");
+    await irAPaso(p, 3);
     await p.locator("#btnWhatsapp").click();
 
     const primero = p.getByRole("link", { name: /1\. Enviar a Atemporal/ }).or(p.getByRole("button", { name: /1\. Enviar a Atemporal/ }));

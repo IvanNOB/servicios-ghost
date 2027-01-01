@@ -123,6 +123,11 @@
     var w = String(t || "").trim().split(/\s+/);
     return w.length < 2 ? esc(w[0] || "") : esc(w[0]) + " <i>" + esc(w.slice(1).join(" ")) + "</i>";
   }
+
+  // Logo redondo pequeño junto al nombre de un local (promociones, tarjetas).
+  function logoMini(r) {
+    return r && r.logo ? '<img class="sg-logo-mini" src="' + esc(logoLiviano(r.logo)) + '" alt="" loading="lazy" decoding="async">' : "";
+  }
   /* --------------------------- Horarios --------------------------- */
   // Siempre con la hora de Colombia (aunque el celular tenga otra zona).
 
@@ -631,13 +636,28 @@
     return cats;
   }
 
+  // Ícono y nombre corto de cada categoría para las pestañas de la vitrina.
+  function iconoCategoria(k) {
+    var t = norm(k === "todos" ? "todos" : etiquetaFiltro(k));
+    var iconos = [["todos", "sg-categorias"], ["rapid", "sg-cat-rapida"], ["hambur", "sg-cat-rapida"], ["parrill", "sg-cat-parrilla"],
+      ["asad", "sg-cat-parrilla"], ["mexic", "sg-cat-mexicana"], ["postre", "sg-cat-postres"], ["helad", "sg-cat-postres"],
+      ["cafe", "sg-cat-cafe"], ["panader", "sg-cat-cafe"], ["pizza", "sg-cat-pizza"], ["pesc", "sg-cat-mar"], ["mar", "sg-cat-mar"],
+      ["chin", "sg-cat-china"], ["granizad", "sg-cat-bebida"], ["bebid", "sg-cat-bebida"]];
+    for (var i = 0; i < iconos.length; i++) if (t.indexOf(iconos[i][0]) !== -1) return iconos[i][1];
+    return "sg-cat-plato";
+  }
+  function nombreCortoCategoria(t) {
+    return String(t).replace(/^comida\s+/i, "").replace(/^helados y\s+/i, "").replace(/^pescados y\s+/i, "Pescados y ").replace(/^./, function (c) { return c.toUpperCase(); });
+  }
   function renderChips() {
     var cats = categorias();
     if (cats.indexOf(filtroCategoria) === -1) filtroCategoria = "todos";
     elChips.innerHTML = cats.map(function (k) {
       var n = k === "todos" ? 0 : DATA.filter(function (r) { return cumpleFiltro(r, k); }).length;
-      return '<button type="button" class="chip" data-chip="' + esc(k) + '" aria-pressed="' + (k === filtroCategoria) + '">' +
-        esc(etiquetaFiltro(k)) + (n ? ' <span class="chip__n">' + n + "</span>" : "") + "</button>";
+      var nombre = etiquetaFiltro(k);
+      return '<button type="button" class="chip" data-chip="' + esc(k) + '" aria-pressed="' + (k === filtroCategoria) + '" aria-label="' + esc(nombre) + '">' +
+        '<svg class="sg-icon chip__ico" aria-hidden="true"><use href="#' + iconoCategoria(k) + '"/></svg>' +
+        '<span class="chip__txt">' + esc(nombreCortoCategoria(nombre)) + "</span>" + (n ? ' <span class="chip__n">' + n + "</span>" : "") + "</button>";
     }).join("");
   }
 
@@ -784,13 +804,14 @@
     return '<article class="especial' + (e.foto ? "" : " especial--sin-foto") + (portada ? " especial--portada" : "") + '">' +
       (e.foto ? '<span class="especial__panel"><img class="especial__foto' + (e.fondoClaro ? " especial__foto--clara" : "") + (e.completa ? " especial__foto--completa" : "") + '" src="' + esc(e.foto) + '"' + encuadreHTML(e.foto) +
         ' alt="" ' + (i ? 'loading="lazy" ' : "") + 'decoding="async"></span>' : "") +
-      '<span class="especial__etiqueta' + (portada ? " sg-ceja" : "") + '">' + esc(portada ? nombreCorto(e.r) : e.etiqueta || "Especial de la semana") + "</span>" +
-      '<span class="especial__local">' + (e.r.logo ? '<img src="' + esc(e.r.logo) + '" alt="" decoding="async">' : "") + esc(e.r.nombre) + "</span>" +
-      '<h2 class="especial__titulo">' + (portada ? letraDoble(e.titulo) : esc(e.titulo)) + "</h2>" +
+      (portada ? "" : '<span class="especial__etiqueta">' + esc(e.etiqueta || "Especial de la semana") + "</span>") +
+      '<span class="especial__local">' + (e.r.logo ? '<img src="' + esc(logoLiviano(e.r.logo)) + '" alt="" decoding="async">' : "") + esc(portada ? nombreCorto(e.r) : e.r.nombre) + "</span>" +
+      '<h2 class="especial__titulo">' + esc(e.titulo) + "</h2>" +
       (e.texto ? '<p class="especial__texto">' + esc(e.texto) + "</p>" : "") +
       '<button type="button" class="especial__boton" data-ir-rest="' + esc(e.r.id) + '" data-ir-item="' + esc(e.it.id) + '" aria-label="' +
         esc((abiertoAhora(e.r) ? "Ver producto: " : "Consultar carta: ") + e.titulo + ", " + e.r.nombre) + '">' +
-        (abiertoAhora(e.r) ? "Ver producto" : "Consultar carta") + "</button>" +
+        // En la vitrina el botón muestra el precio, como en la imagen de Ivan.
+        (portada ? (tieneOpciones(e.it) ? "Desde " : "") + esc(precioTxt(e.it.p)) : abiertoAhora(e.r) ? "Ver producto" : "Consultar carta") + "</button>" +
       '<b class="especial__precio">' + (tieneOpciones(e.it) ? "<small>desde</small> " : "") + esc(precioTxt(e.it.p)) + "</b></article>";
   }
 
@@ -1053,10 +1074,9 @@
           (MODO_PANEL ? "" : '<button type="button" class="carta-foto-volver" data-back aria-label="Volver a restaurantes">' + iconoInicio("atras") + "</button>") : "") +
         (r.logo ? '<img class="carta-rest-logo" src="' + esc(r.logo) + '" alt="" width="128" height="96" decoding="async" />' : "") +
         "<div>" +
-          (portada && r.cat ? '<span class="sg-ceja">' + esc(r.cat) + "</span>" : "") +
-          '<h1 class="rest-head__name">' + (portada ? letraDoble(r.nombre) : esc(r.nombre)) + "</h1>" + botonFavorito(r) +
-          (!portada && (r.cat || r.desc) ? '<p class="rest-head__desc">' + esc(r.cat || r.desc) + "</p>" : "") +
-          '<div class="rest-head__meta">' + calificacionHTML(r, "rest-head__calif") + (r.tiempo && !/confirmar/i.test(r.tiempo) ? "<span>" + esc(r.tiempo) + "</span>" : "") +
+          '<h1 class="rest-head__name">' + esc(r.nombre) + "</h1>" + botonFavorito(r) +
+          (r.cat || r.desc ? '<p class="rest-head__desc">' + esc(r.cat || r.desc) + "</p>" : "") +
+          '<div class="rest-head__meta">' + calificacionHTML(r, "rest-head__calif") + (r.tiempo && !/confirmar/i.test(r.tiempo) ? '<span class="rest-head__tiempo">' + iconoInicio("reloj") + esc(r.tiempo) + "</span>" : "") +
             (domicilioVisible() ? '<span class="rest-head__domicilio">' + esc(domicilioVisible()) + "</span>" : "") +
             estadoHTML(r) +
             (r.visible === false ? "" : '<button type="button" class="btn-link" data-compartir="' + esc(r.id) + '">Compartir</button>') +
@@ -2022,6 +2042,7 @@
 
   var navegacion = $(".sg-dock");
   function openSheet() {
+    pasoPedido = 1;
     $("#sheet .sheet__panel").append(navegacion);
     try { renderSheet(); } catch (e) {
       elSheetBody.innerHTML =
@@ -2738,14 +2759,21 @@
     var ubicacionAbierta = atemporal && formPrevio?.querySelector(".atemporal-ubicacion")?.open;
 
     $("#sheetTitle").textContent = "Tu pedido";
-    elSheetBody.innerHTML =
-      '<section data-bolsa><div class="pedido-arriba"><button type="button" class="btn-link cart-vaciar" data-vaciar-pedido>Vaciar pedido</button>' +
+    // Tres pasos, como la vitrina: 1 Carrito, 2 Entrega, 3 Resumen y enviar.
+    // Todo vive en la misma hoja; solo se muestra el paso actual (pedidoPasos).
+    elSheetBody.dataset.paso = pasoPedido;
+    elSheetBody.innerHTML = pestanasPedidoHTML() +
+      '<section data-bolsa data-paso-de="1"><div class="pedido-arriba"><button type="button" class="btn-link cart-vaciar" data-vaciar-pedido>Vaciar pedido</button>' +
       '<div class="pedido-cantidad">' + iconoInicio("pedido") + totalProductos() + (totalProductos() === 1 ? " producto" : " productos") + '</div></div>' + gruposHTML +
       avisosCerrados(groups) + empaquesCheckoutHTML(groups) +
       (hayPorConfirmar()
         ? '<p class="cart-note">Algunos productos tienen precio a confirmar: te lo decimos por WhatsApp.</p>' : "") +
+      '<div class="pedido-paso-total"><span>Productos</span><b>' + esc(money(totalPesos())) + '</b></div>' +
+      '<button type="button" class="pedido-seguir" data-paso-ir="2">Continuar</button>' +
+      '<button type="button" class="pedido-otros" data-destino="restaurantes">Ver otros locales</button>' +
       '</section>' +
       '<form class="form" id="pedidoForm" novalidate' + (atemporal ? ' data-atemporal' : '') + '>' +
+        '<div class="pedido-paso" data-paso-de="2">' +
         opcionesEntrega +
         '<h3 class="form__heading" data-modo-titulo>' + (modoEntrega === "regalo" ? "Tus datos (quien compra)" : "Datos de entrega") + "</h3>" +
         // Consumo personal: entrega al mismo cliente
@@ -2809,6 +2837,8 @@
         "</div>") +
         (groups.length === 1 && groups[0].rest.tiempo && !/confirmar/i.test(groups[0].rest.tiempo) ? '<p class="pedido-tiempo">' + iconoInicio("reloj") + '<span>Tiempo estimado <b>' + esc(groups[0].rest.tiempo) + '</b></span></p>' : '') +
         (atemporal ? '<div class="cart-note cart-note--transferencia" id="datosTransferencia" hidden></div>' : '') +
+        '<button type="button" class="pedido-seguir" data-paso-ir="3">Continuar</button>' +
+        '</div><div class="pedido-paso" data-paso-de="3">' +
         '<div id="resumenTotales">' + resumenTotalesHTML(datosPrevios, atemporal) + "</div>" +
         (pedidoConLicor() ? '<div class="pedido-licor">' + AVISO_LICOR + '<label class="pedido-regalo"><input type="checkbox" name="mayor" value="si"' + (previo?.mayor ? " checked" : "") + '> Confirmo que soy mayor de 18 años</label></div>' : "") +
         quienRespondeHTML(groups) +
@@ -2821,11 +2851,38 @@
           '<button type="button" class="btn-copy" data-copy>Copiar el pedido</button>' +
           '<p class="copy-msg" id="copyMsg" role="status" aria-live="polite"></p>' +
         "</div>" +
-      "</form>";
+      "</div></form>";
 
     enlazarFormulario();
   }
 
+  /* ------------------------ Pasos de "Tu pedido" ------------------------ */
+  // La hoja del pedido va en tres pasos: Carrito, Entrega y Resumen. Los tres
+  // están siempre en la misma hoja y el formulario es uno solo, así que lo que
+  // el cliente escribe no se pierde al moverse entre pasos.
+  var pasoPedido = 1;
+  var NOMBRES_PASOS = ["Carrito", "Entrega", "Resumen"];
+  function pestanasPedidoHTML() {
+    return '<nav class="pedido-pasos" aria-label="Pasos del pedido">' + NOMBRES_PASOS.map(function (n, i) {
+      return '<button type="button" data-paso-ir="' + (i + 1) + '"' + (pasoPedido === i + 1 ? ' aria-current="step"' : "") + "><b>" + (i + 1) + "</b> " + n + "</button>";
+    }).join("") + "</nav>";
+  }
+  function irAPasoPedido(n) {
+    pasoPedido = Math.min(3, Math.max(1, Number(n) || 1));
+    elSheetBody.dataset.paso = pasoPedido;
+    elSheetBody.querySelectorAll(".pedido-pasos [data-paso-ir]").forEach(function (b) {
+      if (Number(b.dataset.pasoIr) === pasoPedido) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current");
+    });
+    var panel = elSheet.querySelector(".sheet__panel") || elSheetBody;
+    panel.scrollTop = 0;
+    elSheetBody.scrollTop = 0;
+    var primero = elSheetBody.querySelector('[data-paso-de="' + pasoPedido + '"] input:not([type=hidden]), [data-paso-de="' + pasoPedido + '"] button');
+    if (primero && pasoPedido > 1) primero.focus({ preventScroll: true });
+  }
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest("#sheetBody [data-paso-ir]");
+    if (b) { e.preventDefault(); irAPasoPedido(b.dataset.pasoIr); }
+  });
   // El formulario necesita listeners propios (input/submit); se vuelven a
   // crear limpiamente en cada render de la hoja.
   function enlazarFormulario() {
@@ -2896,6 +2953,8 @@
       validar(true);
       var primero = camposFaltantes(leerFormulario(form))[0];
       if (!primero) return;
+      var paso = primero.closest("[data-paso-de]");
+      if (paso && typeof irAPasoPedido === "function") irAPasoPedido(paso.dataset.pasoDe);
       var plegado = primero.closest("details");
       if (plegado) plegado.open = true;
       primero.scrollIntoView({ block: "center", behavior: "smooth" });
@@ -3802,6 +3861,53 @@
       '</span><span><strong>' + esc(r.nombre) + '</strong><small>' + esc(menu?.titulo || r.cat || "") + '</small>' +
       estadoHTML(r, false) + '</span><span class="sg-chevron" aria-hidden="true">›</span></button>';
   }
+  /* ----------------------------- Ghost Chat ------------------------------ */
+  // Botón "Chat" de la barra de abajo: los locales que ya atienden por Ghost Chat.
+  // Al tocar uno se abre su carta y su conversación (js/ghost-chat-integracion.js).
+  // Los demás se atienden por el WhatsApp de Servicios Ghost.
+  var chatDisponible = {};
+  function chatsHTML() {
+    var conChat = DATA.filter(function (r) { return chatDisponible[r.id] === true; });
+    var pendientes = DATA.some(function (r) { return chatDisponible[r.id] === undefined; });
+    return (conChat.map(function (r) {
+      return '<button type="button" class="sg-fila sg-fila--chat" data-abrir-chat="' + esc(r.id) + '"><span class="sg-fila__foto">' + visualLocal(r) +
+        "</span><span><strong>" + esc(r.nombre) + "</strong><small>Iniciar conversación</small></span>" +
+        '<span class="sg-chevron" aria-hidden="true">›</span></button>';
+    }).join("") || (pendientes ? '<p class="sg-vacio" role="status">Buscando locales con chat…</p>' : "")) +
+      '<a class="sg-fila sg-fila--chat" href="https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent("Hola Servicios Ghost, quiero hacer un pedido.") +
+      '" target="_blank" rel="noopener"><span class="sg-fila__foto"><img src="assets/inicio/ghost.webp" alt="" decoding="async"></span>' +
+      "<span><strong>Servicios Ghost</strong><small>WhatsApp para cualquier local</small></span>" +
+      '<span class="sg-chevron" aria-hidden="true">›</span></a>';
+  }
+  function revisarChats() {
+    var faltan = DATA.filter(function (r) { return chatDisponible[r.id] === undefined; });
+    if (!faltan.length || typeof SUPABASE_URL === "undefined") {
+      faltan.forEach(function (r) { chatDisponible[r.id] = false; });
+      return Promise.resolve();
+    }
+    return Promise.all(faltan.map(function (r) {
+      return fetch(SUPABASE_URL + "/rest/v1/rpc/ghost_chat_disponible", {
+        method: "POST", headers: { apikey: SUPABASE_ANON_KEY, "Content-Type": "application/json" },
+        body: JSON.stringify({ p_restaurante: r.id }), cache: "no-store"
+      }).then(function (res) { return res.ok ? res.json() : false; })
+        .then(function (ok) { chatDisponible[r.id] = ok === true; })
+        .catch(function () { chatDisponible[r.id] = false; });
+    }));
+  }
+  function abrirChatDe(id) {
+    if (dialogoExplorar.open) dialogoExplorar.close();
+    location.hash = "r=" + id;
+    var intentos = 0;
+    (function esperar() {
+      var b = document.querySelector("#vistaCarta .gc-carta-launch");
+      if (b) { b.click(); return; }
+      if (++intentos < 40) setTimeout(esperar, 100);
+    })();
+  }
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest("[data-abrir-chat]");
+    if (b) { e.preventDefault(); abrirChatDe(b.dataset.abrirChat); }
+  });
   function pintarExplorador() {
     var paso = recorrido[recorrido.length - 1];
     if (!paso) return;
@@ -3814,6 +3920,12 @@
           return '<button type="button" data-categoria-dia="' + k + '">' + imagenInicio('assets/inicio/' + cat[2] + '.webp') +
             '<strong>' + cat[0] + '</strong><small>' + cat[1] + '</small></button>';
         }).join("") + '</div>';
+        break;
+      case "chats":
+        titulo = "Ghost Chat";
+        html = chatsHTML();
+        if (DATA.some(function (r) { return chatDisponible[r.id] === undefined; }))
+          revisarChats().then(function () { var u = recorrido[recorrido.length - 1]; if (dialogoExplorar.open && u && u.vista === "chats") pintarExplorador(); });
         break;
       case "locales":
         titulo = "Establecimientos";
@@ -3840,11 +3952,22 @@
       case "promos":
         titulo = "Promociones";
         var anuncios = listaPromos().filter(function (p) { return !p.rest || DATA.some(function (r) { return r.id === p.rest; }); });
-        html = anuncios.map(function (p) {
-          var local = findRest(p.rest);
-          return '<article class="sg-anuncio"><strong>' + esc(p.titulo || "Promoción") + '</strong><p>' + esc(p.texto || "") + '</p>' +
-            (local ? '<button class="sg-enlace" data-explorar-carta="' + esc(local.id) + '">Ver ' + esc(local.nombre) + '</button>' : '') + '</article>';
-        }).join("") || '<p class="sg-vacio">Por ahora no hay promociones publicadas.</p>';
+        // Pestañas por local, como la vitrina: Todas y cada local con promoción.
+        var localesPromo = DATA.filter(function (r) { return anuncios.some(function (p) { return p.rest === r.id; }); });
+        var filtroPromo = paso.filtro || "todas";
+        var vistos = anuncios.filter(function (p) { return filtroPromo === "todas" || p.rest === filtroPromo; });
+        html = (localesPromo.length > 1 ? '<div class="sg-pestanas" role="group" aria-label="Filtrar por local">' +
+          [["todas", "Todas"]].concat(localesPromo.map(function (r) { return [r.id, nombreCorto(r)]; })).map(function (f) {
+            return '<button type="button" data-promo-filtro="' + esc(f[0]) + '" aria-pressed="' + (f[0] === filtroPromo) + '">' + esc(f[1]) + "</button>";
+          }).join("") + "</div>" : "") +
+          (vistos.map(function (p) {
+            var local = findRest(p.rest), foto = local && fotoPortadaCarta(local);
+            return '<article class="sg-anuncio">' +
+              (foto ? '<div class="sg-anuncio__foto"><img src="' + esc(foto) + '"' + encuadreHTML(foto) + ' alt="" loading="lazy" decoding="async">' +
+                '<span class="sg-anuncio__local">' + logoMini(local) + esc(local.nombre) + "</span></div>" : "") +
+              "<strong>" + esc(p.titulo || "Promoción") + "</strong><p>" + esc(p.texto || "") + "</p>" +
+              (local ? '<button class="sg-primario sg-anuncio__ir" data-explorar-carta="' + esc(local.id) + '">Ver en ' + esc(nombreCorto(local)) + "</button>" : "") + "</article>";
+          }).join("") || '<p class="sg-vacio">Por ahora no hay promociones publicadas.</p>');
         break;
       case "ofertas":
         titulo = "Ofertas de los locales";
@@ -3933,7 +4056,7 @@
     dialogoExplorar.close(); toast("Datos de entrega guardados.");
   });
   function accionInicio(t) {
-    var b = t.closest("[data-destino],[data-franja],[data-categoria-dia],[data-lista-filtro],[data-menu-detalle],[data-explorar-carta],[data-favorito],[data-explorar-cerrar],[data-explorar-volver],[data-abrir-seguimiento],[data-mas-acciones],[data-novedades]");
+    var b = t.closest("[data-destino],[data-franja],[data-categoria-dia],[data-lista-filtro],[data-promo-filtro],[data-menu-detalle],[data-explorar-carta],[data-favorito],[data-explorar-cerrar],[data-explorar-volver],[data-abrir-seguimiento],[data-mas-acciones],[data-novedades]");
     if (!b) return false;
     var d = b.dataset;
     if (d.destino) irADestino(d.destino);
@@ -3943,6 +4066,11 @@
       recorrido[recorrido.length-1].filtro = d.listaFiltro;
       pintarExplorador();
       dialogoExplorar.querySelector('[data-lista-filtro="' + d.listaFiltro + '"]').focus();
+    }
+    else if (d.promoFiltro) {
+      recorrido[recorrido.length-1].filtro = d.promoFiltro;
+      pintarExplorador();
+      dialogoExplorar.querySelector('[data-promo-filtro="' + d.promoFiltro + '"]').focus();
     }
     else if (d.menuDetalle) {
       if (dialogoExplorar.open) dialogoExplorar.close();
@@ -3994,30 +4122,31 @@
   function renderPromos() {
     var cont = document.getElementById("promos");
     if (!cont) return;
+    var sec = document.getElementById("promosInicio") || cont;
     // La campana solo aparece si hay algo que contar.
     document.querySelectorAll(".sg-alertas").forEach(function (b) { b.hidden = !listaPromos().length; });
-    if (enModoFiltro()) { cont.hidden = true; return; }
-    var lista = listaPromos();
-    if (!lista.length) { cont.innerHTML = ""; cont.hidden = true; return; }
-    cont.hidden = false;
+    var lista = enModoFiltro() ? [] : listaPromos();
     var html = "";
     for (var i = 0; i < lista.length; i++) {
       var p = lista[i];
       var destino = p.rest && findRest(p.rest);
       if (p.rest && !destino && _vitrinaOcultos[p.rest]) continue;  // promo de un negocio escondido por la vitrina
+      // Tarjeta como la vitrina: local arriba, título grande, texto y la foto del local a la derecha.
+      var foto = destino && fotoPortadaCarta(destino);
       var interior =
-        (p.emoji ? '<span class="promo__emoji" aria-hidden="true">' + esc(p.emoji) + "</span>" : "") +
+        (foto ? '<img class="promo__foto" src="' + esc(foto) + '"' + encuadreHTML(foto) + ' alt="" loading="lazy" decoding="async" />' : "") +
         '<div class="promo__text">' +
+          (destino ? '<span class="promo__local">' + logoMini(destino) + esc(destino.nombre) + "</span>" : "") +
           '<div class="promo__title">' + esc(p.titulo || "") + "</div>" +
           '<div class="promo__sub">' + esc(p.texto || "") + "</div>" +
-          (destino ? '<div class="promo__cta">Ver en ' + esc(destino.nombre) + "</div>" : "") +
+          (destino ? '<div class="promo__cta">Ver en ' + esc(nombreCorto(destino)) + "</div>" : "") +
         "</div>";
       html += destino
-        ? '<button type="button" class="promo promo--link" data-ir-rest="' + esc(destino.id) + '">' + interior + "</button>"
+        ? '<button type="button" class="promo promo--link' + (foto ? " promo--foto" : "") + '" data-ir-rest="' + esc(destino.id) + '">' + interior + "</button>"
         : '<div class="promo">' + interior + "</div>";
     }
     cont.innerHTML = html;
-    if (!html) cont.hidden = true;
+    cont.hidden = sec.hidden = !html;
   }
 
   /* ------------------------- Lo más pedido ------------------------ */

@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
-import { abrirTienda, AHORA } from "./ayuda.mjs";
+import { abrirTienda, AHORA, irAPaso } from "./ayuda.mjs";
 createRequire(import.meta.url)("../js/negocios.js");
 const { llevaLicor, nombreClaro } = globalThis.GhostNegocios;
 
@@ -86,9 +86,11 @@ test("licor: avisa, pide confirmar la edad y el pedido sin licor no la pide", as
     await p.locator("[data-sheet-close]").click();
     await agregar(p, "ron");
     await p.locator("#cartBar").click();
+    await irAPaso(p, 2);
     await p.locator(".pay__option", { hasText: "Para recoger" }).click();
     await p.fill("input[name=nombre]", "Cliente de prueba");
     await p.fill("input[name=telefono]", "3001234567");
+    await irAPaso(p, 3);
     assert.match(await p.locator("#faltaInfo").innerText(), /mayor de 18/);
     assert.notEqual(await p.locator("#btnWhatsapp").getAttribute("data-falta"), null);
     await p.locator("input[name=mayor]").check();

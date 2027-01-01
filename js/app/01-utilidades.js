@@ -122,3 +122,8 @@
     var w = String(t || "").trim().split(/\s+/);
     return w.length < 2 ? esc(w[0] || "") : esc(w[0]) + " <i>" + esc(w.slice(1).join(" ")) + "</i>";
   }
+
+  // Logo redondo pequeño junto al nombre de un local (promociones, tarjetas).
+  function logoMini(r) {
+    return r && r.logo ? '<img class="sg-logo-mini" src="' + esc(logoLiviano(r.logo)) + '" alt="" loading="lazy" decoding="async">' : "";
+  }

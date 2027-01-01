@@ -85,11 +85,11 @@ test("Especiales: agotado no sale, y el local cerrado va al final con Consultar 
   try {
     assert.deepEqual(await t.pagina.locator(".especial__titulo").allTextContents(),
       ["Combo familiar x7", "Croasan de jamón y queso", "Iced Manzana Ginger"]);
-    assert.deepEqual(await t.pagina.locator(".especial__boton").allTextContents(), ["Ver producto", "Ver producto", "Consultar carta"]);
+    assert.deepEqual((await t.pagina.locator(".especial__boton").allTextContents()).map((x) => x.replace(/\s+/g, " ")), ["$ 51.000", "$ 16.000", "Consultar carta"], "en la portada el botón muestra el precio");
   } finally { await t.cerrar(); }
 });
 
-test("Especiales: Atemporal conserva lo que elige en su panel y la portada muestra los locales sin el título Estados", async () => {
+test("Especiales: Atemporal conserva lo que elige en su panel y la portada muestra los estados de los locales", async () => {
   const t = await portada((lista) => {
     lista.find((r) => r.id === "atemporal").promo = { especialAtemporal: { activo: true, banner: true, recomendaciones: true, portada: "at-cereza", titulo: "Solo hoy", mensaje: "Con cereza" } };
   });
@@ -99,7 +99,7 @@ test("Especiales: Atemporal conserva lo que elige en su panel y la portada muest
     assert.equal(await t.pagina.getByText("Recomendaciones Atemporal").count(), 0);
     assert.ok(await t.pagina.getByRole("button", { name: "Ver carta de Atemporal Coffee" }).first().isVisible());
     assert.ok(await t.pagina.locator("#estadosLocales").isVisible());
-    assert.equal(await t.pagina.getByRole("heading", { name: "Estados" }).count(), 0);
+    assert.equal(await t.pagina.getByRole("heading", { name: "Estados" }).count(), 1);
   } finally { await t.cerrar(); }
 });
 

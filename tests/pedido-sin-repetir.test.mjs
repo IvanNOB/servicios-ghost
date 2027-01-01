@@ -1,7 +1,7 @@
 /* "Tu pedido" no repite información y siempre deja una salida si algo falla. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { abrirTienda, cerrarComunicado, llenarParaRecoger } from "./ayuda.mjs";
+import { abrirTienda, cerrarComunicado, llenarParaRecoger, irAPaso } from "./ayuda.mjs";
 
 async function conUnPlato(opciones) {
   const t = await abrirTienda(opciones), p = t.pagina;
@@ -31,11 +31,14 @@ test("Tu pedido muestra el total una vez, sin descripción, y conserva la nota d
     await p.locator("#cartBar").click();
     assert.equal(await p.locator("#sheet .cart-line__desc").count(), 0);
     assert.match(await p.locator("[data-editor-resumen]").innerText(), /Sin cebolla/);
+    await irAPaso(p, 3);
     assert.match(await p.locator("[data-total-enviar]").innerText(), /23\.000/);
     assert.doesNotMatch(await p.locator("#resumenTotales").innerText(), /23\.000/);
     assert.equal(await p.getByRole("button", { name: "Copiar el pedido" }).isVisible(), false);
     // Con domicilio en cero (recoger) sigue habiendo un solo total a pagar.
+    await irAPaso(p, 2);
     await p.locator(".pay__option", { hasText: "Para recoger" }).click();
+    await irAPaso(p, 3);
     assert.match(await p.locator("[data-total-enviar]").innerText(), /Total a pagar[\s\S]*23\.000/);
     assert.equal(await p.locator("#sheet").getByText("Total a pagar").filter({ visible: true }).count(), 1);
   } finally { await t.cerrar(); }

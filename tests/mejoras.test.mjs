@@ -232,7 +232,7 @@ test("la portada no repite platos, ni logos, ni lleva flechas o emojis de rellen
     assert.equal(menu.length, 2);
     assert.equal(new Set(menu).size, 2);
     assert.equal(await t.pagina.getByRole("heading", { name: /Recomendados|Tienes hambre/ }).count(), 0);
-    assert.ok(await t.pagina.locator("#headerWa").isVisible(), "la salida a WhatsApp sigue arriba");
+    assert.ok(await t.pagina.locator(".ayuda-wa").isVisible(), "la salida a WhatsApp sigue en la portada");
     assert.ok(await t.pagina.getByRole("button", { name: "Instalar la app" }).isVisible(), "instalar la app pasó al pie");
     for (const local of await t.pagina.locator("#gridRestaurantes .card").all()) {
       assert.equal(await local.locator(".card__cover").count(), 1);
