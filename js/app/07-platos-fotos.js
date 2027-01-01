@@ -44,7 +44,8 @@
     var foto = p.foto
       ? '<img class="tarjeta-plato__foto" src="' + esc(fotoMiniatura(p.foto)) + '"' + encuadreHTML(p.foto) + ' alt="" loading="lazy" decoding="async" />'
       : p.menu ? "" : imagenProductoSinFoto(r, "tarjeta-plato__foto");
-    return '<button type="button" class="tarjeta-plato" data-rest-foto="' + esc(r.id) + '" ' +
+    var llena = !p.menu;
+    return '<button type="button" class="tarjeta-plato' + (llena ? " tarjeta-plato--llena" : "") + '" data-rest-foto="' + esc(r.id) + '" ' +
         (p.destino || 'data-ir-rest="' + esc(r.id) + '" data-ir-item="' + esc(p.id) + '"') + ">" + foto +
       '<span class="tarjeta-plato__info"><strong>' + esc(p.menu ? p.n : nombrePlato(r.id, p)) + "</strong>" +
         '<span class="tarjeta-plato__local">' + esc(r.nombre) + "</span>" +
@@ -56,6 +57,14 @@
   // De a dos por fila: si sobra una tarjeta, no se muestra para no dejar un hueco.
   function enPares(lista) {
     return lista.length > 1 && lista.length % 2 ? lista.slice(0, -1) : lista;
+  }
+
+  // Portada de la carta: la primera foto de plato del local, la misma que ya sale en su carta.
+  // Atemporal y D'Barrio no la llevan: sus fotos van sobre blanco o tienen su afiche.
+  function fotoPortadaCarta(r) {
+    if (r.id === "atemporal" || r.id === "granizados-dbarrio") return "";
+    var it = productosDisponibles(r).find(function (x) { return x.foto && !x.agotado; });
+    return it ? it.foto : "";
   }
 
   // Mensaje del negocio en el producto (solo si decidió mostrarlo).

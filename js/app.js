@@ -771,7 +771,8 @@
   }
 
   function especialHTML(e, i) {
-    return '<article class="especial' + (e.foto ? "" : " especial--sin-foto") + '">' +
+    var portada = e.foto && !e.fondoClaro && !e.completa;
+    return '<article class="especial' + (e.foto ? "" : " especial--sin-foto") + (portada ? " especial--portada" : "") + '">' +
       (e.foto ? '<span class="especial__panel"><img class="especial__foto' + (e.fondoClaro ? " especial__foto--clara" : "") + (e.completa ? " especial__foto--completa" : "") + '" src="' + esc(e.foto) + '"' + encuadreHTML(e.foto) +
         ' alt="" ' + (i ? 'loading="lazy" ' : "") + 'decoding="async"></span>' : "") +
       '<span class="especial__etiqueta">' + esc(e.etiqueta || "Especial de la semana") + "</span>" +
@@ -1024,6 +1025,7 @@
       '<div class="carta-secciones">' + secciones + '</div>' +
       '<p class="empty" id="cartaVacia" role="status" hidden>No encontramos ese producto. <button type="button" class="btn-link" data-limpiar-carta>Ver toda la carta</button></p>';
 
+    var portada = fotoPortadaCarta(r);
     elVistaCarta.innerHTML =
       (r.visible === false && !MODO_PANEL
         ? '<div class="previa-aviso"><strong>Vista previa.</strong> Este negocio aún no está publicado: los clientes no lo ven en la tienda. Se publica desde el panel.</div>'
@@ -1033,7 +1035,8 @@
             (r.visible === false ? "Aún no está publicado: tus clientes todavía no lo ven. Se publica desde tu panel." : "Así lo ven tus clientes.") + "</span>" +
             '<button type="button" class="btn-primary-sm" data-volver-panel>Volver a mi panel</button></div>'
         : "") +
-      (secciones ? buscaCartaHTML : '') + '<div class="rest-head carta-rest-head">' +
+      (secciones ? buscaCartaHTML : '') + '<div class="rest-head carta-rest-head' + (portada ? " carta-rest-head--portada" : "") + '">' +
+        (portada ? '<img class="carta-portada__foto" src="' + esc(portada) + '"' + encuadreHTML(portada) + ' alt="" decoding="async" />' : "") +
         (r.logo ? '<img class="carta-rest-logo" src="' + esc(r.logo) + '" alt="" width="128" height="96" decoding="async" />' : "") +
         "<div>" +
           '<h1 class="rest-head__name">' + esc(r.nombre) + "</h1>" + botonFavorito(r) +
@@ -1149,7 +1152,8 @@
     var foto = p.foto
       ? '<img class="tarjeta-plato__foto" src="' + esc(fotoMiniatura(p.foto)) + '"' + encuadreHTML(p.foto) + ' alt="" loading="lazy" decoding="async" />'
       : p.menu ? "" : imagenProductoSinFoto(r, "tarjeta-plato__foto");
-    return '<button type="button" class="tarjeta-plato" data-rest-foto="' + esc(r.id) + '" ' +
+    var llena = !p.menu;
+    return '<button type="button" class="tarjeta-plato' + (llena ? " tarjeta-plato--llena" : "") + '" data-rest-foto="' + esc(r.id) + '" ' +
         (p.destino || 'data-ir-rest="' + esc(r.id) + '" data-ir-item="' + esc(p.id) + '"') + ">" + foto +
       '<span class="tarjeta-plato__info"><strong>' + esc(p.menu ? p.n : nombrePlato(r.id, p)) + "</strong>" +
         '<span class="tarjeta-plato__local">' + esc(r.nombre) + "</span>" +
@@ -1161,6 +1165,14 @@
   // De a dos por fila: si sobra una tarjeta, no se muestra para no dejar un hueco.
   function enPares(lista) {
     return lista.length > 1 && lista.length % 2 ? lista.slice(0, -1) : lista;
+  }
+
+  // Portada de la carta: la primera foto de plato del local, la misma que ya sale en su carta.
+  // Atemporal y D'Barrio no la llevan: sus fotos van sobre blanco o tienen su afiche.
+  function fotoPortadaCarta(r) {
+    if (r.id === "atemporal" || r.id === "granizados-dbarrio") return "";
+    var it = productosDisponibles(r).find(function (x) { return x.foto && !x.agotado; });
+    return it ? it.foto : "";
   }
 
   // Mensaje del negocio en el producto (solo si decidió mostrarlo).

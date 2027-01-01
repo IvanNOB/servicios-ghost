@@ -47,7 +47,8 @@
   }
 
   function especialHTML(e, i) {
-    return '<article class="especial' + (e.foto ? "" : " especial--sin-foto") + '">' +
+    var portada = e.foto && !e.fondoClaro && !e.completa;
+    return '<article class="especial' + (e.foto ? "" : " especial--sin-foto") + (portada ? " especial--portada" : "") + '">' +
       (e.foto ? '<span class="especial__panel"><img class="especial__foto' + (e.fondoClaro ? " especial__foto--clara" : "") + (e.completa ? " especial__foto--completa" : "") + '" src="' + esc(e.foto) + '"' + encuadreHTML(e.foto) +
         ' alt="" ' + (i ? 'loading="lazy" ' : "") + 'decoding="async"></span>' : "") +
       '<span class="especial__etiqueta">' + esc(e.etiqueta || "Especial de la semana") + "</span>" +

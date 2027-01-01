@@ -211,7 +211,8 @@ for (const ancho of [360, 1280]) {
         });
         assert.equal(medidas.length, 1, id + ": " + medidas.join(", "));
         const [ancha, alta] = medidas[0].split("x");
-        assert.equal(ancha, alta, "foto cuadrada");
+        // Interfaz nueva: la foto llena la tarjeta en formato 4:5 (Atemporal no entra en esta prueba).
+        assert.ok(Math.abs(alta / ancha - 1.25) < 0.02, "foto en formato 4:5: " + medidas[0]);
       }
     } finally { await t.cerrar(); }
   });
