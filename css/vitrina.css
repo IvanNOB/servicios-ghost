@@ -84,7 +84,7 @@
   body > .sg-dock {display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:9px 8px calc(9px + env(safe-area-inset-bottom));background:rgba(25,25,27,.99);border-top:1px solid #373739}
   body > .sg-dock button {display:grid;justify-items:center;align-content:center;gap:4px;min-height:52px;border-radius:16px;color:#bbbcc1;font-size:.74rem}
   body > .sg-dock [aria-current="page"] {
-    grid-auto-flow:column;gap:7px;background:#2a2418;border:1px solid #5a4a22;color:var(--dorado);font-weight:700;
+    grid-auto-flow:column;justify-content:center;align-items:center;gap:7px;background:#2a2418;border:1px solid #5a4a22;color:var(--dorado);font-weight:700;
   }
   body > .sg-dock [aria-current="page"]::before {content:none}
   body > .sg-dock [data-destino="pedido"] .sg-icon {box-sizing:border-box;margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;color:inherit}
