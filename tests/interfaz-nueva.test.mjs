@@ -11,11 +11,14 @@ test("la carta con fotos abre con una portada; sin fotos queda el encabezado de 
     await t.pagina.locator("#vistaCarta .carta-rest-head").waitFor();
     assert.equal(await t.pagina.locator("#vistaCarta .carta-rest-head--portada .carta-portada__foto").count(), 1);
     const plato = t.pagina.locator("#vistaCarta .dish--foto").first();
-    const boton = await plato.locator(".add-btn").boundingBox();
     const tarjeta = await plato.boundingBox();
-    assert.ok(boton.width >= 44 && boton.height >= 44, "botón de agregar de 44 px");
-    assert.ok(boton.y + boton.height <= tarjeta.y + tarjeta.height + 1, "el botón queda dentro de la tarjeta");
-    assert.equal(await plato.locator(".add-btn").getAttribute("aria-label") ?? await plato.locator(".add-btn").innerText(), "Agregar");
+    const pie = await plato.locator(".dish__action").boundingBox();
+    assert.ok(pie.y + pie.height <= tarjeta.y + tarjeta.height + 1, "el botón o el aviso de cerrado queda dentro de la tarjeta");
+    if (await plato.locator(".add-btn").count()) {
+      const boton = await plato.locator(".add-btn").boundingBox();
+      assert.ok(boton.width >= 44 && boton.height >= 44, "botón de agregar de 44 px");
+      assert.equal((await plato.locator(".add-btn").textContent()).trim(), "Agregar", "el botón conserva su nombre para lectores de pantalla");
+    }
     assert.equal(await t.pagina.evaluate(() => document.documentElement.scrollWidth), 360);
     await t.pagina.goto("about:blank");
     await t.pagina.goto(t.url + "#r=tricarne");

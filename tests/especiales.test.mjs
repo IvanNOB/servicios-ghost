@@ -44,9 +44,11 @@ test("Especiales: salen los 4 locales con el precio de su carta y nada se desbor
     const medidas = await p.evaluate(() => ({
       ancho: document.documentElement.scrollWidth,
       botones: [...document.querySelectorAll(".especial__boton,.especiales__puntos button")].map((b) => b.getBoundingClientRect().height),
-      // El texto no se monta sobre la foto ni se corta.
+      // El texto no se monta sobre la foto ni se corta. Con la foto a lo ancho (interfaz nueva),
+      // el texto queda en la parte izquierda, lejos del precio.
       montados: [...document.querySelectorAll(".especial")].filter((e) => {
-        const foto = e.querySelector(".especial__panel").getBoundingClientRect().left;
+        const caja = e.getBoundingClientRect();
+        const foto = e.classList.contains("especial--portada") ? caja.left + caja.width * 0.7 : e.querySelector(".especial__panel").getBoundingClientRect().left;
         return [...e.querySelectorAll(".especial__etiqueta,.especial__local,.especial__titulo,.especial__texto,.especial__boton")]
           .some((x) => x.getBoundingClientRect().right > foto + 1 || x.scrollWidth > x.clientWidth + 1 && x.clientWidth);
       }).map((e) => e.textContent),

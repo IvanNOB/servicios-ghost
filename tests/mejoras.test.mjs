@@ -205,12 +205,14 @@ for (const ancho of [360, 1280]) {
         await t.pagina.locator("#vistaCarta .dish__foto").first().waitFor();
         const medidas = await t.pagina.evaluate(() => {
           document.querySelectorAll(".carta-grupo").forEach((g) => { g.open = true; });
-          return [...new Set([...document.querySelectorAll("#vistaCarta .dish__foto")].map((f) => {
-            const m = f.getBoundingClientRect(); return Math.round(m.width) + "x" + Math.round(m.height);
-          }))];
+          return [...document.querySelectorAll("#vistaCarta .dish__foto")].map((f) => {
+            const m = f.getBoundingClientRect(); return [m.width, m.height];
+          });
         });
-        assert.equal(medidas.length, 1, id + ": " + medidas.join(", "));
-        const [ancha, alta] = medidas[0].split("x");
+        // Un píxel de diferencia es solo el redondeo del navegador.
+        const rango = (i) => Math.max(...medidas.map((m) => m[i])) - Math.min(...medidas.map((m) => m[i]));
+        assert.ok(rango(0) <= 1 && rango(1) <= 1, id + ": " + medidas.map((m) => m.map(Math.round).join("x")).join(", "));
+        const [ancha, alta] = medidas[0];
         // Interfaz nueva: la foto llena la tarjeta en formato 4:5 (Atemporal no entra en esta prueba).
         assert.ok(Math.abs(alta / ancha - 1.25) < 0.02, "foto en formato 4:5: " + medidas[0]);
       }
@@ -272,7 +274,11 @@ test("en el celular las fotos van de a dos y los platos sin foto van en tarjeta"
       const fotos = [...sec.querySelectorAll(".dish--foto")], texto = [...sec.querySelectorAll(".dish--sin-foto")];
       return { pareja: caja(fotos[0]).top === caja(fotos[1]).top, impar: fotos.length % 2,
         anchos: new Set([...document.querySelectorAll(".dish--foto")].map((d) => Math.round(caja(d).width))).size,
-        arriba: [...document.querySelectorAll(".dish--foto")].every((d) => caja(d.querySelector("img")).bottom <= caja(d.querySelector(".dish__name")).top),
+        // Interfaz nueva: el nombre va encima de la foto, en su parte de abajo.
+        arriba: [...document.querySelectorAll(".dish--foto")].every((d) => {
+          const f = caja(d.querySelector("img")), n = caja(d.querySelector(".dish__name"));
+          return n.top >= f.top + f.height / 3 && n.bottom <= f.bottom + 1;
+        }),
         foto: caja(fotos[0].querySelector("img")).width, finFotos: caja(fotos.at(-1)).bottom,
         alLado: caja(texto[0]).top === caja(fotos.at(-1)).top && caja(texto[0]).left > caja(fotos.at(-1)).left,
         finLado: caja(texto[1]).bottom, borde: parseFloat(getComputedStyle(texto[0]).borderTopWidth) };
@@ -280,7 +286,7 @@ test("en el celular las fotos van de a dos y los platos sin foto van en tarjeta"
     assert.ok(r.pareja, "dos fotos por fila");
     assert.ok(r.foto > 150, "foto grande: " + r.foto);
     assert.equal(r.anchos, 1, "todas las tarjetas con foto miden lo mismo");
-    assert.ok(r.arriba, "la foto va arriba y el nombre debajo");
+    assert.ok(r.arriba, "el nombre va sobre la parte de abajo de la foto");
     assert.ok(r.impar && r.alLado, "junto a la foto que queda sola van platos sin foto");
     assert.ok(Math.abs(r.finLado - r.finFotos) < 1 && r.borde >= 1);
   } finally { await t.cerrar(); }
