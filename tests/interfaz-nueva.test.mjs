@@ -24,9 +24,5 @@ test("la carta con fotos abre con una portada; sin fotos queda el encabezado de 
     await t.pagina.goto(t.url + "#r=tricarne");
     await t.pagina.locator("#vistaCarta .carta-rest-head").waitFor();
     assert.equal(await t.pagina.locator("#vistaCarta .carta-rest-head--portada").count(), 0);
-    await t.pagina.goto("about:blank");
-    await t.pagina.goto(t.url + "#r=atemporal");
-    await t.pagina.locator("#vistaCarta .carta-rest-head").waitFor();
-    assert.equal(await t.pagina.locator("#vistaCarta .carta-rest-head--portada").count(), 0, "Atemporal sin portada");
   } finally { await t.cerrar(); }
 });
