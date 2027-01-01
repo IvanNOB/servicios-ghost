@@ -1,4 +1,5 @@
-/* Entrada a la central de despacho: solo una cuenta de administrador recibe la llave
+/* Entrada a la central de despacho. Si el centro de operaciones (mapa.servicioghost.es) responde,
+   la página lleva allá; si no, queda el acceso de respaldo que se prueba aquí: solo una cuenta de administrador recibe la llave
    y con ella se descifra y abre la central. Aquí todo es simulado: llave y central de prueba. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -14,8 +15,20 @@ function cifrado() {
   return Buffer.concat([iv, c.update(CENTRAL, "utf8"), c.final(), c.getAuthTag()]);
 }
 
+// El mapa real nunca se toca: aquí responde (o no) uno simulado.
+const PIXEL = Buffer.from("R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==", "base64");
+async function simularMapa(p, disponible) {
+  await p.context().route(/^https:\/\/mapa\.servicioghost\.es\//, (r) => {
+    if (!disponible) return r.abort();
+    return /disponible3012\.webp/.test(r.request().url())
+      ? r.fulfill({ status: 200, contentType: "image/gif", body: PIXEL })
+      : r.fulfill({ status: 200, contentType: "text/html", body: '<h1 id="operaciones">Centro de operaciones simulado</h1>' });
+  });
+}
+
 async function preparar(t, { admin = true } = {}) {
   const p = t.pagina;
+  await simularMapa(p, false);
   const ingresos = [];
   await p.context().route(/\.supabase\.co\/auth\/v1\/token/, (r) => {
     const cuerpo = r.request().postDataJSON() || {};
@@ -36,12 +49,24 @@ async function preparar(t, { admin = true } = {}) {
   return ingresos;
 }
 
-test("la central pide entrar, rechaza una clave mala y con la cuenta de administrador se abre", async () => {
+test("si el centro de operaciones responde, la central lleva allá", async () => {
+  const t = await abrirTienda(), p = t.pagina;
+  try {
+    await simularMapa(p, true);
+    await p.goto(t.url + "central/");
+    await p.locator("#operaciones").waitFor();
+    assert.equal(p.url(), "https://mapa.servicioghost.es/#tienda");
+  } finally { await t.cerrar(); }
+});
+
+test("sin el centro de operaciones, la central pide entrar, rechaza una clave mala y con la cuenta de administrador se abre", async () => {
   const t = await abrirTienda(), p = t.pagina;
   try {
     await preparar(t);
     await p.goto(t.url + "central/");
     await p.locator("#centralForm").waitFor();
+    await p.getByText("Centro de operaciones sin respuesta").waitFor();
+    assert.equal(await p.getByRole("link", { name: "Reintentar" }).getAttribute("href"), "https://mapa.servicioghost.es/#tienda");
     const alturas = await p.evaluate(() => [...document.querySelectorAll("button:not([hidden]), input, .central-volver")].filter(e => e.offsetParent).map(e => e.getBoundingClientRect().height));
     assert.ok(alturas.every(h => h >= 44), "todo se toca en 44 px: " + alturas);
     assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
