@@ -252,10 +252,10 @@ body:has(#sheet:not([hidden])) .toast-app--producto {display:none}
     grid-column:1/-1;min-width:0
   }
   #vistaInicio:not(.inicio--filtrado):has(> #estadosLocales:not([hidden])):has(> #especialAtemporal:not([hidden])) > #estadosLocales {
-    grid-column:1
+    grid-column:1/-1
   }
   #vistaInicio:not(.inicio--filtrado):has(> #estadosLocales:not([hidden])):has(> #especialAtemporal:not([hidden])) > #especialAtemporal {
-    grid-column:2
+    grid-column:1/-1
   }
   #vistaInicio #estadosLocales {padding:12px 14px;margin:0;border:1px solid var(--dorado-borde);border-radius:15px;background:var(--dorado-panel);min-width:0}
   #vistaInicio #estadosLista {gap:12px;padding:8px 3px;min-width:0;overflow-x:auto}
