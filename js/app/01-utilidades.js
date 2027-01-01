@@ -81,7 +81,7 @@
   var _vitrinaClave = "";
   var _vitrinaOcultos = {};  // negocios que la vitrina esconde (su carrito no se borra)
   // Reglas de catálogo de cada negocio: js/negocios.js
-  const { SABORES_DBARRIO, GOMITAS_DBARRIO, ENCUADRES } = window.GhostNegocios;
+  const { SABORES_DBARRIO, GOMITAS_DBARRIO, ENCUADRES, ESPECIALES_SEMANA } = window.GhostNegocios;
 
   function claveVitrina(v) {
     return JSON.stringify([v ? v.ids : null, !!v?.gestionarCartas, AJUSTES?.vitrina?.orden || []]);
@@ -117,3 +117,13 @@
     if (PREVIA) PREVIA = TODOS.filter(function (r) { return r.id === PREVIA.id; })[0] || null;
   }
 
+  // Títulos grandes: la primera palabra normal y el resto en cursiva dorada ("Doble <i>Capricho</i>").
+  function letraDoble(t) {
+    var w = String(t || "").trim().split(/\s+/);
+    return w.length < 2 ? esc(w[0] || "") : esc(w[0]) + " <i>" + esc(w.slice(1).join(" ")) + "</i>";
+  }
+
+  // Logo redondo pequeño junto al nombre de un local (promociones, tarjetas).
+  function logoMini(r) {
+    return r && r.logo ? '<img class="sg-logo-mini" src="' + esc(logoLiviano(r.logo)) + '" alt="" loading="lazy" decoding="async">' : "";
+  }

@@ -1,55 +1,3 @@
-  // Espacio independiente de Atemporal: solo productos publicados y disponibles.
-  function renderEspecialAtemporal() {
-    var zona = document.getElementById("especialAtemporal");
-    if (!zona) return;
-    var r = DATA.find(function (local) { return local.id === "atemporal" && local.visible !== false; });
-    var config = Object.assign({}, AJUSTES.vitrina?.especialAtemporal || {}, r?.promo?.especialAtemporal || {});
-    if (AJUSTES.vitrina?.especialAtemporal?.activo === false) config.activo = false;
-    if (!r || enModoFiltro() || config.activo === false) { zona.hidden = true; return; }
-    var items = productosDisponibles(r).filter(function (it) { return Number(it.p) > 0; });
-    if (!items.length) { zona.hidden = true; return; }
-    var patrones = [/manzana.*ginger|ginger.*manzana/i, /fresa.*kiwi|kiwi.*fresa/i, /panini/i];
-    var elegidos = [];
-    patrones.forEach(function (patron) {
-      var item = items.find(function (it) { return patron.test(it.n) && !elegidos.includes(it); });
-      if (item) elegidos.push(item);
-    });
-    items.slice().sort(function (a,b) { return Number(!!b.foto)-Number(!!a.foto); }).forEach(function (it) {
-      if (elegidos.length < 4 && !elegidos.includes(it)) elegidos.push(it);
-    });
-    if (Array.isArray(config.productos)) elegidos = config.productos.map(function (id) { return items.find(function (it) { return it.id === id; }); }).filter(Boolean).slice(0, 3);
-    var portada = config.fotoPersonalizada && /^https:\/\//i.test(config.fotoPersonalizada) ? {foto:config.fotoPersonalizada} : items.find(function (it) { return it.id === config.portada && it.foto; }) || elegidos.find(function (it) { return it.foto; }) || items.find(function (it) { return it.foto; });
-    var ginger = items.some(function (it) { return /ginger/i.test(it.n); });
-    var destino = ' data-ir-rest="' + esc(r.id) + '"';
-    var itemDestacado = items.find(function (it) { return it.id === config.portada; }) || elegidos[0];
-    var accionDestacada = destino + (itemDestacado ? ' data-ir-item="' + esc(itemDestacado.id) + '"' : '');
-    var html = '<div class="at-hero">' +
-      (portada ? '<img class="at-hero-photo" src="' + esc(portada.foto) + '" alt="" loading="lazy" decoding="async">' : '') +
-      '<span class="at-tag">' + esc(config.titulo || "Especial de la semana") + '</span><div class="at-brand">' +
-      (r.logo ? '<img class="at-logo" src="' + esc(r.logo) + '" alt="" loading="lazy" decoding="async">' : '') +
-      '<div><h2 class="at-name">Atemporal Coffee</h2><p class="at-sub">' + esc(r.cat || "Café y bebidas") + '</p></div></div>' +
-      '<p class="at-slogan">' + esc(config.mensaje || (ginger ? "Refresca tu semana con nuestros Iced Ginger" : "Sabor que cambia tu rutina")) + '</p>' +
-      '<div class="at-actions"><button type="button" class="at-cta at-outline"' + destino + '>Ver carta</button><button type="button" class="at-cta"' + accionDestacada + '>' + (abiertoAhora(r) ? "Pedir ahora" : "Consultar carta") + '</button></div></div>' +
-      '<details class="at-recomendaciones plegable"><summary>Recomendaciones Atemporal</summary><div class="platos-grid">' +
-      enPares(elegidos).map(function (it) { return tarjetaPlato(r, it); }).join("") + '</div></details>';
-    var recomendaciones = html.indexOf('<details class="at-recomendaciones');
-    if (config.recomendaciones === false || !elegidos.length) html = html.slice(0, recomendaciones);
-    if (config.banner === false) html = (config.recomendaciones === false || !elegidos.length) ? "" : html.slice(recomendaciones);
-    if (!html) { zona.hidden = true; return; }
-    if (zona._atHTML !== html) { zona.innerHTML = html; zona._atHTML = html; }
-    zona.hidden = false;
-  }
-
-  function especialAtemporalCarta(r) {
-    if (r.id !== "atemporal") return "";
-    var zona = $("#especialAtemporal");
-    var original = zona.querySelector(".at-hero");
-    if (zona.hidden || !original) return "";
-    var banner = original.cloneNode(true);
-    banner.querySelector(".at-outline")?.remove();
-    return banner.outerHTML;
-  }
-
   function actualizarVista() {
     renderChips();
     var filtrando = enModoFiltro();
@@ -57,8 +5,7 @@
     if (filtrando) document.querySelectorAll("[data-portada]").forEach(function (el) { el.hidden = true; });
     $("#almuerzos").hidden = filtrando;
     if (!filtrando) { renderPromos(); renderPopulares(); }
-    renderRecomendados();
-    renderEspecialAtemporal();
+    renderEspeciales();
     renderResultadosPlatos();
     renderGrid();
     var n = restaurantesFiltrados().length;
@@ -102,9 +49,11 @@
   // Altura del encabezado (para que el buscador quede fijo justo debajo).
   function medirEncabezado() {
     var h = document.querySelector(".header");
-    if (h) document.documentElement.style.setProperty("--alto-header", h.offsetHeight + "px");
+    if (h && h.offsetHeight) document.documentElement.style.setProperty("--alto-header", h.offsetHeight + "px");
   }
   window.addEventListener("resize", medirEncabezado);
+  // Al abrir, el encabezado todavía está oculto: se mide cuando aparece.
+  if (window.ResizeObserver && document.querySelector(".header")) new ResizeObserver(medirEncabezado).observe(document.querySelector(".header"));
   medirEncabezado();
 
   // Etiqueta "Abierto · Hasta las 10 pm" / "Cerrado · Abre mañana 11 am".
@@ -117,6 +66,7 @@
 
   var LOCALES_EN_INICIO = 6;
   function renderGrid() {
+    pintarDomicilioInicio();
     // Los abiertos primero (sin cambiar el orden entre ellos).
     var lista = restaurantesFiltrados();
     if (!AJUSTES.vitrina?.orden?.length) lista = lista
@@ -126,6 +76,7 @@
     if (lista.length === 0) {
       elGrid.innerHTML = "";
       elSinResultados.hidden = false;
+      pintarSinResultados();
       return;
     }
     elSinResultados.hidden = true;
@@ -134,8 +85,12 @@
     var html = "";
     for (var i = 0; i < lista.length; i++) {
       var r = lista[i];
-      // El logo como el negocio lo acomodó en el panel, o sus iniciales.
-      var cover = r.logo && r.logoPos
+      // Destacados: la foto de un plato del local llena la tarjeta; sin fotos,
+      // el logo como el negocio lo acomodó en el panel, o sus iniciales.
+      var fotoLocal = fotoPortadaCarta(r);
+      var cover = fotoLocal
+        ? '<div class="card__cover card__cover--plato"><img class="card__foto" src="' + esc(fotoLocal) + '"' + encuadreHTML(fotoLocal) + ' alt="" ' + (i < 2 ? "" : 'loading="lazy" ') + 'decoding="async" /></div>'
+        : r.logo && r.logoPos
         ? LogoGhost.recuadro(r, "card__cover", { mosaico: true, sinLazy: i < 2 })
         : '<div class="card__cover card__cover--fondo">' +
           (r.logo ? '<img class="card__foto" src="' + esc(r.logo) + '" alt="" ' + (i < 2 ? "" : 'loading="lazy" ') + 'decoding="async" />'
@@ -144,13 +99,13 @@
       var estado = estadoApertura(r);
       var menuHoy = almuerzoVigente(r) ? "Almuerzo de hoy" : menuVigente(r, "desayuno") ? "Desayuno de hoy" : "";
       html +=
-        '<button type="button" class="card' + (estado.abierto ? "" : " card--cerrado") + '" data-rest="' + esc(r.id) +
+        '<button type="button" class="card' + (estado.abierto ? "" : " card--cerrado") + (fotoLocal ? " card--foto" : "") + '" data-rest="' + esc(r.id) +
         '" title="' + esc(r.nombre + " · " + r.cat + " · " + r.tiempo) + '"' +
         ' aria-label="Ver la carta de ' + esc(r.nombre + ". " + estado.texto + (estado.detalle ? ". " + estado.detalle : "")) + '">' +
-          cover +
+          cover + calificacionHTML(r, "card__calif") +
           '<div class="card__body">' +
             '<div class="card__name">' + esc(r.nombre) + "</div>" +
-            '<div class="card__info">' + [r.cat, r.tiempo].filter(Boolean).map(esc).join(" · ") + "</div>" +
+            '<div class="card__info">' + [r.tiempo && !/confirmar/i.test(r.tiempo) && '<span class="card__tiempo">' + iconoInicio("reloj") + esc(r.tiempo) + "</span>", r.cat && esc(r.cat)].filter(Boolean).join(" · ") + "</div>" +
             (promoVigente(r) ? '<div class="card__promo">' + esc(r.promo.texto) + "</div>" : "") +
             (menuHoy ? '<div class="card__horario">' + menuHoy + "</div>" : "") +
             '<div class="card__meta">' + estadoHTML(r, false) + '</div>' +

@@ -56,7 +56,7 @@
       if (groups.length > 1) lines.push("*" + g.rest.nombre.toUpperCase() + "*");
       g.items.forEach(function (x) {
         var item = x.item, qty = x.qty;
-        lines.push(atemporal ? "• " + qty + " × " + item.n : "*" + String(item.n || "").toUpperCase() + "* ×" + qty);
+        lines.push(atemporal ? "• " + qty + " × " + item.n : "*" + String(nombrePlato(g.rest.id, item) || "").toUpperCase() + "* ×" + qty);
         if(x.empaque)lines.push("Empaque: "+x.empaque.n.replace(/^Empaque: /,"")+" ×"+qty+" · "+money(x.empaque.precio*qty));
         var key = cartKey(g.rest.id, item.id);
         var notaLinea = notaDe(key, atemporal);
@@ -163,8 +163,8 @@
       await navigator.clipboard.writeText(texto);
       if (copyMsg) {
         copyMsg.textContent = faltan.length
-          ? "Copiado 📋 Ojo: todavía falta " + faltan.join(", ") + "."
-          : "¡Pedido copiado! 📋";
+          ? "Copiado. Ojo: todavía falta " + faltan.join(", ") + "."
+          : "Pedido copiado";
         copyMsg.classList.toggle("copy-msg--error", faltan.length > 0);
       }
     } catch (err) {

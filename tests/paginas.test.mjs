@@ -7,7 +7,7 @@ test("la tienda carga sus restaurantes sin errores", async () => {
   const t = await abrirTienda();
   try {
     await t.pagina.goto(t.url);
-    await t.pagina.getByText("Piqueteadero Lucarnes").first().waitFor();
+    await t.pagina.locator("#gridRestaurantes").getByText("Piqueteadero Lucarnes").first().waitFor();
     assert.equal(await t.pagina.locator('#sgContinuidad').count(), 0, "la tienda abre sin el comunicado temporal");
     assert.equal(await t.pagina.evaluate(() => document.documentElement.dataset.ghostMaintenance), "public");
     assert.deepEqual(t.registro.errores, []);
@@ -29,7 +29,7 @@ test("un local entra a su negocio desde la tienda, sin que le manden el enlace",
   try {
     await p.setViewportSize({ width: 360, height: 780 });
     await p.goto(t.url);
-    await p.locator('.sg-dock [data-destino="cuenta"]').click();
+    await p.locator('.header .sg-perfil').click();
     await p.getByRole("link", { name: "Entrar a mi negocio" }).click();
     await p.locator("#loginEmail").waitFor({ state: "visible" });
     await p.getByRole("link", { name: "Volver a la tienda" }).click();

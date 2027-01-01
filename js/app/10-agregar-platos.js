@@ -41,7 +41,7 @@
     var btn = cont.querySelector("[data-opc-add]");
     if (btn) {
       var antes = btn.textContent;
-      btn.textContent = "¡Agregado! ✓";
+      btn.textContent = "Agregado";
       btn.classList.add("add-btn--ok");
       setTimeout(function () { btn.textContent = antes; btn.classList.remove("add-btn--ok"); }, 1200);
     }

@@ -104,8 +104,7 @@
     saveCart();
     var resumen=t.closest(".checkout-pack-line").querySelector("[data-checkout-pack-resumen]");
     if(resumen)resumen.textContent=pack?pack.n.replace(/^Empaque: /,"")+" · "+money(pack.precio*cart[key]):"Sin empaque adicional";
-    var form=document.getElementById("pedidoForm"), totales=document.getElementById("resumenTotales");
-    if(form&&totales)totales.innerHTML=resumenTotalesHTML(leerFormulario(form));
+    document.getElementById("pedidoForm")?.dispatchEvent(new Event("actualizar-tarifa"));
     document.querySelectorAll("[data-pack-line-total]").forEach(function(el){if(el.dataset.packLineTotal===key)el.textContent=it.p>0?money((it.p+(pack?.precio||0))*cart[key]):"—";});
     refreshCart(true);
   });

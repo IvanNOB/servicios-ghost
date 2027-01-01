@@ -1,3 +1,4 @@
+/* ARCHIVO GENERADO: no editar. Edita las partes de js/importar/ y ejecuta node scripts/construir.mjs. */
 /* =====================================================================
    Servicios Ghost — Importador automático de cartas (texto → datos)
    ---------------------------------------------------------------------

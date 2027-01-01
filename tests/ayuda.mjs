@@ -60,11 +60,18 @@ export async function agregarPlato(pagina, nombre) {
   await pagina.getByRole("button", { name: /Agregar al pedido/ }).click();
 }
 
+// "Tu pedido" va en tres pasos: 1 Carrito, 2 Entrega, 3 Resumen (y enviar).
+export async function irAPaso(pagina, n) {
+  await pagina.locator(`#sheetBody .pedido-pasos [data-paso-ir="${n}"]`).click();
+}
+
 export async function llenarParaRecoger(pagina, { nombre = "Cliente de prueba", telefono = "3001234567" } = {}) {
   await pagina.locator("#cartBar").click();
+  await irAPaso(pagina, 2);
   await pagina.locator(".pay__option", { hasText: "Para recoger" }).click();
   await pagina.locator("input[name=nombre]").fill(nombre);
   await pagina.locator("input[name=telefono]").fill(telefono);
+  await irAPaso(pagina, 3);
 }
 
 // Reproducir el recorrido real: cerrar el comunicado antes de comprar.

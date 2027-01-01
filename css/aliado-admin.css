@@ -3,12 +3,13 @@
 .bienvenida { background: var(--surface); border: 1px solid color-mix(in srgb, var(--primary) 45%, var(--border)); border-radius: 18px; padding: 18px; margin-bottom: 6px; }
 .bienvenida h3 { margin: 0 0 6px; font-size: 1.2rem; }
 .bienvenida__pasos { list-style: none; padding: 0; margin: 12px 0; display: grid; gap: 6px; }
-.bienvenida__pasos li { color: var(--text-2); }
-.bienvenida__pasos li.hecho { color: var(--text); }
+.bienvenida__pasos li { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; }
+.bienvenida__pasos li.hecho { color: var(--text-2); }
+.bienvenida__pasos li.hecho small { color: var(--success, #10b981); font-weight: 700; }
+.bienvenida__pasos .btn-copy { flex: none; min-height: 44px; }
 .bienvenida__ayuda { margin-top: 12px; font-size: 0.88rem; }
 .bienvenida__ayuda summary { cursor: pointer; color: var(--primary); font-weight: 700; }
 .bienvenida__ayuda pre { white-space: pre-wrap; background: rgba(0,0,0,.35); padding: 10px; border-radius: 10px; font-size: 0.8rem; }
-.bienvenida__ok { color: var(--success, #10b981); font-weight: 700; margin: 10px 0 0; }
 .tablero { display: grid; gap: 14px; margin-bottom: 4px; }
 .tablero__estado strong { display: block; font-size: 1.05rem; }
 .tablero__estado small { color: var(--text-2); }
@@ -31,6 +32,8 @@
   transition: border-color .15s ease, transform .15s ease;
 }
 .tile--on { border-color: color-mix(in srgb, var(--primary) 60%, var(--border)); background: color-mix(in srgb, var(--primary) 7%, var(--surface)); }
+.tile--falta { border-color: #ef4444; background: color-mix(in srgb, #ef4444 12%, var(--surface)); }
+.tile--falta .tile__ico { color: #f87171; }
 .tile:hover { border-color: var(--primary); transform: translateY(-2px); }
 
 /* =====================================================================
@@ -52,14 +55,6 @@
 .tablero__grupo { display: grid; gap: 8px; }
 .tablero__rotulo { margin: 2px 0 0; font-size: .78rem; text-transform: uppercase; letter-spacing: .06em; color: var(--text-2); }
 
-.portada-caja { border: 1px solid var(--border); border-radius: 16px; background: var(--surface); padding: 0 14px; }
-.portada-caja > summary { cursor: pointer; padding: 12px 0; font-weight: 600; list-style: none; }
-.portada-caja > summary::-webkit-details-marker { display: none; }
-.portada-caja > summary::after { content: "›"; float: right; color: var(--text-2); font-size: 1.2rem; line-height: 1; transition: transform .2s; }
-.portada-caja[open] > summary::after { transform: rotate(90deg); }
-.portada-caja__body { padding-bottom: 12px; display: grid; gap: 8px; justify-items: start; }
-.portada-caja__img { width: 100%; max-height: 200px; aspect-ratio: 5 / 2; border-radius: 12px; border: 1px solid var(--border); background: #111; }
-.portada-caja__img--vacia { display: grid; place-items: center; color: var(--text-2); font-size: .9rem; border-style: dashed; }
 
 .bienvenida { padding: 0 16px 16px; }
 .bienvenida__head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 12px 0; cursor: pointer; list-style: none; }
@@ -111,3 +106,20 @@ body.modo-aliado .tablero { gap: 12px; }
 /* Inicio de sesión: salidas para quien no puede entrar o llegó por error. */
 .login-ayuda {display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 18px}
 .login-ayuda a {display:inline-flex;align-items:center;min-height:44px;color:var(--primary);font-weight:700;font-size:.9rem}
+
+/* Hojas de horario y de fotos que faltan. */
+.hoja-nota {margin:0 0 14px;font-size:.9rem}
+.hoja-rotulo {margin:18px 0 8px;font-weight:700}
+.hor-todos {display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0;padding:14px;border:1px solid var(--border);border-radius:14px}
+.hor-todos legend {padding:0 6px;font-weight:700}
+.hor-todos label {display:grid;gap:4px;min-width:0}
+.hor-todos button {grid-column:1/-1;min-height:44px}
+.sin-foto {display:grid;gap:8px}
+.sin-foto__fila {display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:64px;padding:8px 12px;border:1px solid var(--border);border-radius:14px}
+.sin-foto__fila--ok {border-color:var(--success,#10b981)}
+.sin-foto__nombre {min-width:0}
+.sin-foto__nombre small {display:block;color:var(--text-2)}
+.sin-foto__fila label {position:relative;flex:none;display:inline-flex;align-items:center;min-height:44px;cursor:pointer}
+.sin-foto__fila label:focus-within {outline:2px solid var(--primary);outline-offset:2px}
+.sin-foto__fila input {position:absolute;inset:0;width:100%;opacity:0;cursor:pointer}
+.sin-foto__fila img {width:52px;height:52px;border-radius:10px;object-fit:cover}

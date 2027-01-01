@@ -1,0 +1,17 @@
+/* Entrada a la central de despacho (central/index.html). Mismos colores de la tienda. */
+:root { color-scheme: dark; }
+body { margin: 0; min-height: 100dvh; display: grid; place-items: center; background: #101010; color: #f2efe8; font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+.central-entrada { width: min(100% - 32px, 380px); display: grid; gap: 14px; justify-items: center; text-align: center; padding: 28px 0; }
+.central-logo { width: 72px; height: 72px; object-fit: contain; }
+.central-entrada h1 { margin: 0; font-size: 1.5rem; color: #f6cd60; }
+.central-sub { margin: 0; color: #b9b2a5; font-size: .92rem; }
+.central-form { width: 100%; display: grid; gap: 12px; text-align: left; }
+.central-form[hidden], .central-boton[hidden] { display: none; }
+.central-form label { display: grid; gap: 6px; font-size: .9rem; color: #d8d1c3; }
+.central-form input { min-height: 46px; padding: 0 12px; border: 1px solid #5b4c2e; border-radius: 12px; background: #181715; color: #fff; font: inherit; }
+.central-form input:focus-visible, .central-boton:focus-visible { outline: 2px solid #f6cd60; outline-offset: 2px; }
+.central-boton { width: 100%; min-height: 48px; border: 0; border-radius: 12px; background: #efc341; color: #19130a; font: inherit; font-weight: 800; cursor: pointer; }
+.central-boton--borde { background: transparent; color: #f5cf68; border: 1px solid #a88738; }
+.central-estado { margin: 0; min-height: 1.5em; color: #d8d1c3; }
+.central-estado--error { color: #ff9b8a; }
+.central-volver { color: #f5cf68; min-height: 44px; display: inline-flex; align-items: center; }

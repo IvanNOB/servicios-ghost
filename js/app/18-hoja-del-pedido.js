@@ -7,7 +7,7 @@
 
     if (groups.length === 0) {
       $("#sheetTitle").textContent = "Tu pedido";
-      elSheetBody.innerHTML = '<p class="cart-empty">Tu pedido está vacío.</p>' + repetirHTML();
+      elSheetBody.innerHTML = '<div class="cart-empty"><p>Tu pedido está vacío.</p><button type="button" class="btn-primary-sm" data-destino="restaurantes">Ver locales</button></div>' + repetirHTML();
       return;
     }
 
@@ -27,8 +27,7 @@
         lineas +=
           '<div class="cart-line">' +
             (item.foto ? '<img class="sg-mini-pedido" alt="" src="' + esc(fotoMiniatura(item.foto)) + '">' : '') +
-              '<div class="cart-line__info"><div class="cart-line__name">' + esc(item.n) + "</div>" +
-              (item.d ? '<p class="cart-line__desc">' + esc(item.d) + '</p>' : '') +
+              '<div class="cart-line__info"><div class="cart-line__name">' + esc(nombrePlato(g.rest.id, item)) + "</div>" +
               '<div class="cart-line__price">'  + esc(item.p > 0 ? money(item.p) + " c/u" : precioTxt(0)) + "</div>" +
             "</div>" +
             '<div class="cart-line__right"><button type="button" class="cart-line__quitar" data-quitar-linea="' + esc(kNota) + '" aria-label="Quitar ' + esc(item.n) + '">×</button>' +
@@ -36,7 +35,7 @@
               '<span class="cart-line__sub" data-pack-line-total="'+esc(kNota)+'">' + esc(item.p > 0 ? money((item.p+(g.items[i].empaque?.precio||0)) * qty) : "—") + "</span>" +
             "</div>" +
             '<div data-editor-origen class="cart-nota"><details class="personalizar cart-nota" data-editor-key="' + esc(kNota) + '"' + (abierto ? ' open' : '') + '>' +
-              '<summary><strong data-editor-producto hidden>' + esc(item.n) + ' · </strong><span data-editor-resumen>' + esc(resumen) + '</span> <b data-editor-accion>' + (!atemporal && resumen ? "Editar" : "Personalizar") + '</b></summary>' +
+              '<summary><strong data-editor-producto hidden>' + esc(item.n) + ' · </strong><span data-editor-resumen>' + esc(resumen) + '</span> <b data-editor-accion>' + (atemporal ? "Personalizar" : resumen ? "Editar" : maxDed ? "Agregar nota o mensaje" : "Agregar nota") + '</b></summary>' +
               (atemporal
                 ? '<label class="cart-nota__campo"><span>Indicación para tu pedido (opcional)</span><input class="field__input" data-nota="' +
                   esc(kNota) + '" maxlength="' + ATEMPORAL_TEXTO_MAX + '" value="' + esc(nota) + '" placeholder="Ej: Sin cebolla, extra queso, etc."></label>' +
@@ -82,14 +81,21 @@
     var ubicacionAbierta = atemporal && formPrevio?.querySelector(".atemporal-ubicacion")?.open;
 
     $("#sheetTitle").textContent = "Tu pedido";
-    elSheetBody.innerHTML =
-      '<section data-bolsa><div class="pedido-arriba"><button type="button" class="btn-link cart-vaciar" data-vaciar-pedido>Vaciar pedido</button>' +
+    // Tres pasos, como la vitrina: 1 Carrito, 2 Entrega, 3 Resumen y enviar.
+    // Todo vive en la misma hoja; solo se muestra el paso actual (pedidoPasos).
+    elSheetBody.dataset.paso = pasoPedido;
+    elSheetBody.innerHTML = pestanasPedidoHTML() +
+      '<section data-bolsa data-paso-de="1"><div class="pedido-arriba"><button type="button" class="btn-link cart-vaciar" data-vaciar-pedido>Vaciar pedido</button>' +
       '<div class="pedido-cantidad">' + iconoInicio("pedido") + totalProductos() + (totalProductos() === 1 ? " producto" : " productos") + '</div></div>' + gruposHTML +
       avisosCerrados(groups) + empaquesCheckoutHTML(groups) +
       (hayPorConfirmar()
         ? '<p class="cart-note">Algunos productos tienen precio a confirmar: te lo decimos por WhatsApp.</p>' : "") +
+      '<div class="pedido-paso-total"><span>Productos</span><b>' + esc(money(totalPesos())) + '</b></div>' +
+      '<button type="button" class="pedido-seguir" data-paso-ir="2">Continuar</button>' +
+      '<button type="button" class="pedido-otros" data-destino="restaurantes">Ver otros locales</button>' +
       '</section>' +
       '<form class="form" id="pedidoForm" novalidate' + (atemporal ? ' data-atemporal' : '') + '>' +
+        '<div class="pedido-paso" data-paso-de="2">' +
         opcionesEntrega +
         '<h3 class="form__heading" data-modo-titulo>' + (modoEntrega === "regalo" ? "Tus datos (quien compra)" : "Datos de entrega") + "</h3>" +
         // Consumo personal: entrega al mismo cliente
@@ -148,21 +154,26 @@
           (atemporal ? '' : '<div class="cart-note cart-note--transferencia" id="datosTransferencia" hidden></div>') +
         "</div>" +
         (atemporal ? '' : '<div class="field" data-nota-entrega>' +
-          '<label class="field__label" for="fNotas">Notas del pedido (opcional)</label>' +
-          '<input class="field__input" id="fNotas" form="pedidoForm" name="notas" type="text" maxlength="200" placeholder="Ej: escribir a quien recibe para confirmar la dirección" value="' + esc(vNotas) + '" />' +
+          '<label class="field__label" for="fNotas">Indicaciones para la entrega (opcional)</label>' +
+          '<input class="field__input" id="fNotas" form="pedidoForm" name="notas" type="text" maxlength="200" placeholder="Ej: casa azul, llamar al llegar" value="' + esc(vNotas) + '" />' +
         "</div>") +
-        (groups.length === 1 && groups[0].rest.tiempo ? '<p class="pedido-tiempo">' + iconoInicio("reloj") + '<span>Tiempo estimado <b>' + esc(groups[0].rest.tiempo) + '</b></span></p>' : '') +
+        (groups.length === 1 && groups[0].rest.tiempo && !/confirmar/i.test(groups[0].rest.tiempo) ? '<p class="pedido-tiempo">' + iconoInicio("reloj") + '<span>Tiempo estimado <b>' + esc(groups[0].rest.tiempo) + '</b></span></p>' : '') +
         (atemporal ? '<div class="cart-note cart-note--transferencia" id="datosTransferencia" hidden></div>' : '') +
+        '<button type="button" class="pedido-seguir" data-paso-ir="3">Continuar</button>' +
+        '</div><div class="pedido-paso" data-paso-de="3">' +
         '<div id="resumenTotales">' + resumenTotalesHTML(datosPrevios, atemporal) + "</div>" +
+        (pedidoConLicor() ? '<div class="pedido-licor">' + AVISO_LICOR + '<label class="pedido-regalo"><input type="checkbox" name="mayor" value="si"' + (previo?.mayor ? " checked" : "") + '> Confirmo que soy mayor de 18 años</label></div>' : "") +
         quienRespondeHTML(groups) +
-        '<div class="pedido-enviar"><p class="pedido-enviar__total" data-total-enviar aria-hidden="true"></p>' +
+        '<p class="pedido-datos">Usamos tus datos para preparar y llevar este pedido. Los ven Servicios Ghost y el negocio al que le pides.</p>' +
+        '<div class="pedido-enviar"><p class="pedido-enviar__total" data-total-enviar></p>' +
           '<p class="copy-msg copy-msg--falta" id="faltaInfo" role="status" aria-live="polite" hidden></p>' +
           '<button type="submit" class="btn-whatsapp" id="btnWhatsapp" disabled>Enviar pedido por WhatsApp</button></div>' +
-        '<div class="actions">' +
+        // Salida de emergencia: solo aparece si el pedido no se pudo enviar.
+        '<div class="actions" data-copia-pedido hidden>' +
           '<button type="button" class="btn-copy" data-copy>Copiar el pedido</button>' +
           '<p class="copy-msg" id="copyMsg" role="status" aria-live="polite"></p>' +
         "</div>" +
-      "</form>";
+      "</div></form>";
 
     enlazarFormulario();
   }

@@ -1,0 +1,96 @@
+name: App Android de reparto
+
+# Compila la app Ghost Reparto (app-reparto/). Sin la llave de firma solo comprueba
+# que compila; con la llave firma siempre igual y, en main, publica la APK.
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "app-reparto/**"
+      - ".github/workflows/app-reparto.yml"
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "17"
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-reparto-${{ hashFiles('app-reparto/package.json') }}
+          restore-keys: gradle-reparto-
+
+      - name: Preparar el proyecto Android
+        working-directory: app-reparto
+        run: |
+          npm install --no-audit --no-fund
+          npx cap add android
+          npx cap sync android
+          npx @capacitor/assets generate --android --iconBackgroundColor '#0d0e11' --splashBackgroundColor '#0d0e11'
+          node patch-manifest.mjs
+          node patch-version.mjs
+
+      - name: Compilar
+        working-directory: app-reparto/android
+        run: |
+          chmod +x ./gradlew
+          ./gradlew assembleRelease --no-daemon -q
+
+      # Siempre la misma llave: así cada APK nueva se instala encima de la anterior.
+      - name: Firmar
+        id: firma
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_B64" ] || [ -z "$KEYSTORE_PASSWORD" ] || [ -z "$KEY_ALIAS" ]; then
+            echo "::warning::Compila bien, pero falta la llave de firma en los secretos: no se publica la APK."
+            echo "firmada=no" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          export KEY_PASSWORD="${KEY_PASSWORD:-$KEYSTORE_PASSWORD}"
+          TOOLS=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/reparto.jks"
+          SIN=app-reparto/android/app/build/outputs/apk/release/app-release-unsigned.apk
+          "$TOOLS/zipalign" -f -p 4 "$SIN" "$RUNNER_TEMP/alineada.apk"
+          "$TOOLS/apksigner" sign --ks "$RUNNER_TEMP/reparto.jks" \
+            --ks-pass env:KEYSTORE_PASSWORD --ks-key-alias "$KEY_ALIAS" \
+            --key-pass env:KEY_PASSWORD \
+            --out ghost-reparto.apk "$RUNNER_TEMP/alineada.apk"
+          rm -f "$RUNNER_TEMP/reparto.jks"
+          "$TOOLS/apksigner" verify --print-certs ghost-reparto.apk | grep -E "SHA-256"
+          python3 -c 'import json,zipfile,sys; c=json.loads(zipfile.ZipFile(sys.argv[1]).read("assets/capacitor.config.json")); assert c["appId"]=="es.servicioghost.reparto" and c["server"]["url"]=="https://servicioghost.es/reparto/"' ghost-reparto.apk
+          "$TOOLS/aapt2" dump badging ghost-reparto.apk | head -1
+          echo "firmada=si" >> "$GITHUB_OUTPUT"
+
+      - name: Guardar la APK
+        if: steps.firma.outputs.firmada == 'si'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ghost-reparto-apk
+          path: ghost-reparto.apk
+          retention-days: 30
+
+      - name: Publicar en GitHub (solo main)
+        if: steps.firma.outputs.firmada == 'si' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V=$(python3 -c "import json; print(json.load(open('app-reparto/version.json'))['version'])")
+          N=$(python3 -c "import json; print(json.load(open('app-reparto/version.json'))['releaseNotes'])")
+          gh release create "reparto-v$V" ghost-reparto.apk --title "Ghost Reparto $V" --notes "$N" --latest \
+            || gh release upload "reparto-v$V" ghost-reparto.apk --clobber

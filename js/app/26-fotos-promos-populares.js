@@ -30,28 +30,31 @@
   function renderPromos() {
     var cont = document.getElementById("promos");
     if (!cont) return;
-    if (enModoFiltro()) { cont.hidden = true; return; }
-    var lista = listaPromos();
-    if (!lista.length) { cont.innerHTML = ""; cont.hidden = true; return; }
-    cont.hidden = false;
+    var sec = document.getElementById("promosInicio") || cont;
+    // La campana solo aparece si hay algo que contar.
+    document.querySelectorAll(".sg-alertas").forEach(function (b) { b.hidden = !listaPromos().length; });
+    var lista = enModoFiltro() ? [] : listaPromos();
     var html = "";
     for (var i = 0; i < lista.length; i++) {
       var p = lista[i];
       var destino = p.rest && findRest(p.rest);
       if (p.rest && !destino && _vitrinaOcultos[p.rest]) continue;  // promo de un negocio escondido por la vitrina
+      // Tarjeta como la vitrina: local arriba, título grande, texto y la foto del local a la derecha.
+      var foto = destino && fotoPortadaCarta(destino);
       var interior =
-        (p.emoji ? '<span class="promo__emoji" aria-hidden="true">' + esc(p.emoji) + "</span>" : "") +
+        (foto ? '<img class="promo__foto" src="' + esc(foto) + '"' + encuadreHTML(foto) + ' alt="" loading="lazy" decoding="async" />' : "") +
         '<div class="promo__text">' +
+          (destino ? '<span class="promo__local">' + logoMini(destino) + esc(destino.nombre) + "</span>" : "") +
           '<div class="promo__title">' + esc(p.titulo || "") + "</div>" +
           '<div class="promo__sub">' + esc(p.texto || "") + "</div>" +
-          (destino ? '<div class="promo__cta">Ver en ' + esc(destino.nombre) + "</div>" : "") +
+          (destino ? '<div class="promo__cta">Ver en ' + esc(nombreCorto(destino)) + "</div>" : "") +
         "</div>";
       html += destino
-        ? '<button type="button" class="promo promo--link" data-ir-rest="' + esc(destino.id) + '">' + interior + "</button>"
+        ? '<button type="button" class="promo promo--link' + (foto ? " promo--foto" : "") + '" data-ir-rest="' + esc(destino.id) + '">' + interior + "</button>"
         : '<div class="promo">' + interior + "</div>";
     }
     cont.innerHTML = html;
-    if (!html) cont.hidden = true;
+    cont.hidden = sec.hidden = !html;
   }
 
   /* ------------------------- Lo más pedido ------------------------ */
@@ -69,6 +72,9 @@
         return r && it && !it.agotado ? { rest: r, item: it, veces: p.veces } : null;
       })
       .filter(Boolean);
+    // Es una vitrina de comida: si alcanzan los que tienen foto, solo salen esos.
+    var conFoto = lista.filter(function (x) { return x.item.foto; });
+    if (conFoto.length >= 2) lista = conFoto;
     lista = enPares(limitarPorLocal(lista, MAX_POPULARES_POR_LOCAL, function (x) { return x.rest.id; }).slice(0, 4));
     sec.hidden = lista.length < 2;
     cont.innerHTML = sec.hidden ? "" : lista.map(function (x) { return tarjetaPlato(x.rest, x.item); }).join("");

@@ -1,0 +1,16 @@
+{
+  "name": "ghost-reparto-android",
+  "version": "1.0.0",
+  "description": "App Android de Ghost Reparto: abre servicioghost.es/reparto y manda la ubicación con el celular bloqueado mientras el repartidor está en turno",
+  "private": true,
+  "dependencies": {
+    "@capacitor/android": "^6.1.2",
+    "@capacitor/core": "^6.1.2",
+    "@capacitor/local-notifications": "^6.1.0",
+    "@capacitor-community/background-geolocation": "^1.2.21"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.1.2",
+    "@capacitor/assets": "^3.0.5"
+  }
+}

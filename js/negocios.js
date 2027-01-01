@@ -98,9 +98,49 @@
     "1797124101016-45ywwk.webp": "25% 31.5% 0% 31.5%", // Lucarnes: Tacos Tradicionales
     "1797124232738-vbgexb.webp": "25% 31.5% 0% 31.5%", // Lucarnes: Cerezada
     "1797124123305-170mkg.webp": "20% 30% 0% 30%", // Lucarnes: Pechuga Gratinada
+    "pizza-familiar-mixta-6.webp": "0% 25.4% 0% 25.4%", // Donatello: pizza familiar mixta
+  };
+
+  /* ---------------- Licor y nombres sueltos ---------------------------- */
+  // ¿Este producto lleva licor? Se mira la sección, el nombre y la descripción.
+  function llevaLicor(seccion, it) {
+    var texto = [seccion, it && it.n, it && it.d].join(" ").replace(/sin (licor|alcohol)/gi, "");
+    return /\b(licor|ron|tequila|aguardiente|vodka|whisky|cerveza)\b/i.test(texto);
+  }
+  // "Pequeño" o "Triple" no dicen nada fuera de su sección: se muestra "Dorilocos: Pequeño".
+  // Solo cambia lo que se lee; el pedido se registra con el nombre de la carta.
+  function nombreClaro(seccion, nombre) {
+    var suelto = /^(pequeñ[oa]|median[oa]|grande|triple|doble|cl[aá]sic[oa]|sencill[oa]|entrada|plato fuerte)(\s+x\d+)?(?=\s*(\(|\+|$))/i;
+    var sec = String(seccion || "").replace(/\s*\(.*?\)/g, "").trim();
+    return sec && suelto.test(nombre) ? sec + ": " + nombre : nombre;
+  }
+
+  /* ---------------- Especiales de la semana (portada) ------------------ */
+  // Los locales que rotan en la portada: máximo 4. Aquí solo va el texto; el precio,
+  // la foto y si está agotado salen siempre de la carta. Si el plato se agota, se oculta
+  // o se queda sin foto, su especial no se muestra. Lo de Atemporal (producto, foto y
+  // mensaje) se elige en el panel; aquí solo está su texto de respaldo.
+  // fondoClaro: la foto tiene fondo blanco y se funde con el panel dorado.
+  // completa: el producto se ve entero (un vaso) en vez de llenar el panel.
+  const ESPECIALES_SEMANA = [
+    { rest: "atemporal", texto: "Refresca tu semana", fondoClaro: true, completa: true },
+    { rest: "doble-capricho", item: "dc-qb-familiar", titulo: "Combo familiar x7", texto: "7 quesabirrias con consomé y salsa" },
+    { rest: "croasan-bloom", item: "cb-jamon-queso", titulo: "Croasan de jamón y queso", texto: "Con vegetales frescos" },
+    { rest: "lucarnes", item: "lu-papa-loca", titulo: "Papa Loca", texto: "Carne, pollo, chorizo, tocineta y guacamole" },
+  ];
+
+  /* ---------------- Notas fijas en la carta de un negocio -------------- */
+  // Se muestran arriba de la carta, debajo del encabezado del negocio.
+  const NOTAS_CARTA = {
+    // Doble Capricho no lleva nota: sus precios ya incluyen el empaque.
+    "que-chingon": "Para llevar, cada producto sube $1.000.",
   };
 
   global.GhostNegocios = Object.freeze({
+    NOTAS_CARTA: NOTAS_CARTA,
+    ESPECIALES_SEMANA: ESPECIALES_SEMANA,
+    llevaLicor: llevaLicor,
+    nombreClaro: nombreClaro,
     ENCUADRES: ENCUADRES,
     SABORES_DBARRIO: SABORES_DBARRIO,
     GOMITAS_DBARRIO: GOMITAS_DBARRIO,

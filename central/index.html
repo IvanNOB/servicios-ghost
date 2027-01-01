@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="theme-color" content="#101010">
+  <title>Central de despacho · Servicios Ghost</title>
+  <link rel="icon" href="../assets/inicio/ghost.webp">
+  <link rel="stylesheet" href="../css/central.css?v=1">
+</head>
+<body>
+  <main class="central-entrada" aria-live="polite">
+    <img class="central-logo" src="../assets/inicio/ghost.webp" alt="" width="72" height="72">
+    <h1>Central de despacho</h1>
+    <p class="central-sub">Solo para administradores de Servicios Ghost.</p>
+
+    <form id="centralForm" class="central-form" hidden>
+      <label>Correo
+        <input id="centralCorreo" type="email" autocomplete="username" required>
+      </label>
+      <label>Contraseña
+        <input id="centralClave" type="password" autocomplete="current-password" required>
+      </label>
+      <button type="submit" class="central-boton">Entrar</button>
+    </form>
+
+    <p id="centralEstado" class="central-estado">Revisando tu sesión…</p>
+    <button id="centralSalir" type="button" class="central-boton central-boton--borde" hidden>Salir de esta cuenta</button>
+    <a class="central-volver" href="../admin.html">Ir al panel de la tienda</a>
+  </main>
+  
+  
+  
+<script>
+(() => {
+  // El acceso de contingencia conserva las funciones de tienda si la flota está desconectada.
+  const target = 'https://mapa.servicioghost.es/#tienda';
+  const probe = new Image();
+  let finished = false;
+  const timer = setTimeout(fallback, 4500);
+  async function fallback() {
+    if (finished) return;
+    finished = true;
+    clearTimeout(timer);
+    const bar = document.createElement('div');
+    bar.style.cssText = 'background:#292312;color:#ffe18b;text-align:center;padding:10px';
+    bar.textContent = 'Centro de operaciones sin respuesta. Acceso de respaldo para la tienda. ';
+    const link = document.createElement('a');
+    link.href = target;
+    link.textContent = 'Reintentar';
+    link.style.color = 'inherit';
+    bar.append(link);
+    document.body.prepend(bar);
+    for (const src of ["../js/vendor/supabase-js.js?v=ee3be8de19","../js/supabase-config.js","central.js?v=1"]) {
+      const ok = await new Promise(resolve => {
+        const script = document.createElement('script');
+        script.onload = () => resolve(true);
+        script.onerror = () => resolve(false);
+        script.src = src;
+        document.body.append(script);
+      });
+      if (!ok) { bar.prepend('Error de conexión. '); break; }
+    }
+  }
+  probe.onerror = fallback;
+  probe.onload = () => {
+    if (finished) return;
+    finished = true;
+    clearTimeout(timer);
+    location.replace(target);
+  };
+  probe.referrerPolicy = 'no-referrer';
+  probe.src = 'https://mapa.servicioghost.es/central/disponible3012.webp?t=' + Date.now();
+})();
+</script>
+<noscript><a href="https://mapa.servicioghost.es/#tienda">Centro de operaciones</a></noscript>
+</body>
+</html>

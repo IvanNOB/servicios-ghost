@@ -52,6 +52,7 @@
 
   var navegacion = $(".sg-dock");
   function openSheet() {
+    pasoPedido = 1;
     $("#sheet .sheet__panel").append(navegacion);
     try { renderSheet(); } catch (e) {
       elSheetBody.innerHTML =

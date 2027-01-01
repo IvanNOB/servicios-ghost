@@ -11,6 +11,12 @@
             '<strong>' + cat[0] + '</strong><small>' + cat[1] + '</small></button>';
         }).join("") + '</div>';
         break;
+      case "chats":
+        titulo = "Ghost Chat";
+        html = chatsHTML();
+        if (DATA.some(function (r) { return chatDisponible[r.id] === undefined; }))
+          revisarChats().then(function () { var u = recorrido[recorrido.length - 1]; if (dialogoExplorar.open && u && u.vista === "chats") pintarExplorador(); });
+        break;
       case "locales":
         titulo = "Establecimientos";
         html = DATA.map(function (r) { return filaLocal(r); }).join("");
@@ -36,11 +42,22 @@
       case "promos":
         titulo = "Promociones";
         var anuncios = listaPromos().filter(function (p) { return !p.rest || DATA.some(function (r) { return r.id === p.rest; }); });
-        html = anuncios.map(function (p) {
-          var local = findRest(p.rest);
-          return '<article class="sg-anuncio"><strong>' + esc(p.titulo || "Promoción") + '</strong><p>' + esc(p.texto || "") + '</p>' +
-            (local ? '<button class="sg-enlace" data-explorar-carta="' + esc(local.id) + '">Ver ' + esc(local.nombre) + '</button>' : '') + '</article>';
-        }).join("") || '<p class="sg-vacio">Por ahora no hay promociones publicadas.</p>';
+        // Pestañas por local, como la vitrina: Todas y cada local con promoción.
+        var localesPromo = DATA.filter(function (r) { return anuncios.some(function (p) { return p.rest === r.id; }); });
+        var filtroPromo = paso.filtro || "todas";
+        var vistos = anuncios.filter(function (p) { return filtroPromo === "todas" || p.rest === filtroPromo; });
+        html = (localesPromo.length > 1 ? '<div class="sg-pestanas" role="group" aria-label="Filtrar por local">' +
+          [["todas", "Todas"]].concat(localesPromo.map(function (r) { return [r.id, nombreCorto(r)]; })).map(function (f) {
+            return '<button type="button" data-promo-filtro="' + esc(f[0]) + '" aria-pressed="' + (f[0] === filtroPromo) + '">' + esc(f[1]) + "</button>";
+          }).join("") + "</div>" : "") +
+          (vistos.map(function (p) {
+            var local = findRest(p.rest), foto = local && fotoPortadaCarta(local);
+            return '<article class="sg-anuncio">' +
+              (foto ? '<div class="sg-anuncio__foto"><img src="' + esc(foto) + '"' + encuadreHTML(foto) + ' alt="" loading="lazy" decoding="async">' +
+                '<span class="sg-anuncio__local">' + logoMini(local) + esc(local.nombre) + "</span></div>" : "") +
+              "<strong>" + esc(p.titulo || "Promoción") + "</strong><p>" + esc(p.texto || "") + "</p>" +
+              (local ? '<button class="sg-primario sg-anuncio__ir" data-explorar-carta="' + esc(local.id) + '">Ver en ' + esc(nombreCorto(local)) + "</button>" : "") + "</article>";
+          }).join("") || '<p class="sg-vacio">Por ahora no hay promociones publicadas.</p>');
         break;
       case "ofertas":
         titulo = "Ofertas de los locales";
@@ -59,6 +76,7 @@
           '<button type="button" class="sg-secundario" data-destino="favoritos">Mis favoritos</button>' +
           '<button type="button" class="sg-secundario" data-destino="menus">Desayunos y almuerzos</button>' +
           '<button type="button" class="sg-secundario" data-destino="ofertas">Ofertas de los locales</button>' +
+          '<a class="sg-secundario" href="https://wa.me/' + WHATSAPP + '" target="_blank" rel="noopener">Escribir por WhatsApp</a>' +
           '<button type="button" class="sg-secundario" data-mas-acciones>Más acciones</button></div>' +
           '<div class="sg-anuncio sg-negocio"><strong>¿Tienes un negocio?</strong><p>Atiende tus pedidos y cambia tu carta, precios y horario.</p>' +
           '<a class="sg-secundario" href="admin.html">Entrar a mi negocio</a><a class="sg-enlace" href="negocios/">Quiero aparecer</a></div>';
@@ -98,6 +116,7 @@
     }
     if (dialogoExplorar.open) dialogoExplorar.close();
     if (destino === "pedido") { openSheet(); return; }
+    if (destino === "seguimiento") { marcarDestino("seguimiento"); abrirSeguimiento(""); return; }
     if (destino === "todosDia") { explorar({vista:"lista", categoria:franjaActual()}); return; }
     if (["inicio","restaurantes","buscar","categorias"].includes(destino)) {
       irAInicio();
@@ -127,7 +146,7 @@
     dialogoExplorar.close(); toast("Datos de entrega guardados.");
   });
   function accionInicio(t) {
-    var b = t.closest("[data-destino],[data-franja],[data-categoria-dia],[data-lista-filtro],[data-menu-detalle],[data-explorar-carta],[data-favorito],[data-explorar-cerrar],[data-explorar-volver],[data-abrir-seguimiento],[data-mas-acciones],[data-novedades]");
+    var b = t.closest("[data-destino],[data-franja],[data-categoria-dia],[data-lista-filtro],[data-promo-filtro],[data-menu-detalle],[data-explorar-carta],[data-favorito],[data-explorar-cerrar],[data-explorar-volver],[data-abrir-seguimiento],[data-mas-acciones],[data-novedades]");
     if (!b) return false;
     var d = b.dataset;
     if (d.destino) irADestino(d.destino);
@@ -137,6 +156,11 @@
       recorrido[recorrido.length-1].filtro = d.listaFiltro;
       pintarExplorador();
       dialogoExplorar.querySelector('[data-lista-filtro="' + d.listaFiltro + '"]').focus();
+    }
+    else if (d.promoFiltro) {
+      recorrido[recorrido.length-1].filtro = d.promoFiltro;
+      pintarExplorador();
+      dialogoExplorar.querySelector('[data-promo-filtro="' + d.promoFiltro + '"]').focus();
     }
     else if (d.menuDetalle) {
       if (dialogoExplorar.open) dialogoExplorar.close();

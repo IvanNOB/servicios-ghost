@@ -1,7 +1,7 @@
   function pintarTodo() {
     renderVitrina();
     renderEstados();
-    // actualizarVista pinta promos, recomendado, populares, chips y restaurantes
+    // actualizarVista pinta promos, populares, chips y restaurantes
     // (o solo los resultados si el cliente está buscando o filtrando).
     renderMenuDia();
     actualizarVista();
@@ -57,6 +57,7 @@
   }
   var _firmaCarta = "";
 
+  cargarCalificaciones();
   // Luego traemos los datos de la nube (restaurantes + ajustes) y repintamos.
   if (window.Store && typeof window.Store.listar === "function") {
     window.Store.listar({ completarCartaPublica: true })
@@ -100,9 +101,9 @@
         }
         if (!vistaActual && /^#r=/.test(location.hash)) revisarHash();
         renderPromos();
+        pintarDomicilioInicio();
         renderPopulares();
-        renderRecomendados();
-        renderEspecialAtemporal();
+        renderEspeciales();
         if (!elSheet.hidden && !_mostrandoConfirmacion) repintarHojaConservando();
         nubeLista("aj");
       })

@@ -62,13 +62,28 @@
     return cats;
   }
 
+  // Ícono y nombre corto de cada categoría para las pestañas de la vitrina.
+  function iconoCategoria(k) {
+    var t = norm(k === "todos" ? "todos" : etiquetaFiltro(k));
+    var iconos = [["todos", "sg-categorias"], ["rapid", "sg-cat-rapida"], ["hambur", "sg-cat-rapida"], ["parrill", "sg-cat-parrilla"],
+      ["asad", "sg-cat-parrilla"], ["mexic", "sg-cat-mexicana"], ["postre", "sg-cat-postres"], ["helad", "sg-cat-postres"],
+      ["cafe", "sg-cat-cafe"], ["panader", "sg-cat-cafe"], ["pizza", "sg-cat-pizza"], ["pesc", "sg-cat-mar"], ["mar", "sg-cat-mar"],
+      ["chin", "sg-cat-china"], ["granizad", "sg-cat-bebida"], ["bebid", "sg-cat-bebida"]];
+    for (var i = 0; i < iconos.length; i++) if (t.indexOf(iconos[i][0]) !== -1) return iconos[i][1];
+    return "sg-cat-plato";
+  }
+  function nombreCortoCategoria(t) {
+    return String(t).replace(/^comida\s+/i, "").replace(/^helados y\s+/i, "").replace(/^pescados y\s+/i, "Pescados y ").replace(/^./, function (c) { return c.toUpperCase(); });
+  }
   function renderChips() {
     var cats = categorias();
     if (cats.indexOf(filtroCategoria) === -1) filtroCategoria = "todos";
     elChips.innerHTML = cats.map(function (k) {
       var n = k === "todos" ? 0 : DATA.filter(function (r) { return cumpleFiltro(r, k); }).length;
-      return '<button type="button" class="chip" data-chip="' + esc(k) + '" aria-pressed="' + (k === filtroCategoria) + '">' +
-        esc(etiquetaFiltro(k)) + (n ? ' <span class="chip__n">' + n + "</span>" : "") + "</button>";
+      var nombre = etiquetaFiltro(k);
+      return '<button type="button" class="chip" data-chip="' + esc(k) + '" aria-pressed="' + (k === filtroCategoria) + '" aria-label="' + esc(nombre) + '">' +
+        '<svg class="sg-icon chip__ico" aria-hidden="true"><use href="#' + iconoCategoria(k) + '"/></svg>' +
+        '<span class="chip__txt">' + esc(nombreCortoCategoria(nombre)) + "</span>" + (n ? ' <span class="chip__n">' + n + "</span>" : "") + "</button>";
     }).join("");
   }
 
@@ -102,11 +117,17 @@
           var n = norm(it.n), d = norm(it.d), sec = norm(s.sec);
           var peso = n.indexOf(q) === 0 ? 0 : n.indexOf(q) !== -1 ? 1 : sec.indexOf(q) !== -1 ? 2 : d.indexOf(q) !== -1 ? 3 : -1;
           if (peso < 0) return;
-          out.push({ r: r, it: it, peso: peso + (abiertoAhora(r) ? 0 : 10) + (it.agotado ? 20 : 0) });
+          // Llamarse "Hamburguesa…" o estar en la sección Hamburguesas vale igual para alternar locales.
+          var fila = (peso < 3 ? 0 : 3) + (abiertoAhora(r) ? 0 : 10) + (it.agotado ? 20 : 0);
+          out.push({ r: r, it: it, peso: peso, fila: fila, seccion: peso === 2 ? s.sec.replace(/\s*\(.*?\)/g, "") : "" });
         });
       });
     });
-    out.sort(function (a, b) { return a.peso - b.peso || (a.it.p || 0) - (b.it.p || 0); });
+    out.sort(function (a, b) { return a.fila - b.fila || a.peso - b.peso || Number(!!b.it.foto) - Number(!!a.it.foto) || (a.it.p || 0) - (b.it.p || 0); });
+    // Alterna los locales: que uno solo no llene toda la pantalla.
+    var turnos = {};
+    out.forEach(function (x) { var k = x.fila + "|" + x.r.id; x.turno = turnos[k] = (turnos[k] || 0) + 1; });
+    out.sort(function (a, b) { return a.fila - b.fila || a.turno - b.turno; });
     return { lista: out.slice(0, max), total: out.length };
   }
 
@@ -133,12 +154,20 @@
       var precio = x.it.p > 0 ? (tieneOpciones(x.it) ? "desde " : "") + money(x.it.p) : precioTxt(0);
       return '<button type="button" class="res' + (x.it.agotado || !abiertoAhora(x.r) ? " res--off" : "") + '" data-ir-rest="' + esc(x.r.id) + '" data-ir-item="' + esc(x.it.id) + '">' +
           img +
-          '<span class="res__info"><span class="res__plato">' + resaltar(x.it.n, q) + "</span>" +
-            '<span class="res__rest">' + esc(x.r.nombre) + (x.it.agotado ? " · Agotado" : !abiertoAhora(x.r) ? " · Cerrado" : "") + "</span></span>" +
+          '<span class="res__info"><span class="res__plato">' + resaltar(nombrePlato(x.r.id, x.it), q) + "</span>" +
+            '<span class="res__rest">' + esc(x.r.nombre + (x.seccion ? " · " + x.seccion : "")) + (x.it.agotado ? " · Agotado" : !abiertoAhora(x.r) ? " · Cerrado" : "") + "</span></span>" +
           '<span class="res__precio">' + esc(precio) + "</span>" +
         "</button>";
     }).join("") +
       (res.total > res.lista.length ? '<p class="muted res__mas">Y ' + (res.total - res.lista.length) + " más. Escribe algo más específico para encontrarlo.</p>" : "");
+  }
+
+  // Sin resultados: se dice qué se buscó y se ofrecen categorías que sí tienen platos.
+  function pintarSinResultados() {
+    var q = termino.trim();
+    $("#sinResultadosTexto").textContent = q ? "No encontramos “" + q + "” en los locales de hoy." : "No hay locales en esta categoría.";
+    $("#sinResultadosIdeas").innerHTML = categorias().filter(function (k) { return k !== "todos" && k !== filtroCategoria; }).slice(0, 4)
+      .map(function (k) { return '<button type="button" class="chip" data-idea="' + esc(k) + '">' + esc(etiquetaFiltro(k)) + "</button>"; }).join("");
   }
 
   // ¿El cliente está buscando o filtrando? Entonces mostramos solo resultados.

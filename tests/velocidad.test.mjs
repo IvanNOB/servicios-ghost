@@ -59,7 +59,7 @@ test("repintar la portada no congela el celular", async () => {
   const t = await abrirTienda();
   try {
     await t.pagina.goto(t.url);
-    await t.pagina.locator("#gridRecomendados [data-ir-item]").first().waitFor();
+    await t.pagina.locator("#gridRestaurantes .card").first().waitFor();
     // Volver a la pestaña (por ejemplo, desde WhatsApp) repinta la portada.
     const ms = await t.pagina.evaluate(() => {
       const tiempos = [1, 2, 3].map(() => {

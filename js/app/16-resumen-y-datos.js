@@ -2,8 +2,8 @@
   function faltantesEntrega(datos) {
     var f = [];
     if (!datos.nombre) f.push("tu nombre");
-    if (!datos.telefono) f.push("tu teléfono");
-    else if (!telCol(datos.telefono)) f.push("un celular colombiano válido (10 dígitos y empieza por 3)");
+    if (!datos.telefono) f.push("tu WhatsApp");
+    else if (!telCol(datos.telefono)) f.push("un WhatsApp válido (10 dígitos y empieza por 3)");
     if (datos.modo === "regalo") {
       var d = datos.destinatario || {};
       if (!d.nombre) f.push("el nombre de quien recibe");
@@ -12,6 +12,7 @@
     } else if (!datos.recoger && !datos.barrio && !datos.direccion && !datos.ubicacion) {
       f.push("tu barrio o la dirección de entrega");
     }
+    if (pedidoConLicor() && !datos.mayor) f.push("confirmar que eres mayor de 18 años");
     return f;
   }
 
@@ -33,6 +34,7 @@
     return {
       modo: regalo ? "regalo" : "personal",
       nombre: v("nombre"), telefono: telCol(v("telefono")) || v("telefono"),
+      mayor: v("mayor") === "si",
       recoger: recoger, direccion: regalo || recoger ? "" : v("direccion"), barrio: barrio,
       pago: v("pago") || "Efectivo", notas: v("notas"),
       domicilio: recoger ? 0 : tarifa, // número, o null si se confirma por WhatsApp

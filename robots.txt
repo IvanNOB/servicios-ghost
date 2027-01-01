@@ -1,3 +1,4 @@
 User-agent: *
 Allow: /
+Disallow: /central/
 Sitemap: https://servicioghost.es/sitemap.xml

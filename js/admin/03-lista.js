@@ -131,38 +131,32 @@
   function pintarLista() {
     if (esAliado()) {
       var r = restaurantes[0];
-      elListaRest.innerHTML = r ? (r.id === "atemporal" ? tableroAtemporalHTML(r) : tableroAliadoHTML(r) + bienvenidaAliadoHTML(r)) : '<p class="muted">Aún no tienes un establecimiento asignado.</p>';
+      elListaRest.innerHTML = r ? (r.id === "atemporal" ? tableroAtemporalHTML(r) : tableroAliadoHTML(r)) : '<p class="muted">Aún no tienes un establecimiento asignado.</p>';
     } else if (perfil) directorio.pintar();
   }
 
   // Lista de pasos para el negocio aliado cuando entra al panel.
   function bienvenidaAliadoHTML(r) {
-    var tieneHorario = r.horario && Object.keys(r.horario).some(function (k) { return r.horario[k]; });
+    var id = 'data-editar="' + esc(r.id) + '"', sinPrecio = contarSinPrecio(r);
     var pasos = [
-      [!!r.logo, "Sube tu foto de perfil (logo o foto del local)"],
-      [contarPlatos(r) > 0 && !contarSinPrecio(r), "Revisa tu carta: nombres, descripciones y precios" + (contarSinPrecio(r) ? " (" + contarSinPrecio(r) + " sin precio)" : "")],
-      [contarConFoto(r) > 0, "Agrega fotos a tus productos más vendidos (" + contarConFoto(r) + " de " + contarPlatos(r) + ")"],
-      [!!tieneHorario, "Pon tu horario de atención"],
-      [r.visible !== false, "Publica tu negocio en la tienda"],
+      [!!r.logo, "Sube tu logo o la foto del local", id],
+      [contarPlatos(r) > 0 && !sinPrecio, "Revisa tus precios" + (sinPrecio ? " (" + sinPrecio + " sin precio)" : ""), 'data-ali-disp="' + esc(r.id) + '"'],
+      [contarConFoto(r) > 0, "Sube fotos de tus productos", 'data-ali-fotos="' + esc(r.id) + '"'],
+      [tieneHorario(r), "Pon tu horario de atención", 'data-ali-horario="' + esc(r.id) + '"'],
+      [r.visible !== false, "Publica tu negocio en la tienda", id],
     ];
     var hechos = pasos.filter(function (p) { return p[0]; }).length;
-    if (hechos === pasos.length) {
-      return '<p class="bienvenida__ok" style="grid-column:1/-1">¡Todo listo! ' + esc(r.nombre) + ' está publicado. Usa las herramientas de arriba en tu día a día.</p>';
-    }
-    return '<details class="bienvenida" style="grid-column:1/-1"' + (hechos >= 3 ? "" : " open") + ">" +
+    if (hechos === pasos.length) return "";
+    return '<details class="bienvenida" open>' +
         '<summary class="bienvenida__head">' +
-          '<strong>Primeros pasos</strong>' +
+          "<strong>Primeros pasos</strong>" +
           '<span class="muted">' + hechos + " de " + pasos.length + " listos</span>" +
           '<div class="progreso" aria-label="Avance"><span style="width:' + Math.round(hechos / pasos.length * 100) + '%"></span></div>' +
         "</summary>" +
-        '<p class="muted" style="margin:2px 0 0;font-size:.85rem">Completa estos pasos para vender mejor. Los cambios se ven en la tienda al pulsar <strong>Guardar cambios</strong>.</p>' +
         '<ol class="bienvenida__pasos">' + pasos.map(function (p) {
-          return '<li class="' + (p[0] ? "hecho" : "") + '">' + (p[0] ? "✓ " : "") + esc(p[1]) + "</li>";
+          return p[0] ? '<li class="hecho"><span>' + esc(p[1]) + "</span><small>Listo</small></li>"
+            : "<li><span>" + esc(p[1]) + '</span><button type="button" class="btn-copy btn-sm" ' + p[2] + ">Hacer</button></li>";
         }).join("") + "</ol>" +
-        '<div class="inline-actions">' +
-          '<button type="button" class="btn-primary" data-editar="' + esc(r.id) + '">Editar mi carta</button>' +
-          '<a class="btn-copy" href="' + esc(urlVistaPrevia(r.id)) + '" target="_blank" rel="noopener">Ver cómo se ve</a>' +
-        "</div>" +
         '<details class="bienvenida__ayuda"><summary>¿Productos con tamaños o con/sin chantilly?</summary>' +
           "<ol>" +
             "<li>Deja <strong>un solo producto</strong> (ej. “Frappé de caramelo”) con el precio <strong>más bajo</strong>.</li>" +

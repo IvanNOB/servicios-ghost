@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="es-CO">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#101214"><title>Pedidos y despacho · Servicios Ghost</title>
+<link rel="icon" href="../assets/inicio/ghost.webp">
+<link rel="stylesheet" href="operacion.css?v=121">
+
+
+
+</head>
+<body>
+<div id="entrada">
+  <img src="../assets/inicio/ghost.webp" width="78" height="65" alt="">
+  <h1>Central de pedidos</h1>
+  <p id="acceso" role="status">Comprobando acceso de administrador…</p>
+  <form id="login" hidden>
+    <label>Correo<input id="email" type="email" autocomplete="username" required></label>
+    <label>Contraseña<input id="password" type="password" autocomplete="current-password" required></label>
+    <button class="primary">Entrar</button>
+  </form>
+  <button id="otra" hidden>Salir de esta cuenta</button>
+  <a href="./">Abrir la central original</a>
+</div>
+<main hidden id="app">
+<header><div class="marca"><img src="../assets/inicio/ghost.webp" width="40" height="34" alt=""><strong>Servicios Ghost</strong></div>
+ <span id="estado" role="status"></span><button id="salir">Salir</button></header>
+<div id="bandeja">
+ <div class="fila"><h1>Pedidos</h1><button id="crear" class="primary">+ Tomar pedido</button></div>
+ <div id="equipo"></div>
+ <div class="filtros"><nav aria-label="Estado de los pedidos" id="filtros"></nav>
+ <input type="search" id="buscar" placeholder="Código o local" aria-label="Buscar por código o local"></div>
+ <div id="pendiente" class="equipo" hidden><span id="codigoPendiente"></span><button id="comprobar">Verificar registro</button></div>
+ <p id="nota" role="status" hidden></p><section id="lista" aria-label="Pedidos de la tienda"></section>
+ <footer><a href="./">Central original</a><button id="actualizar">Actualizar</button></footer>
+</div>
+<section id="mapa" hidden><div class="fila"><button id="volver">← Pedidos</button><span id="ruta" role="status"></span><button id="trazo" hidden>Historial GPS</button></div>
+ <iframe title="Mapa 3D y despacho manual" id="vista" allow="geolocation 'none'; camera 'none'; microphone 'none'"></iframe>
+</section>
+</main>
+<dialog id="detalle" aria-labelledby="dtitle">
+ <div class="fila"><h2 id="dtitle">Pedido</h2><button id="dcerrar" aria-label="Cerrar">✕</button></div>
+ <section id="contenido" aria-live="polite"></section>
+ <button id="dmapa" class="primary">Abrir mapa y despacho</button>
+</dialog>
+<dialog id="modal" aria-labelledby="titulo">
+ <form id="toma" autocomplete="off"><div class="fila"><h2 id="titulo">Tomar pedido</h2><button type="button" id="cerrar" aria-label="Cerrar">✕</button></div>
+ <div id="edicion"><label>Establecimiento<select id="shop" required></select></label>
+ <div class="doble productos"><label>Producto<select id="item"></select></label><label>Cantidad<input id="qty" type="number" value="1" min="1" max="99" inputmode="numeric"></label></div>
+ <div id="opciones"></div>
+ <button id="agregar" type="button">+ Añadir producto</button><div id="lineas"></div>
+ <div class="doble"><label>Nombre del cliente<input id="nombre" required maxlength="70" minlength="2"></label><label>Celular<input id="cel" type="tel" inputmode="tel" placeholder="3XX XXX XXXX" required maxlength="20"></label></div>
+ <label>Dirección y referencia de entrega<input id="direccion" required maxlength="190" minlength="4"></label>
+ <label>Ubicación que envió el cliente (opcional)<input id="coords" maxlength="350" placeholder="Latitud, longitud o enlace con coordenadas"></label>
+ <div class="doble"><label>Pago<select id="pago"><option>Efectivo</option><option>Transferencia</option></select></label>
+ <label>Indicaciones<input id="notas" maxlength="120"></label></div>
+ <p>Para regalos y menús especiales usa <a href="https://servicioghost.es/" target="_blank" rel="noopener">la tienda</a>.</p></div>
+ <section id="resumen" hidden></section><p id="aviso" role="status"></p>
+ <div class="fila"><button type="button" id="editar" hidden>Editar</button><button id="guardar" class="primary">Revisar pedido</button></div>
+ </form>
+</dialog><script>
+(() => {
+  // El acceso de contingencia conserva las funciones de tienda si la flota está desconectada.
+  const target = 'https://mapa.servicioghost.es/#tienda';
+  const probe = new Image();
+  let finished = false;
+  const timer = setTimeout(fallback, 4500);
+  async function fallback() {
+    if (finished) return;
+    finished = true;
+    clearTimeout(timer);
+    const bar = document.createElement('div');
+    bar.style.cssText = 'background:#292312;color:#ffe18b;text-align:center;padding:10px';
+    bar.textContent = 'Centro de operaciones sin respuesta. Acceso de respaldo para la tienda. ';
+    const link = document.createElement('a');
+    link.href = target;
+    link.textContent = 'Reintentar';
+    link.style.color = 'inherit';
+    bar.append(link);
+    document.body.prepend(bar);
+    for (const src of ["../js/vendor/supabase-js.js?v=ee3be8de19","../js/supabase-config.js","operacion.js?v=121b"]) {
+      const ok = await new Promise(resolve => {
+        const script = document.createElement('script');
+        script.onload = () => resolve(true);
+        script.onerror = () => resolve(false);
+        script.src = src;
+        document.body.append(script);
+      });
+      if (!ok) { bar.prepend('Error de conexión. '); break; }
+    }
+  }
+  probe.onerror = fallback;
+  probe.onload = () => {
+    if (finished) return;
+    finished = true;
+    clearTimeout(timer);
+    location.replace(target);
+  };
+  probe.referrerPolicy = 'no-referrer';
+  probe.src = 'https://mapa.servicioghost.es/central/disponible3012.webp?t=' + Date.now();
+})();
+</script>
+<noscript><a href="https://mapa.servicioghost.es/#tienda">Centro de operaciones</a></noscript>
+</body></html>

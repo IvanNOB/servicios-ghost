@@ -1,3 +1,4 @@
+/* ARCHIVO GENERADO: no editar. Edita las partes de js/ghost-chat/ y ejecuta node scripts/construir.mjs. */
 /* Ghost Chat — mensajería y pedidos entre el cliente y su restaurante. */
 (function () {
   "use strict";

@@ -80,7 +80,7 @@ test("ningún negocio ocupa toda la sección Lo más pedido", async () => {
   const t = await abrirTienda();
   try {
     await t.pagina.goto(t.url);
-    await t.pagina.getByText("Piqueteadero Lucarnes").first().waitFor();
+    await t.pagina.locator("#gridRestaurantes").getByText("Piqueteadero Lucarnes").first().waitFor();
     const ids = await t.pagina.evaluate(() => ["tricarne", "lucarnes"].flatMap((id) => {
       const r = RESTAURANTES.find((x) => x.id === id);
       return r.carta.flatMap((s) => s.items).slice(0, 5).map((it) => ({ rest: id, item: it.id, veces: 3 }));
@@ -205,13 +205,16 @@ for (const ancho of [360, 1280]) {
         await t.pagina.locator("#vistaCarta .dish__foto").first().waitFor();
         const medidas = await t.pagina.evaluate(() => {
           document.querySelectorAll(".carta-grupo").forEach((g) => { g.open = true; });
-          return [...new Set([...document.querySelectorAll("#vistaCarta .dish__foto")].map((f) => {
-            const m = f.getBoundingClientRect(); return Math.round(m.width) + "x" + Math.round(m.height);
-          }))];
+          return [...document.querySelectorAll("#vistaCarta .dish__foto")].map((f) => {
+            const m = f.getBoundingClientRect(); return [m.width, m.height];
+          });
         });
-        assert.equal(medidas.length, 1, id + ": " + medidas.join(", "));
-        const [ancha, alta] = medidas[0].split("x");
-        assert.equal(ancha, alta, "foto cuadrada");
+        // Un píxel de diferencia es solo el redondeo del navegador.
+        const rango = (i) => Math.max(...medidas.map((m) => m[i])) - Math.min(...medidas.map((m) => m[i]));
+        assert.ok(rango(0) <= 1 && rango(1) <= 1, id + ": " + medidas.map((m) => m.map(Math.round).join("x")).join(", "));
+        const [ancha, alta] = medidas[0];
+        // Interfaz nueva: la foto llena la tarjeta en formato 4:5 (Atemporal no entra en esta prueba).
+        assert.ok(Math.abs(alta / ancha - 1.25) < 0.02, "foto en formato 4:5: " + medidas[0]);
       }
     } finally { await t.cerrar(); }
   });
@@ -223,15 +226,38 @@ test("la portada no repite platos, ni logos, ni lleva flechas o emojis de rellen
     await conAjustes(t);
     await t.pagina.clock.setFixedTime(new Date("2026-12-09T18:30:00-05:00"));
     await t.pagina.goto(t.url);
-    await t.pagina.locator("#gridRecomendados [data-ir-item]").first().waitFor();
+    await t.pagina.locator("#gridAlmuerzos [data-ir-item]").first().waitFor();
     const ids = (sel) => t.pagina.locator(sel).evaluateAll((x) => x.map((b) => b.dataset.irRest + "/" + b.dataset.irItem));
     const menu = await ids("#gridAlmuerzos [data-ir-item]");
     assert.equal(menu.length, 2);
-    assert.deepEqual((await ids("#gridRecomendados [data-ir-item]")).filter((x) => menu.includes(x)), []);
+    assert.equal(new Set(menu).size, 2);
+    assert.equal(await t.pagina.getByRole("heading", { name: /Recomendados|Tienes hambre/ }).count(), 0);
+    assert.ok(await t.pagina.locator(".ayuda-wa").isVisible(), "la salida a WhatsApp sigue en la portada");
+    assert.ok(await t.pagina.getByRole("button", { name: "Instalar la app" }).isVisible(), "instalar la app pasó al pie");
     for (const local of await t.pagina.locator("#gridRestaurantes .card").all()) {
       assert.equal(await local.locator(".card__cover").count(), 1);
     }
     assert.doesNotMatch(await t.pagina.locator("#vistaInicio").innerText(), /[→✨]|\p{Emoji_Presentation}/u);
+  } finally { await t.cerrar(); }
+});
+
+test("los destacados van en una fila deslizable, con tarjetas iguales y sin desbordarse", async () => {
+  const t = await abrirTienda();
+  try {
+    await t.pagina.setViewportSize({ width: 360, height: 800 });
+    await t.pagina.goto(t.url);
+    await t.pagina.locator("#gridRestaurantes .card").first().waitFor();
+    const m = await t.pagina.evaluate(() => {
+      const cartas = [...document.querySelectorAll("#gridRestaurantes .card")];
+      const caja = (x) => x.getBoundingClientRect();
+      return {
+        fila: new Set(cartas.map((c) => Math.round(caja(c).top))).size, total: cartas.length,
+        portadas: new Set(cartas.map((c) => Math.round(caja(c).height))).size,
+        cortados: cartas.flatMap((c) => [...c.querySelectorAll(".card__body > *")]).filter((x) => x.scrollWidth > x.clientWidth + 1).map((x) => x.textContent),
+        ancho: document.documentElement.scrollWidth,
+      };
+    });
+    assert.deepEqual(m, { fila: 1, total: 6, portadas: 1, cortados: [], ancho: 360 });
   } finally { await t.cerrar(); }
 });
 
@@ -248,7 +274,11 @@ test("en el celular las fotos van de a dos y los platos sin foto van en tarjeta"
       const fotos = [...sec.querySelectorAll(".dish--foto")], texto = [...sec.querySelectorAll(".dish--sin-foto")];
       return { pareja: caja(fotos[0]).top === caja(fotos[1]).top, impar: fotos.length % 2,
         anchos: new Set([...document.querySelectorAll(".dish--foto")].map((d) => Math.round(caja(d).width))).size,
-        arriba: [...document.querySelectorAll(".dish--foto")].every((d) => caja(d.querySelector("img")).bottom <= caja(d.querySelector(".dish__name")).top),
+        // Interfaz nueva: el nombre va encima de la foto, en su parte de abajo.
+        arriba: [...document.querySelectorAll(".dish--foto")].every((d) => {
+          const f = caja(d.querySelector("img")), n = caja(d.querySelector(".dish__name"));
+          return n.top >= f.top + f.height / 3 && n.bottom <= f.bottom + 1;
+        }),
         foto: caja(fotos[0].querySelector("img")).width, finFotos: caja(fotos.at(-1)).bottom,
         alLado: caja(texto[0]).top === caja(fotos.at(-1)).top && caja(texto[0]).left > caja(fotos.at(-1)).left,
         finLado: caja(texto[1]).bottom, borde: parseFloat(getComputedStyle(texto[0]).borderTopWidth) };
@@ -256,7 +286,7 @@ test("en el celular las fotos van de a dos y los platos sin foto van en tarjeta"
     assert.ok(r.pareja, "dos fotos por fila");
     assert.ok(r.foto > 150, "foto grande: " + r.foto);
     assert.equal(r.anchos, 1, "todas las tarjetas con foto miden lo mismo");
-    assert.ok(r.arriba, "la foto va arriba y el nombre debajo");
+    assert.ok(r.arriba, "el nombre va sobre la parte de abajo de la foto");
     assert.ok(r.impar && r.alLado, "junto a la foto que queda sola van platos sin foto");
     assert.ok(Math.abs(r.finLado - r.finFotos) < 1 && r.borde >= 1);
   } finally { await t.cerrar(); }
@@ -286,10 +316,27 @@ test("en la portada todos los platos usan la misma tarjeta y la misma foto", asy
     await conAjustes(t);
     await t.pagina.clock.setFixedTime(new Date("2026-12-09T18:30:00-05:00"));
     await t.pagina.goto(t.url);
-    await t.pagina.locator("#gridRecomendados .tarjeta-plato").first().waitFor();
+    await t.pagina.locator("#gridAlmuerzos .tarjeta-plato").first().waitFor();
     const fotos = await t.pagina.locator("#vistaInicio .tarjeta-plato__foto").evaluateAll((x) => x.filter((n) => n.offsetWidth)
       .map((n) => n.offsetWidth + "x" + n.offsetHeight));
-    assert.ok(fotos.length >= 4 && fotos.length % 2 === 0, "de a dos: " + fotos.length);
+    assert.ok(fotos.length >= 2 && fotos.length % 2 === 0, "de a dos: " + fotos.length);
     assert.equal(new Set(fotos).size, 1, [...new Set(fotos)].join(", "));
+  } finally { await t.cerrar(); }
+});
+
+test("Bien Chingón avisa que para llevar cada producto sube $1.000", async () => {
+  const t = await abrirTienda();
+  try {
+    await t.pagina.setViewportSize({ width: 360, height: 780 });
+    for (const id of ["que-chingon"]) {
+      await t.pagina.goto(t.url + "#r=" + id);
+      await t.pagina.locator("#vistaCarta .nota-carta", { hasText: "Para llevar, cada producto sube $1.000." }).waitFor();
+      assert.ok(await t.pagina.evaluate(() => document.documentElement.scrollWidth <= 360));
+    }
+    await t.pagina.locator("#vistaCarta .nota-carta").scrollIntoViewIfNeeded();
+    if (process.env.CAPTURAS) await t.pagina.screenshot({ path: process.env.CAPTURAS + "/nota-para-llevar.png" });
+    await t.pagina.goto(t.url + "#r=tricarne");
+    await t.pagina.locator(".rest-head__name").waitFor();
+    assert.equal(await t.pagina.locator("#vistaCarta .nota-carta").count(), 0);
   } finally { await t.cerrar(); }
 });

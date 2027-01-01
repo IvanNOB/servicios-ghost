@@ -18,6 +18,7 @@ Supabase. `main` se publica sola en GitHub Pages.
 |---|---|
 | `js/app/NN-tema.js` (tienda) | `js/app.js`, `js/app.min.js`, `js/laboratorio-app.js` |
 | `js/admin/NN-tema.js` (panel) | `js/admin.js` |
+| `js/ghost-chat/`, `js/ghost-chat-pedidos/`, `js/barra-dbarrio/`, `js/importar/` (`NN-tema.js`) | el `.js` del mismo nombre |
 | `css/*.css` | `css/*.min.css` |
 | carta en el panel (Supabase) | `restaurantes/*.html`, `sitemap.xml` |
 
@@ -41,14 +42,22 @@ Agrega una prueba en `tests/` para cada comportamiento nuevo.
 - Estilos: no repitas un selector en otro archivo; cambia el que ya existe.
   Los colores salen de las variables de `css/style.css` y `css/dorado.css`.
 - Cómo se ve un plato se cambia solo en `css/platos.css`; un restaurante de la portada, solo en
-  `css/locales.css`. Las fotos de la carta miden siempre lo mismo:
-  foto cuadrada arriba y texto debajo, de a dos por fila; los platos sin foto, en su tarjeta con borde.
+  `css/locales.css`. Las fotos de la carta miden siempre lo mismo: foto 4:5 que llena la tarjeta,
+  con nombre, precio y botón redondo de agregar encima (interfaz nueva, enero 2027), de a dos por fila;
+  Atemporal sigue con foto cuadrada arriba y texto debajo. Los platos sin foto, en su tarjeta dorada con borde.
   Nunca la foto a un lado del texto. En la portada, todo plato se pinta con `tarjetaPlato`.
   Si una foto sale corrida, se encuadra en `ENCUADRES` de `js/negocios.js`.
-- Portada: Ivan prefiere el orden de antes (Estados, Especial de Atemporal, Categorías, Establecimientos en lista, Lo más pedido,
-  menú del día, Recomendados). No la reordenes sin que él lo pida.
-- "Tu pedido" es una sola pantalla (`renderSheet`, estilos en `css/pedido.css`): no la dividas en pasos. El total, lo que falta
-  y el botón de enviar quedan siempre a la vista.
+- Portada en celular (vitrina 2 de enero 2027, como la imagen y el archivo de Ivan; estilos en `css/vitrina.css`):
+  cabecera con logo, ciudad, avisos, favoritos y Mi cuenta; especial a lo ancho con el precio como botón; buscador
+  con filtros; categorías con ícono; "Estados"; "Promociones" (fila con foto); "Establecimientos" (fila, foto arriba
+  y texto debajo); Lo más pedido; menú del día; cómo funciona y la fila de WhatsApp de Servicios Ghost al final.
+  Abajo 5 botones: Inicio, Locales, Chat (locales con Ghost Chat y WhatsApp), Pedidos (seguimiento) y Carrito.
+  No la reordenes sin que él lo pida.
+  El especial rota entre
+  los locales de `ESPECIALES_SEMANA` (`js/negocios.js`) y solo muestra los que estén en la Vitrina.
+- "Tu pedido" va en 3 pasos dentro de la misma hoja (`renderSheet` y `js/app/18-pasos-del-pedido.js`, estilos en
+  `css/pedido.css`): 1 Carrito, 2 Entrega (entrega, datos y pago), 3 Resumen (totales y enviar). El formulario es uno
+  solo: lo escrito no se pierde al moverse, y si falta un dato el botón de enviar lleva al paso y al campo que falta.
 - Sin adornos de relleno: nada de emojis ni flechas en botones y títulos, ni el mismo ícono repetido.
   Plato sin foto = solo texto. El mensaje de WhatsApp sí conserva sus emojis.
 - Velocidad: la tienda abre con la copia guardada en el celular y se actualiza por detrás
@@ -74,7 +83,16 @@ Agrega una prueba en `tests/` para cada comportamiento nuevo.
   `css/aliado-admin.css` (menú y "Mi negocio"). No van dentro de `admin.html`.
 - El aliado en el celular tiene abajo Pedidos, Mensajes, Mi negocio y Menú del día; lo demás se abre desde los cuadros de "Mi negocio".
   Si agregas una sección nueva para aliados, agrega también su cuadro en `js/admin/12-tablero-aliado.js`.
+  El horario y las fotos que faltan se guardan desde ahí (`js/admin/13-horario-y-fotos-aliado.js`), sin abrir el editor de la carta.
+
+## Central de despacho (`central/`)
+- `central/index.html` + `central/central.js`: entrada con la misma sesión del panel. Solo un administrador recibe la llave
+  (tabla `central_llave`) y con ella descifra `central/central.enc` en el celular.
+- `central.enc` se arma en el proyecto del mapa (`IvanNOB/map`, `node lab/cloud.js`): no se edita aquí. La llave nunca va al repositorio.
+- La central solo lee pedidos; lo único que escribe es la ubicación de un local (`central_ubicaciones`).
 
 ## Todavía por mejorar
 - `js/admin/15-clics.js` pasa de 300 líneas porque es una sola función.
 - `js/mapa-admin.js`, `js/store.js`, `css/style.css` y `css/admin.css` siguen grandes.
+- `css/dorado.css` se partió en `dorado.css` (carta) y `dorado-vistas.css` (portada en celular, escritorio y cabecera), que carga justo después.
+- `js/data.js` es solo datos de respaldo y no cuenta para el límite.

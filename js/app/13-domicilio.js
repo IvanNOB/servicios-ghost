@@ -61,6 +61,17 @@
     return precios.length ? "Domicilio desde " + money(Math.min.apply(null, precios)) : "";
   }
 
+  // En el inicio, antes de escoger: cuánto cuesta el domicilio.
+  function pintarDomicilioInicio() {
+    var el = $("#domicilioInicio"), texto = domicilioVisible();
+    if (!texto) {
+      var precios = horariosDomicilio().map(function (h) { return Number(h.p) || 0; });
+      if (precios.length) texto = "Domicilio desde " + money(Math.min.apply(null, precios));
+    }
+    el.hidden = !texto || enModoFiltro();
+    el.innerHTML = texto ? iconoInicio("envio") + "<span>" + esc(texto) + "</span>" : "";
+  }
+
   // Código del pedido que se está armando (el mismo para copiar y enviar).
   var codigoActual = null, enviandoPedido = false;
   ["click","change","submit","keydown"].forEach(t=>document.addEventListener(t,function(e){if(enviandoPedido){e.preventDefault();e.stopImmediatePropagation();}},true));

@@ -33,7 +33,7 @@
     return imagenInicio(url || r.logo) || '<span class="sg-iniciales">' + esc(iniciales(r.nombre)) + '</span>';
   }
   function nombreCorto(r) {
-    return r.nombre.replace(/^restaurante\s+(?:chino\s+)?/i, "") || r.nombre;
+    return r.nombre.replace(/^(?:restaurante\s+(?:chino\s+)?|piqueteadero\s+)/i, "") || r.nombre;
   }
   function marcarDestino(id) {
     document.querySelectorAll(".sg-tabs [data-destino], .sg-dock [data-destino]").forEach(function (b) {
@@ -114,12 +114,6 @@
         return Number(abiertoAhora(b)) - Number(abiertoAhora(a)) ||
           Number(!!fotoDeHoy(b, tipo)) - Number(!!fotoDeHoy(a, tipo));
       }).slice(0, tipo === "rapida" ? 2 : 4);
-  }
-  // Platos que el cliente acaba de ver arriba, para que "Recomendados" no los repita.
-  // Se calcula una sola vez por pintada: hacerlo plato por plato congela el celular.
-  function platosDelMenu() {
-    var tipo = franjaActual();
-    return localesDelMenu(tipo).map(function (r) { return platoDestacado(r, tipo); });
   }
   function renderMenuDia() {
     var tipo = franjaActual();

@@ -15,18 +15,20 @@
     var agotadoClase = it.agotado ? " dish--agotado" : "";
     var etiqueta = it.agotado ? ' <span class="agotado-tag">Agotado</span>' : "";
     var sePuedePedir = !it.agotado && abiertoAhora(r);
+    // Interfaz nueva: con foto (menos Atemporal), nombre y precio van juntos encima de la foto.
+    var sobre = it.foto && r.id !== "atemporal";
     return (
       '<div class="dish' + agotadoClase + imagenClase + '" data-dish data-rest="' + esc(r.id) + '" data-item="' + esc(it.id) + '">' +
-        fotoHTML(it, carga) +
+        fotoHTML(it, carga) + (sobre ? '<div class="dish__sobre">' : "") +
         '<div class="dish__info">' +
           msgHTML(it) +
           '<div class="dish__name">' + esc(it.n) + etiqueta + "</div>" +
-          (it.d ? '<div class="dish__desc">' + esc(it.d) + "</div>" : "") +
+          (it.d && norm(it.d).replace(/\.$/, "").trim() !== norm(it.n).trim() ? '<div class="dish__desc">' + esc(it.d) + "</div>" : "") +
         "</div>" +
         '<div class="dish__pie">' +
           '<div class="dish__price' + (it.p > 0 ? "" : " dish__price--confirmar") + '">' + esc((it.p > 0 && tieneOpciones(it) ? "desde " : "") + precioTxt(it.p)) + "</div>" +
           (sePuedePedir ? '<div class="dish__action"><button type="button" class="add-btn" data-producto-detalle data-rest="' + esc(r.id) + '" data-item="' + esc(it.id) + '" aria-haspopup="dialog">Agregar</button></div>' : '<div class="dish__action"><span class="muted">' + (it.agotado ? "Agotado" : "Cerrado") + '</span></div>') +
-        "</div>" +
+        "</div>" + (sobre ? "</div>" : "") +
       "</div>"
     );
   }
@@ -44,18 +46,27 @@
     var foto = p.foto
       ? '<img class="tarjeta-plato__foto" src="' + esc(fotoMiniatura(p.foto)) + '"' + encuadreHTML(p.foto) + ' alt="" loading="lazy" decoding="async" />'
       : p.menu ? "" : imagenProductoSinFoto(r, "tarjeta-plato__foto");
-    return '<button type="button" class="tarjeta-plato" data-rest-foto="' + esc(r.id) + '" ' +
+    var llena = !p.menu;
+    return '<button type="button" class="tarjeta-plato' + (llena ? " tarjeta-plato--llena" : "") + '" data-rest-foto="' + esc(r.id) + '" ' +
         (p.destino || 'data-ir-rest="' + esc(r.id) + '" data-ir-item="' + esc(p.id) + '"') + ">" + foto +
-      '<span class="tarjeta-plato__info"><strong>' + esc(p.n) + "</strong>" +
+      (llena ? '<span class="tarjeta-plato__sobre">' : "") + '<span class="tarjeta-plato__info"><strong>' + esc(p.menu ? p.n : nombrePlato(r.id, p)) + "</strong>" +
         '<span class="tarjeta-plato__local">' + esc(r.nombre) + "</span>" +
         (p.detalle ? '<span class="tarjeta-plato__detalle">' + esc(p.detalle) + "</span>" : "") + "</span>" +
       '<span class="tarjeta-plato__pie"><b>' + esc(p.precio || (p.p > 0 && tieneOpciones(p) ? "desde " : "") + precioTxt(p.p)) + "</b>" +
         (estado.abierto ? "" : '<span class="tarjeta-plato__local">' + esc(estado.detalle || estado.texto) + "</span>") +
-      "</span></button>";
+      "</span>" + (llena ? "</span>" : "") + "</button>";
   }
   // De a dos por fila: si sobra una tarjeta, no se muestra para no dejar un hueco.
   function enPares(lista) {
     return lista.length > 1 && lista.length % 2 ? lista.slice(0, -1) : lista;
+  }
+
+  // Portada de la carta: la primera foto de plato del local, la misma que ya sale en su carta.
+  // Atemporal y D'Barrio no la llevan: sus fotos van sobre blanco o tienen su afiche.
+  function fotoPortadaCarta(r) {
+    if (r.id === "atemporal" || r.id === "granizados-dbarrio") return "";
+    var it = productosDisponibles(r).find(function (x) { return x.foto && !x.agotado; });
+    return it ? it.foto : "";
   }
 
   // Mensaje del negocio en el producto (solo si decidió mostrarlo).

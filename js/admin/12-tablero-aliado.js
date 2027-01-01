@@ -44,7 +44,7 @@
   }
 
   function tile(ico, titulo, detalle, attr, valor, destacado) {
-    return '<button type="button" class="tile' + (destacado ? " tile--on" : "") + '" ' + attr + '="' + esc(valor) + '">' +
+    return '<button type="button" class="tile' + (destacado === "falta" ? " tile--falta" : destacado ? " tile--on" : "") + '" ' + attr + '="' + esc(valor) + '">' +
       '<span class="tile__ico">' + gaIcon(ico) + "</span>" +
       "<strong>" + esc(titulo) + "</strong><small>" + esc(detalle) + "</small></button>";
   }
@@ -73,9 +73,7 @@
     var logo = r.logo
       ? LogoGhost.recuadro(r, "negocio-head__logo", { mosaico: true })
       : '<div class="negocio-head__logo negocio-head__logo--vacio" style="background:' + esc(r.color || "#3b82f6") + '">' + esc(iniciales(r.nombre)) + "</div>";
-    var portada = r.logo
-      ? LogoGhost.recuadro(r, "portada-caja__img", { sinLazy: true })
-      : '<div class="portada-caja__img portada-caja__img--vacia">Aún no tienes foto de portada</div>';
+    var sinFoto = platosSinFoto(r).length, conHorario = tieneHorario(r);
     return '<section class="tablero" style="grid-column:1/-1">' +
         // 1) Quién es el negocio y las acciones principales.
         '<header class="negocio-head">' + logo +
@@ -97,31 +95,33 @@
           '<button type="button" class="' + (abierto ? "btn-danger" : "btn-primary") + '" data-ali-abrir="' + esc(r.id) + '">' +
             (abierto ? "Cerrar ahora" : "Abrir ahora") + "</button>" +
         "</div>" +
-        // 3) Portada plegada: no quita espacio en el día a día.
-        '<details class="portada-caja"' + (r.logo ? "" : " open") + ">" +
-          '<summary>Tu portada <span class="muted">· así la ven tus clientes</span></summary>' +
-          '<div class="portada-caja__body">' + portada +
-            '<button type="button" class="btn-copy btn-sm" data-editar="' + esc(r.id) + '">' + (r.logo ? "Cambiar o acomodar" : "Subir foto") + "</button>" +
-          "</div>" +
-        "</details>" +
-        // 4) Herramientas, agrupadas por para qué sirven.
+        // 3) Lo que falta para vender; desaparece cuando está completo.
+        bienvenidaAliadoHTML(r) +
+        // 4) Herramientas: primero lo de todos los días.
         '<div class="tablero__grupo">' +
-          '<h4 class="tablero__rotulo">Pedidos y clientes</h4>' +
+          '<h4 class="tablero__rotulo">Todos los días</h4>' +
           '<div class="tablero__grid">' +
+            tile("bolt", "Agotados y precios", agotados ? agotados + " agotado(s) ahora" : "Apaga lo que se acabó y cambia precios", "data-ali-disp", r.id, agotados > 0) +
+            tile("calendar", "Mi horario", conHorario ? horarioHoyTexto(r) : "Te falta ponerlo. Toca aquí", "data-ali-horario", r.id, !conHorario && "falta") +
             tile("cart", "Pedidos", "Mira y avanza los pedidos que llegan", "data-tab-ir", "pedidos") +
-            tileWa(r) +
-            tile("share", "Compartir mi carta", "Enlace y código QR para redes y mesas", "data-ali-compartir", r.id) +
-            tile("chart", "Mis ventas", "Pedidos, ventas y lo que más se vende", "data-ali-ventas", r.id) +
+            tile("image", "Fotos de productos", sinFoto ? (sinFoto === 1 ? "Falta la foto de 1 producto" : "Faltan fotos de " + sinFoto + " productos") : "Todos tienen foto", "data-ali-fotos", r.id, sinFoto > 0) +
           "</div>" +
         "</div>" +
         '<div class="tablero__grupo">' +
-          '<h4 class="tablero__rotulo">Tu carta</h4>' +
+          '<h4 class="tablero__rotulo">Para vender más</h4>' +
           '<div class="tablero__grid">' +
-            tile("bolt", "Disponibilidad rápida", agotados ? agotados + " agotado(s) · toca para cambiar" : "Marca agotados y ajusta precios en segundos", "data-ali-disp", r.id, agotados > 0) +
+            tileWa(r) +
+            tile("share", "Compartir mi carta", "Enlace y código QR para redes y mesas", "data-ali-compartir", r.id) +
+            tile("chart", "Mis ventas", "Pedidos, ventas y lo que más se vende", "data-ali-ventas", r.id) +
             tarjetaEstado(r) +
             tile("megaphone", "Mi promoción", promoVigente(r) ? "“" + r.promo.texto + "”" + (r.promo.hasta ? " · hasta " + fechaBonita(r.promo.hasta) : "") : "Destaca una oferta en tu tarjeta", "data-ali-promo", r.id, promoVigente(r)) +
             tile("cloche", "Menú del día", hoyMenu ? hoyMenu + ": publicado hoy" : "Publica tu desayuno o almuerzo de hoy", "data-tab-ir", "almuerzos", !!hoyMenu) +
-            tile("edit", "Editar mi carta", platos + " productos · fotos, precios y horario", "data-editar", r.id) +
+          "</div>" +
+        "</div>" +
+        '<div class="tablero__grupo">' +
+          '<h4 class="tablero__rotulo">Tu negocio</h4>' +
+          '<div class="tablero__grid">' +
+            tile("store", "Foto de portada", r.logo ? "Cámbiala o acomódala" : "Aún no tienes: súbela aquí", "data-editar", r.id, !r.logo) +
             tile("box", "Empaques", "Empaques que elige el cliente y su costo", "data-tab-ir", "empaques") +
           "</div>" +
         "</div>" +
