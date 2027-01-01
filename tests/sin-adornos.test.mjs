@@ -12,7 +12,7 @@ test("el menú del fantasma usa íconos de línea y textos sin emojis", async ()
     await p.setViewportSize({ width: 360, height: 780 });
     await p.goto(t.url);
     await cerrarComunicado(p);
-    await p.locator('.sg-dock [data-destino="cuenta"]').click();
+    await p.locator('.header .sg-perfil').click();
     await p.locator("#explorador [data-mas-acciones]").first().click();
     const menu = p.locator("#fabMenu");
     await menu.locator(".fab__op").first().waitFor();

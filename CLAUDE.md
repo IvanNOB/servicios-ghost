@@ -47,9 +47,11 @@ Agrega una prueba en `tests/` para cada comportamiento nuevo.
   Atemporal sigue con foto cuadrada arriba y texto debajo. Los platos sin foto, en su tarjeta dorada con borde.
   Nunca la foto a un lado del texto. En la portada, todo plato se pinta con `tarjetaPlato`.
   Si una foto sale corrida, se encuadra en `ENCUADRES` de `js/negocios.js`.
-- Portada: Ivan prefiere el orden de antes (Estados, Especial de Atemporal, Categorías, Establecimientos en tarjetas de a dos, Lo más pedido,
-  menú del día). No la reordenes sin que él lo pida.
-  Los círculos de los locales van arriba, sin el título "Estados" (así lo pidió Ivan). El especial rota entre
+- Portada en celular (vitrina de enero 2027, como la imagen de Ivan; estilos en `css/vitrina.css`): cabecera con logo,
+  ciudad, favoritos y Mi cuenta; especial grande; buscador con filtros; categorías como pestañas; "Destacados" con foto
+  en fila deslizable; Lo más pedido; menú del día; "Novedades" (los círculos de los locales) al final.
+  Abajo 4 botones: Inicio, Locales, Pedidos (seguimiento) y Carrito. No la reordenes sin que él lo pida.
+  El especial rota entre
   los locales de `ESPECIALES_SEMANA` (`js/negocios.js`) y solo muestra los que estén en la Vitrina.
 - "Tu pedido" es una sola pantalla (`renderSheet`, estilos en `css/pedido.css`): no la dividas en pasos. El total, lo que falta
   y el botón de enviar quedan siempre a la vista.

@@ -59,6 +59,7 @@
           '<button type="button" class="sg-secundario" data-destino="favoritos">Mis favoritos</button>' +
           '<button type="button" class="sg-secundario" data-destino="menus">Desayunos y almuerzos</button>' +
           '<button type="button" class="sg-secundario" data-destino="ofertas">Ofertas de los locales</button>' +
+          '<a class="sg-secundario" href="https://wa.me/' + WHATSAPP + '" target="_blank" rel="noopener">Escribir por WhatsApp</a>' +
           '<button type="button" class="sg-secundario" data-mas-acciones>Más acciones</button></div>' +
           '<div class="sg-anuncio sg-negocio"><strong>¿Tienes un negocio?</strong><p>Atiende tus pedidos y cambia tu carta, precios y horario.</p>' +
           '<a class="sg-secundario" href="admin.html">Entrar a mi negocio</a><a class="sg-enlace" href="negocios/">Quiero aparecer</a></div>';
@@ -98,6 +99,7 @@
     }
     if (dialogoExplorar.open) dialogoExplorar.close();
     if (destino === "pedido") { openSheet(); return; }
+    if (destino === "seguimiento") { marcarDestino("seguimiento"); abrirSeguimiento(""); return; }
     if (destino === "todosDia") { explorar({vista:"lista", categoria:franjaActual()}); return; }
     if (["inicio","restaurantes","buscar","categorias"].includes(destino)) {
       irAInicio();

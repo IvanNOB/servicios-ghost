@@ -51,13 +51,13 @@
     return '<article class="especial' + (e.foto ? "" : " especial--sin-foto") + (portada ? " especial--portada" : "") + '">' +
       (e.foto ? '<span class="especial__panel"><img class="especial__foto' + (e.fondoClaro ? " especial__foto--clara" : "") + (e.completa ? " especial__foto--completa" : "") + '" src="' + esc(e.foto) + '"' + encuadreHTML(e.foto) +
         ' alt="" ' + (i ? 'loading="lazy" ' : "") + 'decoding="async"></span>' : "") +
-      '<span class="especial__etiqueta">' + esc(e.etiqueta || "Especial de la semana") + "</span>" +
+      '<span class="especial__etiqueta' + (portada ? " sg-ceja" : "") + '">' + esc(portada ? e.r.nombre : e.etiqueta || "Especial de la semana") + "</span>" +
       '<span class="especial__local">' + (e.r.logo ? '<img src="' + esc(e.r.logo) + '" alt="" decoding="async">' : "") + esc(e.r.nombre) + "</span>" +
-      '<h2 class="especial__titulo">' + esc(e.titulo) + "</h2>" +
+      '<h2 class="especial__titulo">' + (portada ? letraDoble(e.titulo) : esc(e.titulo)) + "</h2>" +
       (e.texto ? '<p class="especial__texto">' + esc(e.texto) + "</p>" : "") +
       '<button type="button" class="especial__boton" data-ir-rest="' + esc(e.r.id) + '" data-ir-item="' + esc(e.it.id) + '" aria-label="' +
-        esc((abiertoAhora(e.r) ? "Pedir ahora: " : "Consultar carta: ") + e.titulo + ", " + e.r.nombre) + '">' +
-        (abiertoAhora(e.r) ? "Pedir ahora" : "Consultar carta") + "</button>" +
+        esc((abiertoAhora(e.r) ? "Ver producto: " : "Consultar carta: ") + e.titulo + ", " + e.r.nombre) + '">' +
+        (abiertoAhora(e.r) ? "Ver producto" : "Consultar carta") + "</button>" +
       '<b class="especial__precio">' + (tieneOpciones(e.it) ? "<small>desde</small> " : "") + esc(precioTxt(e.it.p)) + "</b></article>";
   }
 

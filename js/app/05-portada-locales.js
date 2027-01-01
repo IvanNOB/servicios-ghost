@@ -85,8 +85,12 @@
     var html = "";
     for (var i = 0; i < lista.length; i++) {
       var r = lista[i];
-      // El logo como el negocio lo acomodó en el panel, o sus iniciales.
-      var cover = r.logo && r.logoPos
+      // Destacados: la foto de un plato del local llena la tarjeta; sin fotos,
+      // el logo como el negocio lo acomodó en el panel, o sus iniciales.
+      var fotoLocal = fotoPortadaCarta(r);
+      var cover = fotoLocal
+        ? '<div class="card__cover card__cover--plato"><img class="card__foto" src="' + esc(fotoLocal) + '"' + encuadreHTML(fotoLocal) + ' alt="" ' + (i < 2 ? "" : 'loading="lazy" ') + 'decoding="async" /></div>'
+        : r.logo && r.logoPos
         ? LogoGhost.recuadro(r, "card__cover", { mosaico: true, sinLazy: i < 2 })
         : '<div class="card__cover card__cover--fondo">' +
           (r.logo ? '<img class="card__foto" src="' + esc(r.logo) + '" alt="" ' + (i < 2 ? "" : 'loading="lazy" ') + 'decoding="async" />'
@@ -95,13 +99,13 @@
       var estado = estadoApertura(r);
       var menuHoy = almuerzoVigente(r) ? "Almuerzo de hoy" : menuVigente(r, "desayuno") ? "Desayuno de hoy" : "";
       html +=
-        '<button type="button" class="card' + (estado.abierto ? "" : " card--cerrado") + '" data-rest="' + esc(r.id) +
+        '<button type="button" class="card' + (estado.abierto ? "" : " card--cerrado") + (fotoLocal ? " card--foto" : "") + '" data-rest="' + esc(r.id) +
         '" title="' + esc(r.nombre + " · " + r.cat + " · " + r.tiempo) + '"' +
         ' aria-label="Ver la carta de ' + esc(r.nombre + ". " + estado.texto + (estado.detalle ? ". " + estado.detalle : "")) + '">' +
           cover +
           '<div class="card__body">' +
             '<div class="card__name">' + esc(r.nombre) + "</div>" +
-            '<div class="card__info">' + [r.cat && esc(r.cat), r.tiempo && !/confirmar/i.test(r.tiempo) && '<span class="card__tiempo">' + esc(r.tiempo) + "</span>"].filter(Boolean).join(" · ") + "</div>" +
+            '<div class="card__info">' + [r.tiempo && !/confirmar/i.test(r.tiempo) && '<span class="card__tiempo">' + iconoInicio("reloj") + esc(r.tiempo) + "</span>", r.cat && esc(r.cat)].filter(Boolean).join(" · ") + "</div>" +
             (promoVigente(r) ? '<div class="card__promo">' + esc(r.promo.texto) + "</div>" : "") +
             (menuHoy ? '<div class="card__horario">' + menuHoy + "</div>" : "") +
             '<div class="card__meta">' + estadoHTML(r, false) + '</div>' +

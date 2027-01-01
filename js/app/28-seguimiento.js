@@ -23,6 +23,7 @@
     if (!elTrack) return;
     elTrack.hidden = true;
     document.body.classList.remove("no-scroll");
+    marcarDestino(vistaActual ? "restaurantes" : "inicio");
     if (_trackTimer) { clearInterval(_trackTimer); _trackTimer = null; }
     if (!conservarRuta && /^#pedido=/.test(location.hash)) reemplazarRutaGhost("");
   }
