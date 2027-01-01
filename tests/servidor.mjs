@@ -11,7 +11,7 @@ const TIPOS = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; ch
 
 export function iniciarServidor() {
   const servidor = createServer(async (req, res) => {
-    const ruta = normalize(decodeURIComponent(new URL(req.url, "http://x").pathname)).replace(/^([/\\])+/, "").replace(/(^|\/)$/, "$1index.html"); // una carpeta abre su index, como en GitHub Pages
+    const ruta = normalize(decodeURIComponent(new URL(req.url, "http://x").pathname)).replace(/\\/g, "/").replace(/^([/\\])+/, "").replace(/(^|\/)$/, "$1index.html"); // una carpeta abre su index, como en GitHub Pages
     if (ruta.startsWith("..")) { res.writeHead(403).end(); return; }
     try {
       const datos = await readFile(join(RAIZ, ruta));

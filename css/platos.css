@@ -3,8 +3,8 @@
    - Con foto: siempre la misma tarjeta. Foto cuadrada arriba; debajo, el
      nombre, la descripción y el precio. Van de a dos por fila.
    - Sin foto: una tarjeta con borde por plato, debajo de los que tienen foto.
-   - En la carta, si queda una foto sola, los dos platos sin foto que siguen
-     ocupan el espacio de al lado.
+   - En la carta, si queda una foto sola, el plato sin foto que sigue ocupa
+     el espacio de al lado.
    ===================================================================== */
 .dishes,.platos-grid,.carta-secciones {--separa:10px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--separa)}
 .dishes {padding-bottom:12px}
@@ -27,7 +27,7 @@
 
 /* Interfaz nueva: la foto 4:5 llena la tarjeta y el nombre y el precio van encima, sobre una sombra,
    con un botón redondo para agregar. Atemporal sigue como antes: sus fotos son vasos sobre blanco.
-   Si la tarjeta se estira (foto sola al lado de platos sin foto), lo de más queda debajo de la foto. */
+   Foto sola al lado de un plato sin foto: la tarjeta con foto conserva su tamaño. */
 .dish--foto:not([data-rest="atemporal"]),.tarjeta-plato.tarjeta-plato--llena {
   position:relative;grid-template-areas:none;grid-template-rows:auto 1fr;border-color:#3a3a3f;
 }
@@ -104,14 +104,14 @@
 #vistaCarta .carta-grupo--media .carta-grupo__titulo {min-height:48px;font-size:1.05rem;line-height:1.2}
 #vistaCarta .carta-grupo--media .carta-grupo__titulo::after {content:none}
 
-/* Celular: al lado de la foto que queda sola van los dos platos sin foto que siguen. */
+/* Celular: al lado de la foto que queda sola va un plato sin foto, el que sigue.
+   La tarjeta con foto no se estira: la foto siempre mide 4:5 y no queda un hueco oscuro debajo. */
 @media(max-width:759px) {
-  .dish--foto:nth-child(odd of .dish--foto:not([hidden])):nth-last-child(1 of .dish--foto:not([hidden])) {grid-row:span 2}
-  .dish--foto:nth-child(odd of .dish--foto:not([hidden])):nth-last-child(1 of .dish--foto:not([hidden])) ~ .dish--sin-foto:nth-child(-n+2 of .dish--sin-foto:not([hidden])) {
+  .dish--foto:nth-child(odd of .dish--foto:not([hidden])):nth-last-child(1 of .dish--foto:not([hidden])) {align-self:start}
+  .dish--foto:nth-child(odd of .dish--foto:not([hidden])):nth-last-child(1 of .dish--foto:not([hidden])) ~ .dish--sin-foto:nth-child(1 of .dish--sin-foto:not([hidden])) {
     grid-column:span 1;grid-template-columns:minmax(0,1fr);grid-template-areas:"info" "pie";grid-template-rows:1fr auto;padding:10px;gap:8px;
   }
-  .dish--foto:nth-child(odd of .dish--foto:not([hidden])):nth-last-child(1 of .dish--foto:not([hidden])) ~ .dish--sin-foto:nth-child(1 of .dish--sin-foto:not([hidden])):nth-last-child(1 of .dish--sin-foto:not([hidden])) {grid-row:span 2}
-  .dish--foto:nth-child(odd of .dish--foto:not([hidden])):nth-last-child(1 of .dish--foto:not([hidden])) ~ .dish--sin-foto:nth-child(-n+2 of .dish--sin-foto:not([hidden])) .dish__pie {justify-items:stretch;--ancho-boton:100%}
+  .dish--foto:nth-child(odd of .dish--foto:not([hidden])):nth-last-child(1 of .dish--foto:not([hidden])) ~ .dish--sin-foto:nth-child(1 of .dish--sin-foto:not([hidden])) .dish__pie {justify-items:stretch;--ancho-boton:100%}
 }
 /* Tableta y computador: tres o cuatro fotos por fila; sin foto, de a dos. */
 @media(min-width:760px) {

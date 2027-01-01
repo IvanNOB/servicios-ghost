@@ -281,14 +281,15 @@ test("en el celular las fotos van de a dos y los platos sin foto van en tarjeta"
         }),
         foto: caja(fotos[0].querySelector("img")).width, finFotos: caja(fotos.at(-1)).bottom,
         alLado: caja(texto[0]).top === caja(fotos.at(-1)).top && caja(texto[0]).left > caja(fotos.at(-1)).left,
-        finLado: caja(texto[1]).bottom, borde: parseFloat(getComputedStyle(texto[0]).borderTopWidth) };
+        finLado: caja(texto[0]).bottom, sinHueco: caja(fotos.at(-1)).bottom - caja(fotos.at(-1).querySelector("img")).bottom, borde: parseFloat(getComputedStyle(texto[0]).borderTopWidth) };
     });
     assert.ok(r.pareja, "dos fotos por fila");
     assert.ok(r.foto > 150, "foto grande: " + r.foto);
     assert.equal(r.anchos, 1, "todas las tarjetas con foto miden lo mismo");
     assert.ok(r.arriba, "el nombre va sobre la parte de abajo de la foto");
-    assert.ok(r.impar && r.alLado, "junto a la foto que queda sola van platos sin foto");
-    assert.ok(Math.abs(r.finLado - r.finFotos) < 1 && r.borde >= 1);
+    assert.ok(r.impar && r.alLado, "junto a la foto que queda sola va un plato sin foto");
+    assert.ok(Math.abs(r.finLado - r.finFotos) < 30 && r.borde >= 1, "terminan casi a la misma altura");
+    assert.ok(r.sinHueco < 3, "la foto llega hasta el final de su tarjeta: " + r.sinHueco);
   } finally { await t.cerrar(); }
 });
 

@@ -235,8 +235,8 @@ body:has(#vistaCarta:not([hidden])) #cartBar:not([hidden]) { display:flex; }
   #productoDetalle:has(.detalle-foto) { width:100%;max-height:100dvh;border:0;border-radius:0;margin:auto; }
 }
 .detalle-stepper { display:flex;align-items:center;border:1px solid var(--dorado-borde);border-radius:18px;padding:3px; }
-.detalle-stepper button { width:28px;height:28px;border-radius:9px;border:1px solid var(--dorado);background:#111;color:var(--dorado);font-size:1.1rem; }
-.detalle-stepper input { width:37px;border:0;margin:0;text-align:center;appearance:textfield;-moz-appearance:textfield;background:none;font-weight:800; }
+.detalle-stepper button { width:44px;height:44px;border-radius:12px;border:1px solid var(--dorado);background:#111;color:var(--dorado);font-size:1.1rem; }
+.detalle-stepper input { width:37px;height:44px;border:0;margin:0;text-align:center;appearance:textfield;-moz-appearance:textfield;background:none;font-weight:800; }
 .detalle-stepper input::-webkit-inner-spin-button { display:none; }
 #sheet .sg-dock { position:relative;inset:auto;z-index:auto;padding-inline:3px;flex:none; }
 #sheet .pedido-marca { display:flex;align-items:center;gap:6px;font-size:.95rem;font-weight:800; }
@@ -289,8 +289,8 @@ body:has(#vistaCarta:not([hidden])) #cartBar:not([hidden]) { display:flex; }
   background-size:contain;
 }
 
-/* En celular, las miniaturas de locales llenan sus marcos. */
-@media (max-width: 739px) {
+/* En celular y tableta, las miniaturas de locales llenan sus marcos. */
+@media (max-width: 1023px) {
   #estadosLista .estado-medio:not(.sg-novedades) :is(img,video),
   #vistaCarta .carta-rest-logo,
   .sg-fila[data-explorar-carta] .sg-fila__foto > img {
