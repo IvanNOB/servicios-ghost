@@ -786,7 +786,7 @@
     return '<article class="especial' + (e.foto ? "" : " especial--sin-foto") + (portada ? " especial--portada" : "") + '">' +
       (e.foto ? '<span class="especial__panel"><img class="especial__foto' + (e.fondoClaro ? " especial__foto--clara" : "") + (e.completa ? " especial__foto--completa" : "") + '" src="' + esc(e.foto) + '"' + encuadreHTML(e.foto) +
         ' alt="" ' + (i ? 'loading="lazy" ' : "") + 'decoding="async"></span>' : "") +
-      '<span class="especial__etiqueta' + (portada ? " sg-ceja" : "") + '">' + esc(portada ? e.r.nombre : e.etiqueta || "Especial de la semana") + "</span>" +
+      '<span class="especial__etiqueta' + (portada ? " sg-ceja" : "") + '">' + esc(portada ? nombreCorto(e.r) : e.etiqueta || "Especial de la semana") + "</span>" +
       '<span class="especial__local">' + (e.r.logo ? '<img src="' + esc(e.r.logo) + '" alt="" decoding="async">' : "") + esc(e.r.nombre) + "</span>" +
       '<h2 class="especial__titulo">' + (portada ? letraDoble(e.titulo) : esc(e.titulo)) + "</h2>" +
       (e.texto ? '<p class="especial__texto">' + esc(e.texto) + "</p>" : "") +
@@ -1050,8 +1050,9 @@
             (r.visible === false ? "Aún no está publicado: tus clientes todavía no lo ven. Se publica desde tu panel." : "Así lo ven tus clientes.") + "</span>" +
             '<button type="button" class="btn-primary-sm" data-volver-panel>Volver a mi panel</button></div>'
         : "") +
-      (secciones ? buscaCartaHTML : '') + '<div class="rest-head carta-rest-head' + (portada ? " carta-rest-head--portada" : "") + '">' +
-        (portada ? '<img class="carta-portada__foto" src="' + esc(portada) + '"' + encuadreHTML(portada) + ' alt="" decoding="async" />' : "") +
+      (secciones && !portada ? buscaCartaHTML : '') + '<div class="rest-head carta-rest-head' + (portada ? " carta-rest-head--portada" : "") + '">' +
+        (portada ? '<img class="carta-portada__foto" src="' + esc(portada) + '"' + encuadreHTML(portada) + ' alt="" decoding="async" />' +
+          (MODO_PANEL ? "" : '<button type="button" class="carta-foto-volver" data-back aria-label="Volver a restaurantes">' + iconoInicio("atras") + "</button>") : "") +
         (r.logo ? '<img class="carta-rest-logo" src="' + esc(r.logo) + '" alt="" width="128" height="96" decoding="async" />' : "") +
         "<div>" +
           (portada && r.cat ? '<span class="sg-ceja">' + esc(r.cat) + "</span>" : "") +
@@ -1064,6 +1065,7 @@
           "</div>" +
         "</div>" +
       "</div>" +
+      (secciones && portada ? buscaCartaHTML : '') +
       (promoVigente(r) ? '<div class="promo-carta"><strong>' + esc(r.promo.texto) + "</strong>" + (r.promo.hasta ? ' <span class="muted">· hasta el ' + esc(r.promo.hasta.slice(8, 10) + "/" + r.promo.hasta.slice(5, 7)) + "</span>" : "") + "</div>" : "") +
       (window.GhostNegocios.NOTAS_CARTA[r.id] ? '<p class="nota-carta">' + esc(window.GhostNegocios.NOTAS_CARTA[r.id]) + "</p>" : "") +
       (r.id === "granizados-dbarrio" ? '<figure class="gd-anuncio"><button type="button" data-foto-ver="assets/granizados-dbarrio/afiche-960.webp" data-foto-titulo="Afiche de Granizados D’Barrio" aria-label="Ver el afiche completo de Granizados D’Barrio"><img src="assets/granizados-dbarrio/afiche-960.webp" srcset="assets/granizados-dbarrio/afiche-900.webp 900w, assets/granizados-dbarrio/afiche-960.webp 960w" sizes="(max-width: 1240px) 100vw, 960px" width="960" height="1051" alt="Granizados D’Barrio" loading="eager" decoding="async"></button></figure>' : "") +
