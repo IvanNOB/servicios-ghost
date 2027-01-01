@@ -241,7 +241,7 @@ test("la portada no repite platos, ni logos, ni lleva flechas o emojis de rellen
   } finally { await t.cerrar(); }
 });
 
-test("los establecimientos van de a dos, con portadas iguales y sin desbordarse", async () => {
+test("los destacados van en una fila deslizable, con tarjetas iguales y sin desbordarse", async () => {
   const t = await abrirTienda();
   try {
     await t.pagina.setViewportSize({ width: 360, height: 800 });
@@ -251,13 +251,13 @@ test("los establecimientos van de a dos, con portadas iguales y sin desbordarse"
       const cartas = [...document.querySelectorAll("#gridRestaurantes .card")];
       const caja = (x) => x.getBoundingClientRect();
       return {
-        columnas: new Set(cartas.map((c) => Math.round(caja(c).left))).size, total: cartas.length,
-        portadas: new Set(cartas.map((c) => Math.round(caja(c.querySelector(".card__cover")).height))).size,
+        fila: new Set(cartas.map((c) => Math.round(caja(c).top))).size, total: cartas.length,
+        portadas: new Set(cartas.map((c) => Math.round(caja(c).height))).size,
         cortados: cartas.flatMap((c) => [...c.querySelectorAll(".card__body > *")]).filter((x) => x.scrollWidth > x.clientWidth + 1).map((x) => x.textContent),
         ancho: document.documentElement.scrollWidth,
       };
     });
-    assert.deepEqual(m, { columnas: 2, total: 6, portadas: 1, cortados: [], ancho: 360 });
+    assert.deepEqual(m, { fila: 1, total: 6, portadas: 1, cortados: [], ancho: 360 });
   } finally { await t.cerrar(); }
 });
 

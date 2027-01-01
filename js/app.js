@@ -118,6 +118,11 @@
     if (PREVIA) PREVIA = TODOS.filter(function (r) { return r.id === PREVIA.id; })[0] || null;
   }
 
+  // Títulos grandes: la primera palabra normal y el resto en cursiva dorada ("Doble <i>Capricho</i>").
+  function letraDoble(t) {
+    var w = String(t || "").trim().split(/\s+/);
+    return w.length < 2 ? esc(w[0] || "") : esc(w[0]) + " <i>" + esc(w.slice(1).join(" ")) + "</i>";
+  }
   /* --------------------------- Horarios --------------------------- */
   // Siempre con la hora de Colombia (aunque el celular tenga otra zona).
 
@@ -775,13 +780,13 @@
     return '<article class="especial' + (e.foto ? "" : " especial--sin-foto") + (portada ? " especial--portada" : "") + '">' +
       (e.foto ? '<span class="especial__panel"><img class="especial__foto' + (e.fondoClaro ? " especial__foto--clara" : "") + (e.completa ? " especial__foto--completa" : "") + '" src="' + esc(e.foto) + '"' + encuadreHTML(e.foto) +
         ' alt="" ' + (i ? 'loading="lazy" ' : "") + 'decoding="async"></span>' : "") +
-      '<span class="especial__etiqueta">' + esc(e.etiqueta || "Especial de la semana") + "</span>" +
+      '<span class="especial__etiqueta' + (portada ? " sg-ceja" : "") + '">' + esc(portada ? e.r.nombre : e.etiqueta || "Especial de la semana") + "</span>" +
       '<span class="especial__local">' + (e.r.logo ? '<img src="' + esc(e.r.logo) + '" alt="" decoding="async">' : "") + esc(e.r.nombre) + "</span>" +
-      '<h2 class="especial__titulo">' + esc(e.titulo) + "</h2>" +
+      '<h2 class="especial__titulo">' + (portada ? letraDoble(e.titulo) : esc(e.titulo)) + "</h2>" +
       (e.texto ? '<p class="especial__texto">' + esc(e.texto) + "</p>" : "") +
       '<button type="button" class="especial__boton" data-ir-rest="' + esc(e.r.id) + '" data-ir-item="' + esc(e.it.id) + '" aria-label="' +
-        esc((abiertoAhora(e.r) ? "Pedir ahora: " : "Consultar carta: ") + e.titulo + ", " + e.r.nombre) + '">' +
-        (abiertoAhora(e.r) ? "Pedir ahora" : "Consultar carta") + "</button>" +
+        esc((abiertoAhora(e.r) ? "Ver producto: " : "Consultar carta: ") + e.titulo + ", " + e.r.nombre) + '">' +
+        (abiertoAhora(e.r) ? "Ver producto" : "Consultar carta") + "</button>" +
       '<b class="especial__precio">' + (tieneOpciones(e.it) ? "<small>desde</small> " : "") + esc(precioTxt(e.it.p)) + "</b></article>";
   }
 
@@ -944,8 +949,12 @@
     var html = "";
     for (var i = 0; i < lista.length; i++) {
       var r = lista[i];
-      // El logo como el negocio lo acomodó en el panel, o sus iniciales.
-      var cover = r.logo && r.logoPos
+      // Destacados: la foto de un plato del local llena la tarjeta; sin fotos,
+      // el logo como el negocio lo acomodó en el panel, o sus iniciales.
+      var fotoLocal = fotoPortadaCarta(r);
+      var cover = fotoLocal
+        ? '<div class="card__cover card__cover--plato"><img class="card__foto" src="' + esc(fotoLocal) + '"' + encuadreHTML(fotoLocal) + ' alt="" ' + (i < 2 ? "" : 'loading="lazy" ') + 'decoding="async" /></div>'
+        : r.logo && r.logoPos
         ? LogoGhost.recuadro(r, "card__cover", { mosaico: true, sinLazy: i < 2 })
         : '<div class="card__cover card__cover--fondo">' +
           (r.logo ? '<img class="card__foto" src="' + esc(r.logo) + '" alt="" ' + (i < 2 ? "" : 'loading="lazy" ') + 'decoding="async" />'
@@ -954,13 +963,13 @@
       var estado = estadoApertura(r);
       var menuHoy = almuerzoVigente(r) ? "Almuerzo de hoy" : menuVigente(r, "desayuno") ? "Desayuno de hoy" : "";
       html +=
-        '<button type="button" class="card' + (estado.abierto ? "" : " card--cerrado") + '" data-rest="' + esc(r.id) +
+        '<button type="button" class="card' + (estado.abierto ? "" : " card--cerrado") + (fotoLocal ? " card--foto" : "") + '" data-rest="' + esc(r.id) +
         '" title="' + esc(r.nombre + " · " + r.cat + " · " + r.tiempo) + '"' +
         ' aria-label="Ver la carta de ' + esc(r.nombre + ". " + estado.texto + (estado.detalle ? ". " + estado.detalle : "")) + '">' +
           cover +
           '<div class="card__body">' +
             '<div class="card__name">' + esc(r.nombre) + "</div>" +
-            '<div class="card__info">' + [r.cat && esc(r.cat), r.tiempo && !/confirmar/i.test(r.tiempo) && '<span class="card__tiempo">' + esc(r.tiempo) + "</span>"].filter(Boolean).join(" · ") + "</div>" +
+            '<div class="card__info">' + [r.tiempo && !/confirmar/i.test(r.tiempo) && '<span class="card__tiempo">' + iconoInicio("reloj") + esc(r.tiempo) + "</span>", r.cat && esc(r.cat)].filter(Boolean).join(" · ") + "</div>" +
             (promoVigente(r) ? '<div class="card__promo">' + esc(r.promo.texto) + "</div>" : "") +
             (menuHoy ? '<div class="card__horario">' + menuHoy + "</div>" : "") +
             '<div class="card__meta">' + estadoHTML(r, false) + '</div>' +
@@ -1039,8 +1048,9 @@
         (portada ? '<img class="carta-portada__foto" src="' + esc(portada) + '"' + encuadreHTML(portada) + ' alt="" decoding="async" />' : "") +
         (r.logo ? '<img class="carta-rest-logo" src="' + esc(r.logo) + '" alt="" width="128" height="96" decoding="async" />' : "") +
         "<div>" +
-          '<h1 class="rest-head__name">' + esc(r.nombre) + "</h1>" + botonFavorito(r) +
-          (r.cat || r.desc ? '<p class="rest-head__desc">' + esc(r.cat || r.desc) + "</p>" : "") +
+          (portada && r.cat ? '<span class="sg-ceja">' + esc(r.cat) + "</span>" : "") +
+          '<h1 class="rest-head__name">' + (portada ? letraDoble(r.nombre) : esc(r.nombre)) + "</h1>" + botonFavorito(r) +
+          (!portada && (r.cat || r.desc) ? '<p class="rest-head__desc">' + esc(r.cat || r.desc) + "</p>" : "") +
           '<div class="rest-head__meta">' + (r.tiempo && !/confirmar/i.test(r.tiempo) ? "<span>" + esc(r.tiempo) + "</span>" : "") +
             (domicilioVisible() ? '<span class="rest-head__domicilio">' + esc(domicilioVisible()) + "</span>" : "") +
             estadoHTML(r) +
@@ -3847,6 +3857,7 @@
           '<button type="button" class="sg-secundario" data-destino="favoritos">Mis favoritos</button>' +
           '<button type="button" class="sg-secundario" data-destino="menus">Desayunos y almuerzos</button>' +
           '<button type="button" class="sg-secundario" data-destino="ofertas">Ofertas de los locales</button>' +
+          '<a class="sg-secundario" href="https://wa.me/' + WHATSAPP + '" target="_blank" rel="noopener">Escribir por WhatsApp</a>' +
           '<button type="button" class="sg-secundario" data-mas-acciones>Más acciones</button></div>' +
           '<div class="sg-anuncio sg-negocio"><strong>¿Tienes un negocio?</strong><p>Atiende tus pedidos y cambia tu carta, precios y horario.</p>' +
           '<a class="sg-secundario" href="admin.html">Entrar a mi negocio</a><a class="sg-enlace" href="negocios/">Quiero aparecer</a></div>';
@@ -3886,6 +3897,7 @@
     }
     if (dialogoExplorar.open) dialogoExplorar.close();
     if (destino === "pedido") { openSheet(); return; }
+    if (destino === "seguimiento") { marcarDestino("seguimiento"); abrirSeguimiento(""); return; }
     if (destino === "todosDia") { explorar({vista:"lista", categoria:franjaActual()}); return; }
     if (["inicio","restaurantes","buscar","categorias"].includes(destino)) {
       irAInicio();
@@ -4144,6 +4156,7 @@
     if (!elTrack) return;
     elTrack.hidden = true;
     document.body.classList.remove("no-scroll");
+    marcarDestino(vistaActual ? "restaurantes" : "inicio");
     if (_trackTimer) { clearInterval(_trackTimer); _trackTimer = null; }
     if (!conservarRuta && /^#pedido=/.test(location.hash)) reemplazarRutaGhost("");
   }

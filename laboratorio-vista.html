@@ -99,6 +99,9 @@
     <symbol id="sg-bolsa" viewBox="0 0 24 24"><rect x="4" y="7" width="16" height="14" rx="2"/><path d="M8 10V6a4 4 0 0 1 8 0v4"/></symbol>
     <symbol id="sg-campana" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 8-3 8-3 10h18c0-2-3-2-3-10M10 21h4"/></symbol>
     <symbol id="sg-envio" viewBox="0 0 24 24"><path d="M5 5h11v12H5M16 9h4l3 5v3h-3M2 8h7M1 12h7"/><circle cx="7" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></symbol>
+    <symbol id="sg-ubicacion" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/></symbol>
+    <symbol id="sg-filtros" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></symbol>
+    <symbol id="sg-recibo" viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3Z"/><path d="M9 8h6M9 12h6M9 16h3"/></symbol>
     <symbol id="sg-local" viewBox="0 0 24 24"><path d="M3 10l2-6h14l2 6M3 10h18v3H3zm2 3v8h14v-8M10 21v-5h4v5"/></symbol>
     <symbol id="sg-atras" viewBox="0 0 24 24"><path d="m14 5-7 7 7 7"/></symbol>
   </svg>
@@ -117,7 +120,7 @@
         </span>
         <span class="logo__text">
           <span class="logo__name"><span>Servicios</span> <b>Ghost</b></span>
-          <span class="logo__tag">Cartagena del Chairá</span>
+          <span class="logo__tag"><svg class="sg-icon" aria-hidden="true"><use href="#sg-ubicacion"/></svg>Cartagena del Chairá</span>
         </span>
       </a>
 
@@ -133,6 +136,7 @@
         <span class="header__cart-text">Mi pedido</span><span class="header__importe" id="pedidoInicioTotal"></span><span id="cartaCount" class="carta-count" aria-hidden="true" hidden></span>
       </button>
       <a class="header-wa" id="headerWa" href="https://wa.me/573214286626" target="_blank" rel="noopener" aria-label="Pedir por WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-4A8 8 0 1 1 8.4 19z"/><path d="M9 8.5c0 3.5 3 6.5 6.5 6.5l1-1.8-2.2-1.2-1 .9a5 5 0 0 1-2.200-2.200l.9-1L10.800 7.500z"/></svg></a>
+      <button type="button" class="sg-menu sg-favs" data-destino="favoritos" aria-label="Mis favoritos"><svg class="sg-icon" aria-hidden="true"><use href="#sg-favoritos"/></svg></button>
       <button class="sg-menu sg-alertas" data-destino="promos" aria-label="Promociones"><svg class="sg-icon" aria-hidden="true"><use href="#sg-campana"/></svg></button>
       <button class="sg-menu sg-perfil" data-destino="cuenta" aria-label="Mi cuenta"><svg class="sg-icon" aria-hidden="true"><use href="#sg-cuenta"/></svg></button>
     </div>
@@ -151,35 +155,17 @@
         <div class="repetir-box" id="repetirBox" hidden></div>
       </div>
 
+      <section id="especialAtemporal" aria-label="Especiales de la semana" hidden data-portada></section>
         <div class="directorio__buscar" id="buscadorFijo" role="search" aria-label="Locales y platos">
           <div class="search__box">
             <svg class="search__icon" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
-            <input type="search" id="buscador" class="search__input" placeholder="Buscar restaurantes, platos o bebidas…" aria-label="Buscar restaurantes, platos o bebidas…" autocomplete="off" enterkeyhint="search" />
+            <input type="search" id="buscador" class="search__input" placeholder="Buscar platos o locales" aria-label="Buscar platos o locales" autocomplete="off" enterkeyhint="search" />
             <button type="button" class="search__limpiar" id="buscadorLimpiar" hidden aria-label="Borrar búsqueda">✕</button>
+            <button type="button" class="search__filtros" data-destino="restaurantes" aria-label="Filtrar locales"><svg class="sg-icon" aria-hidden="true"><use href="#sg-filtros"/></svg></button>
           </div>
         </div>
-        <section id="estadosLocales" aria-label="Locales y sus novedades" hidden>
-          <div id="estadosLista"></div><article id="ghStoryFeatured" hidden aria-label="Historia destacada"></article>
-          <div id="estadoVisor" role="dialog" aria-modal="true" aria-labelledby="estadoLocal" hidden>
-            <div id="estadoProgreso" class="estado-visor__progreso" aria-hidden="true"></div>
-            <div class="estado-visor__cabecera"><img id="ghStoryLogo" alt="" hidden><span><strong id="estadoLocal"></strong><small id="ghStoryTime"></small></span><button type="button" data-estado-cerrar aria-label="Cerrar estado">×</button></div>
-            <div class="estado-visor__medio">
-            <img id="estadoImagen" alt="">
-            <video id="estadoVideo" controls playsinline preload="none" hidden></video>
-            </div>
-            <div class="estado-visor__pie">
-              <p id="estadoDescripcion"></p><div class="gh-reactions" aria-label="Reacción guardada en este dispositivo"><button type="button" data-gh-reaction="❤️" aria-label="Me encanta" aria-pressed="false">❤️</button><button type="button" data-gh-reaction="👍" aria-label="Me gusta" aria-pressed="false">👍</button><button type="button" data-gh-reaction="🔥" aria-label="Genial" aria-pressed="false">🔥</button><button type="button" data-gh-reaction="👏" aria-label="Bravo" aria-pressed="false">👏</button><button type="button" data-gh-reaction="😍" aria-label="Me fascina" aria-pressed="false">😍</button></div>
-              <div class="estado-visor__navegar">
-                <button type="button" data-estado-paso="-1" aria-label="Anterior">‹</button>
-                <div class="gh-story-cta"><button type="button" data-estado-carta>Ir a la carta</button><button type="button" data-estado-carta>Pedir ahora</button></div>
-                <button type="button" data-estado-paso="1" aria-label="Siguiente">›</button>
-              </div>
-              <span id="estadoPosicion" class="sr-only" aria-live="polite"></span>
-            </div>
-          </div>
-        </section>
 
-      <section id="especialAtemporal" aria-label="Especiales de la semana" hidden data-portada></section>
+
 
       <section id="categoriasInicio" aria-labelledby="tituloCategorias">
         <div class="sg-seccion"><div><h2 id="tituloCategorias">Categorías</h2></div></div>
@@ -187,7 +173,7 @@
       </section>
       <section id="restaurantes" class="bloque bloque--compacto" aria-labelledby="tituloRestaurantes">
         <div class="bloque__head directorio__head">
-          <h2 class="bloque__title" id="tituloRestaurantes">Establecimientos</h2><button type="button" class="sg-enlace" data-destino="locales">Ver todos</button>
+          <h2 class="bloque__title" id="tituloRestaurantes">Destacados</h2><button type="button" class="sg-enlace" data-destino="locales">Ver todos</button>
           <span class="locales__resumen" id="resumenAbiertos" hidden></span>
         </div>
         <p class="domicilio-inicio" id="domicilioInicio" hidden></p>
@@ -220,6 +206,26 @@
         <div id="gridAlmuerzos" class="platos-grid" aria-live="polite"></div>
       </section>
       <div class="promos" id="promos" aria-label="Promociones" data-portada></div>
+        <section id="estadosLocales" aria-label="Locales y sus novedades" hidden>
+          <div class="bloque__head"><h2 class="bloque__title">Novedades</h2></div><div id="estadosLista"></div><article id="ghStoryFeatured" hidden aria-label="Historia destacada"></article>
+          <div id="estadoVisor" role="dialog" aria-modal="true" aria-labelledby="estadoLocal" hidden>
+            <div id="estadoProgreso" class="estado-visor__progreso" aria-hidden="true"></div>
+            <div class="estado-visor__cabecera"><img id="ghStoryLogo" alt="" hidden><span><strong id="estadoLocal"></strong><small id="ghStoryTime"></small></span><button type="button" data-estado-cerrar aria-label="Cerrar estado">×</button></div>
+            <div class="estado-visor__medio">
+            <img id="estadoImagen" alt="">
+            <video id="estadoVideo" controls playsinline preload="none" hidden></video>
+            </div>
+            <div class="estado-visor__pie">
+              <p id="estadoDescripcion"></p><div class="gh-reactions" aria-label="Reacción guardada en este dispositivo"><button type="button" data-gh-reaction="❤️" aria-label="Me encanta" aria-pressed="false">❤️</button><button type="button" data-gh-reaction="👍" aria-label="Me gusta" aria-pressed="false">👍</button><button type="button" data-gh-reaction="🔥" aria-label="Genial" aria-pressed="false">🔥</button><button type="button" data-gh-reaction="👏" aria-label="Bravo" aria-pressed="false">👏</button><button type="button" data-gh-reaction="😍" aria-label="Me fascina" aria-pressed="false">😍</button></div>
+              <div class="estado-visor__navegar">
+                <button type="button" data-estado-paso="-1" aria-label="Anterior">‹</button>
+                <div class="gh-story-cta"><button type="button" data-estado-carta>Ir a la carta</button><button type="button" data-estado-carta>Pedir ahora</button></div>
+                <button type="button" data-estado-paso="1" aria-label="Siguiente">›</button>
+              </div>
+              <span id="estadoPosicion" class="sr-only" aria-live="polite"></span>
+            </div>
+          </div>
+        </section>
 
       <!-- ===================== CÓMO FUNCIONA ===================== -->
       <details id="como-funciona" class="bloque ayuda-inicio plegable">
@@ -257,10 +263,9 @@
 
 <nav class="sg-dock" aria-label="Navegación principal">
         <button type="button" data-destino="inicio"><svg class="sg-icon" aria-hidden="true"><use href="#sg-inicio"/></svg><span>Inicio</span></button>
-        <button type="button" data-destino="restaurantes" aria-label="Establecimientos"><svg class="sg-icon" aria-hidden="true"><use href="#sg-restaurantes"/></svg><span class="sg-label-largo">Establecimientos</span><span class="sg-label-corto" aria-hidden="true">Locales</span></button>
-        <button type="button" data-destino="categorias"><svg class="sg-icon" aria-hidden="true"><use href="#sg-categorias"/></svg><span>Categorías</span></button>
-        <button type="button" data-destino="pedido"><svg class="sg-icon" aria-hidden="true"><use href="#sg-bolsa"/></svg><span>Pedidos</span></button>
-        <button type="button" data-destino="cuenta"><svg class="sg-icon" aria-hidden="true"><use href="#sg-cuenta"/></svg><span>Mi cuenta</span></button>
+        <button type="button" data-destino="restaurantes"><svg class="sg-icon" aria-hidden="true"><use href="#sg-categorias"/></svg><span>Locales</span></button>
+        <button type="button" data-destino="seguimiento"><svg class="sg-icon" aria-hidden="true"><use href="#sg-recibo"/></svg><span>Pedidos</span></button>
+        <button type="button" data-destino="pedido"><svg class="sg-icon" aria-hidden="true"><use href="#sg-bolsa"/></svg><span>Carrito</span></button>
       </nav>
   <dialog id="explorador" aria-labelledby="explorarTitulo">
     <div class="sg-dialog-head"><button type="button" class="sg-iconbtn" data-explorar-volver aria-label="Volver" hidden><svg class="sg-icon" aria-hidden="true"><use href="#sg-atras"/></svg></button><h2 id="explorarTitulo" tabindex="-1"></h2><button type="button" class="sg-iconbtn" data-explorar-cerrar aria-label="Cerrar">×</button></div>
@@ -353,6 +358,6 @@
 <script defer src="js/laboratorio-vista.js?v=d9ae1df67a"></script>
 <script defer src="js/negocios.js?v=20d8b02052"></script>
 <script defer src="js/logos-livianos.js?v=c671501d9d"></script>
-<script defer src="js/laboratorio-app.js?v=61be4f09e6"></script>
+<script defer src="js/laboratorio-app.js?v=61cfc20807"></script>
 </body>
 </html>

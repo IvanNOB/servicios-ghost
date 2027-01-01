@@ -65,7 +65,7 @@ test("Especiales: el botón abre la carta en el producto y volver regresa al ini
   const p = t.pagina;
   try {
     await p.getByRole("button", { name: "Ver especial de Doble Capricho" }).click();
-    await p.getByRole("button", { name: /^Pedir ahora: Combo familiar x7/ }).click();
+    await p.getByRole("button", { name: /^Ver producto: Combo familiar x7/ }).click();
     await p.waitForURL(/#r=doble-capricho/);
     await p.waitForFunction(() => {
       const plato = document.querySelector('#vistaCarta [data-dish][data-item="dc-qb-familiar"]')?.getBoundingClientRect();
@@ -85,7 +85,7 @@ test("Especiales: agotado no sale, y el local cerrado va al final con Consultar 
   try {
     assert.deepEqual(await t.pagina.locator(".especial__titulo").allTextContents(),
       ["Combo familiar x7", "Croasan de jamón y queso", "Iced Manzana Ginger"]);
-    assert.deepEqual(await t.pagina.locator(".especial__boton").allTextContents(), ["Pedir ahora", "Pedir ahora", "Consultar carta"]);
+    assert.deepEqual(await t.pagina.locator(".especial__boton").allTextContents(), ["Ver producto", "Ver producto", "Consultar carta"]);
   } finally { await t.cerrar(); }
 });
 
