@@ -42,8 +42,9 @@ Agrega una prueba en `tests/` para cada comportamiento nuevo.
 - Estilos: no repitas un selector en otro archivo; cambia el que ya existe.
   Los colores salen de las variables de `css/style.css` y `css/dorado.css`.
 - Cómo se ve un plato se cambia solo en `css/platos.css`; un restaurante de la portada, solo en
-  `css/locales.css`. Las fotos de la carta miden siempre lo mismo:
-  foto cuadrada arriba y texto debajo, de a dos por fila; los platos sin foto, en su tarjeta con borde.
+  `css/locales.css`. Las fotos de la carta miden siempre lo mismo: foto 4:5 que llena la tarjeta,
+  con nombre, precio y botón redondo de agregar encima (interfaz nueva, enero 2027), de a dos por fila;
+  Atemporal sigue con foto cuadrada arriba y texto debajo. Los platos sin foto, en su tarjeta dorada con borde.
   Nunca la foto a un lado del texto. En la portada, todo plato se pinta con `tarjetaPlato`.
   Si una foto sale corrida, se encuadra en `ENCUADRES` de `js/negocios.js`.
 - Portada: Ivan prefiere el orden de antes (Estados, Especial de Atemporal, Categorías, Establecimientos en tarjetas de a dos, Lo más pedido,

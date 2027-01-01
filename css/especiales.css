@@ -41,3 +41,18 @@
   .especial__texto { font-size:.95rem; }
   .especial__precio { font-size:1.35rem;right:16px;bottom:20px; }
 }
+/* Interfaz nueva: en celular la foto del especial llena todo el banner y el texto va encima,
+   sobre una sombra. Las fotos claras o completas (vasos sobre blanco) siguen en su panel. */
+@media (max-width:1023px) {
+  .especial--portada { min-height:300px;padding:18px 34% 18px 18px;border-color:#5a4a22;background:#0e0e10; }
+  .especial--portada::after { content:none; }
+  .especial--portada .especial__panel { inset:0;width:100%;clip-path:none;background:#0e0e10; }
+  .especial--portada .especial__panel::after {
+    content:"";position:absolute;inset:0;
+    background:linear-gradient(90deg,rgba(14,14,16,.94) 0%,rgba(14,14,16,.72) 45%,rgba(14,14,16,.1) 100%),linear-gradient(0deg,rgba(14,14,16,.7),transparent 45%);
+  }
+  .especial--portada .especial__titulo { font-size:clamp(1.6rem,8.4vw,2.2rem);line-height:1;color:#fff; }
+  .especial--portada .especial__texto { color:#e2e2de;font-size:.88rem; }
+  .especial--portada .especial__boton { min-height:46px;padding:6px 20px; }
+  .especial--portada .especial__precio { border-color:var(--dorado);background:rgba(14,14,16,.82); }
+}

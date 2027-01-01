@@ -52,6 +52,7 @@
       '<div class="carta-secciones">' + secciones + '</div>' +
       '<p class="empty" id="cartaVacia" role="status" hidden>No encontramos ese producto. <button type="button" class="btn-link" data-limpiar-carta>Ver toda la carta</button></p>';
 
+    var portada = fotoPortadaCarta(r);
     elVistaCarta.innerHTML =
       (r.visible === false && !MODO_PANEL
         ? '<div class="previa-aviso"><strong>Vista previa.</strong> Este negocio aún no está publicado: los clientes no lo ven en la tienda. Se publica desde el panel.</div>'
@@ -61,7 +62,8 @@
             (r.visible === false ? "Aún no está publicado: tus clientes todavía no lo ven. Se publica desde tu panel." : "Así lo ven tus clientes.") + "</span>" +
             '<button type="button" class="btn-primary-sm" data-volver-panel>Volver a mi panel</button></div>'
         : "") +
-      (secciones ? buscaCartaHTML : '') + '<div class="rest-head carta-rest-head">' +
+      (secciones ? buscaCartaHTML : '') + '<div class="rest-head carta-rest-head' + (portada ? " carta-rest-head--portada" : "") + '">' +
+        (portada ? '<img class="carta-portada__foto" src="' + esc(portada) + '"' + encuadreHTML(portada) + ' alt="" decoding="async" />' : "") +
         (r.logo ? '<img class="carta-rest-logo" src="' + esc(r.logo) + '" alt="" width="128" height="96" decoding="async" />' : "") +
         "<div>" +
           '<h1 class="rest-head__name">' + esc(r.nombre) + "</h1>" + botonFavorito(r) +
