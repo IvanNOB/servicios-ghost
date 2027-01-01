@@ -39,7 +39,7 @@ test("Especiales: salen los 4 locales con el precio de su carta y nada se desbor
   try {
     await p.setViewportSize({ width: 360, height: 740 });
     assert.deepEqual(await p.locator(".especial__titulo").allTextContents(),
-      ["Iced Manzana Ginger", "Combo familiar x7", "Croasan de jamón y queso", "Papa Loca"]);
+      ["Combo familiar x7", "Croasan de jamón y queso", "Papa Loca", "Iced Manzana Ginger"]);
     assert.match(await p.locator(".especial", { hasText: "Croasan Bloom" }).locator(".especial__precio").textContent(), /41\.000/);
     const medidas = await p.evaluate(() => ({
       ancho: document.documentElement.scrollWidth,
@@ -110,9 +110,9 @@ test("Especiales: cambian solos y se detienen cuando el cliente los toca", async
   try {
     await p.waitForFunction(() => document.querySelector("[data-especial][aria-current]")?.dataset.especial === "1", null, { timeout: 9000 });
     await p.getByRole("button", { name: "Ver especial de Piqueteadero Lucarnes" }).click();
-    await p.waitForFunction(() => document.querySelector("[data-especial][aria-current]")?.dataset.especial === "3");
+    await p.waitForFunction(() => document.querySelector("[data-especial][aria-current]")?.dataset.especial === "2");
     await p.mouse.move(5, 5);
     await p.waitForTimeout(7000);
-    assert.equal(await actual(), "3");
+    assert.equal(await actual(), "2");
   } finally { await t.cerrar(); }
 });
