@@ -107,4 +107,29 @@
   body > .sg-dock [aria-current="page"]::before {content:none}
   body > .sg-dock [data-destino="pedido"] .sg-icon {box-sizing:border-box;margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;color:inherit}
   body > .sg-dock [data-cantidad]:not([data-cantidad=""])::after {top:2px;left:calc(50% + 6px)}
+
+  /* ---------- Especial de arriba: como la demo (título grande, botón pequeño) ---------- */
+  .especial--portada {min-height:262px;border-color:rgba(255,255,255,.11);border-radius:20px}
+  .especial--portada :is(.especial__texto,.especial__precio) {display:none}
+  .especial--portada .especial__titulo {font-size:clamp(1.85rem,8.6vw,2.3rem);letter-spacing:-.04em;margin:10px 0 14px}
+  .especial--portada .especial__boton {min-height:44px;padding:0 18px;font-size:.88rem}
+
+  /* ---------- Carta: la foto del local llena la parte de arriba, sin cabecera ---------- */
+  body:not(.modo-panel):has(#vistaCarta .carta-rest-head--portada) .header {display:none}
+  body:not(.modo-panel) #vistaCarta .carta-rest-head--portada {
+    margin:calc(-1 * var(--carta-arriba, 12px)) calc(50% - 50vw) 14px;width:100vw;min-height:360px;
+    padding:92px 16px 18px;border:0;border-radius:0;
+  }
+  body:not(.modo-panel) #vistaCarta .carta-rest-head--portada::before {
+    background:linear-gradient(180deg,rgba(16,16,17,.25) 0%,rgba(16,16,17,.55) 45%,#101011 100%);
+  }
+  #vistaCarta .carta-foto-volver {
+    position:absolute;top:14px;left:14px;z-index:2;display:grid;place-items:center;width:44px;height:44px;
+    border:1px solid rgba(255,255,255,.2);border-radius:50%;background:rgba(16,16,16,.62);color:#fff;backdrop-filter:blur(6px);
+  }
+  #vistaCarta .carta-foto-volver .sg-icon {width:21px;height:21px}
+  #vistaCarta .carta-rest-head--portada .carta-rest-logo {display:none}
+  #vistaCarta .carta-rest-head--portada .sg-favorito {position:absolute;top:14px;right:14px;border-radius:50%;background:rgba(16,16,16,.62)}
+  #vistaCarta .carta-rest-head--portada .rest-head__name {font-size:clamp(2rem,9.4vw,2.6rem);letter-spacing:-.04em}
 }
+

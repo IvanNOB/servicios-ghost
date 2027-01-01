@@ -25,3 +25,20 @@ test("Vitrina: cabecera, pestañas, destacados, novedades al final y barra de 4 
     assert.deepEqual(t.registro.errores, []);
   } finally { await t.cerrar(); }
 });
+
+test("Vitrina: la carta con foto abre a pantalla completa, con volver y favorito encima", async () => {
+  const t = await abrirTienda();
+  try {
+    const p = t.pagina;
+    await p.setViewportSize({ width: 360, height: 780 });
+    await p.goto(t.url + "#r=doble-capricho");
+    await p.locator("#vistaCarta .carta-rest-head--portada").waitFor();
+    assert.ok(await p.locator(".header").isHidden(), "sin cabecera encima de la foto");
+    const volver = p.locator("#vistaCarta .carta-foto-volver");
+    assert.ok((await volver.boundingBox()).height >= 44);
+    assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= 360));
+    await volver.click();
+    await p.locator("#vistaInicio:not([hidden]) #gridRestaurantes .card").first().waitFor();
+    assert.deepEqual(t.registro.errores, []);
+  } finally { await t.cerrar(); }
+});
