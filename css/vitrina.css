@@ -190,3 +190,28 @@
   #vistaCarta .carta-chips :is(button,.chip) {min-height:46px;padding:0 1px;border:0;border-bottom:2px solid transparent;border-radius:0;background:none;box-shadow:none;color:#c9c9cc;font-weight:600}
   #vistaCarta .carta-chips [aria-pressed="true"] {background:none;color:var(--dorado);border-bottom-color:var(--dorado)}
 }
+
+/* ---------- Chat: bandeja como la vitrina (buscador, Todos / Sin leer y conversaciones) ---------- */
+.sg-chat-buscar {display:flex;align-items:center;gap:10px;min-height:47px;padding:0 13px;border:1px solid #343436;border-radius:14px;background:#1e1e20;color:#bbbcc1}
+.sg-chat-buscar:focus-within {border-color:var(--dorado)}
+.sg-chat-buscar .sg-icon {width:20px;height:20px;flex:none}
+.sg-chat-buscar input {flex:1;min-width:0;height:44px;border:0;padding:0;background:none;color:#fff;font:inherit;font-size:.95rem;outline:none}
+.sg-chat-filtros {display:flex;gap:20px;margin:4px 0 2px;border-bottom:1px solid rgba(255,255,255,.11)}
+.sg-chat-filtros button {min-height:46px;padding:0 1px;border:0;border-bottom:2px solid transparent;border-radius:0;background:none;color:#bbb;font:inherit;font-weight:600;font-size:.9rem}
+.sg-chat-filtros [aria-pressed="true"] {color:var(--dorado);border-bottom-color:var(--dorado)}
+.sg-conversa {display:flex;align-items:center;gap:11px;width:100%;min-height:72px;padding:12px 0;border:0;border-bottom:1px solid rgba(255,255,255,.1);border-radius:0;background:none;color:#fff;text-align:left;text-decoration:none;font:inherit}
+.sg-conversa__logo {flex:none;width:48px;height:48px;border-radius:50%;overflow:hidden;background:#fff}
+.sg-conversa__logo img {width:100%;height:100%;object-fit:cover}
+.sg-conversa__texto {flex:1;min-width:0}
+.sg-conversa__texto > span {display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
+.sg-conversa__texto > span + span {margin-top:4px;min-height:21px}
+.sg-conversa strong,.sg-conversa small {display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sg-conversa strong {font-size:1rem;letter-spacing:-.02em}
+.sg-conversa small {color:#aaa9aa;font-size:.82rem}
+.sg-conversa time {flex:none;color:#b7b6b4;font-size:.7rem}
+.sg-conversa--nueva time {color:var(--dorado)}
+.sg-conversa--nueva small {color:#f5f5f5;font-weight:600}
+.sg-conversa b {flex:none;display:grid;place-items:center;min-width:20px;height:20px;padding:0 5px;border-radius:16px;background:var(--dorado);color:#100f0e;font-size:.7rem}
+.sg-vacio--chat {display:grid;justify-items:center;gap:12px;padding:32px 8px;text-align:center}
+.sg-conversa--pedido {margin-top:8px;border-top:1px solid rgba(255,255,255,.1)}
+.sg-conversa--pedido strong {color:var(--dorado)}
