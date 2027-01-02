@@ -90,7 +90,7 @@ function nameHTML(a){
 function localCard(a){
  const foto=D.localPhotos[a]||shopCover(a),logo=!D.localPhotos[a]&&covers[a]<0
  return '<article class="localCard '+storeClass[a]+'">'+'<img class="localPhoto'+(logo?' isLogo':'')+'" src="'+foto+'" alt="" loading=lazy>'+
-  '<div class=localInfo><small class=eyebrow>'+esc(tags[a])+'</small><h3>'+nameHTML(a)+'</h3><div class=meta>'+icon('receipt')+'<b>'+perShop[a].length+'</b>'+icon('clock')+timeText(a)+'</div>'+
+  '<div class=localInfo><small class=localTag>'+esc(tags[a])+'</small><h3>'+nameHTML(a)+'</h3><div class=meta>'+icon('receipt')+'<b>'+perShop[a].length+'</b>'+icon('clock')+timeText(a)+'</div>'+
   btn('menu:'+a,'Ver carta'+icon('arrow'),'seeCarta','Ver carta de '+shops[a])+'</div>'+heart(a)+'</article>'
 }
 function promo(){

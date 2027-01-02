@@ -94,7 +94,7 @@ test("Vitrina nueva: Locales en tarjetas con foto y Estados con platos de la car
     await p.locator('[data-a="back"]').last().click();
     await p.locator('nav [data-a="all"]').click();
     const tarjeta = p.locator("#directory .localCard").first();
-    assert.ok((await tarjeta.locator(".eyebrow").innerText()).length > 0, "categoría arriba");
+    assert.ok((await tarjeta.locator(".localTag").innerText()).length > 0, "categoría arriba");
     assert.match(await tarjeta.locator(".meta b").innerText(), /^\d+$/, "número de platos");
     assert.ok((await tarjeta.locator(".seeCarta").boundingBox()).height >= 44);
     assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= 390));
