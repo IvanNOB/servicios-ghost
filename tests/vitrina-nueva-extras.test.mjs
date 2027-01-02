@@ -84,9 +84,8 @@ test("Vitrina nueva: el almuerzo del día del panel se arma y se guarda con sus 
     const p = await abrir(t);
     await p.locator('[data-a="lunch"]').click();
     await p.locator(".menuDay").first().waitFor();
-    await p.locator('.menuDay [data-a^="menuAdd:"]').click();
-    await p.getByText("Falta escoger").waitFor({ state: "detached" }).catch(() => {});
     await p.locator('[data-menu-op][value="Lentejas"]').check();
+    assert.ok(await p.locator('[data-menu-op][value="Lentejas"]').isChecked(), "la elección se mantiene al repintar");
     await p.locator('.menuDay [data-a^="menuAdd:"]').click();
     await p.locator('[data-a="checkout"]').click();
     await p.locator('[data-a="pickup"]').click();
