@@ -24,6 +24,22 @@
   ];
   var DESAYUNOS = ["desayuno-h2xd","desayuno-cafe-2il6","morning-orange-oi9v","et-iced-naranja-ginger-panini-de-pollo-sencillo-bj66","panini-de-bbq-sencillo-coca-cola-x-650ml-vaso-rhwk","cb-jamon-queso","cb-sandwich-pollo"];
   var ALMUERZOS = ["lu-pechuga-gratinada","lu-tacos","lu-papa-loca","dc-bi-birriamen","dc-bu-burrito","tc-car-filete-pollo-haw","rn-ar-burguer","zz-al-4"];
+  // Estados hechos con platos de la carta (texto del diseño de Ivan). Salen
+  // después de los estados que el local publica en el panel.
+  var ESTADOS_CARTA = [
+    ["dc-bi-birriamen", "Birriamen", "Birria desmechada, cilantro, cebolla y un toque de limón."],
+    ["dc-qb-familiar", "Combo familiar", "Siete quesabirrias, consomé de birria y salsa para compartir."],
+    ["lu-ham-de-la-casa", "De la casa", "Carne y chorizo ahumados con maíz, tocineta y papas."],
+    ["frappe-de-chocolate-1i8j", "Frappé de chocolate", "Café, crema chantilly y trocitos de brownie."],
+    ["cb-jamon-queso", "Jamón y queso", "Nuestro croasan con jamón, queso y vegetales frescos."],
+    ["gd-mango-biche", "Mango biche", "Granizado sin alcohol en tres tamaños."],
+    ["tc-ham-sencilla", "Hamburguesa sencilla", "En pan o en plátano. ¿Cómo la prefieres?"],
+    ["rn-ar-burguer", "Arepa burguer", "Con carne de hamburguesa, queso y huevo de codorniz."],
+    ["zz-al-6", "Seis alitas", "Con papas a la francesa. Elige tu salsa en la carta."],
+    ["qc-te-azteca", "Taco Azteca", "Carne desmechada, queso, tocineta doble y guacamole."],
+  ];
+  // Foto de cada local en la lista de Locales (diseño de Ivan); si no hay, su portada o su logo.
+  var FOTOS_LOCALES = {"atemporal":"desayuno-h2xd","granizados-dbarrio":"gd-fresa-sandia"};
   var SUGERIDOS = {"atemporal":"panini-bbq-q9r5","tricarne":"tc-ham-sencilla","granizados-dbarrio":"gd-mango-biche","lucarnes":"lu-papa-loca","ricuras-de-nana":"rn-ar-burguer","croasan-bloom":"cb-jamon-queso","doble-capricho":"dc-qb-familiar","zz-chicken-wings":"zz-al-4","que-chingon":"qc-te-azteca"};
 
   function nombreCorto(r) { return NOMBRES_CORTOS[r.id] || String(r.nombre || "").replace(/^(Restaurante|Piqueteadero)\s+/i, ""); }
@@ -126,7 +142,11 @@
       whatsappGhost: WHATSAPP_GHOST,
       barrios: (ajustes.domicilios && Array.isArray(ajustes.domicilios.barrios) ? ajustes.domicilios.barrios : []).filter(function (b) { return b && b.n; }).map(function (b) { return {n: String(b.n), p: Number(b.p) || 0}; }),
       transfer: rests.map(function (r) { return String(r.transferencia || "").trim(); }),
-      stories: historias(rests),
+      stories: historias(rests).concat(ESTADOS_CARTA.map(function (e) {
+        var i = indice(e[0]);
+        return i >= 0 && !items[i][9] ? {a: items[i][5], i: i, dish: true, id: "carta-" + e[0], texto: e[1], caption: e[2], duracion: 10500} : null;
+      }).filter(Boolean)),
+      localPhotos: rests.map(function (r) { var i = FOTOS_LOCALES[r.id] ? indice(FOTOS_LOCALES[r.id], r.id) : -1; return conFoto(i) ? items[i][1] : ""; }),
     };
   }
 

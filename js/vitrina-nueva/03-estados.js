@@ -13,11 +13,11 @@ Object.assign(paths,{
 })
 let mealType=0,offerFilter=-1,offersSeen=false
 const seenStories=new Set(),reactions={}
-// Estados reales del panel (Inicio → Estados). Si ningún local tiene uno activo, no se muestran.
+// Estados: primero los que el local publica en el panel; después, platos de la carta.
 const posts=D.stories,offers=[]
 const agoText=t=>{const m=Math.max(1,Math.round((Date.now()-Date.parse(t))/60000));return !Number.isFinite(m)?'':m<60?m+' min':m<1440?Math.round(m/60)+' h':Math.round(m/1440)+' d'}
 const esVideo=u=>/\.(mp4|webm)(\?|$)/i.test(u||'')
-const postMedia=(p,c)=>esVideo(p.foto)?'<video class="'+c+'" src="'+esc(p.foto)+'" muted playsinline autoplay loop></video>':'<img class="'+c+'" src="'+esc(p.foto)+'" alt="Estado de '+esc(shortNames[p.a])+'">'
+const postMedia=(p,c)=>p.dish?(items[p.i][1]?img(p.i,c):logoPic(p.a,'noScene')):esVideo(p.foto)?'<video class="'+c+'" src="'+esc(p.foto)+'" muted playsinline autoplay loop></video>':'<img class="'+c+'" src="'+esc(p.foto)+'" alt="Estado de '+esc(shortNames[p.a])+'">'
 const postLoc=j=>posts[j].a,firstPosts=posts.map((_,j)=>j).filter((j,k)=>!posts.slice(0,k).some(p=>p.a===postLoc(j)))
 function topline(){
  return btn('home','<img src="'+assets.ghost+'" alt="Inicio">','logo')+'<div class=wordmark><div class=brand>Servicios <em>Ghost</em></div><div class=city>'+icon('pin')+' Cartagena del Chairá</div></div>'+badge+(offers.length?btn('promos',icon('bell')+(offersSeen?'':'<i></i>'),'headKey','Promociones'):'')+btn('favorites',icon('fav'),'headKey','Ver favoritos')+btn('profile',icon('profile'),'headKey','Mi cuenta')
@@ -38,7 +38,7 @@ function storyStrip(){
  }).join('')+'</div>'
 }
 function allStories(){
- return '<div class=storiesGrid>'+posts.map((p,j)=>btn('story:'+j,postMedia(p,'')+'<div class=postBy>'+logoPic(p.a)+'<small>'+agoText(p.creado)+'</small></div><div class=postLabel><b>'+shortNames[p.a]+'</b><small>'+esc(p.texto)+'</small></div>',seenStories.has(j)?'readStory':'')).join('')+'</div>'
+ return '<div class=storiesGrid>'+posts.map((p,j)=>btn('story:'+j,postMedia(p,'')+'<div class=postBy>'+logoPic(p.a)+'<small>'+(p.dish?'De la carta':agoText(p.creado))+'</small></div><div class=postLabel><b>'+shortNames[p.a]+'</b><small>'+esc(p.texto)+'</small></div>',seenStories.has(j)?'readStory':'')).join('')+'</div>'
 }
 function offerCard(j,wide=false){
  const [i,t,d]=offers[j],a=shop(i)
@@ -56,12 +56,17 @@ const feeling=['❤️','👍','🔥','👏','😍'],feelingNames=['Me encanta',
 function story(){
  const p=posts[storyIndex],a=p.a
  seenStories.add(storyIndex)
+ if(p.dish){
+  const i=p.i,price=unit({i,variant:choicesFor(i)}),photo=items[i][1]
+  return '<div class="storyFrame'+(photo?'':' branded')+'">'+(photo?img(i,'statusPhoto'):'<div class=wall>'+logoPic(a)+'</div>')+'<div class=storyTop><div class=segments>'+posts.map((x,k)=>'<span class="'+(k===storyIndex?'playing':k<storyIndex?'passed':'')+'"><i></i></span>').join('')+'</div><div class=storyHead>'+btn('menu:'+a,logoPic(a)+'<span><b>'+shortNames[a]+'</b><small>De la carta</small></span>','storyAuthor')+btn('pauseStory',icon('pause'),'storyKey','Pausar')+btn('back',icon('close'),'storyKey','Cerrar estado')+'</div></div>'+
+  '<div class=storySides>'+btn('prevStory',icon('left'),'','Anterior')+btn('nextStory',icon('next'),'','Siguiente')+'</div><div class=storyFooter><h1>'+esc(p.texto)+'</h1><p>'+esc(p.caption)+'</p><div class=reactRow>'+feeling.map((r,k)=>btn('react:'+k,r,reactions[storyIndex]===k?'reacted':'',feelingNames[k])).join('')+btn('ask:'+i,icon('chat'),'respond','Responder al estado')+'</div><div class=storyActions>'+btn('menu:'+a,'Ver carta','seeMenu')+btn('item:'+i,'Pedir · '+money(price)+icon('arrow'),'orderNow')+'</div></div></div>'
+ }
  return '<div class="storyFrame">'+postMedia(p,'statusPhoto')+'<div class=storyTop><div class=segments>'+posts.map((x,k)=>'<span class="'+(k===storyIndex?'playing':k<storyIndex?'passed':'')+'"><i></i></span>').join('')+'</div><div class=storyHead>'+btn('menu:'+a,logoPic(a)+'<span><b>'+shortNames[a]+'</b><small>Hace '+agoText(p.creado)+'</small></span>','storyAuthor')+btn('pauseStory',icon('pause'),'storyKey','Pausar')+btn('back',icon('close'),'storyKey','Cerrar estado')+'</div></div>'+
  '<div class=storySides>'+btn('prevStory',icon('left'),'','Anterior')+btn('nextStory',icon('next'),'','Siguiente')+'</div><div class=storyFooter>'+(p.texto?'<h1>'+esc(p.texto)+'</h1>':'')+'<div class=reactRow>'+feeling.map((r,k)=>btn('react:'+k,r,reactions[storyIndex]===k?'reacted':'',feelingNames[k])).join('')+btn('askStore:'+a,icon('chat'),'respond','Responder al estado')+'</div><div class=storyActions>'+btn('menu:'+a,'Ver carta','seeMenu')+btn('askStore:'+a,'Hablar con el local'+icon('arrow'),'orderNow')+'</div></div></div>'
 }
 // Reacción real, como en la página actual (un dispositivo = una reacción).
 function sendReaction(j){
- const p=posts[j];if(!p||!window.Store?.registrarReaccion||window.GhostMaintenance?.canOrder?.()===false)return
+ const p=posts[j];if(!p||p.dish||!window.Store?.registrarReaccion||window.GhostMaintenance?.canOrder?.()===false)return
  let dev=null;try{dev=localStorage.getItem('ghost_story_device_v1');dev=dev&&JSON.parse(dev)}catch{}
  if(!dev){dev=crypto.randomUUID();try{localStorage.setItem('ghost_story_device_v1',JSON.stringify(dev))}catch{}}
  Store.registrarReaccion(storeIds[p.a],p.id,dev,reactions[j]==null?null:feeling[reactions[j]]).catch(()=>{})

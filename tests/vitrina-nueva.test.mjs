@@ -21,10 +21,10 @@ test("Vitrina nueva: arranca sin errores, sin aviso de demo y con las cartas rea
     assert.equal(await p.locator(".notice, .badge").count(), 0, "sin 'Vista previa' ni etiqueta DEMO");
     assert.deepEqual(await p.locator("nav button span").allInnerTexts(), ["Inicio", "Locales", "Chat", "Pedidos", "Carrito"]);
     await p.locator('nav [data-a="all"]').click();
-    assert.ok(await p.locator("#directory .localRow").count() > 3, "lista los locales de la nube o del respaldo");
+    assert.ok(await p.locator("#directory .localCard").count() > 3, "lista los locales de la nube o del respaldo");
     await p.locator("#localQ").fill("tacos tradicionales");
-    assert.equal(await p.locator("#directory .localRow").count(), 1, "busca por plato");
-    await p.locator("#directory .localLink").first().click();
+    assert.equal(await p.locator("#directory .localCard").count(), 1, "busca por plato");
+    await p.locator("#directory .seeCarta").first().click();
     await p.getByText("Tacos Tradicionales").first().waitFor();
     assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= 360));
     for (const b of await p.locator("nav button").all()) assert.ok((await b.boundingBox()).height >= 44);
@@ -38,7 +38,7 @@ test("Vitrina nueva: el pedido se guarda con líneas válidas y abre WhatsApp co
     const p = await abrir(t);
     await p.locator('nav [data-a="all"]').click();
     await p.locator("#localQ").fill("tacos tradicionales");
-    await p.locator("#directory .localLink").first().click();
+    await p.locator("#directory .seeCarta").first().click();
     await p.locator('.pick [data-a^="item:"]', { hasText: "Tacos Tradicionales" }).first().click();
     await p.locator('[data-a="add"]').click();
     await p.locator('[data-a="checkout"]').click();
@@ -78,6 +78,26 @@ test("Vitrina nueva: el chat de un local sin Ghost Chat abre WhatsApp y no crea 
     await p.waitForURL(/wa\.me/);
     assert.ok(decodeURIComponent(t.registro.whatsapp.at(-1)).includes("tienen domicilio"));
     assert.ok(!t.registro.rpc.some((r) => /ghost_chat_(abrir|acceder_invitado|enviar)/.test(r.nombre)), "no abre el chat real");
+    assert.deepEqual(t.registro.errores, []);
+  } finally { await t.cerrar(); }
+});
+
+test("Vitrina nueva: Locales en tarjetas con foto y Estados con platos de la carta, como los videos de Ivan", async () => {
+  const t = await abrirTienda();
+  try {
+    const p = await abrir(t, 390);
+    await p.locator(".statusRail button").first().waitFor();
+    await p.locator(".statusRail button").first().click();
+    await p.locator(".storyFrame").waitFor();
+    await p.getByText("De la carta").first().waitFor();
+    assert.match(await p.locator(".storyActions .orderNow").innerText(), /Pedir · \$/);
+    await p.locator('[data-a="back"]').last().click();
+    await p.locator('nav [data-a="all"]').click();
+    const tarjeta = p.locator("#directory .localCard").first();
+    assert.ok((await tarjeta.locator(".eyebrow").innerText()).length > 0, "categoría arriba");
+    assert.match(await tarjeta.locator(".meta b").innerText(), /^\d+$/, "número de platos");
+    assert.ok((await tarjeta.locator(".seeCarta").boundingBox()).height >= 44);
+    assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= 390));
     assert.deepEqual(t.registro.errores, []);
   } finally { await t.cerrar(); }
 });

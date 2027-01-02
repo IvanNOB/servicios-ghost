@@ -25,6 +25,22 @@
   ];
   var DESAYUNOS = ["desayuno-h2xd","desayuno-cafe-2il6","morning-orange-oi9v","et-iced-naranja-ginger-panini-de-pollo-sencillo-bj66","panini-de-bbq-sencillo-coca-cola-x-650ml-vaso-rhwk","cb-jamon-queso","cb-sandwich-pollo"];
   var ALMUERZOS = ["lu-pechuga-gratinada","lu-tacos","lu-papa-loca","dc-bi-birriamen","dc-bu-burrito","tc-car-filete-pollo-haw","rn-ar-burguer","zz-al-4"];
+  // Estados hechos con platos de la carta (texto del diseño de Ivan). Salen
+  // después de los estados que el local publica en el panel.
+  var ESTADOS_CARTA = [
+    ["dc-bi-birriamen", "Birriamen", "Birria desmechada, cilantro, cebolla y un toque de limón."],
+    ["dc-qb-familiar", "Combo familiar", "Siete quesabirrias, consomé de birria y salsa para compartir."],
+    ["lu-ham-de-la-casa", "De la casa", "Carne y chorizo ahumados con maíz, tocineta y papas."],
+    ["frappe-de-chocolate-1i8j", "Frappé de chocolate", "Café, crema chantilly y trocitos de brownie."],
+    ["cb-jamon-queso", "Jamón y queso", "Nuestro croasan con jamón, queso y vegetales frescos."],
+    ["gd-mango-biche", "Mango biche", "Granizado sin alcohol en tres tamaños."],
+    ["tc-ham-sencilla", "Hamburguesa sencilla", "En pan o en plátano. ¿Cómo la prefieres?"],
+    ["rn-ar-burguer", "Arepa burguer", "Con carne de hamburguesa, queso y huevo de codorniz."],
+    ["zz-al-6", "Seis alitas", "Con papas a la francesa. Elige tu salsa en la carta."],
+    ["qc-te-azteca", "Taco Azteca", "Carne desmechada, queso, tocineta doble y guacamole."],
+  ];
+  // Foto de cada local en la lista de Locales (diseño de Ivan); si no hay, su portada o su logo.
+  var FOTOS_LOCALES = {"atemporal":"desayuno-h2xd","granizados-dbarrio":"gd-fresa-sandia"};
   var SUGERIDOS = {"atemporal":"panini-bbq-q9r5","tricarne":"tc-ham-sencilla","granizados-dbarrio":"gd-mango-biche","lucarnes":"lu-papa-loca","ricuras-de-nana":"rn-ar-burguer","croasan-bloom":"cb-jamon-queso","doble-capricho":"dc-qb-familiar","zz-chicken-wings":"zz-al-4","que-chingon":"qc-te-azteca"};
 
   function nombreCorto(r) { return NOMBRES_CORTOS[r.id] || String(r.nombre || "").replace(/^(Restaurante|Piqueteadero)\s+/i, ""); }
@@ -127,7 +143,11 @@
       whatsappGhost: WHATSAPP_GHOST,
       barrios: (ajustes.domicilios && Array.isArray(ajustes.domicilios.barrios) ? ajustes.domicilios.barrios : []).filter(function (b) { return b && b.n; }).map(function (b) { return {n: String(b.n), p: Number(b.p) || 0}; }),
       transfer: rests.map(function (r) { return String(r.transferencia || "").trim(); }),
-      stories: historias(rests),
+      stories: historias(rests).concat(ESTADOS_CARTA.map(function (e) {
+        var i = indice(e[0]);
+        return i >= 0 && !items[i][9] ? {a: items[i][5], i: i, dish: true, id: "carta-" + e[0], texto: e[1], caption: e[2], duracion: 10500} : null;
+      }).filter(Boolean)),
+      localPhotos: rests.map(function (r) { var i = FOTOS_LOCALES[r.id] ? indice(FOTOS_LOCALES[r.id], r.id) : -1; return conFoto(i) ? items[i][1] : ""; }),
     };
   }
 
@@ -225,8 +245,18 @@ function restaurant(a){
  const picture='<img src="'+shopCover(a)+'" alt="">'
  return '<article class="card place '+storeClass[a]+'">'+btn('menu:'+a,'<div class=pic>'+picture+'</div><div class=info><b>'+shortNames[a]+'</b>'+shopStatus(a)+'</div>','','Ver carta de '+shops[a])+heart(a)+'</article>'
 }
+// Locales como en el video de Ivan: foto a la derecha, categoría, nombre con la
+// última palabra en cursiva dorada, número de platos, tiempo y "Ver carta".
+function nameHTML(a){
+ const w=shortNames[a].split(' ');if(w.length<2)return esc(shortNames[a])
+ const k=w.length>2&&/^(de|del|la|y)$/i.test(w[w.length-2])?w.length-2:w.length-1
+ return esc(w.slice(0,k).join(' '))+' <em>'+esc(w.slice(k).join(' '))+'</em>'
+}
 function localCard(a){
- return '<article class="localRow '+storeClass[a]+'">'+btn('menu:'+a,logoPic(a)+'<div><b>'+shortNames[a]+'</b><small>'+tags[a]+'</small>'+shopStatus(a)+'</div>','localLink','Ver carta de '+shops[a])+heart(a)+'</article>'
+ const foto=D.localPhotos[a]||shopCover(a),logo=!D.localPhotos[a]&&covers[a]<0
+ return '<article class="localCard '+storeClass[a]+'">'+'<img class="localPhoto'+(logo?' isLogo':'')+'" src="'+foto+'" alt="" loading=lazy>'+
+  '<div class=localInfo><small class=eyebrow>'+esc(tags[a])+'</small><h3>'+nameHTML(a)+'</h3><div class=meta>'+icon('receipt')+'<b>'+perShop[a].length+'</b>'+icon('clock')+timeText(a)+'</div>'+
+  btn('menu:'+a,'Ver carta'+icon('arrow'),'seeCarta','Ver carta de '+shops[a])+'</div>'+heart(a)+'</article>'
 }
 function promo(){
  if(!featured.length)return ''
@@ -282,11 +312,11 @@ Object.assign(paths,{
 })
 let mealType=0,offerFilter=-1,offersSeen=false
 const seenStories=new Set(),reactions={}
-// Estados reales del panel (Inicio → Estados). Si ningún local tiene uno activo, no se muestran.
+// Estados: primero los que el local publica en el panel; después, platos de la carta.
 const posts=D.stories,offers=[]
 const agoText=t=>{const m=Math.max(1,Math.round((Date.now()-Date.parse(t))/60000));return !Number.isFinite(m)?'':m<60?m+' min':m<1440?Math.round(m/60)+' h':Math.round(m/1440)+' d'}
 const esVideo=u=>/\.(mp4|webm)(\?|$)/i.test(u||'')
-const postMedia=(p,c)=>esVideo(p.foto)?'<video class="'+c+'" src="'+esc(p.foto)+'" muted playsinline autoplay loop></video>':'<img class="'+c+'" src="'+esc(p.foto)+'" alt="Estado de '+esc(shortNames[p.a])+'">'
+const postMedia=(p,c)=>p.dish?(items[p.i][1]?img(p.i,c):logoPic(p.a,'noScene')):esVideo(p.foto)?'<video class="'+c+'" src="'+esc(p.foto)+'" muted playsinline autoplay loop></video>':'<img class="'+c+'" src="'+esc(p.foto)+'" alt="Estado de '+esc(shortNames[p.a])+'">'
 const postLoc=j=>posts[j].a,firstPosts=posts.map((_,j)=>j).filter((j,k)=>!posts.slice(0,k).some(p=>p.a===postLoc(j)))
 function topline(){
  return btn('home','<img src="'+assets.ghost+'" alt="Inicio">','logo')+'<div class=wordmark><div class=brand>Servicios <em>Ghost</em></div><div class=city>'+icon('pin')+' Cartagena del Chairá</div></div>'+badge+(offers.length?btn('promos',icon('bell')+(offersSeen?'':'<i></i>'),'headKey','Promociones'):'')+btn('favorites',icon('fav'),'headKey','Ver favoritos')+btn('profile',icon('profile'),'headKey','Mi cuenta')
@@ -307,7 +337,7 @@ function storyStrip(){
  }).join('')+'</div>'
 }
 function allStories(){
- return '<div class=storiesGrid>'+posts.map((p,j)=>btn('story:'+j,postMedia(p,'')+'<div class=postBy>'+logoPic(p.a)+'<small>'+agoText(p.creado)+'</small></div><div class=postLabel><b>'+shortNames[p.a]+'</b><small>'+esc(p.texto)+'</small></div>',seenStories.has(j)?'readStory':'')).join('')+'</div>'
+ return '<div class=storiesGrid>'+posts.map((p,j)=>btn('story:'+j,postMedia(p,'')+'<div class=postBy>'+logoPic(p.a)+'<small>'+(p.dish?'De la carta':agoText(p.creado))+'</small></div><div class=postLabel><b>'+shortNames[p.a]+'</b><small>'+esc(p.texto)+'</small></div>',seenStories.has(j)?'readStory':'')).join('')+'</div>'
 }
 function offerCard(j,wide=false){
  const [i,t,d]=offers[j],a=shop(i)
@@ -325,12 +355,17 @@ const feeling=['❤️','👍','🔥','👏','😍'],feelingNames=['Me encanta',
 function story(){
  const p=posts[storyIndex],a=p.a
  seenStories.add(storyIndex)
+ if(p.dish){
+  const i=p.i,price=unit({i,variant:choicesFor(i)}),photo=items[i][1]
+  return '<div class="storyFrame'+(photo?'':' branded')+'">'+(photo?img(i,'statusPhoto'):'<div class=wall>'+logoPic(a)+'</div>')+'<div class=storyTop><div class=segments>'+posts.map((x,k)=>'<span class="'+(k===storyIndex?'playing':k<storyIndex?'passed':'')+'"><i></i></span>').join('')+'</div><div class=storyHead>'+btn('menu:'+a,logoPic(a)+'<span><b>'+shortNames[a]+'</b><small>De la carta</small></span>','storyAuthor')+btn('pauseStory',icon('pause'),'storyKey','Pausar')+btn('back',icon('close'),'storyKey','Cerrar estado')+'</div></div>'+
+  '<div class=storySides>'+btn('prevStory',icon('left'),'','Anterior')+btn('nextStory',icon('next'),'','Siguiente')+'</div><div class=storyFooter><h1>'+esc(p.texto)+'</h1><p>'+esc(p.caption)+'</p><div class=reactRow>'+feeling.map((r,k)=>btn('react:'+k,r,reactions[storyIndex]===k?'reacted':'',feelingNames[k])).join('')+btn('ask:'+i,icon('chat'),'respond','Responder al estado')+'</div><div class=storyActions>'+btn('menu:'+a,'Ver carta','seeMenu')+btn('item:'+i,'Pedir · '+money(price)+icon('arrow'),'orderNow')+'</div></div></div>'
+ }
  return '<div class="storyFrame">'+postMedia(p,'statusPhoto')+'<div class=storyTop><div class=segments>'+posts.map((x,k)=>'<span class="'+(k===storyIndex?'playing':k<storyIndex?'passed':'')+'"><i></i></span>').join('')+'</div><div class=storyHead>'+btn('menu:'+a,logoPic(a)+'<span><b>'+shortNames[a]+'</b><small>Hace '+agoText(p.creado)+'</small></span>','storyAuthor')+btn('pauseStory',icon('pause'),'storyKey','Pausar')+btn('back',icon('close'),'storyKey','Cerrar estado')+'</div></div>'+
  '<div class=storySides>'+btn('prevStory',icon('left'),'','Anterior')+btn('nextStory',icon('next'),'','Siguiente')+'</div><div class=storyFooter>'+(p.texto?'<h1>'+esc(p.texto)+'</h1>':'')+'<div class=reactRow>'+feeling.map((r,k)=>btn('react:'+k,r,reactions[storyIndex]===k?'reacted':'',feelingNames[k])).join('')+btn('askStore:'+a,icon('chat'),'respond','Responder al estado')+'</div><div class=storyActions>'+btn('menu:'+a,'Ver carta','seeMenu')+btn('askStore:'+a,'Hablar con el local'+icon('arrow'),'orderNow')+'</div></div></div>'
 }
 // Reacción real, como en la página actual (un dispositivo = una reacción).
 function sendReaction(j){
- const p=posts[j];if(!p||!window.Store?.registrarReaccion||window.GhostMaintenance?.canOrder?.()===false)return
+ const p=posts[j];if(!p||p.dish||!window.Store?.registrarReaccion||window.GhostMaintenance?.canOrder?.()===false)return
  let dev=null;try{dev=localStorage.getItem('ghost_story_device_v1');dev=dev&&JSON.parse(dev)}catch{}
  if(!dev){dev=crypto.randomUUID();try{localStorage.setItem('ghost_story_device_v1',JSON.stringify(dev))}catch{}}
  Store.registrarReaccion(storeIds[p.a],p.id,dev,reactions[j]==null?null:feeling[reactions[j]]).catch(()=>{})
