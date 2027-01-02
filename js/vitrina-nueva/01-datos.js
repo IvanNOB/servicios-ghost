@@ -58,6 +58,18 @@
     return visibles.filter(function (r) { return (r.carta || []).some(function (s) { return (s.items || []).length; }); });
   }
 
+  // Empaques que el local cobra aparte (mismo criterio que la página actual y la base).
+  function empaquesDe(r, it) {
+    var c = r.promo && r.promo.empaques;
+    if (r.id === "atemporal" || r.id === "granizados-dbarrio" || !c || !c.activo || (c.ids || []).indexOf(it.id) !== -1) return [];
+    var propia = Object.prototype.hasOwnProperty.call(c.porProducto || {}, it.id);
+    if (!propia && Array.isArray(c.productos) && c.productos.indexOf(it.id) === -1) return [];
+    var permitidos = propia ? c.porProducto[it.id] : c.ids;
+    return (r.carta || []).flatMap(function (s) { return s.items || []; }).filter(function (p) {
+      return c.ids.indexOf(p.id) !== -1 && permitidos.indexOf(p.id) !== -1 && !p.agotado && Number(p.p) >= 0;
+    }).map(function (p) { return {id: p.id, n: p.n, p: Number(p.p)}; });
+  }
+
   function armar(lista, ajustes) {
     ajustes = ajustes || {};
     var locales = localesVisibles(lista, ajustes);
@@ -66,7 +78,7 @@
       var logo = logoLiviano(r.logo) || LOGO_GHOST;
       assets[logo] = logo;
       var secciones = (r.carta || []).filter(function (s) { return (s.items || []).length; });
-      stores.push([r.nombre, guiones(r.tiempo || "Por confirmar"), r.cat || "", logo, secciones.map(function (s) { return s.sec; }), r.horario || null, r.descripcion || ""]);
+      stores.push([r.nombre, guiones(r.tiempo || "Por confirmar"), r.cat || "", logo, secciones.map(function (s) { return s.sec; }), r.horario || null, r.desc || r.descripcion || ""]);
       rests.push(r);
       secciones.forEach(function (s, si) {
         s.items.forEach(function (it) {
@@ -75,7 +87,9 @@
           var opciones = (it.opciones || []).filter(function (g) { return g && (g.opciones || []).some(function (o) { return o.n && !o.agotado; }); }).map(function (g) {
             return {name: g.nombre, list: g.opciones.filter(function (o) { return o.n && !o.agotado; }).map(function (o) { return [o.n, Number(o.precio) || 0]; })};
           });
-          items.push([it.n, foto, Number(it.p) || 0, si + 1, it.d || "", a, it.id, s.sec, opciones, !!it.agotado, !!it.ded, N.llevaLicor(s.sec, it)]);
+          var adiciones = r.id === "granizados-dbarrio" ? [] : (s.adiciones || []).filter(function (x) { return x && x.n && !x.agotado && !/^empaques?(?:$|:)/i.test(x.n); }).map(function (x) { return [x.n, Number(x.precio) || 0]; });
+          var dedMax = it.ded && Number(it.ded.max) > 0 ? Math.min(500, Math.round(Number(it.ded.max))) : 0;
+          items.push([it.n, foto, Number(it.p) || 0, si + 1, it.d || "", a, it.id, s.sec, opciones, !!it.agotado, dedMax > 0, N.llevaLicor(s.sec, it), adiciones, empaquesDe(r, it), dedMax]);
         });
       });
     });
@@ -110,6 +124,8 @@
         return (window.Store && Store.normalizarWhatsapp ? Store.normalizarWhatsapp(r.whatsapp) : "") || WHATSAPP_GHOST;
       }),
       whatsappGhost: WHATSAPP_GHOST,
+      barrios: (ajustes.domicilios && Array.isArray(ajustes.domicilios.barrios) ? ajustes.domicilios.barrios : []).filter(function (b) { return b && b.n; }).map(function (b) { return {n: String(b.n), p: Number(b.p) || 0}; }),
+      transfer: rests.map(function (r) { return String(r.transferencia || "").trim(); }),
       stories: historias(rests),
     };
   }

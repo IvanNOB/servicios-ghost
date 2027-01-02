@@ -9,23 +9,31 @@ function viewSwitch(){
 function step(n,key){
  return '<div class=step>'+btn('minus:'+key,icon('minus'),'','Restar unidad')+'<b>'+n+'</b>'+btn('plus:'+key,icon('plus'),'','Sumar unidad')+'</div>'
 }
-let pickup=false,gps=false,message='',metaOrders=[],adult=false
+let pickup=false,gps=false,message=[],adicSel=[],packSel='',metaOrders=[],adult=false
 const count=()=>cart.reduce((n,x)=>n+x.n,0),groups=(list=cart)=>[...new Set(list.map(x=>shop(x.i)))],orderName=(list=cart)=>groups(list).length===1?shops[shop(list[0].i)]:groups(list).length+' locales'
-const fee=()=>pickup?0:groups().length>1?null:tariff??null
+const tarifaBarrio=()=>D.barrios.find(b=>b.n===data.barrio)?.p??null
+const fee=()=>pickup?0:groups().length>1?null:tariff??tarifaBarrio()
 const opts=i=>items[i][8]
 const choicesFor=i=>opts(i).map(g=>g.list.reduce((k,o,j)=>o[1]<g.list[k][1]?j:k,0))
 const selected=x=>opts(x.i).map((g,j)=>g.list[x.variant?.[j]??0])
 const packing=i=>0
-const unit=x=>items[x.i][2]+selected(x).reduce((s,o)=>s+o[1],0)+packing(x.i)
+// Adiciones (varias) y empaque (uno) de la página actual, en la misma cuenta.
+const adicOf=x=>(x.adic||[]).map(n=>(items[x.i][12]||[]).find(a=>a[0]===n)).filter(Boolean)
+const packOf=x=>x.pack?(items[x.i][13]||[]).find(p=>p.id===x.pack)||null:null
+const unit=x=>items[x.i][2]+selected(x).reduce((s,o)=>s+o[1],0)+adicOf(x).reduce((s,a)=>s+a[1],0)+(packOf(x)?.p||0)+packing(x.i)
 const total=()=>cart.reduce((s,x)=>s+unit(x)*x.n,0),payable=()=>total()+(fee()??0)
-const notes=x=>[...selected(x).map(o=>o[0]),x.note,x.message?'Dedicatoria · '+x.message:''].filter(Boolean).join(' · ')
-function itemPrice(){return money(unit({i:id,variant:extras})*qty)}
+const msgs=x=>(Array.isArray(x.message)?x.message:[x.message]).filter(Boolean)
+const notes=x=>[...selected(x).map(o=>o[0]),...adicOf(x).map(a=>'+ '+a[0]),packOf(x)?'Empaque: '+packOf(x).n:'',x.note,...msgs(x).map(m=>'Mensaje · '+m)].filter(Boolean).join(' · ')
+function itemPrice(){return money(unit({i:id,variant:extras,adic:adicSel,pack:packSel})*qty)}
 function detail(){
  const [name,,price,,desc,a,key,sect,optsList,sold,ded,restricted]=items[id]
  const options=optsList.map((g,j)=>'<label>'+esc(g.name)+'<select data-choice="'+j+'">'+g.list.map(([name,extra],k)=>'<option value="'+k+'" '+(extras[j]===k?'selected':'')+'>'+esc(name)+(extra?' (+'+money(extra)+')':'')+'</option>').join('')+'</select></label>').join('')
  const add=storeNotes[a]?'<p>'+esc(storeNotes[a])+'</p>':''
+ const adics=(items[id][12]||[]).map(([n,p],k)=>'<label class=addon><input type=checkbox data-adic="'+k+'" '+(adicSel.includes(n)?'checked':'')+'>'+esc(n)+' ('+(p?'+'+money(p):'gratis')+')</label>').join('')
+ const packs=(items[id][13]||[]).length?'<label>Empaque<select data-pack>'+[{id:'',n:'Sin empaque adicional',p:0},...items[id][13]].map(o=>'<option value="'+esc(o.id)+'" '+(o.id===packSel?'selected':'')+'>'+esc(o.n)+(o.p?' (+'+money(o.p)+')':'')+'</option>').join('')+'</select></label>':''
+ const tarjetas=ded?Array.from({length:qty},(_,k)=>'<label>Mensaje para vaso o tarjeta'+(qty>1?' <small>'+(k+1)+' de '+qty+'</small>':'')+'<textarea data-ded="'+k+'" rows=2 maxlength='+items[id][14]+' placeholder="Opcional">'+esc(message[k]||'')+'</textarea></label>').join(''):''
  return '<div class=focus><div class="shot '+(items[id][1]?'':'noShot')+'">'+(items[id][1]?img(id):'')+'<div class=row>'+backButton()+badge+'</div></div><div class=source>'+logoPic(a)+shortNames[a]+'<small>'+icon('clock')+timeText(a)+'</small></div>'+(!items[id][1]?'<small>'+esc(sect)+'</small>':'')+'<h1>'+esc(name)+'</h1>'+(desc||items[id][1]?'<p>'+esc(desc||sect)+'</p>':'')+'<div class=base>'+money(price)+' <small>por unidad</small></div>'+add+askItem(id)+(restricted?'<p>Producto para mayores de 18 años.</p>':'')+(sold?'<p>Agotado</p>'+cta('back','Volver a la carta','sub'):options+
- (ded?'<label>Mensaje para vaso o tarjeta<textarea id=ded rows=2 maxlength=60>'+esc(message)+'</textarea></label>':'')+
+ (adics?'<div class=adics>'+adics+'</div>':'')+packs+tarjetas+
  '<label class=noteLabel>Indicaciones <small>Opcional</small><textarea rows=2 id=note maxlength=120 placeholder="¿Cómo lo quieres?">'+esc(draft)+'</textarea></label><div class=buy>'+step(qty,'new')+cta('add','<span>'+(editIndex>=0?'Guardar':'Agregar')+'</span><b id=price>'+itemPrice()+'</b>')+'</div>')+'</div>'
 }
 function bill(){
@@ -44,7 +52,7 @@ function checkout(){
  return '<div class=mode>'+cta('delivery','Domicilio',pickup?'sub':'')+cta('pickup','Recoger',pickup?'':'sub')+'</div>'+
  (pickup?'':'<div class=mode>'+cta('me','Para mí',gift?'sub':'')+cta('gift',icon('gift')+'Es un regalo',gift?'':'sub')+'</div>')+
  '<form novalidate autocomplete=on>'+field('me','Tu nombre')+(gift?field('to','Nombre de quien recibe')+'<label>Dedicatoria (opcional)<textarea name=msg maxlength=120>'+esc(data.msg)+'</textarea></label>':'')+
- (pickup?'':field('address','Dirección en Cartagena del Chairá')+btn('gps',icon('pin')+(gps?' Ubicación añadida · Quitar':' Añadir mi ubicación'),'change'))+field('phone',gift?'Celular de quien recibe':'Celular')+'<label>Pago<select name=pay>'+['Efectivo','Transferencia'].map(x=>'<option '+(x===data.pay?'selected':'')+'>'+x+'</option>').join('')+'</select></label>'+(hasAlcohol?'<p>El exceso de alcohol es perjudicial para la salud. Prohibida su venta a menores de edad.</p><label class=addon><input type=checkbox id=adult '+(adult?'checked':'')+'>Confirmo que soy mayor de 18 años</label>':'')+'<button class=cta>Revisar pedido · '+money(payable())+icon('arrow')+'</button></form>'
+ (pickup?'':field('address','Dirección en Cartagena del Chairá')+(D.barrios.length?'<label>Barrio<select name=barrio><option value="">Elige tu barrio</option>'+D.barrios.map(b=>'<option '+(b.n===data.barrio?'selected':'')+'>'+esc(b.n)+'</option>').join('')+'<option value="__otro__" '+(data.barrio==='__otro__'?'selected':'')+'>Otro barrio (se confirma)</option></select></label>':'')+btn('gps',icon('pin')+(gps?' Ubicación añadida · Quitar':' Añadir mi ubicación'),'change'))+field('phone',gift?'Celular de quien recibe':'Celular')+'<label>Pago<select name=pay>'+['Efectivo','Transferencia'].map(x=>'<option '+(x===data.pay?'selected':'')+'>'+x+'</option>').join('')+'</select></label>'+(hasAlcohol?'<p>El exceso de alcohol es perjudicial para la salud. Prohibida su venta a menores de edad.</p><label class=addon><input type=checkbox id=adult '+(adult?'checked':'')+'>Confirmo que soy mayor de 18 años</label>':'')+'<button class=cta>Revisar pedido · '+money(payable())+icon('arrow')+'</button></form>'
 }
 function details(){
  return '<div class="box wrap recipient"><b>'+icon(gift?'gift':'pin')+(gift?'Para '+esc(data.to):esc(data.me))+'</b><p>'+(pickup?'Recogida en el local':esc(data.address)+(gps?' · Con ubicación':''))+'<br>'+esc(data.phone)+'</p>'+(gift?'<p>De '+esc(data.me)+(data.msg.trim()?'<br>'+esc(data.msg):'')+'</p>':'')+icon('card')+esc(data.pay)+'</div>'

@@ -59,6 +59,18 @@
     return visibles.filter(function (r) { return (r.carta || []).some(function (s) { return (s.items || []).length; }); });
   }
 
+  // Empaques que el local cobra aparte (mismo criterio que la página actual y la base).
+  function empaquesDe(r, it) {
+    var c = r.promo && r.promo.empaques;
+    if (r.id === "atemporal" || r.id === "granizados-dbarrio" || !c || !c.activo || (c.ids || []).indexOf(it.id) !== -1) return [];
+    var propia = Object.prototype.hasOwnProperty.call(c.porProducto || {}, it.id);
+    if (!propia && Array.isArray(c.productos) && c.productos.indexOf(it.id) === -1) return [];
+    var permitidos = propia ? c.porProducto[it.id] : c.ids;
+    return (r.carta || []).flatMap(function (s) { return s.items || []; }).filter(function (p) {
+      return c.ids.indexOf(p.id) !== -1 && permitidos.indexOf(p.id) !== -1 && !p.agotado && Number(p.p) >= 0;
+    }).map(function (p) { return {id: p.id, n: p.n, p: Number(p.p)}; });
+  }
+
   function armar(lista, ajustes) {
     ajustes = ajustes || {};
     var locales = localesVisibles(lista, ajustes);
@@ -67,7 +79,7 @@
       var logo = logoLiviano(r.logo) || LOGO_GHOST;
       assets[logo] = logo;
       var secciones = (r.carta || []).filter(function (s) { return (s.items || []).length; });
-      stores.push([r.nombre, guiones(r.tiempo || "Por confirmar"), r.cat || "", logo, secciones.map(function (s) { return s.sec; }), r.horario || null, r.descripcion || ""]);
+      stores.push([r.nombre, guiones(r.tiempo || "Por confirmar"), r.cat || "", logo, secciones.map(function (s) { return s.sec; }), r.horario || null, r.desc || r.descripcion || ""]);
       rests.push(r);
       secciones.forEach(function (s, si) {
         s.items.forEach(function (it) {
@@ -76,7 +88,9 @@
           var opciones = (it.opciones || []).filter(function (g) { return g && (g.opciones || []).some(function (o) { return o.n && !o.agotado; }); }).map(function (g) {
             return {name: g.nombre, list: g.opciones.filter(function (o) { return o.n && !o.agotado; }).map(function (o) { return [o.n, Number(o.precio) || 0]; })};
           });
-          items.push([it.n, foto, Number(it.p) || 0, si + 1, it.d || "", a, it.id, s.sec, opciones, !!it.agotado, !!it.ded, N.llevaLicor(s.sec, it)]);
+          var adiciones = r.id === "granizados-dbarrio" ? [] : (s.adiciones || []).filter(function (x) { return x && x.n && !x.agotado && !/^empaques?(?:$|:)/i.test(x.n); }).map(function (x) { return [x.n, Number(x.precio) || 0]; });
+          var dedMax = it.ded && Number(it.ded.max) > 0 ? Math.min(500, Math.round(Number(it.ded.max))) : 0;
+          items.push([it.n, foto, Number(it.p) || 0, si + 1, it.d || "", a, it.id, s.sec, opciones, !!it.agotado, dedMax > 0, N.llevaLicor(s.sec, it), adiciones, empaquesDe(r, it), dedMax]);
         });
       });
     });
@@ -111,6 +125,8 @@
         return (window.Store && Store.normalizarWhatsapp ? Store.normalizarWhatsapp(r.whatsapp) : "") || WHATSAPP_GHOST;
       }),
       whatsappGhost: WHATSAPP_GHOST,
+      barrios: (ajustes.domicilios && Array.isArray(ajustes.domicilios.barrios) ? ajustes.domicilios.barrios : []).filter(function (b) { return b && b.n; }).map(function (b) { return {n: String(b.n), p: Number(b.p) || 0}; }),
+      transfer: rests.map(function (r) { return String(r.transferencia || "").trim(); }),
       stories: historias(rests),
     };
   }
@@ -276,14 +292,14 @@ function topline(){
  return btn('home','<img src="'+assets.ghost+'" alt="Inicio">','logo')+'<div class=wordmark><div class=brand>Servicios <em>Ghost</em></div><div class=city>'+icon('pin')+' Cartagena del Chairá</div></div>'+badge+(offers.length?btn('promos',icon('bell')+(offersSeen?'':'<i></i>'),'headKey','Promociones'):'')+btn('favorites',icon('fav'),'headKey','Ver favoritos')+btn('profile',icon('profile'),'headKey','Mi cuenta')
 }
 function profile(){
- return '<div class=profileCard><img src="'+assets.ghost+'" alt=""><div><h2>'+esc(data.me||'Mi cuenta')+'</h2><small>Cartagena del Chairá</small></div></div>'+[['orders','receipt','Mis pedidos'],['favorites','fav','Mis favoritos'],['chats','chat','Ghost Chat'],...(offers.length?[['promos','offer','Promociones']]:[]),...(posts.length?[['bulletins','play','Estados de los locales']]:[]),['help','menu','Cómo hacer un pedido']].map(([k,ic,name])=>btn(k,icon(ic)+name+icon('next'),'accountRow')).join('')+'<p>Tus datos de entrega se guardan solo en este teléfono.</p>'
+ return '<div class=profileCard><img src="'+assets.ghost+'" alt=""><div><h2>'+esc(data.me||'Mi cuenta')+'</h2><small>Cartagena del Chairá</small></div></div>'+[['orders','receipt','Mis pedidos'],['favorites','fav','Mis favoritos'],['chats','chat','Ghost Chat'],...(offers.length?[['promos','offer','Promociones']]:[]),...(posts.length?[['bulletins','play','Estados de los locales']]:[]),['help','menu','Cómo hacer un pedido'],['install','download','Instalar la app']].map(([k,ic,name])=>btn(k,icon(ic)+name+icon('next'),'accountRow')).join('')+'<p>Tus datos de entrega se guardan solo en este teléfono.</p>'
 }
 function meals(){
  const list=mealType?lunch:breakfast
- return '<p class=outlineNote>Una selección de la carta. El menú del día se confirma con cada local.</p>'+products(list,true)
+ return menusHTML(mealType?'almuerzo':'desayuno')+'<p class=outlineNote>Una selección de la carta. El menú del día se confirma con cada local.</p>'+products(list,true)
 }
 const moreLink=(a,l)=>btn(a,l+' '+icon('next'))
-function news(){return '<div class=footLinks>'+btn('help',icon('menu')+' Cómo hacer un pedido'+icon('next'),'accountRow')+btn('contact',icon('chat')+' WhatsApp de Servicios Ghost'+icon('next'),'accountRow')+'</div>'}
+function news(){return '<div class=footLinks>'+btn('help',icon('menu')+' Cómo hacer un pedido'+icon('next'),'accountRow')+btn('contact',icon('chat')+' WhatsApp de Servicios Ghost'+icon('next'),'accountRow')+btn('install',icon('download')+' Instalar la app'+icon('next'),'accountRow')+'</div>'}
 function storyStrip(){
  return section('Estados',moreLink('bulletins','Ver todos'))+'<div class=statusRail>'+firstPosts.map(j=>{
  const a=postLoc(j),seen=posts.every((x,k)=>x.a!==a||seenStories.has(k)),unseen=posts.findIndex((x,k)=>x.a===a&&!seenStories.has(k))
@@ -583,6 +599,7 @@ $('#photoInput').addEventListener('change',e=>{
  attachToChat(null);draftChats[threadId].photo=URL.createObjectURL(f);draftChats[threadId].file=f;renderRoom()
 })
 function extraInput(t){
+ if(menuInput(t))return true
  if(t.id==='chatInput'){typeDraft();return true}
  if(t.id==='inboxQ'){inboxQ=t.value;$('#chatList').innerHTML=chatRows();return true}
  if(t.id==='dishQ'){matchingDishes(t.value);return true}
@@ -632,6 +649,9 @@ function extraActions(a,i,b){
  case 'chooseDish':chooseProduct();break
  case 'attach':$('#moreInfo').close();attachToChat(i);break
  case 'locationChat':shareLocation();break
+ case 'rate':rateOrder(i);break
+ case 'menuAdd':{const [,x,t]=b.dataset.a.split(':');addMenu(+x,t);break}
+ case 'install':installApp();break
  default:return false
  }
  return true
@@ -647,23 +667,31 @@ function viewSwitch(){
 function step(n,key){
  return '<div class=step>'+btn('minus:'+key,icon('minus'),'','Restar unidad')+'<b>'+n+'</b>'+btn('plus:'+key,icon('plus'),'','Sumar unidad')+'</div>'
 }
-let pickup=false,gps=false,message='',metaOrders=[],adult=false
+let pickup=false,gps=false,message=[],adicSel=[],packSel='',metaOrders=[],adult=false
 const count=()=>cart.reduce((n,x)=>n+x.n,0),groups=(list=cart)=>[...new Set(list.map(x=>shop(x.i)))],orderName=(list=cart)=>groups(list).length===1?shops[shop(list[0].i)]:groups(list).length+' locales'
-const fee=()=>pickup?0:groups().length>1?null:tariff??null
+const tarifaBarrio=()=>D.barrios.find(b=>b.n===data.barrio)?.p??null
+const fee=()=>pickup?0:groups().length>1?null:tariff??tarifaBarrio()
 const opts=i=>items[i][8]
 const choicesFor=i=>opts(i).map(g=>g.list.reduce((k,o,j)=>o[1]<g.list[k][1]?j:k,0))
 const selected=x=>opts(x.i).map((g,j)=>g.list[x.variant?.[j]??0])
 const packing=i=>0
-const unit=x=>items[x.i][2]+selected(x).reduce((s,o)=>s+o[1],0)+packing(x.i)
+// Adiciones (varias) y empaque (uno) de la página actual, en la misma cuenta.
+const adicOf=x=>(x.adic||[]).map(n=>(items[x.i][12]||[]).find(a=>a[0]===n)).filter(Boolean)
+const packOf=x=>x.pack?(items[x.i][13]||[]).find(p=>p.id===x.pack)||null:null
+const unit=x=>items[x.i][2]+selected(x).reduce((s,o)=>s+o[1],0)+adicOf(x).reduce((s,a)=>s+a[1],0)+(packOf(x)?.p||0)+packing(x.i)
 const total=()=>cart.reduce((s,x)=>s+unit(x)*x.n,0),payable=()=>total()+(fee()??0)
-const notes=x=>[...selected(x).map(o=>o[0]),x.note,x.message?'Dedicatoria · '+x.message:''].filter(Boolean).join(' · ')
-function itemPrice(){return money(unit({i:id,variant:extras})*qty)}
+const msgs=x=>(Array.isArray(x.message)?x.message:[x.message]).filter(Boolean)
+const notes=x=>[...selected(x).map(o=>o[0]),...adicOf(x).map(a=>'+ '+a[0]),packOf(x)?'Empaque: '+packOf(x).n:'',x.note,...msgs(x).map(m=>'Mensaje · '+m)].filter(Boolean).join(' · ')
+function itemPrice(){return money(unit({i:id,variant:extras,adic:adicSel,pack:packSel})*qty)}
 function detail(){
  const [name,,price,,desc,a,key,sect,optsList,sold,ded,restricted]=items[id]
  const options=optsList.map((g,j)=>'<label>'+esc(g.name)+'<select data-choice="'+j+'">'+g.list.map(([name,extra],k)=>'<option value="'+k+'" '+(extras[j]===k?'selected':'')+'>'+esc(name)+(extra?' (+'+money(extra)+')':'')+'</option>').join('')+'</select></label>').join('')
  const add=storeNotes[a]?'<p>'+esc(storeNotes[a])+'</p>':''
+ const adics=(items[id][12]||[]).map(([n,p],k)=>'<label class=addon><input type=checkbox data-adic="'+k+'" '+(adicSel.includes(n)?'checked':'')+'>'+esc(n)+' ('+(p?'+'+money(p):'gratis')+')</label>').join('')
+ const packs=(items[id][13]||[]).length?'<label>Empaque<select data-pack>'+[{id:'',n:'Sin empaque adicional',p:0},...items[id][13]].map(o=>'<option value="'+esc(o.id)+'" '+(o.id===packSel?'selected':'')+'>'+esc(o.n)+(o.p?' (+'+money(o.p)+')':'')+'</option>').join('')+'</select></label>':''
+ const tarjetas=ded?Array.from({length:qty},(_,k)=>'<label>Mensaje para vaso o tarjeta'+(qty>1?' <small>'+(k+1)+' de '+qty+'</small>':'')+'<textarea data-ded="'+k+'" rows=2 maxlength='+items[id][14]+' placeholder="Opcional">'+esc(message[k]||'')+'</textarea></label>').join(''):''
  return '<div class=focus><div class="shot '+(items[id][1]?'':'noShot')+'">'+(items[id][1]?img(id):'')+'<div class=row>'+backButton()+badge+'</div></div><div class=source>'+logoPic(a)+shortNames[a]+'<small>'+icon('clock')+timeText(a)+'</small></div>'+(!items[id][1]?'<small>'+esc(sect)+'</small>':'')+'<h1>'+esc(name)+'</h1>'+(desc||items[id][1]?'<p>'+esc(desc||sect)+'</p>':'')+'<div class=base>'+money(price)+' <small>por unidad</small></div>'+add+askItem(id)+(restricted?'<p>Producto para mayores de 18 años.</p>':'')+(sold?'<p>Agotado</p>'+cta('back','Volver a la carta','sub'):options+
- (ded?'<label>Mensaje para vaso o tarjeta<textarea id=ded rows=2 maxlength=60>'+esc(message)+'</textarea></label>':'')+
+ (adics?'<div class=adics>'+adics+'</div>':'')+packs+tarjetas+
  '<label class=noteLabel>Indicaciones <small>Opcional</small><textarea rows=2 id=note maxlength=120 placeholder="¿Cómo lo quieres?">'+esc(draft)+'</textarea></label><div class=buy>'+step(qty,'new')+cta('add','<span>'+(editIndex>=0?'Guardar':'Agregar')+'</span><b id=price>'+itemPrice()+'</b>')+'</div>')+'</div>'
 }
 function bill(){
@@ -682,7 +710,7 @@ function checkout(){
  return '<div class=mode>'+cta('delivery','Domicilio',pickup?'sub':'')+cta('pickup','Recoger',pickup?'':'sub')+'</div>'+
  (pickup?'':'<div class=mode>'+cta('me','Para mí',gift?'sub':'')+cta('gift',icon('gift')+'Es un regalo',gift?'':'sub')+'</div>')+
  '<form novalidate autocomplete=on>'+field('me','Tu nombre')+(gift?field('to','Nombre de quien recibe')+'<label>Dedicatoria (opcional)<textarea name=msg maxlength=120>'+esc(data.msg)+'</textarea></label>':'')+
- (pickup?'':field('address','Dirección en Cartagena del Chairá')+btn('gps',icon('pin')+(gps?' Ubicación añadida · Quitar':' Añadir mi ubicación'),'change'))+field('phone',gift?'Celular de quien recibe':'Celular')+'<label>Pago<select name=pay>'+['Efectivo','Transferencia'].map(x=>'<option '+(x===data.pay?'selected':'')+'>'+x+'</option>').join('')+'</select></label>'+(hasAlcohol?'<p>El exceso de alcohol es perjudicial para la salud. Prohibida su venta a menores de edad.</p><label class=addon><input type=checkbox id=adult '+(adult?'checked':'')+'>Confirmo que soy mayor de 18 años</label>':'')+'<button class=cta>Revisar pedido · '+money(payable())+icon('arrow')+'</button></form>'
+ (pickup?'':field('address','Dirección en Cartagena del Chairá')+(D.barrios.length?'<label>Barrio<select name=barrio><option value="">Elige tu barrio</option>'+D.barrios.map(b=>'<option '+(b.n===data.barrio?'selected':'')+'>'+esc(b.n)+'</option>').join('')+'<option value="__otro__" '+(data.barrio==='__otro__'?'selected':'')+'>Otro barrio (se confirma)</option></select></label>':'')+btn('gps',icon('pin')+(gps?' Ubicación añadida · Quitar':' Añadir mi ubicación'),'change'))+field('phone',gift?'Celular de quien recibe':'Celular')+'<label>Pago<select name=pay>'+['Efectivo','Transferencia'].map(x=>'<option '+(x===data.pay?'selected':'')+'>'+x+'</option>').join('')+'</select></label>'+(hasAlcohol?'<p>El exceso de alcohol es perjudicial para la salud. Prohibida su venta a menores de edad.</p><label class=addon><input type=checkbox id=adult '+(adult?'checked':'')+'>Confirmo que soy mayor de 18 años</label>':'')+'<button class=cta>Revisar pedido · '+money(payable())+icon('arrow')+'</button></form>'
 }
 function details(){
  return '<div class="box wrap recipient"><b>'+icon(gift?'gift':'pin')+(gift?'Para '+esc(data.to):esc(data.me))+'</b><p>'+(pickup?'Recogida en el local':esc(data.address)+(gps?' · Con ubicación':''))+'<br>'+esc(data.phone)+'</p>'+(gift?'<p>De '+esc(data.me)+(data.msg.trim()?'<br>'+esc(data.msg):'')+'</p>':'')+icon('card')+esc(data.pay)+'</div>'
@@ -722,7 +750,7 @@ const scrollers=['.rail','.menuTabs','.pills','.statusRail','.dealRail','.storie
 let current=0,seq=0,frames=new Map(),canPush=true,revision=0
 const session=Math.random().toString(36).slice(2)
 function capture(){
- return {page,cat,q,sort,cap,showAll,slide,localQ,localMode,menuCat,storeId,id,qty,draft,extras,editIndex,storyIndex,limit,message,threadId,inboxQ,unreadOnly,mealType,offerFilter,number:records.length-orderIndex,revision,y:scrollY,left:scrollers.map(k=>$(k)?.scrollLeft||0)}
+ return {page,cat,q,sort,cap,showAll,slide,localQ,localMode,menuCat,storeId,id,qty,draft,extras,editIndex,storyIndex,limit,message,adicSel,packSel,threadId,inboxQ,unreadOnly,mealType,offerFilter,number:records.length-orderIndex,revision,y:scrollY,left:scrollers.map(k=>$(k)?.scrollLeft||0)}
 }
 function stamp(push){
  if(!canPush)return
@@ -745,7 +773,7 @@ function restore(f){
   page=cart.length?'cart':records.length?'orders':'home'
   draw();remember();return
  }
- ;({page,cat,q,sort,cap,showAll,slide,localQ,localMode,menuCat,storeId,id,qty,draft,extras,editIndex,storyIndex,limit,message,threadId,inboxQ,unreadOnly,mealType,offerFilter}=f)
+ ;({page,cat,q,sort,cap,showAll,slide,localQ,localMode,menuCat,storeId,id,qty,draft,extras,editIndex,storyIndex,limit,message,adicSel,packSel,threadId,inboxQ,unreadOnly,mealType,offerFilter}=f)
  orderIndex=Math.max(0,records.length-f.number)
  draw(true,f.left)
  scrollTo(0,f.y)
@@ -817,15 +845,17 @@ function updateFilters(){
 function itemPage(i,j=-1){
  openPage('item',()=>{
   const x=cart[j]
-  id=i;editIndex=j;extras=x?.variant?.slice()||choicesFor(i);message=x?.message||'';qty=x?.n||1;draft=x?.note||''
+  id=i;editIndex=j;extras=x?.variant?.slice()||choicesFor(i);message=Array.isArray(x?.message)?x.message.slice():x?.message?[x.message]:[];adicSel=x?.adic?.slice()||[];packSel=x?.pack||'';qty=x?.n||1;draft=x?.note||''
  })
 }
 function put(){
- const note=draft.trim(),variant=extras.slice();message=message.trim()
- const x=cart.find((x,j)=>j!==editIndex&&x.i===id&&x.note===note&&(x.message||'')===message&&JSON.stringify(x.variant||[])===JSON.stringify(variant))
+ const note=draft.trim(),variant=extras.slice(),adic=(items[id][12]||[]).map(a=>a[0]).filter(n=>adicSel.includes(n)),pack=packSel
+ message=message.slice(0,qty).map(m=>String(m||'').trim());if(!message.some(Boolean))message=[]
+ const same=x=>x.note===note&&JSON.stringify(x.variant||[])===JSON.stringify(variant)&&JSON.stringify(x.adic||[])===JSON.stringify(adic)&&(x.pack||'')===pack
+ const x=message.length?null:cart.find((x,j)=>j!==editIndex&&x.i===id&&!msgs(x).length&&same(x))
  if(x){x.n+=qty;if(editIndex>=0)cart.splice(editIndex,1)}
- else if(editIndex>=0)cart[editIndex]={i:id,n:qty,note,variant,message}
- else cart.push({i:id,n:qty,note,variant,message})
+ else if(editIndex>=0)cart[editIndex]={i:id,n:qty,note,variant,message,adic,pack}
+ else cart.push({i:id,n:qty,note,variant,message,adic,pack})
  revision++
  if(editIndex>=0&&canPush&&history.state?.session===session){history.back();return}
  openPage('cart',()=>{},true)
@@ -843,7 +873,9 @@ document.oninput=e=>{
  const t=e.target
  if(extraInput(t))return
  if(t.matches('[data-choice]')){extras=extras.slice();extras[+t.dataset.choice]=+t.value;$('#price').textContent=itemPrice()}
- else if(t.id==='ded')message=t.value
+ else if(t.matches('[data-ded]')){message=message.slice();message[+t.dataset.ded]=t.value}
+ else if(t.matches('[data-adic]')){const n=items[id][12][+t.dataset.adic][0];adicSel=t.checked?[...adicSel,n]:adicSel.filter(x=>x!==n);$('#price').textContent=itemPrice()}
+ else if(t.matches('[data-pack]')){packSel=t.value;$('#price').textContent=itemPrice()}
  else if(t.id==='adult'){adult=t.checked;reviewValid=false}
  else if(t.id==='note')draft=t.value
  else if(t.id==='localQ'){localQ=t.value;$('#directory').innerHTML=directory();indicate()}
@@ -916,7 +948,7 @@ document.onclick=e=>{
  case 'more':return openPage('menu',()=>{storeId=shop(cart[0].i);menuCat=0})
  case 'plus':case 'minus':{
   const d=a==='plus'?1:-1
-  if(v==='new'){qty=Math.max(1,qty+d);$('.step b').textContent=qty;$('#price').textContent=itemPrice();indicate();return}
+  if(v==='new'){qty=Math.max(1,qty+d);if(items[id][10])return draw(false);$('.step b').textContent=qty;$('#price').textContent=itemPrice();indicate();return}
   cart[i].n=Math.max(1,cart[i].n+d);revision++;draw(false);$('#live').textContent='Total '+money(payable());return
  }
  case 'remove':{
@@ -925,8 +957,8 @@ document.onclick=e=>{
  }
  case 'undo':if(pending){cart.splice(pending.i,0,pending.removed);revision++;draw(false);toast('Producto recuperado')}return
  case 'quick':{
-  if(items[i][9]||opts(i).length||packing(i))return itemPage(i)
-  const x=cart.find(x=>x.i===i&&!x.note&&!x.message)
+  if(items[i][9]||opts(i).length||packing(i)||items[i][12]?.length||items[i][13]?.length)return itemPage(i)
+  const x=cart.find(x=>x.i===i&&!x.note&&!msgs(x).length&&!(x.adic||[]).length&&!x.pack)
   if(x)x.n++;else cart.push({i,n:1,note:''})
   revision++;draw(false);$('#live').textContent=items[i][0]+' en el carrito. '+(fee()===null?'Subtotal ':pickup?'Total ':'Total con domicilio ')+money(payable())
   return
@@ -989,35 +1021,54 @@ function tariffText(){
  if(!tariffs.length)return 'Se confirma por WhatsApp al coordinar la entrega.'
  return tariffs.map((t,k)=>(k?'y de ':'De ')+hora12(t.desde)+' a '+(t.hasta==='00:00'?'medianoche':hora12(t.hasta))+' son '+money(t.p)).join(' ')+'. Fuera de horario queda por confirmar.'
 }
-// Cada línea como la guarda la página actual: el id y el nombre llevan las opciones.
+// Cada línea como la guarda la página actual: el id y el nombre llevan las
+// opciones y adiciones, y el empaque va aparte (la base revisa todo).
+const esAtemporal=a=>storeIds[a]==='atemporal'
+const barrioTxt=()=>data.barrio&&data.barrio!=='__otro__'?data.barrio:''
+const nameOf=x=>{const it=items[x.i],v=selected(x).map(o=>o[0]),ad=adicOf(x).map(a=>a[0]);return it[0]+(v.length?' ('+v.join(', ')+')':'')+(ad.length?' + '+ad.join(' + '):'')}
 function lineOf(x){
- const it=items[x.i],valores=selected(x).map(o=>o[0])
- const nota=[x.note,x.message?'Mensaje para vaso o tarjeta: '+x.message:''].filter(Boolean).join(' · ')
- const precio=unit(x)
- return {restaurante_id:storeIds[it[5]],restaurante:shops[it[5]],plato_id:it[6]+(valores.length?'--'+window.GhostComun.slug(valores.join(', ')):''),
-  plato:it[0]+(valores.length?' ('+valores.join(', ')+')':''),precio_unit:precio,precio_por_confirmar:!(precio>0),cantidad:x.n,subtotal:precio*x.n,nota:nota||undefined}
+ const it=items[x.i],a=it[5],pack=packOf(x),base=unit(x)-(pack?.p||0)
+ const v=selected(x).map(o=>o[0]),ad=adicOf(x).map(o=>o[0]),m=msgs(x)
+ const l={restaurante_id:storeIds[a],restaurante:shops[a],plato_id:it[6],plato:nameOf(x)+(pack?' + Empaque: '+pack.n:''),precio_unit:unit(x),precio_por_confirmar:!(base>0),cantidad:x.n,subtotal:unit(x)*x.n}
+ if(it[15])return Object.assign(l,{menu_selecciones:it[15].selecciones,plato:it[0],nota:x.note||undefined})
+ if(v.length||ad.length)l.plato_id+='--'+window.GhostComun.slug(v.join(', ')+(ad.length?' mas '+ad.join(' '):''))
+ if(pack)l.empaque={id:pack.id,nombre:pack.n,precio_unit:pack.p,cantidad:x.n}
+ const nota=[x.note,...(esAtemporal(a)?m.map(t=>'Mensaje para vaso o tarjeta: '+t):[])].filter(Boolean).join(' · ')
+ if(nota)l.nota=nota
+ if(m.length&&!esAtemporal(a))l.tarjeta=m.map(t=>({para:gift?data.to:'',de:gift?data.me:'',msg:t}))
+ return l
 }
 function clientOf(){
- return {nombre:data.me,telefono:data.phone,direccion:pickup||gift?'':data.address,pago:data.pay,
+ return {nombre:data.me,telefono:data.phone,direccion:pickup||gift?'':data.address,barrio:pickup||gift?undefined:barrioTxt()||undefined,pago:data.pay,
   notas:pickup?'Para recoger en el establecimiento':undefined,entrega:pickup?'recoger':undefined,domicilio:fee(),
   ubicacion:!pickup&&ubicacion?{lat:ubicacion.lat,lng:ubicacion.lng,precision:ubicacion.acc}:undefined,
   modo:gift?'regalo':'personal',destinatario:gift?{nombre:data.to,telefono:data.phone,referencia:data.address,mensaje:data.msg||undefined}:undefined}
+}
+const telCol=t=>{const d=String(t||'').replace(/\D/g,''),m=d.match(/(?:57)?(3\d{9})/);return m?m[1]:''}
+function transferLines(locs,dom,porConfirmar){
+ if(data.pay!=='Transferencia')return []
+ if(porConfirmar)return ['No transferir hasta confirmar todos los precios.']
+ if(dom==null&&!pickup)return ['Confirma el valor final con el local antes de transferir.']
+ const d=locs.filter(a=>D.transfer[a])
+ return d.length?['🏦 *DATOS PARA TRANSFERENCIA:*',...d.map(a=>shops[a]+': '+D.transfer[a]+(telCol(D.transfer[a])?'\n*Pagar con Nequi:* https://pay.nequi.com/co/pagar/'+telCol(D.transfer[a]):''))]:[]
 }
 const mapa=u=>'https://www.google.com/maps?q='+u.lat.toFixed(6)+','+u.lng.toFixed(6)
 // Mismo formato de mensaje que la página actual (21-mensaje-whatsapp.js).
 function orderMessage(code,list){
  const locs=[...new Set(list.map(x=>shop(x.i)))],atemporal=locs.length===1&&storeIds[locs[0]]==='atemporal'
- const sub=list.reduce((s,x)=>s+unit(x)*x.n,0),dom=pickup||locs.length<groups().length?null:fee()
- const lugar=gift?data.address:data.address,linea='━━━━━━━━━━━━━━━━━━━',out=[]
+ const porConfirmar=list.some(x=>!(unit(x)>0)),sub=list.reduce((s,x)=>s+unit(x)*x.n,0),dom=pickup||locs.length<groups().length?null:fee()
+ const lugar=gift?data.address:[data.address,barrioTxt()].filter(Boolean).join(' · '),linea='━━━━━━━━━━━━━━━━━━━',out=[]
  const nombre=gift?data.to:data.me
  if(atemporal)out.push('☕ *'+shops[locs[0]]+'*','Código: '+code,'Tipo: '+(gift?'Regalo':'Consumo personal'),'','*Productos*')
  else out.push('👻 *'+locs.map(a=>shops[a]).join(' · ').toUpperCase()+'*',linea,'Código: '+code,'')
  locs.forEach(a=>{
   if(locs.length>1)out.push('*'+shops[a].toUpperCase()+'*')
   list.filter(x=>shop(x.i)===a).forEach(x=>{
-   const l=lineOf(x)
-   out.push(atemporal?'• '+x.n+' × '+l.plato:'*'+l.plato.toUpperCase()+'* ×'+x.n)
+   const l=lineOf(x),pack=packOf(x),nombre=items[x.i][15]?items[x.i][0]:nameOf(x)
+   out.push(atemporal?'• '+x.n+' × '+nombre:'*'+nombre.toUpperCase()+'* ×'+x.n)
+   if(pack)out.push('Empaque: '+pack.n+' ×'+x.n+' · '+money(pack.p*x.n))
    if(l.nota)out.push((atemporal?'_Indicación: ':'_Nota: ')+l.nota+'_')
+   ;(l.tarjeta||[]).forEach(t=>{if(gift&&(t.para||t.de))out.push('_'+['Para: '+t.para,'De: '+t.de].join(' · ')+'_');out.push('“'+t.msg+'”')})
   })
   if(locs.length>1)out.push('*Subtotal '+shops[a]+': '+money(list.filter(x=>shop(x.i)===a).reduce((s,x)=>s+unit(x)*x.n,0))+'*')
  })
@@ -1030,12 +1081,12 @@ function orderMessage(code,list){
   if(!pickup&&ubicacion)out.push('Mapa: '+mapa(ubicacion))
   out.push('','*Pago*','Productos: '+money(sub))
   if(!pickup)out.push('Domicilio: '+(dom==null?'Por confirmar':money(dom)))
-  out.push((dom==null&&!pickup?'*Subtotal conocido:* ':'*Total a pagar:* ')+money(total),'Método de pago: '+data.pay)
+  out.push((dom==null&&!pickup?'*Subtotal conocido:* ':'*Total a pagar:* ')+money(total),'Método de pago: '+data.pay,...transferLines(locs,dom,porConfirmar))
   return out.join('\n')
  }
  out.push(linea,'💰 *RESUMEN DE PAGO:*')
  if(dom!=null)out.push('Total Productos: '+money(sub),'Domicilio: '+money(dom))
- out.push('TOTAL A PAGAR: '+money(total)+(pickup?'':dom==null?' (más domicilio)':''),'Método de Pago: '+data.pay,'')
+ out.push('TOTAL A PAGAR: '+money(total)+(pickup?'':dom==null?' (más domicilio)':''),'Método de Pago: '+data.pay,...transferLines(locs,dom,porConfirmar),'')
  out.push((gift?'🎁 ':'🙋 ')+'*TIPO DE PEDIDO:* '+(gift?'REGALO':'CONSUMO PERSONAL'),pickup?'📍 *PARA RECOGER EN EL ESTABLECIMIENTO*':'📍 *ENTREGAR A:*','Nombre: '+nombre,'Teléfono: '+data.phone)
  if(gift)out.push('🙋 *QUIEN PIDE:* '+data.me)
  if(gift&&data.msg)out.push('💌 *DEDICATORIA:* '+data.msg)
@@ -1087,11 +1138,11 @@ function sendWhatsapp(j){
 }
 // Pedidos de este teléfono: se guardan con el id de cada plato, no su posición.
 function saveOrders(){
- escribir('ghost_vitrina_pedidos_v1',records.slice(0,10).map((r,j)=>({...metaOrders[j],receipt:orders[j],step:trackStep[j],lines:r.map(x=>({r:storeIds[shop(x.i)],k:items[x.i][6],n:x.n,note:x.note||'',variant:x.variant||[],message:x.message||''}))})))
+ escribir('ghost_vitrina_pedidos_v1',records.slice(0,10).map((r,j)=>({...metaOrders[j],receipt:orders[j],step:trackStep[j],lines:r.filter(x=>!items[x.i][15]).map(x=>({r:storeIds[shop(x.i)],k:items[x.i][6],n:x.n,note:x.note||'',variant:x.variant||[],message:x.message||'',adic:x.adic||[],pack:x.pack||''}))})))
 }
 function loadOrders(){
  (leer('ghost_vitrina_pedidos_v1',[])||[]).forEach(o=>{
-  const lines=(o.lines||[]).map(l=>({i:items.findIndex(x=>x[6]===l.k&&storeIds[x[5]]===l.r),n:l.n,note:l.note,variant:l.variant,message:l.message})).filter(x=>x.i>=0)
+  const lines=(o.lines||[]).map(l=>({i:items.findIndex(x=>x[6]===l.k&&storeIds[x[5]]===l.r),n:l.n,note:l.note,variant:l.variant,message:l.message,adic:l.adic||[],pack:l.pack||''})).filter(x=>x.i>=0)
   if(!o.code||!lines.length)return
   records.push(lines);metaOrders.push({pickup:!!o.pickup,total:o.total,code:o.code,estado:o.estado||'recibido',dest:o.dest||[],fecha:o.fecha});trackStep.push(o.step||0);orders.push(o.receipt||'')
  })
@@ -1101,7 +1152,7 @@ const stepOf=e=>({recibido:0,preparando:1,listo:2,'en-camino':2,entregado:3})[e]
 function tracking(j){
  const m=metaOrders[j];if(!m)return empty('receipt','Sin pedidos todavía')
  const n=trackStep[j],st=m.pickup?['Recibido','En preparación','Para recoger','Recogido']:stages,cancel=m.estado==='cancelado'
- return '<div class=track><span class=eyebrow>PEDIDO · '+esc(m.code)+'</span><h1>'+(cancel?'Cancelado':st[n])+'</h1><div class=journey>'+st.map((t,k)=>'<div class="'+(k<=n&&!cancel?'lit':'')+'"><b>'+(k<n?'✓':k+1)+'</b><small>'+t+'</small></div>').join('')+'</div>'+(n>=3||cancel?cta('repeat','Repetir pedido'):'')+'</div>'+groups(records[j]).map(a=>chatLink(a,true)).join('')+(m.dest.length?cta('whatsapp','Enviar por WhatsApp','sub'):'')+orders[j]+cta('home','Volver al inicio','sub')
+ return '<div class=track><span class=eyebrow>PEDIDO · '+esc(m.code)+'</span><h1>'+(cancel?'Cancelado':st[n])+'</h1><div class=journey>'+st.map((t,k)=>'<div class="'+(k<=n&&!cancel?'lit':'')+'"><b>'+(k<n?'✓':k+1)+'</b><small>'+t+'</small></div>').join('')+'</div>'+(m.estado==='entregado'?rateBox(m.code):'')+(n>=3||cancel?cta('repeat','Repetir pedido'):'')+'</div>'+groups(records[j]).map(a=>chatLink(a,true)).join('')+(m.dest.length?cta('whatsapp','Enviar por WhatsApp','sub'):'')+orders[j]+cta('home','Volver al inicio','sub')
 }
 function past(){
  return records.length?records.map((r,j)=>'<div class=ticket>'+line('<em>'+esc(metaOrders[j].code)+'</em>',metaOrders[j].estado==='cancelado'?'Cancelado':metaOrders[j].pickup?['Recibido','En preparación','Para recoger','Recogido'][trackStep[j]]:stages[trackStep[j]])+'<div class=row>'+img(r[0].i,'thumb')+'<div class=grow><h2>'+orderName(r)+'</h2><small>'+r.reduce((s,x)=>s+x.n,0)+' uds. · '+money(metaOrders[j].total)+'</small></div></div>'+cta('view:'+j,'Seguir mi pedido '+icon('next'),'sub')+'</div>').join(''):empty('receipt','Sin pedidos todavía')
@@ -1121,6 +1172,90 @@ async function checkOrders(){
   }
   saveOrders()
  }finally{checking=false}
+}
+// Calificar el pedido entregado, como en la página actual (suma al promedio del local).
+Object.assign(paths,{star:'M12 3l2.7 5.6 6.2.9-4.5 4.3 1 6.2L12 17l-5.5 3 1-6.2L3 9.5l6.2-.9Z'})
+const rated=code=>(leer('ghost_calificados_v1',[])||[]).includes(code)
+function rateBox(code){
+ if(rated(code))return '<p>Gracias por calificar tu pedido.</p>'
+ return '<div class=rateOrder><p>¿Cómo estuvo tu pedido?</p><div class=row>'+[1,2,3,4,5].map(n=>btn('rate:'+n,icon('star'),'round','Calificar con '+n+' de 5')).join('')+'</div></div>'
+}
+async function rateOrder(n){
+ const m=metaOrders[orderIndex];if(!m||rated(m.code))return
+ document.querySelectorAll('[data-a^="rate:"]').forEach((b,k)=>{b.disabled=true;b.classList.toggle('chosen',k<n)})
+ const mark=()=>escribir('ghost_calificados_v1',[m.code].concat((leer('ghost_calificados_v1',[])||[]).filter(c=>c!==m.code)).slice(0,30))
+ try{await Store.calificarPedido(m.code,n);mark();toast('Gracias, tu calificación quedó guardada')}
+ catch(e){if(/ya fue calificado/i.test(e.message||'')){mark();toast('Este pedido ya estaba calificado')}else toast(e.message||'No se pudo guardar la calificación')}
+ draw(false)
+}
+// Menú del día (desayuno o almuerzo) que cada local publica en el panel, con
+// las mismas reglas que la página actual y que revisa la base al guardar.
+const menuPick={}
+const menuDe=(a,tipo)=>{const m=D.rests[a][tipo];return m&&m.activo&&(!m.fecha||m.fecha===window.GhostComun.hoyISO())?m:null}
+const grupoObligatorio=g=>!!g&&(!!g.obligatorio||(g.opciones||[]).some(o=>typeof o.precio==='number'&&o.precio>0))
+function grupoVisible(a,tipo,g){
+ const c=g.mostrarSi
+ if(!c||!c.grupo||!c.valor)return true
+ const grupos=menuDe(a,tipo).grupos||[],k=grupos.findIndex(x=>x.nombre===c.grupo)
+ return k>=0&&(menuPick[a+tipo]?.[k]||[]).includes(c.valor)
+}
+function menuPrecio(a,tipo){
+ const m=menuDe(a,tipo),pick=menuPick[a+tipo]||{}
+ let p=Number(m.precio)||0
+ ;(m.grupos||[]).forEach((g,gi)=>{if(!grupoVisible(a,tipo,g))return;(pick[gi]||[]).forEach(v=>{const o=(g.opciones||[]).find(o=>o.n===v);if(typeof o?.precio==='number'&&o.precio>0)p=o.precio})})
+ return p
+}
+function menuCard(a,tipo){
+ const m=menuDe(a,tipo),pick=menuPick[a+tipo]||{},open=statusAt(a)!=='Cerrado'
+ const grupos=(m.grupos||[]).map((g,gi)=>{
+  if(!grupoVisible(a,tipo,g))return ''
+  const multi=g.tipo==='multiple',ops=(g.opciones||[]).filter(o=>o&&o.n&&!o.agotado)
+  return '<fieldset><legend>'+esc(g.nombre)+' <small>'+(grupoObligatorio(g)?'elige 1':multi?'los que quieras o ninguno':'elige 1 o ninguno')+'</small></legend>'+
+   (ops.map(o=>'<label class=addon><input type='+(multi?'checkbox':'radio')+' name="menu-'+a+'-'+tipo+'-'+gi+'" data-menu-op="'+a+':'+tipo+':'+gi+'" value="'+esc(o.n)+'" '+((pick[gi]||[]).includes(o.n)?'checked':'')+'>'+esc(o.n)+(typeof o.precio==='number'&&o.precio>0?' · '+money(o.precio):'')+'</label>').join('')||'<p>Hoy no hay</p>')+'</fieldset>'
+ }).join('')
+ return '<div class="box menuDay" id="menu-'+a+'-'+tipo+'"><div class=shopLine>'+logoPic(a)+'<h2>'+esc(m.titulo||(tipo==='almuerzo'?'Almuerzo del día':'Desayuno del día'))+'</h2><small>'+esc(shortNames[a])+'</small></div>'+
+  (m.foto?'<img class=menuPhoto src="'+esc(m.foto)+'" alt="">':'')+(m.desc?'<p>'+esc(m.desc)+'</p>':'')+grupos+
+  cta(open?'menuAdd:'+a+':'+tipo:'noop',open?'<span>Agregar</span><b>'+money(menuPrecio(a,tipo))+'</b>':'Cerrado')+'</div>'
+}
+function menusHTML(tipo){return locals.filter(a=>menuDe(a,tipo)).map(a=>menuCard(a,tipo)).join('')}
+function menuInput(t){
+ if(!t.matches('[data-menu-op]'))return false
+ const [a,tipo,gi]=t.dataset.menuOp.split(':'),k=a+tipo,g=menuDe(+a,tipo).grupos[+gi]
+ const pick=menuPick[k]=menuPick[k]||{}
+ pick[gi]=g.tipo==='multiple'?[...document.querySelectorAll('[data-menu-op="'+t.dataset.menuOp+'"]:checked')].map(x=>x.value):t.checked?[t.value]:[]
+ // Lo que depende de otra elección se borra si esa elección cambió.
+ ;(menuDe(+a,tipo).grupos||[]).forEach((x,j)=>{if(!grupoVisible(+a,tipo,x))delete pick[j]})
+ $('#menu-'+a+'-'+tipo).outerHTML=menuCard(+a,tipo)
+ return true
+}
+function addMenu(a,tipo){
+ const m=menuDe(a,tipo);if(!m||statusAt(a)==='Cerrado')return
+ const pick=menuPick[a+tipo]||{},elecciones=[],faltan=[]
+ ;(m.grupos||[]).forEach((g,gi)=>{
+  if(!grupoVisible(a,tipo,g))return
+  const vals=(g.opciones||[]).filter(o=>(pick[gi]||[]).includes(o.n)&&!o.agotado).map(o=>o.n)
+  if(!vals.length&&grupoObligatorio(g))faltan.push(g.nombre||'una opción')
+  elecciones.push({indice:gi,grupo:g.nombre,valores:vals,sin:!vals.length||undefined})
+ })
+ if(faltan.length)return toast('Falta escoger: '+faltan.join(', '))
+ const resumen=elecciones.map(e=>e.sin?'Sin '+String(e.grupo||'').toLowerCase():e.valores.join(', ')).join(' · ')
+ const titulo=m.titulo||(tipo==='almuerzo'?'Almuerzo del día':'Desayuno del día')
+ items.push([titulo+(resumen?' ('+resumen+')':''),m.foto||'',menuPrecio(a,tipo),0,m.desc||'',a,tipo+'-'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),titulo,[],false,false,false,[],[],0,{tipo,selecciones:elecciones.map(({indice,grupo,valores})=>({indice,grupo,valores}))}])
+ if(m.foto)assets[m.foto]=m.foto
+ cart.push({i:items.length-1,n:1,note:''});revision++;delete menuPick[a+tipo]
+ openPage('cart')
+}
+// Instalar la app, como el botón de la página actual.
+let installPrompt=null
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e})
+Object.assign(paths,{download:'M12 3v12m-5-5 5 5 5-5M4 20h16'})
+function installApp(){
+ if(installPrompt){installPrompt.prompt();installPrompt.userChoice.finally(()=>{installPrompt=null});return}
+ const ua=navigator.userAgent||'',interno=/FBAN|FBAV|FB_IAB|Instagram|WhatsApp|; wv\)/i.test(ua)
+ const pasos=interno?['Estás dentro de WhatsApp, Instagram o Facebook, que no dejan instalar apps.','Toca el menú ⋯ y elige Abrir en el navegador.','Ya en Chrome o Safari, toca otra vez Instalar la app.']
+  :/iphone|ipad|ipod/i.test(ua)?['Abre esta página en Safari.','Toca Compartir (el cuadro con la flecha).','Elige Agregar a pantalla de inicio.']
+  :['Abre esta página en Chrome.','Toca el menú ⋮ de arriba a la derecha.','Elige Instalar aplicación o Agregar a pantalla principal.']
+ info('Instalar la app','<p>Así Servicios Ghost queda en tu pantalla de inicio y pides más rápido.</p><ol>'+pasos.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ol>')
 }
 loadOrders()
 // Enlaces de la página actual: servicioghost.es/#r=atemporal abre esa carta.

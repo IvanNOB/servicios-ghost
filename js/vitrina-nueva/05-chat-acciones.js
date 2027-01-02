@@ -35,6 +35,7 @@ $('#photoInput').addEventListener('change',e=>{
  attachToChat(null);draftChats[threadId].photo=URL.createObjectURL(f);draftChats[threadId].file=f;renderRoom()
 })
 function extraInput(t){
+ if(menuInput(t))return true
  if(t.id==='chatInput'){typeDraft();return true}
  if(t.id==='inboxQ'){inboxQ=t.value;$('#chatList').innerHTML=chatRows();return true}
  if(t.id==='dishQ'){matchingDishes(t.value);return true}
@@ -84,6 +85,9 @@ function extraActions(a,i,b){
  case 'chooseDish':chooseProduct();break
  case 'attach':$('#moreInfo').close();attachToChat(i);break
  case 'locationChat':shareLocation();break
+ case 'rate':rateOrder(i);break
+ case 'menuAdd':{const [,x,t]=b.dataset.a.split(':');addMenu(+x,t);break}
+ case 'install':installApp();break
  default:return false
  }
  return true

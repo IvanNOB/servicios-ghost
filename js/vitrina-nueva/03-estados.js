@@ -23,14 +23,14 @@ function topline(){
  return btn('home','<img src="'+assets.ghost+'" alt="Inicio">','logo')+'<div class=wordmark><div class=brand>Servicios <em>Ghost</em></div><div class=city>'+icon('pin')+' Cartagena del Chairá</div></div>'+badge+(offers.length?btn('promos',icon('bell')+(offersSeen?'':'<i></i>'),'headKey','Promociones'):'')+btn('favorites',icon('fav'),'headKey','Ver favoritos')+btn('profile',icon('profile'),'headKey','Mi cuenta')
 }
 function profile(){
- return '<div class=profileCard><img src="'+assets.ghost+'" alt=""><div><h2>'+esc(data.me||'Mi cuenta')+'</h2><small>Cartagena del Chairá</small></div></div>'+[['orders','receipt','Mis pedidos'],['favorites','fav','Mis favoritos'],['chats','chat','Ghost Chat'],...(offers.length?[['promos','offer','Promociones']]:[]),...(posts.length?[['bulletins','play','Estados de los locales']]:[]),['help','menu','Cómo hacer un pedido']].map(([k,ic,name])=>btn(k,icon(ic)+name+icon('next'),'accountRow')).join('')+'<p>Tus datos de entrega se guardan solo en este teléfono.</p>'
+ return '<div class=profileCard><img src="'+assets.ghost+'" alt=""><div><h2>'+esc(data.me||'Mi cuenta')+'</h2><small>Cartagena del Chairá</small></div></div>'+[['orders','receipt','Mis pedidos'],['favorites','fav','Mis favoritos'],['chats','chat','Ghost Chat'],...(offers.length?[['promos','offer','Promociones']]:[]),...(posts.length?[['bulletins','play','Estados de los locales']]:[]),['help','menu','Cómo hacer un pedido'],['install','download','Instalar la app']].map(([k,ic,name])=>btn(k,icon(ic)+name+icon('next'),'accountRow')).join('')+'<p>Tus datos de entrega se guardan solo en este teléfono.</p>'
 }
 function meals(){
  const list=mealType?lunch:breakfast
- return '<p class=outlineNote>Una selección de la carta. El menú del día se confirma con cada local.</p>'+products(list,true)
+ return menusHTML(mealType?'almuerzo':'desayuno')+'<p class=outlineNote>Una selección de la carta. El menú del día se confirma con cada local.</p>'+products(list,true)
 }
 const moreLink=(a,l)=>btn(a,l+' '+icon('next'))
-function news(){return '<div class=footLinks>'+btn('help',icon('menu')+' Cómo hacer un pedido'+icon('next'),'accountRow')+btn('contact',icon('chat')+' WhatsApp de Servicios Ghost'+icon('next'),'accountRow')+'</div>'}
+function news(){return '<div class=footLinks>'+btn('help',icon('menu')+' Cómo hacer un pedido'+icon('next'),'accountRow')+btn('contact',icon('chat')+' WhatsApp de Servicios Ghost'+icon('next'),'accountRow')+btn('install',icon('download')+' Instalar la app'+icon('next'),'accountRow')+'</div>'}
 function storyStrip(){
  return section('Estados',moreLink('bulletins','Ver todos'))+'<div class=statusRail>'+firstPosts.map(j=>{
  const a=postLoc(j),seen=posts.every((x,k)=>x.a!==a||seenStories.has(k)),unseen=posts.findIndex((x,k)=>x.a===a&&!seenStories.has(k))

@@ -3,7 +3,7 @@ const scrollers=['.rail','.menuTabs','.pills','.statusRail','.dealRail','.storie
 let current=0,seq=0,frames=new Map(),canPush=true,revision=0
 const session=Math.random().toString(36).slice(2)
 function capture(){
- return {page,cat,q,sort,cap,showAll,slide,localQ,localMode,menuCat,storeId,id,qty,draft,extras,editIndex,storyIndex,limit,message,threadId,inboxQ,unreadOnly,mealType,offerFilter,number:records.length-orderIndex,revision,y:scrollY,left:scrollers.map(k=>$(k)?.scrollLeft||0)}
+ return {page,cat,q,sort,cap,showAll,slide,localQ,localMode,menuCat,storeId,id,qty,draft,extras,editIndex,storyIndex,limit,message,adicSel,packSel,threadId,inboxQ,unreadOnly,mealType,offerFilter,number:records.length-orderIndex,revision,y:scrollY,left:scrollers.map(k=>$(k)?.scrollLeft||0)}
 }
 function stamp(push){
  if(!canPush)return
@@ -26,7 +26,7 @@ function restore(f){
   page=cart.length?'cart':records.length?'orders':'home'
   draw();remember();return
  }
- ;({page,cat,q,sort,cap,showAll,slide,localQ,localMode,menuCat,storeId,id,qty,draft,extras,editIndex,storyIndex,limit,message,threadId,inboxQ,unreadOnly,mealType,offerFilter}=f)
+ ;({page,cat,q,sort,cap,showAll,slide,localQ,localMode,menuCat,storeId,id,qty,draft,extras,editIndex,storyIndex,limit,message,adicSel,packSel,threadId,inboxQ,unreadOnly,mealType,offerFilter}=f)
  orderIndex=Math.max(0,records.length-f.number)
  draw(true,f.left)
  scrollTo(0,f.y)
@@ -98,15 +98,17 @@ function updateFilters(){
 function itemPage(i,j=-1){
  openPage('item',()=>{
   const x=cart[j]
-  id=i;editIndex=j;extras=x?.variant?.slice()||choicesFor(i);message=x?.message||'';qty=x?.n||1;draft=x?.note||''
+  id=i;editIndex=j;extras=x?.variant?.slice()||choicesFor(i);message=Array.isArray(x?.message)?x.message.slice():x?.message?[x.message]:[];adicSel=x?.adic?.slice()||[];packSel=x?.pack||'';qty=x?.n||1;draft=x?.note||''
  })
 }
 function put(){
- const note=draft.trim(),variant=extras.slice();message=message.trim()
- const x=cart.find((x,j)=>j!==editIndex&&x.i===id&&x.note===note&&(x.message||'')===message&&JSON.stringify(x.variant||[])===JSON.stringify(variant))
+ const note=draft.trim(),variant=extras.slice(),adic=(items[id][12]||[]).map(a=>a[0]).filter(n=>adicSel.includes(n)),pack=packSel
+ message=message.slice(0,qty).map(m=>String(m||'').trim());if(!message.some(Boolean))message=[]
+ const same=x=>x.note===note&&JSON.stringify(x.variant||[])===JSON.stringify(variant)&&JSON.stringify(x.adic||[])===JSON.stringify(adic)&&(x.pack||'')===pack
+ const x=message.length?null:cart.find((x,j)=>j!==editIndex&&x.i===id&&!msgs(x).length&&same(x))
  if(x){x.n+=qty;if(editIndex>=0)cart.splice(editIndex,1)}
- else if(editIndex>=0)cart[editIndex]={i:id,n:qty,note,variant,message}
- else cart.push({i:id,n:qty,note,variant,message})
+ else if(editIndex>=0)cart[editIndex]={i:id,n:qty,note,variant,message,adic,pack}
+ else cart.push({i:id,n:qty,note,variant,message,adic,pack})
  revision++
  if(editIndex>=0&&canPush&&history.state?.session===session){history.back();return}
  openPage('cart',()=>{},true)
@@ -124,7 +126,9 @@ document.oninput=e=>{
  const t=e.target
  if(extraInput(t))return
  if(t.matches('[data-choice]')){extras=extras.slice();extras[+t.dataset.choice]=+t.value;$('#price').textContent=itemPrice()}
- else if(t.id==='ded')message=t.value
+ else if(t.matches('[data-ded]')){message=message.slice();message[+t.dataset.ded]=t.value}
+ else if(t.matches('[data-adic]')){const n=items[id][12][+t.dataset.adic][0];adicSel=t.checked?[...adicSel,n]:adicSel.filter(x=>x!==n);$('#price').textContent=itemPrice()}
+ else if(t.matches('[data-pack]')){packSel=t.value;$('#price').textContent=itemPrice()}
  else if(t.id==='adult'){adult=t.checked;reviewValid=false}
  else if(t.id==='note')draft=t.value
  else if(t.id==='localQ'){localQ=t.value;$('#directory').innerHTML=directory();indicate()}
@@ -197,7 +201,7 @@ document.onclick=e=>{
  case 'more':return openPage('menu',()=>{storeId=shop(cart[0].i);menuCat=0})
  case 'plus':case 'minus':{
   const d=a==='plus'?1:-1
-  if(v==='new'){qty=Math.max(1,qty+d);$('.step b').textContent=qty;$('#price').textContent=itemPrice();indicate();return}
+  if(v==='new'){qty=Math.max(1,qty+d);if(items[id][10])return draw(false);$('.step b').textContent=qty;$('#price').textContent=itemPrice();indicate();return}
   cart[i].n=Math.max(1,cart[i].n+d);revision++;draw(false);$('#live').textContent='Total '+money(payable());return
  }
  case 'remove':{
@@ -206,8 +210,8 @@ document.onclick=e=>{
  }
  case 'undo':if(pending){cart.splice(pending.i,0,pending.removed);revision++;draw(false);toast('Producto recuperado')}return
  case 'quick':{
-  if(items[i][9]||opts(i).length||packing(i))return itemPage(i)
-  const x=cart.find(x=>x.i===i&&!x.note&&!x.message)
+  if(items[i][9]||opts(i).length||packing(i)||items[i][12]?.length||items[i][13]?.length)return itemPage(i)
+  const x=cart.find(x=>x.i===i&&!x.note&&!msgs(x).length&&!(x.adic||[]).length&&!x.pack)
   if(x)x.n++;else cart.push({i,n:1,note:''})
   revision++;draw(false);$('#live').textContent=items[i][0]+' en el carrito. '+(fee()===null?'Subtotal ':pickup?'Total ':'Total con domicilio ')+money(payable())
   return
