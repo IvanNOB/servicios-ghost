@@ -23,7 +23,7 @@ async function abrir(t, hash = "") {
   await p.setViewportSize({ width: 360, height: 780 });
   await p.route(/\/rest\/v1\/restaurantes/, (r) => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify([LOCAL]) }));
   await p.route(/\/rest\/v1\/ajustes/, (r) => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(AJUSTES) }));
-  await p.goto(t.url + "vitrina.html" + hash);
+  await p.goto(t.raiz + hash);
   await p.locator('nav [data-a="home"]').waitFor();
   return p;
 }

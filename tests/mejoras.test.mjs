@@ -128,7 +128,7 @@ test("el panel guarda horarios, arma el informe y entrega pedidos en lote", asyn
       return json([]);
     });
     t.pagina.on("dialog", (d) => d.accept());
-    await t.pagina.goto(t.url + "admin.html");
+    await t.pagina.goto(t.raiz + "admin.html");
     await t.pagina.locator("#loginEmail").fill("a@b.co");
     await t.pagina.locator("#loginForm input[type=password]").fill("clave-de-prueba");
     await t.pagina.locator("#btnEntrar").click();

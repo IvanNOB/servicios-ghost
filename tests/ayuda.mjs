@@ -43,7 +43,9 @@ export async function abrirTienda({ supabase = {} } = {}) {
 
   await pagina.clock.setFixedTime(AHORA);
   return {
-    pagina, registro, url: servidor.url,
+    // url: la tienda anterior (clasica.html), que siguen probando estas pruebas;
+    // raiz: la página principal (index.html, la interfaz de Ivan).
+    pagina, registro, url: servidor.url + "clasica.html", raiz: servidor.url,
     async cerrar() { await navegador.close(); await servidor.cerrar(); },
   };
 }

@@ -35,7 +35,7 @@ try { esbuild = await import("esbuild"); }
 catch { console.error("Falta esbuild. Ejecuta una vez: npm install"); process.exit(1); }
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..");
-const PAGINAS = ["index.html", "admin.html", "laboratorio-vista.html", "vitrina.html"];
+const PAGINAS = ["index.html", "admin.html", "laboratorio-vista.html", "clasica.html"];
 
 // Archivos de la tienda (index.html) que se sirven minificados. El panel
 // y el laboratorio usan los originales para que sea fácil depurarlos.
@@ -79,7 +79,7 @@ const UNIDOS = {
   "js/app.js": "js/app", "js/admin.js": "js/admin",
   "js/barra-dbarrio.js": "js/barra-dbarrio", "js/ghost-chat.js": "js/ghost-chat",
   "js/ghost-chat-pedidos.js": "js/ghost-chat-pedidos", "js/importar.js": "js/importar",
-  // Interfaz de Ivan (vitrina.html): su hoja de estilos y su código, por partes.
+  // Interfaz de Ivan (index.html): su hoja de estilos y su código, por partes.
   "js/vitrina-nueva.js": "js/vitrina-nueva", "css/vitrina-nueva.css": "css/vitrina-nueva",
 };
 for (const [salida, carpeta] of Object.entries(UNIDOS)) {
@@ -93,7 +93,7 @@ for (const [salida, carpeta] of Object.entries(UNIDOS)) {
 /* ------------------------- 1. Laboratorio ---------------------------- */
 const lab = generarLaboratorio({
   app: leer("js/app.js"),
-  index: leer("index.html"),
+  index: leer("clasica.html"), // el laboratorio sigue la tienda anterior (js/app/)
   labHtml: leer("laboratorio-vista.html"),
 });
 escribir("js/laboratorio-app.js", lab.app);

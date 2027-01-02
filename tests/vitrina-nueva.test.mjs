@@ -9,7 +9,7 @@ async function abrir(t, ancho = 360) {
   // Tarifas de domicilio como las del panel: sin ellas el diseño muestra todo cerrado.
   await p.route(/\/rest\/v1\/ajustes/, (r) => r.fulfill({ status: 200, contentType: "application/json",
     body: JSON.stringify([{ clave: "domicilios", valor: { horarios: [{ p: 3000, desde: "08:00", hasta: "20:59" }, { p: 4000, desde: "21:00", hasta: "00:00" }] } }]) }));
-  await p.goto(t.url + "vitrina.html");
+  await p.goto(t.raiz);
   await p.locator('nav [data-a="home"]').waitFor();
   return p;
 }

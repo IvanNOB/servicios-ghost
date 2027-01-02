@@ -17,7 +17,7 @@ test("la tienda carga sus restaurantes sin errores", async () => {
 test("el panel muestra el inicio de sesión sin errores", async () => {
   const t = await abrirTienda();
   try {
-    await t.pagina.goto(t.url + "admin.html");
+    await t.pagina.goto(t.raiz + "admin.html");
     await t.pagina.locator("#loginEmail").waitFor({ state: "visible" });
     assert.ok(await t.pagina.evaluate(() => typeof window.Store === "object"), "store.js cargó");
     assert.deepEqual(t.registro.errores, []);
@@ -60,7 +60,7 @@ test("el laboratorio simula el pedido sin registrarlo ni abrir WhatsApp", async 
         });
         document.getElementById("lab").src = "laboratorio-vista.html#r=chino-el-fenix";
       </script>` }));
-    await t.pagina.goto(t.url + "anfitrion-lab.html");
+    await t.pagina.goto(t.raiz + "anfitrion-lab.html");
     const lab = t.pagina.frameLocator("#lab");
     await agregarPlato(lab, "Arroz chino");
     await llenarParaRecoger(lab);

@@ -2,6 +2,7 @@ loadOrders()
 // Enlaces de la página actual: servicioghost.es/#r=atemporal abre esa carta.
 const enlace=/^#r=([a-z0-9-]+)/i.exec(location.hash||'')
 if(enlace&&storeIds.indexOf(enlace[1])>=0){storeId=storeIds.indexOf(enlace[1]);page='menu'}
+else if(/^#pedido=/i.test(location.hash||'')&&records.length)page='orders'
 draw()
 remember()
 checkChats()
@@ -10,6 +11,8 @@ setInterval(readInboxes,60000)
 setInterval(()=>{if(!document.hidden&&['done','orders'].includes(page))checkOrders()},20000)
 addEventListener('visibilitychange',()=>{if(!document.hidden){readInboxes();checkOrders()}})
 checkOrders()
+// App instalable: el mismo service worker de siempre (primero la red).
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})
 }
 
   // Arranque: los mismos datos que usa la página actual (Store.listar y los

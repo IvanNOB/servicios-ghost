@@ -10,7 +10,7 @@ test("la muestra de Fecturenza arma un pedido sin enviarlo", async () => {
     p.on("response", (r) => { if (r.status() >= 400) fallidos.push(r.url()); });
     p.on("request", (r) => { if (!r.url().startsWith(t.url) && !/^(data|blob):/.test(r.url())) fuera.push(r.url()); });
     await p.setViewportSize({ width: 360, height: 780 });
-    await p.goto(t.url + "muestra/fecturenza/");
+    await p.goto(t.raiz + "muestra/fecturenza/");
     await p.getByText("Muestra.", { exact: true }).waitFor();
     assert.equal(await p.locator("[data-dish]").count(), 49);
     const fotos = await p.evaluate(() => Promise.all([...document.querySelectorAll(".dish__foto")].map((i) => fetch(i.src).then((r) => r.ok))));
