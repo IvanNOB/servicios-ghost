@@ -40,6 +40,12 @@ test("Locales: buscador de locales y platos, Todos / Más rápidos / Favoritos y
     await p.locator('#localesLista [data-favorito="doble-capricho"]').click();
     await p.locator('#explorador .sg-chat-filtros [data-locales-filtro="favoritos"]').click();
     assert.equal(await p.locator("#localesLista .sg-local").count(), 1);
+    const fila = await p.locator("#localesLista .sg-local").first().evaluate((n) => {
+      const tiempo = n.querySelector(".sg-local__meta > span").getBoundingClientRect(), estado = n.querySelector(".sg-local__meta .state").getBoundingClientRect();
+      return { junto: estado.left - tiempo.right, borde: getComputedStyle(n.querySelector(".sg-favorito")).borderTopWidth };
+    });
+    assert.ok(fila.junto >= 0 && fila.junto <= 16, "el estado va pegado al tiempo: " + fila.junto);
+    assert.equal(fila.borde, "0px", "el corazón va sin borde");
     for (const b of await p.locator("#explorador .sg-chat-filtros button, #localesLista .sg-favorito").all())
       assert.ok((await b.boundingBox()).height >= 44);
     assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= 360));
