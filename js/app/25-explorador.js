@@ -18,7 +18,7 @@
         break;
       case "locales":
         titulo = "Establecimientos";
-        html = DATA.map(function (r) { return filaLocal(r); }).join("");
+        html = localesHTML();
         break;
       case "lista":
         var k = paso.categoria;
