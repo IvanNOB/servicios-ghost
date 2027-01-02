@@ -29,9 +29,9 @@ test("Chat: bandeja con el último mensaje, no leídos en la barra, filtro y bus
     assert.match(await fila.innerText(), /Sí, tenemos el combo familiar/);
     assert.equal(await fila.locator("b").innerText(), "2");
     assert.ok(await p.getByRole("link", { name: /WhatsApp/ }).first().isVisible(), "la salida a WhatsApp sigue");
-    await p.getByRole("button", { name: "Sin leer · 2" }).click();
+    await p.locator('.sg-chat-filtros [data-chat-filtro="sinleer"]', { hasText: "Sin leer · 2" }).click();
     assert.equal(await p.locator("#chatLista .sg-conversa").count(), 1, "solo el local con mensajes nuevos");
-    await p.getByRole("button", { name: "Todos" }).click();
+    await p.locator('.sg-chat-filtros [data-chat-filtro="todos"]').click();
     await p.locator("#chatBuscar").fill("capricho");
     assert.equal(await p.locator("#chatLista .sg-conversa").count(), 1);
     await p.locator("#chatBuscar").fill("zzzz");
