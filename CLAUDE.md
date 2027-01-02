@@ -19,6 +19,7 @@ Supabase. `main` se publica sola en GitHub Pages.
 | `js/app/NN-tema.js` (tienda) | `js/app.js`, `js/app.min.js`, `js/laboratorio-app.js` |
 | `js/admin/NN-tema.js` (panel) | `js/admin.js` |
 | `js/ghost-chat/`, `js/ghost-chat-pedidos/`, `js/barra-dbarrio/`, `js/importar/` (`NN-tema.js`) | el `.js` del mismo nombre |
+| `js/vitrina-nueva/NN-tema.js`, `css/vitrina-nueva/NN-tema.css` (interfaz de Ivan, `vitrina.html`) | `js/vitrina-nueva.js`, `css/vitrina-nueva.css` y sus `.min` |
 | `css/*.css` | `css/*.min.css` |
 | carta en el panel (Supabase) | `restaurantes/*.html`, `sitemap.xml` |
 
