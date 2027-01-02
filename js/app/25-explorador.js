@@ -14,8 +14,7 @@
       case "chats":
         titulo = "Ghost Chat";
         html = chatsHTML();
-        if (DATA.some(function (r) { return chatDisponible[r.id] === undefined; }))
-          revisarChats().then(function () { var u = recorrido[recorrido.length - 1]; if (dialogoExplorar.open && u && u.vista === "chats") pintarExplorador(); });
+        if (!paso.leido) { paso.leido = true; actualizarChats(); }   // una lectura al abrir; luego cada minuto
         break;
       case "locales":
         titulo = "Establecimientos";
