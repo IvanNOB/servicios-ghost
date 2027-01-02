@@ -8,7 +8,7 @@ test("la muestra de Fecturenza arma un pedido sin enviarlo", async () => {
   const t = await abrirTienda(), p = t.pagina, fallidos = [], fuera = [];
   try {
     p.on("response", (r) => { if (r.status() >= 400) fallidos.push(r.url()); });
-    p.on("request", (r) => { if (!r.url().startsWith(t.url) && !/^(data|blob):/.test(r.url())) fuera.push(r.url()); });
+    p.on("request", (r) => { if (!r.url().startsWith(t.raiz) && !/^(data|blob):/.test(r.url())) fuera.push(r.url()); });
     await p.setViewportSize({ width: 360, height: 780 });
     await p.goto(t.raiz + "muestra/fecturenza/");
     await p.getByText("Muestra.", { exact: true }).waitFor();

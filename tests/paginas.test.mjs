@@ -33,7 +33,9 @@ test("un local entra a su negocio desde la tienda, sin que le manden el enlace",
     await p.getByRole("link", { name: "Entrar a mi negocio" }).click();
     await p.locator("#loginEmail").waitFor({ state: "visible" });
     await p.getByRole("link", { name: "Volver a la tienda" }).click();
-    await p.locator(".footer").getByRole("link", { name: "Para negocios" }).click();
+    // La tienda ahora es la interfaz de Ivan: los negocios entran desde Mi cuenta.
+    await p.locator('header [data-a="profile"]').click();
+    await p.getByRole("link", { name: "Para negocios" }).click();
     await p.waitForURL(/negocios\/$/);
     assert.match(await p.getByRole("link", { name: "No puedo entrar" }).getAttribute("href"), /wa\.me\/573214286626/);
     assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= 360));

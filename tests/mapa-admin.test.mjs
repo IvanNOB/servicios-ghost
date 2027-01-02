@@ -24,7 +24,7 @@ async function panel(t,rol,calle=false) {
    };`;
   await ruta.fulfill({response:respuesta,body});
  });
- await p.goto(t.url+'admin.html#mapa');
+ await p.goto(t.raiz+'admin.html#mapa');
  await p.locator('#vistaPanel').waitFor({state:'visible'});
 }
 test("el mapa privado conserva los cambios sin alterar las tarifas de los pedidos",{timeout:60000},async()=>{
