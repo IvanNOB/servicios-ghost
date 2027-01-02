@@ -45,5 +45,6 @@
     if (e.target.id !== "localesBuscar") return;
     localesBusqueda = e.target.value;
     var l = document.getElementById("localesLista");
+    $("#explorarContenido").dataset.marca = "";   // lo escrito ya no es lo pintado: la próxima pintada va completa
     if (l) l.innerHTML = listaLocalesHTML();
   });

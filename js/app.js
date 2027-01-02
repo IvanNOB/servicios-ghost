@@ -4016,6 +4016,7 @@
     if (e.target.id !== "chatBuscar") return;
     chatBusqueda = e.target.value;
     var l = document.getElementById("chatLista");
+    $("#explorarContenido").dataset.marca = "";   // lo escrito ya no es lo pintado: la próxima pintada va completa
     if (l) l.innerHTML = listaChatsHTML();
   });
   // Al cerrar una conversación, la bandeja y el contador de la barra se ponen al día.
@@ -4253,6 +4254,7 @@
     if (e.target.id !== "localesBuscar") return;
     localesBusqueda = e.target.value;
     var l = document.getElementById("localesLista");
+    $("#explorarContenido").dataset.marca = "";   // lo escrito ya no es lo pintado: la próxima pintada va completa
     if (l) l.innerHTML = listaLocalesHTML();
   });
   /* --------------------- Ver una foto en grande --------------------- */
