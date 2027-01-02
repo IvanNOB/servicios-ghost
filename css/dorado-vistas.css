@@ -156,7 +156,7 @@ html:not([data-ghost-maintenance]) #ghostLoading,html[data-ghost-maintenance="ch
   inset:0 0 0 auto;width:calc(var(--ancho-foto-destacada) + 3px);z-index:-2;
   clip-path:ellipse(100% 175% at 100% 100%);
 }
-#vistaCarta .carta-grupo__titulo {min-height:44px;background:none;border:0;border-radius:0;padding:0;margin:0;color:var(--dorado);font-size:1.15rem}
+#vistaCarta .carta-grupo__titulo {min-height:44px;background:none;border:0;border-radius:0;padding:0;margin:0;color:#fff;font-size:1.2rem;letter-spacing:-.02em}
 #productoDetalle .sg-dialog-head {display:flex;align-items:center;justify-content:flex-start;gap:7px;padding:6px 0}
 #productoDetalle .sg-dialog-head span,#sheet .pedido-marca span {font-weight:750;line-height:1.02}
 #productoDetalle .sg-dialog-head b,#sheet .pedido-marca b {display:block;font-size:1.18rem}

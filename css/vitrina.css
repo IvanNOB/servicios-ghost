@@ -57,9 +57,13 @@
   /* ---------- Especial a todo el ancho ---------- */
   #vistaInicio #especialAtemporal {margin:0 calc(50% - 50vw) 4px;width:100vw}
   #vistaInicio #especialAtemporal .especiales__pista {gap:0;padding:0}
+  /* Un especial a la vez, como la vitrina: el siguiente no asoma por el borde. */
+  #vistaInicio #especialAtemporal .especial {flex:0 0 100%}
+  /* La foto entra desde la derecha y se funde con el fondo oscuro, y arriba se une con la cabecera. */
+  #vistaInicio .especial--portada .especial__foto {-webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 42%);mask-image:linear-gradient(90deg,transparent 0%,#000 42%)}
   #vistaInicio .especial--portada {min-height:330px;padding:18px 18px 26px;border:0;border-radius:0;background:#101011}
   #vistaInicio .especial--portada .especial__panel {inset:0;width:100%;border:0;border-radius:0}
-  #vistaInicio .especial--portada .especial__panel::after {content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(14,14,15,.92) 0%,rgba(14,14,15,.6) 45%,rgba(14,14,15,.05) 80%),linear-gradient(0deg,#101011 0%,rgba(16,16,17,0) 30%)}
+  #vistaInicio .especial--portada .especial__panel::after {content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(14,14,15,.92) 0%,rgba(14,14,15,.6) 45%,rgba(14,14,15,.05) 80%),linear-gradient(0deg,#101011 0%,rgba(16,16,17,0) 30%),linear-gradient(180deg,#111112 0%,rgba(17,17,18,0) 22%)}
   #vistaInicio .especial--portada .especial__local {display:inline-flex;align-items:center;gap:9px;color:#fff;font-size:.95rem;font-weight:700;max-width:62%}
   #vistaInicio .especial--portada .especial__local img {width:30px;height:30px;border-radius:50%;object-fit:cover;background:#fff}
   #vistaInicio .especial--portada .especial__titulo {max-width:66%;margin:14px 0 8px;font:400 clamp(2.7rem,13.5vw,3.9rem)/.92 anton,br,sans-serif;letter-spacing:0;text-transform:uppercase;color:#fff;overflow-wrap:normal;word-break:normal;hyphens:none}
@@ -132,17 +136,17 @@
   #vistaInicio:not(.inicio--filtrado) #gridRestaurantes .card__meta .state {gap:4px;font-size:clamp(.62rem,3vw,.72rem);white-space:nowrap}
 
   /* ---------- Lo más pedido: foto arriba, local, nombre, precio y agregar ---------- */
-  #gridPopulares .tarjeta-plato--llena {display:flex;flex-direction:column;min-height:0;aspect-ratio:auto;border:0;border-radius:0;background:none;box-shadow:none;text-align:left}
-  #gridPopulares .tarjeta-plato--llena .tarjeta-plato__foto {position:static;width:100%;height:auto;aspect-ratio:1.38;border-radius:14px;object-fit:cover;background:#fff}
-  #gridPopulares .tarjeta-plato--llena::before,#gridPopulares .tarjeta-plato--llena::after {content:none}
-  #gridPopulares .tarjeta-plato__sobre {position:static;align-self:stretch;display:grid;gap:4px;padding:9px 2px 0;background:none}
-  #gridPopulares .tarjeta-plato__info {display:flex;flex-direction:column;padding:0}
-  #gridPopulares .tarjeta-plato__info strong {order:2;color:#fff;font-size:1rem}
-  #gridPopulares .tarjeta-plato__info .tarjeta-plato__local {order:1;color:#b9b9bd;font-size:.78rem}
+  :is(#gridPopulares,#gridAlmuerzos) .tarjeta-plato--llena {display:flex;flex-direction:column;min-height:0;aspect-ratio:auto;border:0;border-radius:0;background:none;box-shadow:none;text-align:left}
+  :is(#gridPopulares,#gridAlmuerzos) .tarjeta-plato--llena .tarjeta-plato__foto {position:static;width:100%;height:auto;aspect-ratio:1.38;border-radius:14px;object-fit:cover;background:#fff}
+  :is(#gridPopulares,#gridAlmuerzos) .tarjeta-plato--llena::before,:is(#gridPopulares,#gridAlmuerzos) .tarjeta-plato--llena::after {content:none}
+  :is(#gridPopulares,#gridAlmuerzos) .tarjeta-plato__sobre {position:static;align-self:stretch;display:grid;gap:4px;padding:9px 2px 0;background:none}
+  :is(#gridPopulares,#gridAlmuerzos) .tarjeta-plato__info {display:flex;flex-direction:column;padding:0}
+  :is(#gridPopulares,#gridAlmuerzos) .tarjeta-plato__info strong {order:2;color:#fff;font-size:1rem}
+  :is(#gridPopulares,#gridAlmuerzos) .tarjeta-plato__info .tarjeta-plato__local {order:1;color:#b9b9bd;font-size:.78rem}
   /* El precio nunca se parte: si no cabe al lado, "Abre hoy" baja a su propio renglón. */
-  #gridPopulares .tarjeta-plato__pie {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 6px;min-height:44px;padding:0}
-  #gridPopulares .tarjeta-plato__pie b {color:#fff;font-size:.98rem;white-space:nowrap}
-  #gridPopulares .tarjeta-plato__pie:not(:has(.tarjeta-plato__local))::after {
+  :is(#gridPopulares,#gridAlmuerzos) .tarjeta-plato__pie {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 6px;min-height:44px;padding:0}
+  :is(#gridPopulares,#gridAlmuerzos) .tarjeta-plato__pie b {color:#fff;font-size:.98rem;white-space:nowrap}
+  :is(#gridPopulares,#gridAlmuerzos) .tarjeta-plato__pie:not(:has(.tarjeta-plato__local))::after {
     content:"+";display:grid;place-items:center;width:34px;height:34px;border:1.5px solid var(--dorado);border-radius:50%;
     color:var(--dorado);font-size:1.35rem;font-weight:500;line-height:1;
   }
@@ -215,3 +219,15 @@
 .sg-vacio--chat {display:grid;justify-items:center;gap:12px;padding:32px 8px;text-align:center}
 .sg-conversa--pedido {margin-top:8px;border-top:1px solid rgba(255,255,255,.1)}
 .sg-conversa--pedido strong {color:var(--dorado)}
+
+/* ---------- Locales: fila de la vitrina (logo redondo, tiempo, estado y corazón) ---------- */
+.sg-local {display:flex;align-items:center;gap:6px;border-bottom:1px solid rgba(255,255,255,.1)}
+.sg-local__ir {display:flex;align-items:center;gap:11px;flex:1;min-width:0;min-height:76px;padding:12px 0;border:0;border-radius:0;background:none;color:#fff;text-align:left;font:inherit}
+.sg-local__ir .sg-conversa__logo {width:54px;height:54px}
+.sg-local__meta {display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px;margin-top:5px;color:#bbbabb;font-size:.76rem}
+.sg-local__meta > span:first-child {display:inline-flex;align-items:center;gap:4px}
+.sg-local__meta .sg-icon {width:14px;height:14px;color:var(--dorado)}
+.sg-local .sg-favorito {flex:none;width:44px;height:44px}
+.sg-local strong,.sg-local small {display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sg-local strong {font-size:1rem;letter-spacing:-.02em}
+.sg-local small {margin-top:2px;color:#aaa9aa;font-size:.8rem}
