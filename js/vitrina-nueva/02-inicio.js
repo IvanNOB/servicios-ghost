@@ -80,8 +80,18 @@ function restaurant(a){
  const picture='<img src="'+shopCover(a)+'" alt="">'
  return '<article class="card place '+storeClass[a]+'">'+btn('menu:'+a,'<div class=pic>'+picture+'</div><div class=info><b>'+shortNames[a]+'</b>'+shopStatus(a)+'</div>','','Ver carta de '+shops[a])+heart(a)+'</article>'
 }
+// Locales como en el video de Ivan: foto a la derecha, categoría, nombre con la
+// última palabra en cursiva dorada, número de platos, tiempo y "Ver carta".
+function nameHTML(a){
+ const w=shortNames[a].split(' ');if(w.length<2)return esc(shortNames[a])
+ const k=w.length>2&&/^(de|del|la|y)$/i.test(w[w.length-2])?w.length-2:w.length-1
+ return esc(w.slice(0,k).join(' '))+' <em>'+esc(w.slice(k).join(' '))+'</em>'
+}
 function localCard(a){
- return '<article class="localRow '+storeClass[a]+'">'+btn('menu:'+a,logoPic(a)+'<div><b>'+shortNames[a]+'</b><small>'+tags[a]+'</small>'+shopStatus(a)+'</div>','localLink','Ver carta de '+shops[a])+heart(a)+'</article>'
+ const foto=D.localPhotos[a]||shopCover(a),logo=!D.localPhotos[a]&&covers[a]<0
+ return '<article class="localCard '+storeClass[a]+'">'+'<img class="localPhoto'+(logo?' isLogo':'')+'" src="'+foto+'" alt="" loading=lazy>'+
+  '<div class=localInfo><small class=localTag>'+esc(tags[a])+'</small><h3>'+nameHTML(a)+'</h3><div class=meta>'+icon('receipt')+'<b>'+perShop[a].length+'</b>'+icon('clock')+timeText(a)+'</div>'+
+  btn('menu:'+a,'Ver carta'+icon('arrow'),'seeCarta','Ver carta de '+shops[a])+'</div>'+heart(a)+'</article>'
 }
 function promo(){
  if(!featured.length)return ''
