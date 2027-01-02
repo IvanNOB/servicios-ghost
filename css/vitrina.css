@@ -224,10 +224,11 @@
 .sg-local {display:flex;align-items:center;gap:6px;border-bottom:1px solid rgba(255,255,255,.1)}
 .sg-local__ir {display:flex;align-items:center;gap:11px;flex:1;min-width:0;min-height:76px;padding:12px 0;border:0;border-radius:0;background:none;color:#fff;text-align:left;font:inherit}
 .sg-local__ir .sg-conversa__logo {width:54px;height:54px}
-.sg-local__meta {display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px;margin-top:5px;color:#bbbabb;font-size:.76rem}
+.sg-local .sg-local__meta {display:flex;align-items:center;justify-content:flex-start;flex-wrap:wrap;gap:4px 10px;margin-top:5px;color:#bbbabb;font-size:.76rem}
+.sg-local__meta .state {padding:0;background:none;font-size:.76rem}
 .sg-local__meta > span:first-child {display:inline-flex;align-items:center;gap:4px}
 .sg-local__meta .sg-icon {width:14px;height:14px;color:var(--dorado)}
-.sg-local .sg-favorito {flex:none;width:44px;height:44px}
+.sg-local .sg-favorito {flex:none;width:44px;height:44px;border:0;border-radius:50%;background:none;color:#fff}
 .sg-local strong,.sg-local small {display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sg-local strong {font-size:1rem;letter-spacing:-.02em}
 .sg-local small {margin-top:2px;color:#aaa9aa;font-size:.8rem}
