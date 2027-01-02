@@ -35,14 +35,15 @@ try { esbuild = await import("esbuild"); }
 catch { console.error("Falta esbuild. Ejecuta una vez: npm install"); process.exit(1); }
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..");
-const PAGINAS = ["index.html", "admin.html", "laboratorio-vista.html"];
+const PAGINAS = ["index.html", "admin.html", "laboratorio-vista.html", "vitrina.html"];
 
 // Archivos de la tienda (index.html) que se sirven minificados. El panel
 // y el laboratorio usan los originales para que sea fácil depurarlos.
 const MINIFICAR = [
-  "js/comun.js", "js/data.js", "js/logo.js", "js/store.js", "js/visitas.js", "js/mantenimiento.js", "js/negocios.js", "js/app.js",
+  "js/comun.js", "js/data.js", "js/logo.js", "js/store.js", "js/visitas.js", "js/mantenimiento.js", "js/negocios.js", "js/app.js", "js/vitrina-nueva.js",
   "css/carga.css", "css/fuentes.css", "css/style.css", "css/barra-dbarrio.css", "css/distribucion.css",
   "css/estados.css", "css/portada.css", "css/dorado.css", "css/dorado-vistas.css", "css/locales.css", "css/platos.css", "css/especiales.css", "css/carta-portada.css", "css/vitrina.css", "css/escritorio.css", "css/pedido.css", "css/checkout-atemporal.css",
+  "css/vitrina-nueva.css",
 ];
 const minificado = (ruta) => ruta.replace(/\.(js|css)$/, ".min.$1");
 
@@ -78,9 +79,12 @@ const UNIDOS = {
   "js/app.js": "js/app", "js/admin.js": "js/admin",
   "js/barra-dbarrio.js": "js/barra-dbarrio", "js/ghost-chat.js": "js/ghost-chat",
   "js/ghost-chat-pedidos.js": "js/ghost-chat-pedidos", "js/importar.js": "js/importar",
+  // Interfaz de Ivan (vitrina.html): su hoja de estilos y su código, por partes.
+  "js/vitrina-nueva.js": "js/vitrina-nueva", "css/vitrina-nueva.css": "css/vitrina-nueva",
 };
 for (const [salida, carpeta] of Object.entries(UNIDOS)) {
-  const partes = readdirSync(join(RAIZ, carpeta)).filter((f) => f.endsWith(".js")).sort();
+  const extension = salida.slice(salida.lastIndexOf("."));
+  const partes = readdirSync(join(RAIZ, carpeta)).filter((f) => f.endsWith(extension)).sort();
   if (!partes.length) throw new Error("No hay partes en " + carpeta);
   escribir(salida, "/* ARCHIVO GENERADO: no editar. Edita las partes de " + carpeta + "/ y ejecuta node scripts/construir.mjs. */\n" +
     partes.map((f) => readFileSync(join(RAIZ, carpeta, f), "utf8")).join(""));
