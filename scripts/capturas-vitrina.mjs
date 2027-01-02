@@ -49,7 +49,7 @@ async function pasos(p, lista) {
 }
 
 async function abrir(navegador, ancho, url, real) {
-  const contexto = await navegador.newContext({ serviceWorkers: "block", viewport: { width: ancho, height: 800 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: "es-CO", timezoneId: "America/Bogota" });
+  const contexto = await navegador.newContext({ serviceWorkers: "block", viewport: { width: ancho, height: 800 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true, locale: "es-CO", timezoneId: "America/Bogota" });
   if (real) {
     // Nada que escriba: pedidos, cuentas de chat, visitas, reacciones.
     await contexto.route(/\.supabase\.co\/(functions\/v1\/|rest\/v1\/rpc\/(?!ghost_chat_disponible|estado_pedido))/, (r) =>
@@ -65,6 +65,21 @@ async function abrir(navegador, ancho, url, real) {
   await p.locator("nav button").first().waitFor({ timeout: 30000 });
   await p.waitForLoadState("networkidle").catch(() => {});
   return { contexto, p };
+}
+
+// Las dos capturas una al lado de la otra (Ivan a la izquierda), en tramos
+// del alto de la pantalla para poder mirarlas de a una.
+async function juntar(fotos, nombre) {
+  const [a, b] = await Promise.all(fotos.map((f) => sharp(f).metadata()));
+  const alto = Math.max(a.height, b.height), hueco = 16, TRAMO = 800;
+  for (let k = 0, y = 0; y < alto && k < 8; k++, y += TRAMO) {
+    const h = Math.min(TRAMO, alto - y);
+    const trozo = async (f, m) => y >= m.height ? null : sharp(f).extract({ left: 0, top: y, width: m.width, height: Math.min(h, m.height - y) }).toBuffer();
+    const [ta, tb] = await Promise.all([trozo(fotos[0], a), trozo(fotos[1], b)]);
+    await sharp({ create: { width: a.width + b.width + hueco, height: h, channels: 3, background: "#ff00ff" } })
+      .composite([ta && { input: ta, left: 0, top: 0 }, tb && { input: tb, left: a.width + hueco, top: 0 }].filter(Boolean))
+      .jpeg({ quality: 72 }).toFile(join(SALIDA, "lado-" + nombre + "-" + (k + 1) + ".jpg"));
+  }
 }
 
 const servidor = await iniciarServidor();
@@ -86,13 +101,7 @@ try {
           console.error(quien + " " + nombre + " " + ancho + ": " + e.message.split("\n")[0]);
         } finally { await contexto.close(); }
       }
-      if (fotos.length === 2) {
-        const [a, b] = await Promise.all(fotos.map((f) => sharp(f).metadata()));
-        const alto = Math.max(a.height, b.height), hueco = 24;
-        await sharp({ create: { width: a.width + b.width + hueco, height: alto, channels: 3, background: "#ff00ff" } })
-          .composite([{ input: fotos[0], left: 0, top: 0 }, { input: fotos[1], left: a.width + hueco, top: 0 }])
-          .jpeg({ quality: 80 }).toFile(join(SALIDA, "lado-a-lado-" + nombre + "-" + ancho + ".jpg"));
-      }
+      if (fotos.length === 2) await juntar(fotos, nombre + "-" + ancho);
     }
   }
 } finally {

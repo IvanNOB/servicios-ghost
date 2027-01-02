@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write   # deja las capturas en la rama capturas-vitrina
 
 jobs:
   capturas:
@@ -30,10 +30,12 @@ jobs:
       - name: Capturas a 360 y 390 px
         run: node scripts/capturas-vitrina.mjs capturas
 
-      - name: Guardar las capturas
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: capturas-vitrina
-          path: capturas
-          retention-days: 7
+      - name: Dejar las capturas en la rama capturas-vitrina
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cd capturas
+          git init -q && git checkout -q -b capturas-vitrina
+          git add lado-*.jpg
+          git -c user.name="capturas" -c user.email="capturas@servicioghost.es" commit -qm "Capturas de $GITHUB_SHA"
+          git push -q -f "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" capturas-vitrina
