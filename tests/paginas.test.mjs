@@ -17,7 +17,7 @@ test("la tienda carga sus restaurantes sin errores", async () => {
 test("el panel muestra el inicio de sesión sin errores", async () => {
   const t = await abrirTienda();
   try {
-    await t.pagina.goto(t.url + "admin.html");
+    await t.pagina.goto(t.raiz + "admin.html");
     await t.pagina.locator("#loginEmail").waitFor({ state: "visible" });
     assert.ok(await t.pagina.evaluate(() => typeof window.Store === "object"), "store.js cargó");
     assert.deepEqual(t.registro.errores, []);
@@ -33,7 +33,9 @@ test("un local entra a su negocio desde la tienda, sin que le manden el enlace",
     await p.getByRole("link", { name: "Entrar a mi negocio" }).click();
     await p.locator("#loginEmail").waitFor({ state: "visible" });
     await p.getByRole("link", { name: "Volver a la tienda" }).click();
-    await p.locator(".footer").getByRole("link", { name: "Para negocios" }).click();
+    // La tienda ahora es la interfaz de Ivan: los negocios entran desde Mi cuenta.
+    await p.locator('header [data-a="profile"]').click();
+    await p.getByRole("link", { name: "Para negocios" }).click();
     await p.waitForURL(/negocios\/$/);
     assert.match(await p.getByRole("link", { name: "No puedo entrar" }).getAttribute("href"), /wa\.me\/573214286626/);
     assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= 360));
@@ -60,7 +62,7 @@ test("el laboratorio simula el pedido sin registrarlo ni abrir WhatsApp", async 
         });
         document.getElementById("lab").src = "laboratorio-vista.html#r=chino-el-fenix";
       </script>` }));
-    await t.pagina.goto(t.url + "anfitrion-lab.html");
+    await t.pagina.goto(t.raiz + "anfitrion-lab.html");
     const lab = t.pagina.frameLocator("#lab");
     await agregarPlato(lab, "Arroz chino");
     await llenarParaRecoger(lab);

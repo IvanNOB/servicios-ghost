@@ -1,0 +1,284 @@
+/* Interfaz de Ivan, tal cual. Parte 2: carta, carrito, pedido y chat. */
+@media(max-width:359px){
+ :root{--pad:12px}
+ header{gap:6px}
+ .logo{width:39px;height:39px}
+ .logo img{width:47px}
+ .brand{font-size:17px}
+ .badge{font-size:9px;padding:4px 6px}
+ .city{font-size:10.5px}
+ .night .cta{font-size:13px;padding:10px 13px}
+ .dots button{width:32px}
+ .cats{gap:4px}
+ .cats button{border-radius:15px;height:62px;font-size:11px}
+ .cats svg{width:21px}
+ .section button{font-size:12px}
+ .place .info{padding:10px}
+ .place .info b{font-size:15px}
+ .place .meta{font-size:11px}
+ .pick{min-height:204px}
+ .caption{left:9px;right:7px}
+ .caption b{font-size:14px}
+ .caption em{font-size:15px}
+ .rows .caption b{font-size:16px}
+ .rows .desc{font-size:12px}
+ .entry .tiny svg{display:none}
+ .entry .step button{width:37px}
+ .entry{gap:10px}
+ .step{gap:0}
+ .buy{gap:6px}
+ .buy .cta,.buy #price{font-size:14px}
+ .journey small{font-size:10.5px}
+ .progress span{font-size:12px}
+ .cta,.basket{font-size:14px}
+ .menuTabs{margin-inline:0}
+ .fast{right:2px}
+ .inBag{font-size:11px}
+ .track .cta{font-size:14px}
+}
+@media(max-height:510px){
+ .night{padding-top:76px}
+ .night .big{font-size:38px}
+ .buy{position:static;width:100%;transform:none;translate:0;margin-top:10px;padding-inline:0;background:transparent}
+ body:has(input:focus,textarea:focus) nav{display:none}
+ body:has(input:focus,textarea:focus) .basket{display:none}
+}
+.logo img{width:100%;margin:0;transform:scale(1.12)}
+.night:not(.slide0) .big{font-size:clamp(43px,12.9vw,66px)}
+.night:not(.slide0) .big em{font-size:.93em;line-height:.984}
+.night:not(.slide0) .big{text-shadow:0 2px 9px #0008}
+.basket b{display:grid;grid-template-columns:1fr auto;gap:0 7px;text-align:right;line-height:1.1}
+.basket b small{display:block;grid-column:1;font:500 11px dm;color:#442e0b}
+.basket b svg{grid-column:2;grid-row:1/3}
+.basket{padding:8px 14px}
+[data-page=done] .recipient{margin-bottom:11px}
+[data-page=cart] .cta[data-a=checkout]{position:sticky;bottom:calc(72px + var(--safe));z-index:3;box-shadow:0 5px 22px #101011a0}
+[data-page=cart]:has(.entry) #toast{bottom:calc(133px + var(--safe))}
+@media(max-height:690px) and (orientation:portrait){
+ .night{padding-top:75px;padding-bottom:38px}
+ .night .big,.night:not(.slide0) .big{font-size:40px;margin:8px 0 13px}
+ .dots{bottom:33px}
+ .cats button{height:58px}
+ .shot{height:31dvh}
+ .entry{padding-block:10px}
+ .title{padding:10px 0 12px}
+ .progress{margin-bottom:15px}
+ .bill .line{margin-block:9px}
+}
+@media(max-height:480px){
+ [data-page=cart] .cta[data-a=checkout]{position:static}
+ .menuTabs{position:static}
+}
+
+.cats{grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}.cats button{font-size:clamp(10px,2.8vw,14px);padding:0;letter-spacing:-.32px;border-radius:16px}.night .big{font-size:clamp(41px,12.5vw,65px)}
+.night.slide0>img,.night.slide2>img{right:-19%;width:95%;top:24px;mask-image:linear-gradient(90deg,transparent,#000 35%);object-position:48% 45%}
+.night:after{background:linear-gradient(#09090afc 3%,#09090a8c 21%,transparent 38%,transparent 68%,#101012 100%),linear-gradient(90deg,#0a0a0bfa 2%,#0c0b0ac9 34%,transparent 75%)}
+.night .big em{font-size:.95em;letter-spacing:-1.8px;text-shadow:0 2px 12px #0009}
+.night.slide1 .big em{font-size:.70em}
+.night.slide3 .big{font-size:clamp(29px,8vw,40px);line-height:1.25}
+.night.slide3 .big em{font-size:1.26em}
+.dots button{width:32px}.dots{right:10px}
+.night .spot{position:relative;z-index:0}
+.menuTabs{margin-inline:var(--out);padding-inline:var(--pad);scroll-padding-inline:var(--pad)}
+.menuTabs button{white-space:nowrap;padding-inline:17px;flex:0 0 auto}
+.rating{font-size:11px;font-weight:600}
+.mast .timing{white-space:normal}.mast img{object-position:center}.signature h1{font-size:clamp(34px,9.7vw,48px)}
+.place .info b{line-height:1.08}.door b{font-size:clamp(23px,6.8vw,33px);max-width:73%}.door small{display:block;max-width:65%}.door img{object-position:50% 50%}
+.place .pic:after{background:linear-gradient(#0004,transparent 32%,#06060678 55%,#050505f8 100%)}
+.place.r0 .pic img,.mast.r0 img{object-position:50% 65%}
+.mast.r0:after{background:linear-gradient(0deg,#101011 1%,#10101180 22%,transparent 60%,#08070650),linear-gradient(90deg,#100f0f 5%,#110e0ef0 30%,#100d0966 47%,transparent 76%)}
+.look img.noPhoto{object-fit:contain;background:#121214}
+.rows .look img.noPhoto{height:auto;aspect-ratio:1;max-height:calc(100% - 18px);top:50%;transform:translateY(-50%);background:#101011}
+.shot img.noPhoto{object-fit:contain;background:#151516}
+.rows .caption small{display:block;line-height:1.15}.rows .caption b{overflow-wrap:anywhere}
+.grid .caption b,.grid .caption small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.grid .caption small{font-size:11px;-webkit-line-clamp:1}
+.grid .look:after{background:linear-gradient(transparent 25%,#15141769 42%,#141416f8 65%,#1d1c1e)}
+.grid .look img{object-position:50% 50%}
+.stock{position:absolute;top:8px;right:7px;font-size:12px;z-index:2;background:#23100ef5;color:#ffb4a8;border-radius:18px;padding:6px 9px}
+.rows .stock{top:auto;bottom:8px}
+.rows .pick.sold .caption em{font-size:14px}.sold .look img{opacity:.55}
+.stories{justify-content:start;overflow-x:auto;scrollbar-width:none;gap:9px}.stories button{flex:0 0 83px;align-self:start}
+.story img{object-fit:cover}.story p,.story small{color:#eee}.story:after{background:linear-gradient(transparent 8%,#000e 84%)}
+.story .cta{margin-bottom:8px}
+.mode+.mode{margin-top:10px}.shopLine h2{max-width:67%}.receipt h3{margin-top:15px}.item select{color:white}
+dialog{max-height:83dvh;overflow:auto}
+#moreInfo .receipt{font-size:14px}
+@media(max-width:360px){.cats button{font-size:9.6px;border-radius:14px}.dots button{width:29px}.dots{right:7px}.cats{gap:3px}.night .cta{font-size:13px;padding-inline:11px}.rows .stock{font-size:10px;padding:5px 6px}.shot{height:33dvh}.mast .timing{font-size:12px;gap:4px}}
+.place.r0 .pic img{transform:scale(1.18);transform-origin:center 42%}.grid .shop0 .look img,.grid .pick.shop0 img{object-position:50% 61%}
+.rail .r1 img{object-position:50% center}.r1 .pic:after{background:linear-gradient(#08080845,transparent 42%,#080808b5 73%,#080808 96%)}
+.grid .pick.shop0 .look img{transform:scale(1.30);transform-origin:50% 86%}
+.mast .heart{flex:none}
+.themenu .menuTabs button{padding:11px 14px;font-size:13px}
+.cats button{font-weight:600}
+[data-page=cart] main:has(.shopLine ~ .shopLine) .entry{padding-block:9px;gap:12px}
+[data-page=cart] main:has(.shopLine ~ .shopLine) .entry img{width:23%}
+[data-page=cart] main:has(.shopLine ~ .shopLine) .entry .editItem{min-height:36px}
+[data-page=cart] main:has(.shopLine ~ .shopLine) .entry .step{min-height:40px}
+[data-page=cart] main:has(.shopLine ~ .shopLine) .more{min-height:44px;margin-bottom:4px;font-size:14px}
+[data-page=cart] main:has(.shopLine ~ .shopLine) .bill .line{margin-block:8px}
+[data-page=cart] main:has(.shopLine ~ .shopLine) .bill .line:last-child{padding-top:8px}
+[data-page=cart] main:has(.shopLine ~ .shopLine) .progress{margin-bottom:13px}
+[data-page=cart] main:has(.shopLine ~ .shopLine) .title{padding-bottom:14px}
+[data-page=cart] main:has(.shopLine ~ .shopLine) .cta[data-a=checkout]{position:static;margin-top:12px}
+[data-page=cart] main:has(.shopLine ~ .shopLine) .bill+p{margin-block:6px;font-size:12px}
+
+/* Copyright 2020 The Anton Project Authors (https://github.com/googlefonts/AntonFont.git)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded, 
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+ */
+@font-face{font-family:anton;src:url(../assets/fuentes/anton-latin.woff2)}
+/* Servicios Ghost */
+html:root{--g:#f6c655;--gold:#f6c655;--base:#101011;--s:#bcbcbf;--pad:18px;--out:calc(-1 * var(--pad));--grey:#aaa9ac;--hair:#ffffff1c;background:#090909}
+body{background:var(--base);color:#f9f8f5}
+body .badge,.mast .badge,.shot .badge{background:none;border:none;color:#c5c5c6;font:500 11px dm;letter-spacing:.1px;padding:0 5px;text-transform:lowercase}
+.badge:first-letter{text-transform:uppercase}
+body .badge:before{content:'';display:inline-block;background:var(--g);width:5px;height:5px;border-radius:50%;margin:0 5px 2px 0}
+header{gap:8px;height:70px}
+header .round,header .round:active{background:none;border:none;width:40px;min-width:40px;margin-right:-9px}
+header .round svg{width:23px;height:23px}
+header .logo{margin-left:-3px;width:42px;height:42px}
+header .brand{font-family:br;font-weight:800;letter-spacing:-.75px;font-size:20px}
+.city{font-size:12px;margin-top:1px;color:#c3c2c1}
+.city svg{width:13px;height:13px}
+body .cta:not(.sub){background:var(--g);color:#17120a;box-shadow:none}
+body .cta{border-radius:12px;font-weight:700}
+body .cta.sub{background:#212122}
+body .mode .cta.sub{background:none}
+body .night{margin:-70px var(--out) -15px;padding:85px var(--pad) 38px;background:#0c0c0d}
+.night .spot{width:100%;position:relative;text-align:left;display:flex;flex-direction:column;align-items:flex-start}
+.night .fromShop{display:flex;align-items:center;gap:8px;color:#fff;font:600 14px dm}
+.shopLogo{display:block;object-fit:cover;border-radius:50%;width:40px;height:40px;background:#19191a;border:1px solid #ffffff1a}
+.night .fromShop img{width:26px;height:26px}
+body .night .big,body .night:not(.slide0) .big{font:400 clamp(46px,13.5vw,67px)/.99 anton,Impact,sans-serif;letter-spacing:-.6px;text-transform:uppercase;margin:11px 0 8px;text-shadow:0 2px 14px #08080730;white-space:nowrap}
+body .night.slide1 .big{font-size:clamp(34px,9.6vw,46px);line-height:1.05;min-height:clamp(91px,26.73vw,132px);display:flex;align-items:center}
+body .night.slide3 .big{font-size:clamp(40px,11.5vw,60px);line-height:1.12;min-height:clamp(91px,26.73vw,132px)}
+body .night .tagline{font:450 clamp(12px,3.3vw,15px)/1.3 dm;color:#f1eae1;text-shadow:0 1px 5px #000}
+body .night .cta{margin-top:14px;font:750 16px/1 br,system-ui;min-height:42px;padding:10px 13px 10px 15px;gap:13px;border-radius:10px}
+.night .cta svg{width:19px;height:19px}
+body .night>img,body .night:not(.slide0)>img,body .night.slide0>img{top:0;right:-12%;width:95%;height:100%;object-fit:cover;object-position:50% 50%;mask-image:linear-gradient(90deg,transparent,#000 38%)}
+body .night.slide0>img{right:-17%;width:102%;object-position:45% 47%}
+body .night.slide1>img{object-position:47% 50%;right:-14%}
+body .night.slide3>img{right:-20%;width:87%;object-fit:cover}
+.night:after{background:linear-gradient(#101011 0%,#101011ed 13%,#1010110a 35%,transparent 58%,#10101130 73%,#101011 99.5%),linear-gradient(90deg,#0c0c0df2 0%,#0c0c0dbe 30%,#0c0c0d00 66%)}
+body .night .dots{bottom:34px;right:10px;gap:0}
+body .night .dots button{width:32px}
+body .night .dots i{box-shadow:0 1px 4px #0003;width:18px;height:3px;border-radius:2px;background:#ffffff80}
+body .night .dots .active i{background:var(--g);width:23px}
+body .search{height:49px;border:1px solid #ffffff1c;box-shadow:none;background:#1d1d1f;border-radius:12px}
+body .search:focus-within{border-color:var(--g)}
+body .search input::placeholder{font-size:15px;letter-spacing:0;color:#b9b8b7}
+body .search button{background:none;border-radius:0;color:#f2ece2;position:relative}
+body .search button:before{content:"";width:1px;height:20px;position:absolute;top:10px;left:0;background:#ffffff26}
+body .cats{gap:0;display:flex;border-bottom:1px solid var(--hair);margin-top:12px;align-items:stretch;justify-content:space-between}
+body .cats button,body .cats button.active{height:64px;background:none;border:0;border-radius:0;padding:0 1px 8px;gap:5px;flex:0 1 auto;color:#c8c7c6;font-size:clamp(11px,3vw,14px);letter-spacing:-.2px;font-weight:500;min-width:41px}
+body .cats button svg{color:#d8d6d4;stroke-width:1.65;width:24px;height:24px}
+body .cats button.active,body .cats .active svg{color:var(--g)}
+body .cats button.active:after{display:block;box-shadow:none;bottom:-1px;height:2px;background:var(--g);border-radius:0}
+body .section{min-height:40px;margin:14px 0 8px}
+body .section h2{font:740 clamp(19px,5.45vw,24px)/1.13 br,sans-serif;letter-spacing:-.75px}
+body .section button{color:var(--g);font-size:13px;min-height:40px;letter-spacing:-.12px}
+body .section button .ico-next{width:13px;height:13px}
+.rail{gap:13px;scroll-snap-type:x proximity}
+body .rail .place{flex:0 0 46%;height:auto;border:none;background:none;border-radius:0;scroll-snap-align:start}
+body .rail .place button:first-child{display:flex;flex-direction:column;height:auto}
+body .rail .place .pic{position:relative;inset:auto;z-index:0;width:100%;aspect-ratio:1.48;background:#262626;border-radius:13px}
+body .rail .place .pic img{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;object-position:center;object-fit:cover;transform:none}
+body .rail .place .pic:after{box-shadow:inset 0 0 0 1px #ffffff14;border-radius:13px;background:none}
+body .rail .place .info{position:static;padding:10px 0 1px}
+body .rail .place .info b{font-size:clamp(16px,4.3vw,20px);letter-spacing:-.45px}
+body .rail .place .meta,.localLink .meta{color:#bbbabb;font:400 12px/1.3 dm;display:flex;align-items:center;gap:4px;margin:5px 0 0;flex-wrap:wrap}
+.meta svg{color:#c8c6c2;width:13px;height:13px}
+.meta .closed{color:#bbbabb}
+.meta .closed:before{content:'·';margin-right:4px}
+body .place .heart{right:0;top:0;min-height:42px;min-width:42px;width:42px;height:42px}

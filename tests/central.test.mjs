@@ -53,7 +53,7 @@ test("si el centro de operaciones responde, la central lleva allá", async () =>
   const t = await abrirTienda(), p = t.pagina;
   try {
     await simularMapa(p, true);
-    await p.goto(t.url + "central/");
+    await p.goto(t.raiz + "central/");
     await p.locator("#operaciones").waitFor();
     assert.equal(p.url(), "https://mapa.servicioghost.es/#tienda");
   } finally { await t.cerrar(); }
@@ -63,7 +63,7 @@ test("sin el centro de operaciones, la central pide entrar, rechaza una clave ma
   const t = await abrirTienda(), p = t.pagina;
   try {
     await preparar(t);
-    await p.goto(t.url + "central/");
+    await p.goto(t.raiz + "central/");
     await p.locator("#centralForm").waitFor();
     await p.getByText("Centro de operaciones sin respuesta").waitFor();
     assert.equal(await p.getByRole("link", { name: "Reintentar" }).getAttribute("href"), "https://mapa.servicioghost.es/#tienda");
@@ -86,7 +86,7 @@ test("una cuenta que no es de administrador no abre la central", async () => {
   const t = await abrirTienda(), p = t.pagina;
   try {
     await preparar(t, { admin: false });
-    await p.goto(t.url + "central/");
+    await p.goto(t.raiz + "central/");
     await p.fill("#centralCorreo", "aliado@prueba.co");
     await p.fill("#centralClave", "correcta");
     await p.click("#centralForm button");

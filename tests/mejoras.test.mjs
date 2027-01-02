@@ -100,7 +100,7 @@ test("la 404 y los restaurantes abren y caben en el celular", async () => {
     await t.pagina.setViewportSize({ width: 360, height: 740 });
     // Las páginas de cada restaurante abren su carta en la tienda (tests/cartas-directas.test.mjs).
     for (const ruta of ["404.html", "restaurantes/index.html"]) {
-      await t.pagina.goto(t.url + ruta);
+      await t.pagina.goto(t.raiz + ruta);
       assert.equal(await t.pagina.locator("h1").count(), 1, ruta);
       assert.ok(await t.pagina.evaluate(() => document.documentElement.scrollWidth <= innerWidth), ruta + " se desborda");
     }
@@ -128,7 +128,7 @@ test("el panel guarda horarios, arma el informe y entrega pedidos en lote", asyn
       return json([]);
     });
     t.pagina.on("dialog", (d) => d.accept());
-    await t.pagina.goto(t.url + "admin.html");
+    await t.pagina.goto(t.raiz + "admin.html");
     await t.pagina.locator("#loginEmail").fill("a@b.co");
     await t.pagina.locator("#loginForm input[type=password]").fill("clave-de-prueba");
     await t.pagina.locator("#btnEntrar").click();

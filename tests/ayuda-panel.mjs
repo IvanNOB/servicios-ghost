@@ -38,7 +38,7 @@ export async function abrirPanel(rol = "admin", almuerzo = null) {
     return json([]);
   });
   t.pagina.on("dialog", (d) => { t.dialogos.push(d.message()); return t.aceptar ? d.accept() : d.dismiss(); });
-  await t.pagina.goto(t.url + "admin.html");
+  await t.pagina.goto(t.raiz + "admin.html");
   await t.pagina.locator("#loginEmail").fill("a@b.co");
   await t.pagina.locator("#loginForm input[type=password]").fill("clave-de-prueba");
   await t.pagina.locator("#btnEntrar").click();
