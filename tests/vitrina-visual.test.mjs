@@ -32,6 +32,8 @@ test("Locales: buscador de locales y platos, Todos / Más rápidos / Favoritos y
     assert.deepEqual(await p.locator("#explorador [data-locales-filtro]").allInnerTexts(), ["Todos", "Más rápidos", "Favoritos"]);
     await p.locator("#localesBuscar").fill("quesabirria");
     assert.ok(await p.locator('#localesLista [data-explorar-carta="doble-capricho"]').isVisible(), "encuentra el local por un plato");
+    await p.locator('#explorador [data-locales-filtro="todos"]').click();
+    assert.equal(await p.locator("#localesBuscar").inputValue(), "", "Todos limpia la búsqueda");
     await p.locator('#explorador [data-locales-filtro="favoritos"]').click();
     await p.getByText("Aún no tienes favoritos").waitFor();
     await p.locator('#explorador [data-locales-filtro="todos"]').click();
